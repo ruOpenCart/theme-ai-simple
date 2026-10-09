@@ -1,0 +1,8 @@
+{
+  "name": "[OCN] Theme Plain",
+  "description": "Простая тема витрины OpenCart 4 на дефолтном Bootstrap, без своих стилей.",
+  "code": "ocn_theme_plain",
+  "version": "0.1.0",
+  "author": "OCN",
+  "link": ""
+}

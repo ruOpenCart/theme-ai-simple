@@ -1,0 +1,13 @@
+{
+    "name": "ocn/ocn_theme_plain",
+    "version": "0.1.0",
+    "description": "Plain Bootstrap theme for OpenCart 4",
+    "type": "extension",
+    "license": "GPLv3",
+    "authors": [
+        {
+            "name": "OCN"
+        }
+    ],
+    "require": {}
+}

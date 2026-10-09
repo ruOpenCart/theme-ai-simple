@@ -1,0 +1,7 @@
+*.zip
+
+/vendor/
+/.idea
+/build/
+/dist/
+/.env
