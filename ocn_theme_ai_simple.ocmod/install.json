@@ -2,7 +2,7 @@
   "name": "AI Simple",
   "description": "Простая тема витрины OpenCart 4 на дефолтном Bootstrap, без своих стилей.",
   "code": "ocn_theme_ai_simple",
-  "version": "0.1.0",
+  "version": "4.1.0.0",
   "author": "OCN",
   "link": ""
 }

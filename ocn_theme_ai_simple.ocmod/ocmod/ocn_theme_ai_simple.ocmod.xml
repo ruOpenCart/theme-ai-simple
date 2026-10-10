@@ -3,7 +3,7 @@
 	<name>OCN Theme AI Simple page data</name>
 	<description>On X-OCN-Data: 1 the root storefront view returns JSON of prices already built by the controller. Nested views stay Twig.</description>
 	<code>ocn_theme_ai_simple</code>
-	<version>0.1.0</version>
+	<version>4.1.0.0</version>
 	<author>OCN</author>
 	<link></link>
 	<file path="system/engine/loader.php">

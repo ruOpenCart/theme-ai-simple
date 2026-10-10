@@ -2,7 +2,7 @@
 
 Тема витрины AI Simple для OpenCart 4. Шаблоны лежат в пакете `ocn_theme_ai_simple.ocmod`. Bootstrap, иконки Font Awesome и свои стили подключаются тремя отдельными файлами, скрипты — тоже по одному тегу. Шапка не подключает таблицу стилей ядра `stylesheet.css`. jQuery и `common.js` не подключаются. Свои стили пишутся в `src/main.css`, без импорта Bootstrap и Font Awesome. Страницы собраны классами Bootstrap: меню — navbar, аккаунт и язык — dropdown, корзина — offcanvas. Фото товара открывает PhotoSwipe.
 
-Код пакета: `ocn_theme_ai_simple`. Версия в `ocn_theme_ai_simple.ocmod/install.json` сейчас `0.1.0`. Совместимость: OpenCart 4.1.0.0+.
+Код пакета: `ocn_theme_ai_simple`. Версия в `ocn_theme_ai_simple.ocmod/install.json` сейчас `4.1.0.0`. Совместимость: OpenCart 4.1.0.0+.
 
 Структура пакета и окмоды: [AGENTS.md](AGENTS.md).
 
@@ -45,7 +45,7 @@ php ocn/theme/build.php
 
 Флаг объединения — настройка `theme_ai_simple_combine`. По умолчанию её нет, это `0`: шапка и подвал выводят отдельные ссылки. Если выставить `1`, шаблон переключается на заранее собранные `combined.css` и `combined.js`. В админку эта настройка не вынесена. Версии библиотек лежат в `assets.json` (из `package.json`). Версия `theme.css` и `theme.js` в проде — время изменения файла.
 
-`php ocn/theme/build.php` пишет архив `ocn/theme/dist/ocn_theme_ai_simple.ocmod.zip`. Версия внутри архива берётся из `install.json` (сейчас `0.1.0`), код пакета — `ocn_theme_ai_simple`. Другую версию можно передать аргументом, рабочее дерево при этом не меняется: `php ocn/theme/build.php --version=0.1.0`.
+`php ocn/theme/build.php` пишет архив `ocn/theme/dist/ocn_theme_ai_simple.ocmod.zip`. Версия внутри архива берётся из `install.json` (сейчас `4.1.0.0`), код пакета — `ocn_theme_ai_simple`. Другую версию можно передать аргументом, рабочее дерево при этом не меняется: `php ocn/theme/build.php --version=4.1.0.0`.
 
 Когда dev-сервер остановлен и файла `hot` нет, шапка подключает собранные отдельные css, подвал — отдельные js. Старые `plain.css` и `plain.js` в этом режиме не используются.
 
