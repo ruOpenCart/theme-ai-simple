@@ -1030,7 +1030,7 @@ async function swapPage(url, { push = true } = {}) {
   }
 }
 
-function saveSwitcher(form, button) {
+function saveSwitcher(form, button, { swap = false } = {}) {
   const code = button instanceof HTMLElement ? button.getAttribute('data-code') || '' : ''
   const body = new URLSearchParams(new FormData(form))
 
@@ -1060,6 +1060,12 @@ function saveSwitcher(form, button) {
     }
 
     const next = browserUrl(redirect)
+
+    if (!swap) {
+      location.assign(next)
+      return
+    }
+
     const swapped = await swapPage(next)
 
     if (!swapped) {
@@ -1070,6 +1076,47 @@ function saveSwitcher(form, button) {
   })
 }
 
+function currencyChoice(target) {
+  const node = target instanceof Element ? target : target instanceof Node ? target.parentElement : null
+
+  if (!(node instanceof Element)) {
+    return null
+  }
+
+  const choice = node.closest('#form-currency [data-code]')
+
+  return choice instanceof HTMLElement ? choice : null
+}
+
+document.addEventListener('click', (event) => {
+  const choice = currencyChoice(event.target)
+
+  if (!choice) {
+    return
+  }
+
+  event.preventDefault()
+  event.stopPropagation()
+  const form = choice.closest('form')
+
+  if (form instanceof HTMLFormElement) {
+    chain(() => saveSwitcher(form, choice, { swap: true }))
+  }
+}, true)
+
+document.addEventListener('submit', (event) => {
+  const form = event.target
+
+  if (!(form instanceof HTMLFormElement) || form.id !== 'form-currency') {
+    return
+  }
+
+  event.preventDefault()
+  event.stopPropagation()
+  const button = event.submitter instanceof HTMLElement ? event.submitter : currencyChoice(event.submitter)
+  chain(() => saveSwitcher(form, button, { swap: true }))
+}, true)
+
 document.addEventListener('submit', (event) => {
   const form = event.target
 
@@ -1077,7 +1124,7 @@ document.addEventListener('submit', (event) => {
     return
   }
 
-  if (form.id === 'form-currency' || form.id === 'form-language') {
+  if (form.id === 'form-language') {
     event.preventDefault()
     const button = event.submitter instanceof HTMLElement ? event.submitter : null
     chain(() => saveSwitcher(form, button))
@@ -1104,14 +1151,14 @@ document.addEventListener('click', (event) => {
     return
   }
 
-  const switcherButton = event.target.closest('#form-currency button[data-code], #form-language button[data-code]')
+  const languageButton = event.target instanceof Element ? event.target.closest('#form-language [data-code]') : null
 
-  if (switcherButton) {
+  if (languageButton instanceof HTMLElement) {
     event.preventDefault()
-    const form = switcherButton.closest('form')
+    const form = languageButton.closest('form')
 
     if (form instanceof HTMLFormElement) {
-      chain(() => saveSwitcher(form, switcherButton))
+      chain(() => saveSwitcher(form, languageButton))
     }
 
     return
