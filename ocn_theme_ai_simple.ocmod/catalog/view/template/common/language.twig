@@ -1,10 +1,14 @@
 {% if languages|length > 1 %}
-  <div class="dropdown">
-    <button type="button" class="btn btn-link link-secondary dropdown-toggle p-0" data-bs-toggle="dropdown" aria-expanded="false"><img src="{{ image }}" alt="{{ name }}" title="{{ name }}"> <span class="d-none d-md-inline">{{ text_language }}</span></button>
-    <ul class="dropdown-menu">
-      {% for language in languages %}
-        <li><a href="{{ redirect }}&amp;language={{ language.code }}" class="dropdown-item"><img src="{{ language.image }}" alt="{{ language.name }}" title="{{ language.name }}"/> {{ language.name }}</a></li>
-      {% endfor %}
-    </ul>
-  </div>
+  <form id="form-language" action="{{ action }}" method="post">
+    <div class="dropdown">
+      <button type="button" class="btn btn-link link-secondary dropdown-toggle p-0" data-bs-toggle="dropdown" aria-expanded="false"><img src="{{ image }}" alt="{{ name }}" title="{{ name }}"> <span class="d-none d-md-inline">{{ text_language }}</span></button>
+      <ul class="dropdown-menu">
+        {% for language in languages %}
+          <li><button type="button" class="dropdown-item" data-code="{{ language.code }}"><img src="{{ language.image }}" alt="{{ language.name }}" title="{{ language.name }}"/> {{ language.name }}</button></li>
+        {% endfor %}
+      </ul>
+    </div>
+    <input type="hidden" name="code" value=""/>
+    <input type="hidden" name="redirect" value="{{ redirect }}"/>
+  </form>
 {% endif %}

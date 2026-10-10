@@ -900,7 +900,7 @@ function followStoreRedirect(redirect) {
   location.assign(String(redirect).replaceAll(storeOrigin, location.origin))
 }
 
-function saveCurrency(form, button) {
+function saveSwitcher(form, button) {
   const code = button instanceof HTMLElement ? button.getAttribute('data-code') || '' : ''
   const body = new URLSearchParams(new FormData(form))
 
@@ -929,10 +929,10 @@ document.addEventListener('submit', (event) => {
     return
   }
 
-  if (form.id === 'form-currency') {
+  if (form.id === 'form-currency' || form.id === 'form-language') {
     event.preventDefault()
     const button = event.submitter instanceof HTMLElement ? event.submitter : null
-    chain(() => saveCurrency(form, button))
+    chain(() => saveSwitcher(form, button))
     return
   }
 
@@ -948,14 +948,14 @@ document.addEventListener('submit', (event) => {
 })
 
 document.addEventListener('click', (event) => {
-  const currencyButton = event.target.closest('#form-currency button[data-code]')
+  const switcherButton = event.target.closest('#form-currency button[data-code], #form-language button[data-code]')
 
-  if (currencyButton) {
+  if (switcherButton) {
     event.preventDefault()
-    const form = currencyButton.closest('form')
+    const form = switcherButton.closest('form')
 
     if (form instanceof HTMLFormElement) {
-      chain(() => saveCurrency(form, currencyButton))
+      chain(() => saveSwitcher(form, switcherButton))
     }
 
     return
