@@ -26,12 +26,18 @@ class Plain extends \Opencart\System\Engine\Controller {
 				$args['css_theme'] = $this->versioned($origin . '/src/main.css', $this->devVersion('css', 'catalog/view/stylesheet/theme.css'));
 				$args['js_bootstrap'] = $this->versioned($origin . '/node_modules/bootstrap/dist/js/bootstrap.bundle.min.js', $versions['bootstrap']);
 				$args['js_theme'] = $this->versioned($origin . '/src/main.js', $this->devVersion('js', 'catalog/view/javascript/theme.js'));
+				$args['css_photoswipe'] = $this->versioned($origin . '/node_modules/photoswipe/dist/photoswipe.css', $versions['photoswipe']);
+				$args['js_photoswipe'] = $this->versioned($origin . '/node_modules/photoswipe/dist/umd/photoswipe.umd.min.js', $versions['photoswipe']);
+				$args['js_photoswipe_lightbox'] = $this->versioned($origin . '/node_modules/photoswipe/dist/umd/photoswipe-lightbox.umd.min.js', $versions['photoswipe']);
 			} else {
 				$args['css_bootstrap'] = $this->versioned($base . 'stylesheet/bootstrap.min.css', $versions['bootstrap']);
 				$args['css_icons'] = $this->versioned($base . 'stylesheet/fontawesome.min.css', $versions['fontawesome']);
 				$args['css_theme'] = $this->versioned($base . 'stylesheet/theme.css', $this->fileVersion('catalog/view/stylesheet/theme.css'));
 				$args['js_bootstrap'] = $this->versioned($base . 'javascript/bootstrap.bundle.min.js', $versions['bootstrap']);
 				$args['js_theme'] = $this->versioned($base . 'javascript/theme.js', $this->fileVersion('catalog/view/javascript/theme.js'));
+				$args['css_photoswipe'] = $this->versioned($base . 'stylesheet/photoswipe.css', $versions['photoswipe']);
+				$args['js_photoswipe'] = $this->versioned($base . 'javascript/photoswipe.umd.min.js', $versions['photoswipe']);
+				$args['js_photoswipe_lightbox'] = $this->versioned($base . 'javascript/photoswipe-lightbox.umd.min.js', $versions['photoswipe']);
 			}
 
 			$args['css_combined'] = $this->versioned($base . 'stylesheet/combined.css', $this->fileVersion('catalog/view/stylesheet/combined.css'));
@@ -128,6 +134,7 @@ class Plain extends \Opencart\System\Engine\Controller {
 		return [
 			'bootstrap' => $this->versionText($data['bootstrap'] ?? ''),
 			'fontawesome' => $this->versionText($data['fontawesome'] ?? ''),
+			'photoswipe' => $this->versionText($data['photoswipe'] ?? ''),
 		];
 	}
 

@@ -11,45 +11,17 @@
       <div class="row mb-3">
         {% if thumb or images %}
           <div class="col-sm">
-            {% if thumb %}
-              <a href="{{ popup }}" title="{{ heading_title }}" data-bs-toggle="modal" data-bs-target="#product-gallery"><img src="{{ thumb }}" title="{{ heading_title }}" alt="{{ heading_title }}" class="img-thumbnail mb-3"/></a>
-            {% endif %}
-            {% if images %}
-              <div class="d-flex flex-wrap gap-2 mb-3">
-                {% for image in images %}
-                  <a href="{{ image.popup }}" title="{{ heading_title }}" data-bs-toggle="modal" data-bs-target="#product-gallery"><img src="{{ image.thumb }}" title="{{ heading_title }}" alt="{{ heading_title }}" class="img-thumbnail"/></a>
-                {% endfor %}
-              </div>
-            {% endif %}
-            <div class="modal fade" id="product-gallery" tabindex="-1" aria-hidden="true">
-              <div class="modal-dialog modal-dialog-centered modal-lg">
-                <div class="modal-content">
-                  <div class="modal-header">
-                    <h2 class="modal-title fs-5">{{ heading_title }}</h2>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ heading_title }}"></button>
-                  </div>
-                  <div class="modal-body">
-                    <div id="product-carousel" class="carousel slide">
-                      <div class="carousel-inner">
-                        {% if popup %}
-                          <div class="carousel-item active">
-                            <img src="{{ popup }}" class="d-block w-100" alt="{{ heading_title }}"/>
-                          </div>
-                        {% endif %}
-                        {% for image in images %}
-                          <div class="carousel-item{% if not popup and loop.first %} active{% endif %}">
-                            <img src="{{ image.popup }}" class="d-block w-100" alt="{{ heading_title }}"/>
-                          </div>
-                        {% endfor %}
-                      </div>
-                      {% if images %}
-                        <button class="carousel-control-prev" type="button" data-bs-target="#product-carousel" data-bs-slide="prev"><span class="carousel-control-prev-icon" aria-hidden="true"></span></button>
-                        <button class="carousel-control-next" type="button" data-bs-target="#product-carousel" data-bs-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span></button>
-                      {% endif %}
-                    </div>
-                  </div>
+            <div class="product-gallery">
+              {% if thumb %}
+                <a href="{{ popup }}" title="{{ heading_title }}"><img src="{{ thumb }}" title="{{ heading_title }}" alt="{{ heading_title }}" class="img-thumbnail mb-3"/></a>
+              {% endif %}
+              {% if images %}
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                  {% for image in images %}
+                    <a href="{{ image.popup }}" title="{{ heading_title }}"><img src="{{ image.thumb }}" title="{{ heading_title }}" alt="{{ heading_title }}" class="img-thumbnail"/></a>
+                  {% endfor %}
                 </div>
-              </div>
+              {% endif %}
             </div>
           </div>
         {% endif %}

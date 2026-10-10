@@ -1413,8 +1413,166 @@ document.addEventListener('click', (event) => {
   }
 })
 
+const productPhotoFallback = { width: 800, height: 800 }
+
+function sizeFromPopupUrl(url) {
+  let path = url
+
+  try {
+    path = new URL(url, window.location.href).pathname
+  } catch {
+    path = url
+  }
+
+  const match = path.match(/-(\d+)x(\d+)\.[a-z0-9]+$/i)
+
+  if (!match) {
+    return null
+  }
+
+  const width = Number(match[1])
+  const height = Number(match[2])
+
+  if (width < 1 || height < 1) {
+    return null
+  }
+
+  return { width, height }
+}
+
+function setProductPhotoSize(link, size) {
+  link.dataset.pswpWidth = String(size.width)
+  link.dataset.pswpHeight = String(size.height)
+}
+
+function productPhotoSize(link) {
+  const width = Number(link?.dataset.pswpWidth || 0)
+  const height = Number(link?.dataset.pswpHeight || 0)
+
+  if (width > 0 && height > 0) {
+    return { width, height }
+  }
+
+  return sizeFromPopupUrl(link instanceof HTMLAnchorElement ? link.href : '') || productPhotoFallback
+}
+
+function writeSlideSize(content, size) {
+  if (!content || !size || size.width < 1 || size.height < 1) {
+    return
+  }
+
+  if (content.width === size.width && content.height === size.height) {
+    return
+  }
+
+  content.width = size.width
+  content.height = size.height
+
+  if (content.data) {
+    content.data.width = size.width
+    content.data.height = size.height
+    content.data.w = size.width
+    content.data.h = size.height
+  }
+
+  const slide = content.slide
+
+  if (!slide || typeof slide.calculateSize !== 'function') {
+    return
+  }
+
+  slide.width = size.width
+  slide.height = size.height
+  slide.calculateSize()
+
+  if (typeof slide.updateContentSize === 'function') {
+    slide.updateContentSize(true)
+  }
+
+  if (slide.isActive && typeof slide.zoomAndPanToInitial === 'function' && typeof slide.applyCurrentZoomPan === 'function') {
+    slide.zoomAndPanToInitial()
+    slide.applyCurrentZoomPan()
+  }
+}
+
+function measureProductPhoto(link) {
+  const guessed = sizeFromPopupUrl(link.href)
+
+  if (guessed) {
+    setProductPhotoSize(link, guessed)
+  }
+
+  const img = new Image()
+
+  img.onload = () => {
+    if (img.naturalWidth < 1 || img.naturalHeight < 1) {
+      return
+    }
+
+    const size = { width: img.naturalWidth, height: img.naturalHeight }
+    setProductPhotoSize(link, size)
+    const current = globalThis.pswp?.currSlide?.content
+
+    if (current && current.data && current.data.src === link.href) {
+      writeSlideSize(current, size)
+    }
+  }
+
+  img.src = link.href
+}
+
+function initProductGallery() {
+  const gallery = document.querySelector('.product-gallery')
+  const Lightbox = globalThis.PhotoSwipeLightbox
+  const PhotoSwipe = globalThis.PhotoSwipe
+
+  if (!(gallery instanceof HTMLElement) || typeof Lightbox !== 'function' || typeof PhotoSwipe !== 'function') {
+    return
+  }
+
+  gallery.querySelectorAll('a[href]').forEach((link) => {
+    if (link instanceof HTMLAnchorElement) {
+      measureProductPhoto(link)
+    }
+  })
+
+  const lightbox = new Lightbox({
+    gallery,
+    children: 'a[href]',
+    pswpModule: PhotoSwipe,
+    wheelToZoom: true,
+  })
+
+  lightbox.addFilter('domItemData', (itemData, element) => {
+    const link = element instanceof HTMLAnchorElement ? element : element?.querySelector?.('a[href]')
+    const size = productPhotoSize(link)
+    itemData.width = size.width
+    itemData.height = size.height
+    itemData.w = size.width
+    itemData.h = size.height
+    return itemData
+  })
+
+  lightbox.on('loadComplete', (event) => {
+    const content = event?.content
+    const img = content?.element
+
+    if (!(img instanceof HTMLImageElement) || img.naturalWidth < 1 || img.naturalHeight < 1) {
+      return
+    }
+
+    writeSlideSize(content, { width: img.naturalWidth, height: img.naturalHeight })
+  })
+
+  lightbox.init()
+}
+
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', start)
+  document.addEventListener('DOMContentLoaded', () => {
+    start()
+    initProductGallery()
+  })
 } else {
   start()
+  initProductGallery()
 }

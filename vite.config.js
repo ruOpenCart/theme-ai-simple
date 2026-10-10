@@ -22,8 +22,11 @@ const splitFiles = [
   'assets.json',
   'catalog/view/stylesheet/bootstrap.min.css',
   'catalog/view/stylesheet/fontawesome.min.css',
+  'catalog/view/stylesheet/photoswipe.css',
   'catalog/view/stylesheet/theme.css',
   'catalog/view/javascript/bootstrap.bundle.min.js',
+  'catalog/view/javascript/photoswipe.umd.min.js',
+  'catalog/view/javascript/photoswipe-lightbox.umd.min.js',
   'catalog/view/javascript/theme.js',
 ]
 
@@ -38,6 +41,7 @@ function readPackageVersions() {
   return {
     bootstrap: String(pkg.dependencies.bootstrap),
     fontawesome: String(pkg.dependencies['@fortawesome/fontawesome-free']),
+    photoswipe: String(pkg.dependencies.photoswipe),
   }
 }
 
@@ -148,6 +152,18 @@ function publishPackages() {
     path.join(modules, '@fortawesome/fontawesome-free/css/all.min.css'),
     path.join(packageRoot, 'catalog/view/stylesheet/fontawesome.min.css'),
   )
+  fs.copyFileSync(
+    path.join(modules, 'photoswipe/dist/photoswipe.css'),
+    path.join(packageRoot, 'catalog/view/stylesheet/photoswipe.css'),
+  )
+  fs.copyFileSync(
+    path.join(modules, 'photoswipe/dist/umd/photoswipe.umd.min.js'),
+    path.join(packageRoot, 'catalog/view/javascript/photoswipe.umd.min.js'),
+  )
+  fs.copyFileSync(
+    path.join(modules, 'photoswipe/dist/umd/photoswipe-lightbox.umd.min.js'),
+    path.join(packageRoot, 'catalog/view/javascript/photoswipe-lightbox.umd.min.js'),
+  )
   fs.copyFileSync(mainCss, path.join(packageRoot, 'catalog/view/stylesheet/theme.css'))
   copyTree(
     path.join(modules, '@fortawesome/fontawesome-free/webfonts'),
@@ -246,6 +262,9 @@ function vendorPath(pathname) {
     '/node_modules/bootstrap/dist/css/bootstrap.min.css': path.join(modules, 'bootstrap/dist/css/bootstrap.min.css'),
     '/node_modules/bootstrap/dist/js/bootstrap.bundle.min.js': path.join(modules, 'bootstrap/dist/js/bootstrap.bundle.min.js'),
     '/node_modules/@fortawesome/fontawesome-free/css/all.min.css': path.join(modules, '@fortawesome/fontawesome-free/css/all.min.css'),
+    '/node_modules/photoswipe/dist/photoswipe.css': path.join(modules, 'photoswipe/dist/photoswipe.css'),
+    '/node_modules/photoswipe/dist/umd/photoswipe.umd.min.js': path.join(modules, 'photoswipe/dist/umd/photoswipe.umd.min.js'),
+    '/node_modules/photoswipe/dist/umd/photoswipe-lightbox.umd.min.js': path.join(modules, 'photoswipe/dist/umd/photoswipe-lightbox.umd.min.js'),
   }
 
   if (map[pathname]) {

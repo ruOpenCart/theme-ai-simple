@@ -58,9 +58,13 @@ Please donate via PayPal to donate@opencart.com
 {{ cookie }}
 <!-- plain-scripts -->
 {% if combine %}
+  <script src="{{ js_photoswipe }}" type="text/javascript"></script>
+  <script src="{{ js_photoswipe_lightbox }}" type="text/javascript"></script>
   <script type="module" src="{{ js_combined }}"></script>
 {% else %}
   <script src="{{ js_bootstrap }}" type="text/javascript"></script>
+  <script src="{{ js_photoswipe }}" type="text/javascript"></script>
+  <script src="{{ js_photoswipe_lightbox }}" type="text/javascript"></script>
   {% if vite_dev %}
     <script type="module" src="{{ vite_origin }}/@vite/client"></script>
   {% endif %}

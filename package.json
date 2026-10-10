@@ -10,7 +10,8 @@
   },
   "dependencies": {
     "@fortawesome/fontawesome-free": "7.2.0",
-    "bootstrap": "5.3.8"
+    "bootstrap": "5.3.8",
+    "photoswipe": "5.4.4"
   },
   "devDependencies": {
     "vite": "^8.3.4",
