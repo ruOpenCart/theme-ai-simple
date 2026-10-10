@@ -1,0 +1,1 @@
+globalThis.plainTheme=globalThis.plainTheme||{};

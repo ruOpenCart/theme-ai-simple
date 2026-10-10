@@ -260,12 +260,12 @@ function shouldSkip(string $relative): bool {
 	$relative = str_replace('\\', '/', $relative);
 
 	foreach (explode('/', $relative) as $part) {
-		if ($part === '.git' || $part === '.idea' || $part === 'vendor') {
+		if ($part === '.git' || $part === '.idea' || $part === 'vendor' || $part === 'node_modules' || $part === 'src') {
 			return true;
 		}
 	}
 
-	return $relative === 'install.json';
+	return $relative === 'install.json' || $relative === 'hot' || $relative === 'dev.json' || str_ends_with($relative, '.map');
 }
 
 function copyInto(string $stagingDir, string $relative, string $source): void {
@@ -382,12 +382,31 @@ function verifyZip(string $zipPath, string $version): void {
 		'catalog/view/template/common/home.twig',
 		'catalog/view/template/product/product.twig',
 		'catalog/view/template/product/category.twig',
+		'assets.json',
+		'catalog/view/stylesheet/bootstrap.min.css',
+		'catalog/view/stylesheet/fontawesome.min.css',
+		'catalog/view/stylesheet/theme.css',
+		'catalog/view/javascript/bootstrap.bundle.min.js',
+		'catalog/view/javascript/theme.js',
+		'catalog/view/webfonts/fa-solid-900.woff2',
 	];
 	$entries = zipEntries($zipPath);
 
 	foreach ($entries as $name) {
-		if (str_starts_with($name, 'upload/') || $name === 'upload') {
+		$normalized = str_replace('\\', '/', $name);
+
+		if (str_starts_with($normalized, 'upload/') || $normalized === 'upload') {
 			fail('В корне zip не должно быть upload/: ' . $name);
+		}
+
+		if ($normalized === 'hot') {
+			fail('В zip попал файл hot');
+		}
+
+		foreach (explode('/', $normalized) as $part) {
+			if ($part === 'node_modules' || $part === 'src') {
+				fail('В zip попало лишнее: ' . $name);
+			}
 		}
 	}
 
@@ -407,11 +426,41 @@ function verifyZip(string $zipPath, string $version): void {
 	$footer = zipRead($zipPath, 'catalog/view/template/common/footer.twig');
 	$product = zipRead($zipPath, 'catalog/view/template/product/product.twig');
 
-	if (!str_contains($header, '{{ bootstrap }}')) {
-		fail('В шапке архива нет локального Bootstrap');
+	if (!str_contains($header, 'combine') || !str_contains($header, 'css_combined') || !str_contains($header, 'css_bootstrap') || !str_contains($header, 'css_icons') || !str_contains($header, 'css_theme')) {
+		fail('В шапке архива нет развилки отдельных стилей и общего css');
 	}
 
-	$forbidden = ['jquery', 'common.js', 'stylesheet.css', 'plain.css', 'fontawesome', 'magnific', 'for style in styles', 'for script in scripts'];
+	if (!str_contains($footer, 'combine') || !str_contains($footer, 'js_combined') || !str_contains($footer, 'js_bootstrap') || !str_contains($footer, 'js_theme') || !str_contains($footer, 'vite_dev') || !str_contains($footer, 'vite_origin') || !str_contains($footer, '@vite/client')) {
+		fail('В подвале архива нет отдельных скриптов и тега Vite');
+	}
+
+	if (!str_contains($header, 'for style in styles') || !str_contains($header, 'for script in scripts') || !str_contains($header, 'for link in links')) {
+		fail('В шапке архива нет циклов style, script и link');
+	}
+
+	if (!str_contains($footer, 'for script in scripts')) {
+		fail('В подвале архива нет цикла скриптов');
+	}
+
+	if (str_contains($footer, 'live.php')) {
+		fail('В подвале архива остался опрос live.php');
+	}
+
+	$themeCss = zipRead($zipPath, 'catalog/view/stylesheet/theme.css');
+
+	if (str_contains($themeCss, '--bs-') || stripos($themeCss, 'fontawesome') !== false || stripos($themeCss, 'bootstrap') !== false) {
+		fail('theme.css содержит Bootstrap или Font Awesome');
+	}
+
+	if (!str_contains(zipRead($zipPath, 'catalog/view/stylesheet/bootstrap.min.css'), '--bs-')) {
+		fail('В пакете нет стилей Bootstrap');
+	}
+
+	if (!str_contains(zipRead($zipPath, 'catalog/view/stylesheet/fontawesome.min.css'), '../webfonts/')) {
+		fail('fontawesome.min.css не ссылается на webfonts');
+	}
+
+	$forbidden = ['stylesheet.css', '{{ stylesheet }}', 'jquery', 'common.js', 'fontawesome', 'magnific'];
 
 	foreach ($forbidden as $needle) {
 		if (stripos($header, $needle) !== false || stripos($footer, $needle) !== false) {

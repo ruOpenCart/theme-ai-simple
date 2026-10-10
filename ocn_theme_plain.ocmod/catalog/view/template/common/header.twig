@@ -12,10 +12,22 @@
   {% if keywords %}
     <meta name="keywords" content="{{ keywords }}"/>
   {% endif %}
-  <link href="{{ bootstrap }}" type="text/css" rel="stylesheet" media="screen"/>
+  {% if combine %}
+    <link href="{{ css_combined }}" type="text/css" rel="stylesheet" media="screen"/>
+  {% else %}
+    <link href="{{ css_bootstrap }}" type="text/css" rel="stylesheet" media="screen"/>
+    <link href="{{ css_icons }}" type="text/css" rel="stylesheet" media="screen"/>
+    <link href="{{ css_theme }}" type="text/css" rel="stylesheet" media="screen" data-plain-theme/>
+  {% endif %}
   {% if icon %}
     <link rel="icon" href="{{ icon }}" type="image/png">
   {% endif %}
+  {% for style in styles %}
+    <link href="{{ style.href }}" type="text/css" rel="{{ style.rel }}" media="{{ style.media }}"/>
+  {% endfor %}
+  {% for script in scripts %}
+    <script src="{{ script.href }}" type="text/javascript"></script>
+  {% endfor %}
   {% for link in links %}
     <link href="{{ link.href }}" rel="{{ link.rel }}"/>
   {% endfor %}

@@ -8,6 +8,36 @@ class Plain extends \Opencart\System\Engine\Controller {
 	}
 
 	public function event(string &$route, array &$args, mixed &$output): void {
+		if ($this->isStoreFrame($route)) {
+			$origin = $this->viteOrigin();
+			$dev = $origin !== '';
+			$versions = $this->libraryVersions();
+			$combineValue = $this->config->get('theme_plain_combine');
+			$combine = (int)(is_scalar($combineValue) ? $combineValue : 0) === 1;
+			$base = 'extension/ocn_theme_plain/catalog/view/';
+
+			$args['vite_dev'] = $dev;
+			$args['vite_origin'] = $origin;
+			$args['combine'] = $combine;
+
+			if ($dev) {
+				$args['css_bootstrap'] = $this->versioned($origin . '/node_modules/bootstrap/dist/css/bootstrap.min.css', $versions['bootstrap']);
+				$args['css_icons'] = $this->versioned($origin . '/node_modules/@fortawesome/fontawesome-free/css/all.min.css', $versions['fontawesome']);
+				$args['css_theme'] = $this->versioned($origin . '/src/main.css', $this->devVersion('css', 'catalog/view/stylesheet/theme.css'));
+				$args['js_bootstrap'] = $this->versioned($origin . '/node_modules/bootstrap/dist/js/bootstrap.bundle.min.js', $versions['bootstrap']);
+				$args['js_theme'] = $this->versioned($origin . '/src/main.js', $this->devVersion('js', 'catalog/view/javascript/theme.js'));
+			} else {
+				$args['css_bootstrap'] = $this->versioned($base . 'stylesheet/bootstrap.min.css', $versions['bootstrap']);
+				$args['css_icons'] = $this->versioned($base . 'stylesheet/fontawesome.min.css', $versions['fontawesome']);
+				$args['css_theme'] = $this->versioned($base . 'stylesheet/theme.css', $this->fileVersion('catalog/view/stylesheet/theme.css'));
+				$args['js_bootstrap'] = $this->versioned($base . 'javascript/bootstrap.bundle.min.js', $versions['bootstrap']);
+				$args['js_theme'] = $this->versioned($base . 'javascript/theme.js', $this->fileVersion('catalog/view/javascript/theme.js'));
+			}
+
+			$args['css_combined'] = $this->versioned($base . 'stylesheet/combined.css', $this->fileVersion('catalog/view/stylesheet/combined.css'));
+			$args['js_combined'] = $this->versioned($base . 'javascript/combined.js', $this->fileVersion('catalog/view/javascript/combined.js'));
+		}
+
 		if (str_starts_with($route, 'extension/')) {
 			return;
 		}
@@ -17,5 +47,98 @@ class Plain extends \Opencart\System\Engine\Controller {
 		if (is_file($file)) {
 			$route = 'extension/ocn_theme_plain/' . $route;
 		}
+	}
+
+	private function isStoreFrame(string $route): bool {
+		return $route === 'common/header'
+			|| $route === 'common/footer'
+			|| $route === 'extension/ocn_theme_plain/common/header'
+			|| $route === 'extension/ocn_theme_plain/common/footer';
+	}
+
+	private function viteOrigin(): string {
+		$file = DIR_EXTENSION . 'ocn_theme_plain/hot';
+
+		if (!is_file($file)) {
+			return '';
+		}
+
+		$raw = file_get_contents($file);
+
+		if (!is_string($raw)) {
+			return '';
+		}
+
+		$origin = trim($raw);
+
+		if (preg_match('#\Ahttps?://[A-Za-z0-9.\-]+:[0-9]{2,5}\z#', $origin) !== 1) {
+			return '';
+		}
+
+		return $origin;
+	}
+
+	private function libraryVersions(): array {
+		$data = $this->readJson('assets.json');
+
+		return [
+			'bootstrap' => $this->versionText($data['bootstrap'] ?? ''),
+			'fontawesome' => $this->versionText($data['fontawesome'] ?? ''),
+		];
+	}
+
+	private function devVersion(string $key, string $relative): string {
+		$data = $this->readJson('dev.json');
+		$version = $this->versionText($data[$key] ?? '');
+
+		if ($version !== '0') {
+			return $version;
+		}
+
+		return $this->fileVersion($relative);
+	}
+
+	private function fileVersion(string $relative): string {
+		$path = DIR_EXTENSION . 'ocn_theme_plain/' . $relative;
+
+		if (!is_file($path)) {
+			return '0';
+		}
+
+		$mtime = filemtime($path);
+
+		return $mtime === false ? '0' : (string)$mtime;
+	}
+
+	private function versioned(string $url, string $version): string {
+		return $url . '?v=' . rawurlencode($version);
+	}
+
+	private function versionText(mixed $value): string {
+		$text = is_scalar($value) ? trim((string)$value) : '';
+
+		if ($text === '' || preg_match('/\A[A-Za-z0-9._-]+\z/', $text) !== 1) {
+			return '0';
+		}
+
+		return $text;
+	}
+
+	private function readJson(string $name): array {
+		$path = DIR_EXTENSION . 'ocn_theme_plain/' . $name;
+
+		if (!is_file($path)) {
+			return [];
+		}
+
+		$raw = file_get_contents($path);
+
+		if (!is_string($raw)) {
+			return [];
+		}
+
+		$data = json_decode($raw, true);
+
+		return is_array($data) ? $data : [];
 	}
 }
