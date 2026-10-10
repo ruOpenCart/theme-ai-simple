@@ -875,10 +875,68 @@ function start() {
   }
 }
 
+const storeOrigin = 'http://localhost:8088'
+
+function postedRedirect(value) {
+  if (location.hostname !== 'localhost' || location.origin === storeOrigin || !value.startsWith(location.origin)) {
+    return value
+  }
+
+  const rest = value.slice(location.origin.length)
+
+  if (rest === '' || rest.startsWith('?') || rest.startsWith('#')) {
+    return storeOrigin + '/' + rest
+  }
+
+  return storeOrigin + rest
+}
+
+function followStoreRedirect(redirect) {
+  if (!redirect) {
+    location.reload()
+    return
+  }
+
+  location.assign(String(redirect).replaceAll(storeOrigin, location.origin))
+}
+
+function saveCurrency(form, button) {
+  const code = button instanceof HTMLElement ? button.getAttribute('data-code') || '' : ''
+  const body = new URLSearchParams(new FormData(form))
+
+  if (code) {
+    body.set('code', code)
+  }
+
+  const redirect = body.get('redirect')
+
+  if (redirect) {
+    body.set('redirect', postedRedirect(redirect))
+  }
+
+  const action = form.getAttribute('action') || form.action
+
+  return request(action, { method: 'POST', body, button }).then((result) => {
+    const next = result.json && typeof result.json.redirect === 'string' ? result.json.redirect : ''
+    followStoreRedirect(next)
+  })
+}
+
 document.addEventListener('submit', (event) => {
   const form = event.target
 
-  if (!(form instanceof HTMLFormElement) || !shouldAjax(form, event.submitter)) {
+  if (!(form instanceof HTMLFormElement)) {
+    return
+  }
+
+  if (form.id === 'form-currency') {
+    event.preventDefault()
+    const button = event.submitter instanceof HTMLElement ? event.submitter : null
+    chain(() => saveCurrency(form, button))
+    return
+  }
+
+  if (!shouldAjax(form, event.submitter)) {
     return
   }
 
@@ -890,6 +948,19 @@ document.addEventListener('submit', (event) => {
 })
 
 document.addEventListener('click', (event) => {
+  const currencyButton = event.target.closest('#form-currency button[data-code]')
+
+  if (currencyButton) {
+    event.preventDefault()
+    const form = currencyButton.closest('form')
+
+    if (form instanceof HTMLFormElement) {
+      chain(() => saveCurrency(form, currencyButton))
+    }
+
+    return
+  }
+
   const shippingChoose = event.target.closest('#button-shipping-methods')
 
   if (shippingChoose) {
