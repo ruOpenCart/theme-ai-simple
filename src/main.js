@@ -1163,6 +1163,8 @@ function saveSwitcher(form, button, { swap = false, prices = false } = {}) {
   })
 }
 
+let currencyBusy = false
+
 function currencyChoice(target) {
   const node = target instanceof Element ? target : target instanceof Node ? target.parentElement : null
 
@@ -1175,6 +1177,179 @@ function currencyChoice(target) {
   return choice instanceof HTMLElement ? choice : null
 }
 
+function currencyWaitLabel() {
+  const lang = `${document.documentElement.lang || ''} ${languageCode()}`.toLowerCase()
+
+  if (lang.includes('ru')) {
+    return 'Меняем валюту…'
+  }
+
+  return 'Changing currency…'
+}
+
+function closeCurrencyMenu(form) {
+  const toggle = form.querySelector('[data-bs-toggle="dropdown"]')
+
+  if (!(toggle instanceof HTMLElement)) {
+    return
+  }
+
+  const Dropdown = window.bootstrap && window.bootstrap.Dropdown
+
+  if (typeof Dropdown === 'function') {
+    try {
+      Dropdown.getOrCreateInstance(toggle).hide()
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
+  toggle.classList.remove('show')
+  toggle.setAttribute('aria-expanded', 'false')
+  const menu = form.querySelector('.dropdown-menu')
+
+  if (menu instanceof HTMLElement) {
+    menu.classList.remove('show')
+  }
+}
+
+function lockCurrencyForm(form, on) {
+  if (on) {
+    form.setAttribute('aria-busy', 'true')
+  } else {
+    form.removeAttribute('aria-busy')
+  }
+
+  form.querySelectorAll('[data-code], [data-ocn-currency]').forEach((node) => {
+    if (!(node instanceof HTMLButtonElement)) {
+      return
+    }
+
+    if (on) {
+      node.setAttribute('aria-disabled', 'true')
+      node.style.pointerEvents = 'none'
+
+      if (node.dataset.ocnCurrencyDisabled == null) {
+        node.dataset.ocnCurrencyDisabled = node.disabled ? '1' : '0'
+      }
+
+      node.disabled = true
+      return
+    }
+
+    node.style.pointerEvents = ''
+    node.removeAttribute('aria-disabled')
+
+    if (node.dataset.ocnCurrencyDisabled != null) {
+      node.disabled = node.dataset.ocnCurrencyDisabled === '1'
+      delete node.dataset.ocnCurrencyDisabled
+    }
+  })
+}
+
+function holdPage(on) {
+  if (on) {
+    document.documentElement.setAttribute('aria-busy', 'true')
+  } else {
+    document.documentElement.removeAttribute('aria-busy')
+  }
+
+  ;[...document.body.children].forEach((node) => {
+    if (!(node instanceof HTMLElement) || node.id === 'ocn-currency-veil') {
+      return
+    }
+
+    if (on) {
+      if (node.dataset.ocnHeld == null) {
+        node.dataset.ocnHeld = node.inert ? '1' : '0'
+      }
+
+      node.inert = true
+      return
+    }
+
+    if (node.dataset.ocnHeld == null) {
+      return
+    }
+
+    node.inert = node.dataset.ocnHeld === '1'
+    delete node.dataset.ocnHeld
+  })
+}
+
+function showCurrencyVeil() {
+  if (document.getElementById('ocn-currency-veil')) {
+    holdPage(true)
+    document.documentElement.classList.add('ocn-currency-busy')
+    return
+  }
+
+  const label = currencyWaitLabel()
+  const veil = document.createElement('div')
+  veil.id = 'ocn-currency-veil'
+  veil.className = 'ocn-currency-veil'
+  veil.setAttribute('role', 'status')
+  veil.setAttribute('aria-live', 'polite')
+  veil.setAttribute('aria-busy', 'true')
+  veil.innerHTML = `<p class="ocn-currency-veil__note"><i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i><span>${esc(label)}</span></p>`
+  const stop = (event) => {
+    event.preventDefault()
+    event.stopPropagation()
+  }
+  veil.addEventListener('click', stop, true)
+  veil.addEventListener('pointerdown', stop, true)
+  document.body.append(veil)
+  holdPage(true)
+  document.documentElement.classList.add('ocn-currency-busy')
+}
+
+function hideCurrencyVeil() {
+  document.getElementById('ocn-currency-veil')?.remove()
+  holdPage(false)
+  document.documentElement.classList.remove('ocn-currency-busy')
+}
+
+function beginCurrencySwitch(form) {
+  if (currencyBusy || !(form instanceof HTMLFormElement)) {
+    return false
+  }
+
+  currencyBusy = true
+  closeCurrencyMenu(form)
+  lockCurrencyForm(form, true)
+  showCurrencyVeil()
+  return true
+}
+
+function endCurrencySwitch(form) {
+  currencyBusy = false
+
+  if (form instanceof HTMLFormElement && form.isConnected) {
+    lockCurrencyForm(form, false)
+  }
+
+  hideCurrencyVeil()
+}
+
+function runCurrencySwitch(form, button) {
+  return Promise.resolve()
+    .then(() => saveSwitcher(form, button, { prices: true }))
+    .finally(() => {
+      endCurrencySwitch(form)
+    })
+}
+
+document.addEventListener('keydown', (event) => {
+  if (!currencyBusy) {
+    return
+  }
+
+  if (event.key === 'Tab' || event.key === 'Enter' || event.key === ' ' || event.key === 'Escape') {
+    event.preventDefault()
+    event.stopPropagation()
+  }
+}, true)
+
 document.addEventListener('click', (event) => {
   const choice = currencyChoice(event.target)
 
@@ -1186,9 +1361,11 @@ document.addEventListener('click', (event) => {
   event.stopPropagation()
   const form = choice.closest('form')
 
-  if (form instanceof HTMLFormElement) {
-    chain(() => saveSwitcher(form, choice, { prices: true }))
+  if (!(form instanceof HTMLFormElement) || !beginCurrencySwitch(form)) {
+    return
   }
+
+  chain(() => runCurrencySwitch(form, choice))
 }, true)
 
 document.addEventListener('submit', (event) => {
@@ -1200,8 +1377,13 @@ document.addEventListener('submit', (event) => {
 
   event.preventDefault()
   event.stopPropagation()
+
+  if (!beginCurrencySwitch(form)) {
+    return
+  }
+
   const button = event.submitter instanceof HTMLElement ? event.submitter : currencyChoice(event.submitter)
-  chain(() => saveSwitcher(form, button, { prices: true }))
+  chain(() => runCurrencySwitch(form, button))
 }, true)
 
 document.addEventListener('submit', (event) => {
