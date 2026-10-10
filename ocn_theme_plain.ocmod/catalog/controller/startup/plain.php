@@ -4,7 +4,35 @@ class Plain extends \Opencart\System\Engine\Controller {
 	public function index(): void {
 		if ($this->config->get('config_theme') == 'plain' && $this->config->get('theme_plain_status')) {
 			$this->event->register('view/*/before', new \Opencart\System\Engine\Action('extension/ocn_theme_plain/startup/plain.event'));
+			$this->event->register('controller/common/currency/save/before', new \Opencart\System\Engine\Action('extension/ocn_theme_plain/startup/plain.currencySaveBefore'));
+			$this->event->register('controller/common/currency/save/after', new \Opencart\System\Engine\Action('extension/ocn_theme_plain/startup/plain.currencySaveAfter'));
 		}
+	}
+
+	public function currencySaveBefore(string &$route, array &$args): void {
+		$redirect = $this->request->post['redirect'] ?? '';
+
+		if (!is_string($redirect) || $redirect === '') {
+			return;
+		}
+
+		$this->request->post['redirect'] = $this->storeUrl(html_entity_decode($redirect, ENT_QUOTES, 'UTF-8'));
+	}
+
+	public function currencySaveAfter(string &$route, array &$args, mixed &$output): void {
+		$requestedWith = $this->request->server['HTTP_X_REQUESTED_WITH'] ?? '';
+
+		if (is_string($requestedWith) && strcasecmp($requestedWith, 'XMLHttpRequest') === 0) {
+			return;
+		}
+
+		$json = json_decode($this->response->getOutput(), true);
+
+		if (!is_array($json) || empty($json['redirect']) || !is_string($json['redirect'])) {
+			return;
+		}
+
+		$this->response->redirect($json['redirect']);
 	}
 
 	public function event(string &$route, array &$args, mixed &$output): void {
@@ -126,6 +154,29 @@ class Plain extends \Opencart\System\Engine\Controller {
 		}
 
 		return $origin;
+	}
+
+	private function storeUrl(string $url): string {
+		$origin = $this->viteOrigin();
+		$store = (string)$this->config->get('config_url');
+
+		if ($origin === '' || $store === '' || !str_starts_with($url, $origin)) {
+			return $url;
+		}
+
+		$rest = substr($url, strlen($origin));
+
+		if ($rest !== '' && !str_starts_with($rest, '/') && !str_starts_with($rest, '?') && !str_starts_with($rest, '#')) {
+			return $url;
+		}
+
+		$store = rtrim($store, '/');
+
+		if ($rest === '' || str_starts_with($rest, '?') || str_starts_with($rest, '#')) {
+			return $store . '/' . $rest;
+		}
+
+		return $store . $rest;
 	}
 
 	private function libraryVersions(): array {

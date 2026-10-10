@@ -286,6 +286,71 @@ function vendorPath(pathname) {
   return path.join(modules, '@fortawesome/fontawesome-free/webfonts', name)
 }
 
+function cssContentType(value) {
+  const text = Array.isArray(value) ? value.map(String).join(', ') : String(value)
+  const trimmed = text.trim()
+
+  if (!/^text\/css\b/i.test(trimmed) || /charset\s*=/i.test(trimmed)) {
+    return value
+  }
+
+  const next = trimmed + '; charset=utf-8'
+
+  return Array.isArray(value) ? [next] : next
+}
+
+function patchCssCharset(res) {
+  const setHeader = res.setHeader
+  const writeHead = res.writeHead
+
+  res.setHeader = function (name, value) {
+    if (String(name).toLowerCase() === 'content-type') {
+      return setHeader.call(this, name, cssContentType(value))
+    }
+
+    return setHeader.apply(this, arguments)
+  }
+
+  res.writeHead = function (statusCode, statusMessage, headers) {
+    if (statusMessage !== undefined && typeof statusMessage === 'object') {
+      headers = statusMessage
+      statusMessage = undefined
+    }
+
+    if (headers) {
+      for (const key of Object.keys(headers)) {
+        if (key.toLowerCase() === 'content-type') {
+          headers[key] = cssContentType(headers[key])
+        }
+      }
+    }
+
+    if (statusMessage === undefined) {
+      return writeHead.call(this, statusCode, headers)
+    }
+
+    return writeHead.call(this, statusCode, statusMessage, headers)
+  }
+}
+
+function cssCharset() {
+  return {
+    name: 'plain-css-charset',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const pathname = (req.url || '/').split('?')[0]
+
+        if (pathname.endsWith('.css')) {
+          patchCssCharset(res)
+        }
+
+        next()
+      })
+    },
+  }
+}
+
 function contentType(file) {
   if (file.endsWith('.css')) {
     return 'text/css; charset=utf-8'
@@ -468,6 +533,7 @@ export default defineConfig(({ mode }) => {
     appType: 'custom',
     publicDir: false,
     plugins: [
+      cssCharset(),
       liveReload([
         'ocn_theme_plain.ocmod/**/*.twig',
         'ocn_theme_plain.ocmod/**/*.php',
