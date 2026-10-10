@@ -1,11 +1,11 @@
 <?php
-namespace Opencart\Catalog\Controller\Extension\OcnThemePlain\Startup;
+namespace Opencart\Catalog\Controller\Extension\OcnThemeAiSimple\Startup;
 class Plain extends \Opencart\System\Engine\Controller {
 	public function index(): void {
-		if ($this->config->get('config_theme') == 'plain' && $this->config->get('theme_plain_status')) {
-			$this->event->register('view/*/before', new \Opencart\System\Engine\Action('extension/ocn_theme_plain/startup/plain.event'));
-			$this->event->register('controller/common/currency/save/before', new \Opencart\System\Engine\Action('extension/ocn_theme_plain/startup/plain.currencySaveBefore'));
-			$this->event->register('controller/common/currency/save/after', new \Opencart\System\Engine\Action('extension/ocn_theme_plain/startup/plain.currencySaveAfter'));
+		if ($this->config->get('config_theme') == 'ai_simple' && $this->config->get('theme_ai_simple_status')) {
+			$this->event->register('view/*/before', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.event'));
+			$this->event->register('controller/common/currency/save/before', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.currencySaveBefore'));
+			$this->event->register('controller/common/currency/save/after', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.currencySaveAfter'));
 		}
 	}
 
@@ -40,9 +40,9 @@ class Plain extends \Opencart\System\Engine\Controller {
 			$origin = $this->viteOrigin();
 			$dev = $origin !== '';
 			$versions = $this->libraryVersions();
-			$combineValue = $this->config->get('theme_plain_combine');
+			$combineValue = $this->config->get('theme_ai_simple_combine');
 			$combine = (int)(is_scalar($combineValue) ? $combineValue : 0) === 1;
-			$base = 'extension/ocn_theme_plain/catalog/view/';
+			$base = 'extension/ocn_theme_ai_simple/catalog/view/';
 
 			$args['vite_dev'] = $dev;
 			$args['vite_origin'] = $origin;
@@ -74,15 +74,15 @@ class Plain extends \Opencart\System\Engine\Controller {
 		}
 
 		if (str_starts_with($route, 'extension/')) {
-			if (!str_starts_with($route, 'extension/ocn_theme_plain/')) {
+			if (!str_starts_with($route, 'extension/ocn_theme_ai_simple/')) {
 				$parts = explode('/', $route);
 
 				if (count($parts) >= 3) {
 					$relative = implode('/', array_slice($parts, 2));
-					$override = DIR_EXTENSION . 'ocn_theme_plain/catalog/view/template/' . $relative . '.twig';
+					$override = DIR_EXTENSION . 'ocn_theme_ai_simple/catalog/view/template/' . $relative . '.twig';
 
 					if (is_file($override)) {
-						$route = 'extension/ocn_theme_plain/' . $relative;
+						$route = 'extension/ocn_theme_ai_simple/' . $relative;
 					}
 				}
 			}
@@ -90,10 +90,10 @@ class Plain extends \Opencart\System\Engine\Controller {
 			return;
 		}
 
-		$file = DIR_EXTENSION . 'ocn_theme_plain/catalog/view/template/' . $route . '.twig';
+		$file = DIR_EXTENSION . 'ocn_theme_ai_simple/catalog/view/template/' . $route . '.twig';
 
 		if (is_file($file)) {
-			$route = 'extension/ocn_theme_plain/' . $route;
+			$route = 'extension/ocn_theme_ai_simple/' . $route;
 		}
 	}
 
@@ -130,12 +130,12 @@ class Plain extends \Opencart\System\Engine\Controller {
 	private function isStoreFrame(string $route): bool {
 		return $route === 'common/header'
 			|| $route === 'common/footer'
-			|| $route === 'extension/ocn_theme_plain/common/header'
-			|| $route === 'extension/ocn_theme_plain/common/footer';
+			|| $route === 'extension/ocn_theme_ai_simple/common/header'
+			|| $route === 'extension/ocn_theme_ai_simple/common/footer';
 	}
 
 	private function viteOrigin(): string {
-		$file = DIR_EXTENSION . 'ocn_theme_plain/hot';
+		$file = DIR_EXTENSION . 'ocn_theme_ai_simple/hot';
 
 		if (!is_file($file)) {
 			return '';
@@ -201,7 +201,7 @@ class Plain extends \Opencart\System\Engine\Controller {
 	}
 
 	private function fileVersion(string $relative): string {
-		$path = DIR_EXTENSION . 'ocn_theme_plain/' . $relative;
+		$path = DIR_EXTENSION . 'ocn_theme_ai_simple/' . $relative;
 
 		if (!is_file($path)) {
 			return '0';
@@ -227,7 +227,7 @@ class Plain extends \Opencart\System\Engine\Controller {
 	}
 
 	private function readJson(string $name): array {
-		$path = DIR_EXTENSION . 'ocn_theme_plain/' . $name;
+		$path = DIR_EXTENSION . 'ocn_theme_ai_simple/' . $name;
 
 		if (!is_file($path)) {
 			return [];

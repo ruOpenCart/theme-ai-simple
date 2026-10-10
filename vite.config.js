@@ -7,8 +7,8 @@ import { defineConfig } from 'vite'
 import liveReload from 'vite-plugin-live-reload'
 
 const themeRoot = path.dirname(fileURLToPath(import.meta.url))
-const packageRoot = path.join(themeRoot, 'ocn_theme_plain.ocmod')
-const uploadRoot = path.resolve(themeRoot, '../../upload/extension/ocn_theme_plain')
+const packageRoot = path.join(themeRoot, 'ocn_theme_ai_simple.ocmod')
+const uploadRoot = path.resolve(themeRoot, '../../upload/extension/ocn_theme_ai_simple')
 const origin = 'http://localhost:5173'
 const storeOrigin = 'http://localhost:8088'
 const hotFile = path.join(packageRoot, 'hot')
@@ -535,8 +535,8 @@ export default defineConfig(({ mode }) => {
     plugins: [
       cssCharset(),
       liveReload([
-        'ocn_theme_plain.ocmod/**/*.twig',
-        'ocn_theme_plain.ocmod/**/*.php',
+        'ocn_theme_ai_simple.ocmod/**/*.twig',
+        'ocn_theme_ai_simple.ocmod/**/*.php',
       ], { alwaysReload: true }),
       vendorFiles(),
       themeCssHmr(),

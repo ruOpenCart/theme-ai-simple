@@ -8,5 +8,5 @@
 /node_modules/
 
 # Пишет npm run dev и удаляет при остановке. Пока файл есть, витрина подключает Vite.
-/ocn_theme_plain.ocmod/hot
-/ocn_theme_plain.ocmod/dev.json
+/ocn_theme_ai_simple.ocmod/hot
+/ocn_theme_ai_simple.ocmod/dev.json

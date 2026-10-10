@@ -1,6 +1,6 @@
 <?php
 /**
- * Собирает ocn_theme_plain.ocmod.zip из каталога ocn_theme_plain.ocmod.
+ * Собирает ocn_theme_ai_simple.ocmod.zip из каталога ocn_theme_ai_simple.ocmod.
  * Рабочее дерево не меняется: версия в архиве берётся из install.json или из аргумента.
  *
  * php ocn/theme/build.php [версия] [--version=версия]
@@ -15,14 +15,14 @@ if ($scriptDir === false) {
 }
 
 $requested = parseBuildArgs(scriptArgs());
-$packageRoot = $scriptDir . DIRECTORY_SEPARATOR . 'ocn_theme_plain.ocmod';
+$packageRoot = $scriptDir . DIRECTORY_SEPARATOR . 'ocn_theme_ai_simple.ocmod';
 $install = readInstall($packageRoot . DIRECTORY_SEPARATOR . 'install.json');
 $version = $requested['version'] ?? $install['version'];
 
 $buildRoot = $scriptDir . DIRECTORY_SEPARATOR . 'build';
 $stagingDir = $buildRoot . DIRECTORY_SEPARATOR . 'staging';
 $distDir = $scriptDir . DIRECTORY_SEPARATOR . 'dist';
-$zipPath = $distDir . DIRECTORY_SEPARATOR . 'ocn_theme_plain.ocmod.zip';
+$zipPath = $distDir . DIRECTORY_SEPARATOR . 'ocn_theme_ai_simple.ocmod.zip';
 
 assertInside($scriptDir, $buildRoot);
 removeTree($buildRoot);
@@ -76,7 +76,7 @@ function buildUsage(): string {
 		'  php ocn/theme/build.php',
 		'  php build.php 0.1.0',
 		'  php build.php --version=0.1.0',
-		'Без версии поле version берётся из ocn_theme_plain.ocmod/install.json.',
+		'Без версии поле version берётся из ocn_theme_ai_simple.ocmod/install.json.',
 		'Рабочее дерево не меняется. Zip пишется в dist/.',
 	]);
 }
@@ -418,8 +418,8 @@ function verifyZip(string $zipPath, string $version): void {
 
 	$decoded = json_decode(zipRead($zipPath, 'install.json'), true);
 
-	if (!is_array($decoded) || ($decoded['version'] ?? '') !== $version || ($decoded['code'] ?? '') !== 'ocn_theme_plain') {
-		fail('install.json архива не содержит код ocn_theme_plain и версию ' . $version);
+	if (!is_array($decoded) || ($decoded['version'] ?? '') !== $version || ($decoded['code'] ?? '') !== 'ocn_theme_ai_simple') {
+		fail('install.json архива не содержит код ocn_theme_ai_simple и версию ' . $version);
 	}
 
 	$header = zipRead($zipPath, 'catalog/view/template/common/header.twig');

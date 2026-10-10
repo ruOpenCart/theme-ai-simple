@@ -1,7 +1,7 @@
 {
-    "name": "ocn/ocn_theme_plain",
+    "name": "ocn/ocn_theme_ai_simple",
     "version": "0.1.0",
-    "description": "Plain Bootstrap theme for OpenCart 4",
+    "description": "AI Simple theme for OpenCart 4",
     "type": "extension",
     "license": "GPLv3",
     "authors": [

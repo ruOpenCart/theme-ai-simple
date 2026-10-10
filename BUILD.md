@@ -1,16 +1,16 @@
 # Сборка темы
 
-`build.php` в корне этого репозитория собирает пакет темы для OpenCart 4. Каркас — каталог `ocn_theme_plain.ocmod` рядом со скриптом. В архив попадают файлы пакета: шаблоны и собранные css/js. Исходники Vite (`src`), `node_modules` и файл `hot` в архив не копируются.
+`build.php` в корне этого репозитория собирает пакет темы для OpenCart 4. Каркас — каталог `ocn_theme_ai_simple.ocmod` рядом со скриптом. В архив попадают файлы пакета: шаблоны и собранные css/js. Исходники Vite (`src`), `node_modules` и файл `hot` в архив не копируются.
 
 Перед запуском нужен собранный фронт: `npm install`, затем `npm run build`. Команда раскладывает отдельные файлы: `bootstrap.min.css`, `fontawesome.min.css`, `theme.css`, `bootstrap.bundle.min.js`, `theme.js` и шрифты в `catalog/view/webfonts/`. Общий бандл — отдельная команда `npm run build:combined`, она добавляет `combined.css` и `combined.js`.
 
-Готовый архив появляется в `dist/ocn_theme_plain.ocmod.zip`. Каталоги `dist/` и `build/` в git не попадают.
+Готовый архив появляется в `dist/ocn_theme_ai_simple.ocmod.zip`. Каталоги `dist/` и `build/` в git не попадают.
 
 ## Запуск
 
 Скрипт запускается из корня форка OpenCart или из этого каталога (в форке это `ocn/theme`).
 
-Без аргументов версия для `install.json` внутри архива читается из `ocn_theme_plain.ocmod/install.json`:
+Без аргументов версия для `install.json` внутри архива читается из `ocn_theme_ai_simple.ocmod/install.json`:
 
 ```text
 php ocn/theme/build.php
