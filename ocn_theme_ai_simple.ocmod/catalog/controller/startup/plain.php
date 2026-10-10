@@ -39,6 +39,10 @@ class Plain extends \Opencart\System\Engine\Controller {
 
 	public function event(string &$route, array &$args, mixed &$output): void {
 		if ($this->isStoreFrame($route)) {
+			if (isset($args['home']) && is_string($args['home']) && ($route === 'common/header' || $route === 'extension/ocn_theme_ai_simple/common/header')) {
+				$args['home'] = $this->languageHome($args['home']);
+			}
+
 			$origin = $this->viteOrigin();
 			$dev = $origin !== '';
 			$versions = $this->libraryVersions();
@@ -156,6 +160,67 @@ class Plain extends \Opencart\System\Engine\Controller {
 		}
 
 		return $origin;
+	}
+
+	private function languageHome(string $home): string {
+		$language = (string)$this->config->get('config_language');
+
+		if (preg_match('/\A[a-z]{2}-[a-z]{2}\z/', $language) !== 1) {
+			return $home;
+		}
+
+		$decoded = html_entity_decode($home, ENT_QUOTES, 'UTF-8');
+		$parts = parse_url($decoded);
+
+		if (!is_array($parts)) {
+			return $home;
+		}
+
+		$query = [];
+
+		if (!empty($parts['query'])) {
+			parse_str($parts['query'], $query);
+		}
+
+		if (($query['route'] ?? '') !== 'common/home') {
+			return $home;
+		}
+
+		$path = (string)($parts['path'] ?? '');
+		$path = (string)preg_replace('#/index\.php\z#', '', $path);
+		$bare = rtrim($path, '/');
+
+		if (!str_ends_with($bare, '/' . $language)) {
+			return $home;
+		}
+
+		unset($query['route']);
+
+		$url = '';
+
+		if (!empty($parts['scheme'])) {
+			$url .= $parts['scheme'] . '://';
+		}
+
+		if (!empty($parts['host'])) {
+			$url .= $parts['host'];
+		}
+
+		if (isset($parts['port'])) {
+			$url .= ':' . $parts['port'];
+		}
+
+		$url .= $bare;
+
+		if ($query) {
+			$url .= '?' . str_replace(['%2F'], ['/'], http_build_query($query));
+		}
+
+		if (!empty($parts['fragment'])) {
+			$url .= '#' . $parts['fragment'];
+		}
+
+		return str_replace('&', '&amp;', $url);
 	}
 
 	private function storeUrl(string $url): string {
