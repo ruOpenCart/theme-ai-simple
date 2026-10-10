@@ -9,6 +9,7 @@ $_['text_edit']        = 'Edit AI Simple';
 
 // Entry
 $_['entry_status']     = 'Status';
+$_['entry_default']    = 'Default';
 
 // Error
 $_['error_permission'] = 'Warning: You do not have permission to modify the AI Simple theme!';

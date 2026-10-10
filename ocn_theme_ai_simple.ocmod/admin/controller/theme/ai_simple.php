@@ -1,6 +1,10 @@
 <?php
 namespace Opencart\Admin\Controller\Extension\OcnThemeAiSimple\Theme;
 class AiSimple extends \Opencart\System\Engine\Controller {
+	private const THEME_CODE = 'ai_simple';
+
+	private const CORE_THEME = 'basic';
+
 	public function index(): void {
 		$this->load->language('extension/ocn_theme_ai_simple/theme/ai_simple');
 
@@ -32,7 +36,17 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$data['save'] = $this->url->link('extension/ocn_theme_ai_simple/theme/ai_simple.save', 'user_token=' . $this->session->data['user_token'] . '&store_id=' . $store_id);
 		$data['back'] = $this->url->link('marketplace/extension', 'user_token=' . $this->session->data['user_token'] . '&type=theme');
 
-		$data['theme_ai_simple_status'] = $this->config->get('theme_ai_simple_status');
+		$this->load->model('setting/setting');
+
+		$setting_info = $this->model_setting_setting->getSetting('theme_ai_simple', $store_id);
+
+		if (isset($setting_info['theme_ai_simple_status'])) {
+			$data['theme_ai_simple_status'] = $setting_info['theme_ai_simple_status'];
+		} else {
+			$data['theme_ai_simple_status'] = '';
+		}
+
+		$data['theme_ai_simple_default'] = $this->model_setting_setting->getValue('config_theme', $store_id) === self::THEME_CODE;
 
 		$data['header'] = $this->load->controller('common/header');
 		$data['column_left'] = $this->load->controller('common/column_left');
@@ -59,13 +73,39 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		if (!$json) {
 			$this->load->model('setting/setting');
 
-			$this->model_setting_setting->editSetting('theme_ai_simple', $this->request->post, $store_id);
+			$post = $this->request->post;
+			$default = (int)($post['theme_default'] ?? 0) === 1;
+
+			if ($default) {
+				$post['theme_ai_simple_status'] = '1';
+				$this->writeConfigTheme($store_id, self::THEME_CODE);
+			} else {
+				$current = (string)$this->model_setting_setting->getValue('config_theme', $store_id);
+
+				if ($current === '' || $current === self::THEME_CODE) {
+					$this->writeConfigTheme($store_id, self::CORE_THEME);
+				}
+			}
+
+			$this->model_setting_setting->editSetting('theme_ai_simple', $post, $store_id);
 
 			$json['success'] = $this->language->get('text_success');
 		}
 
 		$this->response->addHeader('Content-Type: application/json');
 		$this->response->setOutput(json_encode($json));
+	}
+
+	private function writeConfigTheme(int $store_id, string $theme): void {
+		$query = $this->db->query("SELECT `setting_id` FROM `" . DB_PREFIX . "setting` WHERE `store_id` = '" . (int)$store_id . "' AND `key` = 'config_theme'");
+
+		if ($query->num_rows) {
+			$this->model_setting_setting->editValue('config', 'config_theme', $theme, $store_id);
+
+			return;
+		}
+
+		$this->db->query("INSERT INTO `" . DB_PREFIX . "setting` SET `store_id` = '" . (int)$store_id . "', `code` = 'config', `key` = 'config_theme', `value` = '" . $this->db->escape($theme) . "', `serialized` = '0'");
 	}
 
 	public function install(): void {
