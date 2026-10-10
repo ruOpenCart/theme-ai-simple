@@ -1030,53 +1030,154 @@ async function swapPage(url, { push = true } = {}) {
   }
 }
 
-function writeMarkedNode(current, incoming, selector) {
-  if (selector === '[data-ocn-price-alt]') {
-    const alt = incoming.getAttribute('alt') || ''
-
-    if ((current.getAttribute('alt') || '') !== alt) {
-      current.setAttribute('alt', alt)
-    }
-
-    return
+function priceText(value) {
+  if (typeof value !== 'string' && typeof value !== 'number') {
+    return null
   }
 
-  if (current instanceof HTMLInputElement || current instanceof HTMLTextAreaElement) {
-    if (current.value !== incoming.value) {
-      current.value = incoming.value
-    }
-
-    return
-  }
-
-  if (current.innerHTML !== incoming.innerHTML) {
-    current.innerHTML = incoming.innerHTML
-  }
+  return String(value)
 }
 
-function syncMarked(doc, selector) {
-  const current = [...document.querySelectorAll(selector)]
-  const incoming = [...doc.querySelectorAll(selector)]
+function applyCurrencyData(data) {
+  const currency = data.currency && typeof data.currency === 'object' ? data.currency : null
 
-  if (current.length !== incoming.length) {
+  if (!currency || typeof currency.code !== 'string' || currency.code === '') {
     return false
   }
 
-  current.forEach((node, index) => {
-    writeMarkedNode(node, incoming[index], selector)
+  const symbol = typeof currency.symbol_left === 'string' && currency.symbol_left !== ''
+    ? currency.symbol_left
+    : (typeof currency.symbol_right === 'string' ? currency.symbol_right : '')
+
+  document.querySelectorAll('[data-ocn-currency-symbol]').forEach((node) => {
+    node.textContent = symbol
   })
 
-  return true
-}
+  const products = new Map()
 
-function applyCurrencyPatch(doc) {
-  const selectors = ['[data-ocn-price]', '[data-ocn-currency]', '[data-ocn-price-alt]']
-
-  if (!selectors.every((selector) => syncMarked(doc, selector))) {
-    return false
+  if (Array.isArray(data.products)) {
+    data.products.forEach((product) => {
+      if (product && product.product_id != null) {
+        products.set(String(product.product_id), product)
+      }
+    })
   }
 
-  return document.querySelector('#form-currency [data-ocn-currency]') instanceof HTMLElement
+  if (data.product && typeof data.product === 'object' && data.product.product_id != null) {
+    const id = String(data.product.product_id)
+    products.set(id, { ...products.get(id), ...data.product })
+  }
+
+  document.querySelectorAll('[data-ocn-product][data-ocn-kind]').forEach((node) => {
+    const product = products.get(node.getAttribute('data-ocn-product') || '')
+
+    if (!product) {
+      return
+    }
+
+    const text = priceText(product[node.getAttribute('data-ocn-kind') || ''])
+
+    if (text === null) {
+      return
+    }
+
+    node.textContent = text
+  })
+
+  if (data.product && Array.isArray(data.product.discounts)) {
+    document.querySelectorAll('[data-ocn-discount]').forEach((node) => {
+      if (String(data.product.product_id) !== (node.getAttribute('data-ocn-product') || '')) {
+        return
+      }
+
+      const row = data.product.discounts.find((item) => String(item.quantity) === (node.getAttribute('data-ocn-discount') || ''))
+      const text = row ? priceText(row.price) : null
+
+      if (text === null) {
+        return
+      }
+
+      node.textContent = text
+    })
+  }
+
+  if (data.product && Array.isArray(data.product.options)) {
+    const options = new Map(data.product.options.map((item) => [String(item.product_option_value_id), item]))
+
+    document.querySelectorAll('[data-ocn-option]').forEach((node) => {
+      const item = options.get(node.getAttribute('data-ocn-option') || '')
+      const text = item ? priceText(item.price) : null
+
+      if (text === null) {
+        return
+      }
+
+      const prefix = item && typeof item.price_prefix === 'string' ? item.price_prefix : ''
+      const price = `${prefix}${text}`
+
+      if (node instanceof HTMLOptionElement) {
+        const name = node.getAttribute('data-ocn-name') || ''
+        node.textContent = price ? `${name} (${price})` : name
+        return
+      }
+
+      node.textContent = `(${price})`
+    })
+  }
+
+  const cart = data.cart && typeof data.cart === 'object' ? data.cart : null
+
+  if (cart) {
+    if (typeof cart.text_items === 'string') {
+      document.querySelectorAll('[data-ocn-cart="items"]').forEach((node) => {
+        node.textContent = cart.text_items
+      })
+    }
+
+    const lines = new Map()
+
+    if (Array.isArray(cart.products)) {
+      cart.products.forEach((item) => {
+        if (item && item.cart_id != null) {
+          lines.set(String(item.cart_id), item)
+        }
+      })
+    }
+
+    document.querySelectorAll('[data-ocn-cart-id]').forEach((node) => {
+      const item = lines.get(node.getAttribute('data-ocn-cart-id') || '')
+      const text = item ? priceText(item[node.getAttribute('data-ocn-kind') || 'total']) : null
+
+      if (text === null) {
+        return
+      }
+
+      node.textContent = text
+    })
+
+    const totals = new Map()
+
+    if (Array.isArray(cart.totals)) {
+      cart.totals.forEach((item) => {
+        if (item && item.code) {
+          totals.set(String(item.code), item)
+        }
+      })
+    }
+
+    document.querySelectorAll('[data-ocn-total]').forEach((node) => {
+      const item = totals.get(node.getAttribute('data-ocn-total') || '')
+      const text = item ? priceText(item.text) : null
+
+      if (text === null) {
+        return
+      }
+
+      node.textContent = text
+    })
+  }
+
+  return document.querySelector('[data-ocn-currency-symbol]') instanceof HTMLElement
 }
 
 async function patchCurrencyPage(url) {
@@ -1084,23 +1185,24 @@ async function patchCurrencyPage(url) {
     const response = await fetch(browserUrl(url), {
       credentials: 'same-origin',
       cache: 'no-store',
-      headers: { Accept: 'text/html' },
+      headers: {
+        Accept: 'application/json',
+        'X-OCN-Data': '1',
+      },
     })
     const type = response.headers.get('content-type') || ''
-    const text = await response.text()
-    const trimmed = text.trimStart()
 
-    if (!response.ok || !type.includes('text/html') || trimmed.startsWith('{') || trimmed.startsWith('[')) {
+    if (!response.ok || !type.includes('application/json')) {
       return false
     }
 
-    const doc = new DOMParser().parseFromString(text, 'text/html')
+    const data = await response.json()
 
-    if (!(doc.body instanceof HTMLBodyElement) || doc.body.childElementCount < 1) {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
       return false
     }
 
-    return applyCurrencyPatch(doc)
+    return applyCurrencyData(data)
   } catch (error) {
     console.log(error)
     return false
@@ -1139,12 +1241,7 @@ function saveSwitcher(form, button, { swap = false, prices = false } = {}) {
     const next = browserUrl(redirect)
 
     if (prices) {
-      const patched = await patchCurrencyPage(next)
-
-      if (!patched) {
-        location.assign(next)
-      }
-
+      await patchCurrencyPage(next)
       return
     }
 

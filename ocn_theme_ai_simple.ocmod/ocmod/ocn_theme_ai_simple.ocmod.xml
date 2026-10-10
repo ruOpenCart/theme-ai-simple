@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="utf-8"?>
+<modification>
+	<name>OCN Theme AI Simple page data</name>
+	<description>On X-OCN-Data: 1 the root storefront view returns JSON of prices already built by the controller. Nested views stay Twig.</description>
+	<code>ocn_theme_ai_simple</code>
+	<version>0.1.0</version>
+	<author>OCN</author>
+	<link></link>
+	<file path="system/engine/loader.php">
+		<operation>
+			<search><![CDATA[public function view(string $route, array $data = [], string $code = ''): string {]]></search>
+			<add position="before"><![CDATA[	private function ocnPageData(string $route, array $data): string {
+		if (!$this->ocnWantsData()) {
+			return '';
+		}
+
+		$this->ocnCollect($route, $data);
+
+		$ocn_root_view = $this->ocnIsRootView($route);
+
+		if (!$ocn_root_view) {
+			return '';
+		}
+
+		$json = json_encode($this->ocnPayload($route, $data), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+
+		if (!is_string($json)) {
+			return '';
+		}
+
+		$this->response->addHeader('Content-Type: application/json; charset=utf-8');
+
+		return $json;
+	}
+
+	private function ocnWantsData(): bool {
+		$value = $this->request->server['HTTP_X_OCN_DATA'] ?? $this->request->server['REDIRECT_HTTP_X_OCN_DATA'] ?? '';
+
+		return trim((string)$value) === '1';
+	}
+
+	private function ocnIsRootView(string $route): bool {
+		return $route === $this->ocnPageRoute();
+	}
+
+	private function ocnPageRoute(): string {
+		$page = isset($this->request->get['route']) ? (string)$this->request->get['route'] : 'common/home';
+		$page = preg_replace('/[^a-zA-Z0-9_\/\.]/', '', $page);
+
+		if (!is_string($page) || $page === '') {
+			return 'common/home';
+		}
+
+		$dot = strpos($page, '.');
+
+		if ($dot !== false) {
+			$page = substr($page, 0, $dot);
+		}
+
+		return $page === '' ? 'common/home' : $page;
+	}
+
+	private function &ocnBucket(): array {
+		static $bucket = [
+			'products' => [],
+			'cart'     => null,
+			'currency' => null
+		];
+
+		return $bucket;
+	}
+
+	private function ocnCollect(string $route, array $data): void {
+		$bucket =& $this->ocnBucket();
+
+		if ($route === 'product/thumb' && isset($data['product_id'])) {
+			$id = (int)$data['product_id'];
+
+			if ($id > 0) {
+				$bucket['products'][$id] = [
+					'product_id' => $id,
+					'price'      => $this->ocnText($data['price'] ?? false),
+					'special'    => $this->ocnText($data['special'] ?? false),
+					'tax'        => $this->ocnText($data['tax'] ?? false)
+				];
+			}
+		}
+
+		if ($route === 'common/cart' || $route === 'checkout/cart_list') {
+			$bucket['cart'] = $this->ocnCart($data, is_array($bucket['cart']) ? $bucket['cart'] : null);
+		}
+
+		if ($route === 'common/currency') {
+			$bucket['currency'] = [
+				'code'         => is_string($data['code'] ?? null) ? $data['code'] : '',
+				'title'        => is_string($data['title'] ?? null) ? $data['title'] : '',
+				'symbol_left'  => is_string($data['symbol_left'] ?? null) ? $data['symbol_left'] : '',
+				'symbol_right' => is_string($data['symbol_right'] ?? null) ? $data['symbol_right'] : ''
+			];
+		}
+	}
+
+	private function ocnPayload(string $route, array $data): array {
+		$bucket =& $this->ocnBucket();
+		$products = $bucket['products'];
+		$product = $this->ocnProduct($route, $data);
+
+		if ($product) {
+			$id = (int)$product['product_id'];
+			$current = $products[$id] ?? [];
+			$products[$id] = [
+				'product_id' => $id,
+				'price'      => $product['price'],
+				'special'    => $product['special'],
+				'tax'        => $product['tax']
+			] + (is_array($current) ? $current : []);
+		}
+
+		$code = '';
+
+		if (is_array($bucket['currency']) && is_string($bucket['currency']['code'] ?? null)) {
+			$code = $bucket['currency']['code'];
+		}
+
+		if ($code === '' && isset($this->session->data['currency'])) {
+			$code = (string)$this->session->data['currency'];
+		}
+
+		if ($code === '') {
+			$code = (string)$this->config->get('config_currency');
+		}
+
+		$saved = is_array($bucket['currency']) ? $bucket['currency'] : [];
+
+		return [
+			'route'    => $this->ocnPageRoute(),
+			'currency' => [
+				'code'         => $code,
+				'title'        => is_string($saved['title'] ?? null) ? $saved['title'] : '',
+				'symbol_left'  => is_string($saved['symbol_left'] ?? null) && $saved['symbol_left'] !== '' ? $saved['symbol_left'] : (string)$this->currency->getSymbolLeft($code),
+				'symbol_right' => is_string($saved['symbol_right'] ?? null) && $saved['symbol_right'] !== '' ? $saved['symbol_right'] : (string)$this->currency->getSymbolRight($code)
+			],
+			'products' => array_values($products),
+			'product'  => $product,
+			'cart'     => $bucket['cart']
+		];
+	}
+
+	private function ocnProduct(string $route, array $data): ?array {
+		if ($route !== 'product/product' || !isset($data['product_id'])) {
+			return null;
+		}
+
+		return [
+			'product_id' => (int)$data['product_id'],
+			'price'      => $this->ocnText($data['price'] ?? false),
+			'special'    => $this->ocnText($data['special'] ?? false),
+			'tax'        => $this->ocnText($data['tax'] ?? false),
+			'discounts'  => $this->ocnDiscounts($data),
+			'options'    => $this->ocnOptions($data)
+		];
+	}
+
+	private function ocnDiscounts(array $data): array {
+		if (!isset($data['discounts']) || !is_array($data['discounts'])) {
+			return [];
+		}
+
+		$rows = [];
+
+		foreach ($data['discounts'] as $discount) {
+			if (!is_array($discount)) {
+				continue;
+			}
+
+			$price = $this->ocnText($discount['price'] ?? false);
+
+			if ($price === false || $price === '') {
+				continue;
+			}
+
+			$rows[] = [
+				'quantity' => (int)($discount['quantity'] ?? 0),
+				'price'    => $price
+			];
+		}
+
+		return $rows;
+	}
+
+	private function ocnOptions(array $data): array {
+		if (!isset($data['options']) || !is_array($data['options'])) {
+			return [];
+		}
+
+		$rows = [];
+
+		foreach ($data['options'] as $option) {
+			if (!is_array($option) || !isset($option['product_option_value']) || !is_array($option['product_option_value'])) {
+				continue;
+			}
+
+			foreach ($option['product_option_value'] as $value) {
+				if (!is_array($value)) {
+					continue;
+				}
+
+				$price = $this->ocnText($value['price'] ?? false);
+				$id = (int)($value['product_option_value_id'] ?? 0);
+
+				if ($id < 1 || $price === false || $price === '') {
+					continue;
+				}
+
+				$rows[] = [
+					'product_option_value_id' => $id,
+					'price'                   => $price,
+					'price_prefix'            => is_string($value['price_prefix'] ?? null) ? $value['price_prefix'] : ''
+				];
+			}
+		}
+
+		return $rows;
+	}
+
+	private function ocnCart(array $data, ?array $previous): array {
+		$products = [];
+
+		if (isset($data['products']) && is_array($data['products'])) {
+			foreach ($data['products'] as $product) {
+				if (!is_array($product)) {
+					continue;
+				}
+
+				$products[] = [
+					'product_id' => (int)($product['product_id'] ?? 0),
+					'cart_id'    => (int)($product['cart_id'] ?? 0),
+					'quantity'   => (int)($product['quantity'] ?? 0),
+					'price'      => $this->ocnText($product['price'] ?? false),
+					'total'      => $this->ocnText($product['total'] ?? false)
+				];
+			}
+		}
+
+		$totals = [];
+
+		if (isset($data['totals']) && is_array($data['totals'])) {
+			foreach ($data['totals'] as $total) {
+				if (!is_array($total)) {
+					continue;
+				}
+
+				$code = is_scalar($total['code'] ?? null) ? (string)$total['code'] : '';
+
+				if ($code === '') {
+					continue;
+				}
+
+				$totals[] = [
+					'code'  => $code,
+					'title' => is_scalar($total['title'] ?? null) ? (string)$total['title'] : '',
+					'text'  => $this->ocnText($total['text'] ?? false)
+				];
+			}
+		}
+
+		$text_items = is_array($previous) && is_string($previous['text_items'] ?? null) ? $previous['text_items'] : null;
+
+		if (isset($data['text_items']) && is_string($data['text_items'])) {
+			$text_items = $data['text_items'];
+		}
+
+		return [
+			'text_items' => $text_items,
+			'products'   => $products,
+			'totals'     => $totals
+		];
+	}
+
+	private function ocnText(mixed $value): mixed {
+		if ($value === false || $value === null) {
+			return false;
+		}
+
+		if (is_string($value) || is_int($value) || is_float($value)) {
+			return (string)$value;
+		}
+
+		return false;
+	}
+
+]]></add>
+		</operation>
+		<operation>
+			<search><![CDATA[$this->event->trigger('view/' . $trigger . '/before', [&$route, &$data, &$code, &$output]);]]></search>
+			<add position="after"><![CDATA[		if (!$output) {
+			$output = $this->ocnPageData($trigger, $data);
+		}
+]]></add>
+		</operation>
+		<operation>
+			<search><![CDATA[namespace Opencart\System\Engine;]]></search>
+			<add position="replace"><![CDATA[namespace Opencart\System\Library\Extension\Ocmod;]]></add>
+		</operation>
+		<operation>
+			<search><![CDATA[class Loader {]]></search>
+			<add position="replace"><![CDATA[class OcnLoader {]]></add>
+		</operation>
+	</file>
+</modification>

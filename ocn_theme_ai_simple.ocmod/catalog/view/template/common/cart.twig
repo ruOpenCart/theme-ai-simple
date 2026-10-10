@@ -1,5 +1,5 @@
 <div class="d-grid">
-  <button type="button" class="btn btn-lg btn-dark" data-bs-toggle="offcanvas" data-bs-target="#cart-offcanvas" aria-controls="cart-offcanvas"><i class="fa-solid fa-cart-shopping"></i> <span data-ocn-price>{{ text_items }}</span></button>
+  <button type="button" class="btn btn-lg btn-dark" data-bs-toggle="offcanvas" data-bs-target="#cart-offcanvas" aria-controls="cart-offcanvas"><i class="fa-solid fa-cart-shopping"></i> <span data-ocn-price data-ocn-cart="items">{{ text_items }}</span></button>
   <div class="offcanvas offcanvas-end" tabindex="-1" id="cart-offcanvas" aria-labelledby="cart-offcanvas-title">
     <div class="offcanvas-header">
       <h2 class="offcanvas-title h5" id="cart-offcanvas-title">{{ text_cart }}</h2>
@@ -15,7 +15,7 @@
               {% endif %}
               <div class="flex-grow-1">
                 <a href="{{ product.href }}">{{ product.name }}</a>
-                <div class="small text-body-secondary" data-ocn-price>x {{ product.quantity }} · {{ product.total }}</div>
+                <div class="small text-body-secondary">x {{ product.quantity }} · <span data-ocn-price data-ocn-cart-id="{{ product.cart_id }}" data-ocn-kind="total">{{ product.total }}</span></div>
               </div>
               <form action="{{ remove }}" method="post">
                 <input type="hidden" name="key" value="{{ product.cart_id }}"/>
@@ -26,7 +26,7 @@
         </ul>
         <ul class="list-group mb-3">
           {% for total in totals %}
-            <li class="list-group-item d-flex justify-content-between"><span>{{ total.title }}</span><span data-ocn-price>{{ total.text }}</span></li>
+            <li class="list-group-item d-flex justify-content-between"><span>{{ total.title }}</span><span data-ocn-price data-ocn-total="{{ total.code }}">{{ total.text }}</span></li>
           {% endfor %}
         </ul>
         <div class="d-grid gap-2">

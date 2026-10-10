@@ -4,6 +4,8 @@
 
 Код пакета: `ocn_theme_ai_simple`. Версия в `ocn_theme_ai_simple.ocmod/install.json` сейчас `0.1.0`. Совместимость: OpenCart 4.1.0.0+.
 
+Структура пакета и окмоды: [AGENTS.md](AGENTS.md).
+
 Пакеты темы: Bootstrap `5.3.8`, Font Awesome `@fortawesome/fontawesome-free` `7.2.0` — те же версии, что лежат в ядре.
 
 ## Как открыть магазин в разработке

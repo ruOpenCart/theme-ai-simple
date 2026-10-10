@@ -3,6 +3,19 @@ namespace Opencart\Catalog\Controller\Extension\OcnThemeAiSimple\Startup;
 class Plain extends \Opencart\System\Engine\Controller {
 	public function index(): void {
 		if ($this->config->get('config_theme') == 'ai_simple' && $this->config->get('theme_ai_simple_status')) {
+			$ocn_loader_file = DIR_EXTENSION . 'ocmod/system/engine/loader.php';
+
+			if (is_file($ocn_loader_file)) {
+				require_once($ocn_loader_file);
+
+				$ocn_loader_class = 'Opencart\System\Library\Extension\Ocmod\OcnLoader';
+
+				if (class_exists($ocn_loader_class, false)) {
+					$this->registry->set('load', new $ocn_loader_class($this->registry));
+				}
+			}
+
+
 			$this->event->register('view/*/before', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.event'));
 			$this->event->register('controller/common/currency/save/before', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.currencySaveBefore'));
 			$this->event->register('controller/common/currency/save/after', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.currencySaveAfter'));

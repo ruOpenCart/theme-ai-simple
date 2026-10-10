@@ -1,7 +1,7 @@
 {% if currencies|length > 1 %}
   <form id="form-currency" action="{{ action }}" method="post">
     <div class="dropdown">
-      <button type="button" class="btn btn-link link-secondary dropdown-toggle p-0" data-bs-toggle="dropdown" data-ocn-currency aria-expanded="false">{% if symbol_left %}<strong>{{ symbol_left }}</strong>{% elseif symbol_right %}<strong>{{ symbol_right }}</strong>{% endif %} <span class="d-none d-md-inline">{{ text_currency }}</span></button>
+      <button type="button" class="btn btn-link link-secondary dropdown-toggle p-0" data-bs-toggle="dropdown" data-ocn-currency aria-expanded="false">{% if symbol_left %}<strong data-ocn-currency-symbol>{{ symbol_left }}</strong>{% elseif symbol_right %}<strong data-ocn-currency-symbol>{{ symbol_right }}</strong>{% endif %} <span class="d-none d-md-inline">{{ text_currency }}</span></button>
       <ul class="dropdown-menu">
         {% for currency in currencies %}
           <li><button type="button" class="dropdown-item" data-code="{{ currency.code }}">{% if currency.symbol_left %}{{ currency.symbol_left }}{% else %}{{ currency.symbol_right }}{% endif %} {{ currency.title }}</button></li>
