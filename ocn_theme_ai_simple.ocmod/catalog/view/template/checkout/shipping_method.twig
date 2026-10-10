@@ -1,7 +1,7 @@
 <fieldset>
   <legend>{{ heading_title }}</legend>
   <div class="input-group">
-    <span class="input-group-text"><i class="fa fa-truck"></i></span><input type="text" name="shipping_method" value="{{ shipping_method }}" placeholder="{{ entry_shipping_method }}" id="input-shipping-method" class="form-control" readonly/>
+    <span class="input-group-text"><i class="fa fa-truck"></i></span><input type="text" name="shipping_method" value="{{ shipping_method }}" placeholder="{{ entry_shipping_method }}" id="input-shipping-method" class="form-control" data-ocn-price readonly/>
     <button type="button" id="button-shipping-methods" class="btn btn-primary" data-title="{{ text_shipping_method }}" data-text="{{ text_shipping }}" data-continue="{{ button_continue }}">{{ button_choose }}</button>
   </div>
   <input type="hidden" name="code" value="{{ code }}" id="input-shipping-code"/>

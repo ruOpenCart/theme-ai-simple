@@ -56,13 +56,13 @@
           {% if price %}
             <ul class="list-unstyled">
               {% if not special %}
-                <li><h2><span class="price-new">{{ price }}</span></h2></li>
+                <li><h2><span class="price-new" data-ocn-price>{{ price }}</span></h2></li>
               {% else %}
-                <li><span class="text-decoration-line-through text-body-secondary">{{ price }}</span></li>
-                <li><h2><span class="price-new">{{ special }}</span></h2></li>
+                <li><span class="text-decoration-line-through text-body-secondary" data-ocn-price>{{ price }}</span></li>
+                <li><h2><span class="price-new" data-ocn-price>{{ special }}</span></h2></li>
               {% endif %}
               {% if tax %}
-                <li>{{ text_tax }} {{ tax }}</li>
+                <li data-ocn-price>{{ text_tax }} {{ tax }}</li>
               {% endif %}
               {% if points %}
                 <li>{{ text_points }} {{ points }}</li>
@@ -72,7 +72,7 @@
                   <hr>
                 </li>
                 {% for discount in discounts %}
-                  <li>{{ discount.quantity }}{{ text_discount }}{{ discount.price }}</li>
+                  <li data-ocn-price>{{ discount.quantity }}{{ text_discount }}{{ discount.price }}</li>
                 {% endfor %}
               {% endif %}
             </ul>
@@ -99,7 +99,7 @@
                         <select name="option[{{ option.product_option_id }}]" id="input-option-{{ option.product_option_id }}" class="form-select">
                           <option value="">{{ text_select }}</option>
                           {% for option_value in option.product_option_value %}
-                            <option value="{{ option_value.product_option_value_id }}">{{ option_value.name }}
+                            <option value="{{ option_value.product_option_value_id }}"{% if option_value.price %} data-ocn-price{% endif %}>{{ option_value.name }}
                               {% if option_value.price %}
                                 ({{ option_value.price_prefix }}{{ option_value.price }})
                               {% endif %}</option>
@@ -118,10 +118,10 @@
                               <input type="radio" name="option[{{ option.product_option_id }}]" value="{{ option_value.product_option_value_id }}" id="input-option-value-{{ option_value.product_option_value_id }}" class="form-check-input"/>
                               <label for="input-option-value-{{ option_value.product_option_value_id }}" class="form-check-label">
                                 {% if option_value.image %}
-                                  <img src="{{ option_value.image }}" alt="{{ option_value.name }} {% if option_value.price %}{{ option_value.price_prefix }} {{ option_value.price }}{% endif %}" class="img-thumbnail"/>{% endif %}
+                                  <img src="{{ option_value.image }}" alt="{{ option_value.name }} {% if option_value.price %}{{ option_value.price_prefix }} {{ option_value.price }}{% endif %}" class="img-thumbnail"{% if option_value.price %} data-ocn-price-alt{% endif %}/>{% endif %}
                                 {{ option_value.name }}
                                 {% if option_value.price %}
-                                  ({{ option_value.price_prefix }}{{ option_value.price }})
+                                  <span data-ocn-price>({{ option_value.price_prefix }}{{ option_value.price }})</span>
                                 {% endif %}</label>
                             </div>
                           {% endfor %}
@@ -139,10 +139,10 @@
                               <input type="checkbox" name="option[{{ option.product_option_id }}][]" value="{{ option_value.product_option_value_id }}" id="input-option-value-{{ option_value.product_option_value_id }}" class="form-check-input"/>
 							                <label for="input-option-value-{{ option_value.product_option_value_id }}" class="form-check-label">
                                 {% if option_value.image %}
-                                  <img src="{{ option_value.image }}" alt="{{ option_value.name }} {% if option_value.price %}{{ option_value.price_prefix }} {{ option_value.price }}{% endif %}" class="img-thumbnail"/>{% endif %}
+                                  <img src="{{ option_value.image }}" alt="{{ option_value.name }} {% if option_value.price %}{{ option_value.price_prefix }} {{ option_value.price }}{% endif %}" class="img-thumbnail"{% if option_value.price %} data-ocn-price-alt{% endif %}/>{% endif %}
                                 {{ option_value.name }}
                                 {% if option_value.price %}
-                                  ({{ option_value.price_prefix }}{{ option_value.price }})
+                                  <span data-ocn-price>({{ option_value.price_prefix }}{{ option_value.price }})</span>
                                 {% endif %}</label>
                             </div>
                           {% endfor %}

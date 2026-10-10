@@ -35,7 +35,7 @@
             </ul>
 
           </td>
-          <td class="text-end">{{ product.total }}</td>
+          <td class="text-end" data-ocn-price>{{ product.total }}</td>
         </tr>
       {% endfor %}
     </tbody>
@@ -43,7 +43,7 @@
       {% for total in totals %}
         <tr>
           <td class="text-end"><strong>{{ total.title }}</strong></td>
-          <td class="text-end">{{ total.text }}</td>
+          <td class="text-end" data-ocn-price>{{ total.text }}</td>
         </tr>
       {% endfor %}
     </tfoot>

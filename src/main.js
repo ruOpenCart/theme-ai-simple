@@ -1030,7 +1030,84 @@ async function swapPage(url, { push = true } = {}) {
   }
 }
 
-function saveSwitcher(form, button, { swap = false } = {}) {
+function writeMarkedNode(current, incoming, selector) {
+  if (selector === '[data-ocn-price-alt]') {
+    const alt = incoming.getAttribute('alt') || ''
+
+    if ((current.getAttribute('alt') || '') !== alt) {
+      current.setAttribute('alt', alt)
+    }
+
+    return
+  }
+
+  if (current instanceof HTMLInputElement || current instanceof HTMLTextAreaElement) {
+    if (current.value !== incoming.value) {
+      current.value = incoming.value
+    }
+
+    return
+  }
+
+  if (current.innerHTML !== incoming.innerHTML) {
+    current.innerHTML = incoming.innerHTML
+  }
+}
+
+function syncMarked(doc, selector) {
+  const current = [...document.querySelectorAll(selector)]
+  const incoming = [...doc.querySelectorAll(selector)]
+
+  if (current.length !== incoming.length) {
+    return false
+  }
+
+  current.forEach((node, index) => {
+    writeMarkedNode(node, incoming[index], selector)
+  })
+
+  return true
+}
+
+function applyCurrencyPatch(doc) {
+  const selectors = ['[data-ocn-price]', '[data-ocn-currency]', '[data-ocn-price-alt]']
+
+  if (!selectors.every((selector) => syncMarked(doc, selector))) {
+    return false
+  }
+
+  return document.querySelector('#form-currency [data-ocn-currency]') instanceof HTMLElement
+}
+
+async function patchCurrencyPage(url) {
+  try {
+    const response = await fetch(browserUrl(url), {
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { Accept: 'text/html' },
+    })
+    const type = response.headers.get('content-type') || ''
+    const text = await response.text()
+    const trimmed = text.trimStart()
+
+    if (!response.ok || !type.includes('text/html') || trimmed.startsWith('{') || trimmed.startsWith('[')) {
+      return false
+    }
+
+    const doc = new DOMParser().parseFromString(text, 'text/html')
+
+    if (!(doc.body instanceof HTMLBodyElement) || doc.body.childElementCount < 1) {
+      return false
+    }
+
+    return applyCurrencyPatch(doc)
+  } catch (error) {
+    console.log(error)
+    return false
+  }
+}
+
+function saveSwitcher(form, button, { swap = false, prices = false } = {}) {
   const code = button instanceof HTMLElement ? button.getAttribute('data-code') || '' : ''
   const body = new URLSearchParams(new FormData(form))
 
@@ -1060,6 +1137,16 @@ function saveSwitcher(form, button, { swap = false } = {}) {
     }
 
     const next = browserUrl(redirect)
+
+    if (prices) {
+      const patched = await patchCurrencyPage(next)
+
+      if (!patched) {
+        location.assign(next)
+      }
+
+      return
+    }
 
     if (!swap) {
       location.assign(next)
@@ -1100,7 +1187,7 @@ document.addEventListener('click', (event) => {
   const form = choice.closest('form')
 
   if (form instanceof HTMLFormElement) {
-    chain(() => saveSwitcher(form, choice, { swap: true }))
+    chain(() => saveSwitcher(form, choice, { prices: true }))
   }
 }, true)
 
@@ -1114,7 +1201,7 @@ document.addEventListener('submit', (event) => {
   event.preventDefault()
   event.stopPropagation()
   const button = event.submitter instanceof HTMLElement ? event.submitter : currencyChoice(event.submitter)
-  chain(() => saveSwitcher(form, button, { swap: true }))
+  chain(() => saveSwitcher(form, button, { prices: true }))
 }, true)
 
 document.addEventListener('submit', (event) => {

@@ -4,7 +4,7 @@
     <h3 class="h5 card-title"><a href="{{ href }}" class="text-decoration-none">{{ name }}</a></h3>
     <p class="card-text">{{ description }}</p>
     {% if price %}
-      <p class="card-text mb-1">
+      <p class="card-text mb-1" data-ocn-price>
         {% if not special %}
           {{ price }}
         {% else %}
@@ -12,7 +12,7 @@
         {% endif %}
       </p>
       {% if tax %}
-        <p class="card-text"><small class="text-body-secondary">{{ text_tax }} {{ tax }}</small></p>
+        <p class="card-text"><small class="text-body-secondary" data-ocn-price>{{ text_tax }} {{ tax }}</small></p>
       {% endif %}
     {% endif %}
     {% if review_status and rating %}

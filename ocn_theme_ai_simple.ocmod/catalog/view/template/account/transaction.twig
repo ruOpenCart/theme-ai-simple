@@ -8,7 +8,7 @@
   <div class="row">{{ column_left }}
     <div id="content" class="col">{{ content_top }}
       <h1>{{ heading_title }}</h1>
-      <p>{{ text_total }} <b>{{ total }}</b>.</p>
+      <p>{{ text_total }} <b data-ocn-price>{{ total }}</b>.</p>
       <table class="table table-bordered table-hover">
         <thead>
           <tr>
@@ -23,7 +23,7 @@
               <tr>
                 <td>{{ transaction.date_added }}</td>
                 <td>{{ transaction.description }}</td>
-                <td class="text-end">{{ transaction.amount }}</td>
+                <td class="text-end" data-ocn-price>{{ transaction.amount }}</td>
               </tr>
             {% endfor %}
           {% else %}

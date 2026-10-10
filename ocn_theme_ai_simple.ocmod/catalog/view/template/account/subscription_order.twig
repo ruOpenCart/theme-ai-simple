@@ -14,7 +14,7 @@
           <tr>
             <td class="text-end"><a href="{{ order.view }}" target="_blank">{{ order.order_id }}</a></td>
             <td>{{ order.status }}</td>
-            <td class="text-end">{{ order.total }}</td>
+            <td class="text-end" data-ocn-price>{{ order.total }}</td>
             <td>{{ order.date_added }}</td>
           </tr>
         {% endfor %}

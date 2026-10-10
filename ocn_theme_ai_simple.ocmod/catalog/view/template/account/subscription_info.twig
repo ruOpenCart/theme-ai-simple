@@ -93,8 +93,8 @@
                   </ul>
                 </td>
                 <td class="text-end">{{ product.quantity }}</td>
-                <td class="text-end">{{ product.trial_price }}</td>
-                <td class="text-end">{{ product.price }}</td>
+                <td class="text-end" data-ocn-price>{{ product.trial_price }}</td>
+                <td class="text-end" data-ocn-price>{{ product.price }}</td>
               </tr>
             {% endfor %}
           {% else %}
