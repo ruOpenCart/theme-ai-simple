@@ -128,7 +128,7 @@
         {% endif %}
       </div>
       <div class="text-end mb-3">
-        <button type="button" id="button-cancel" class="btn btn-danger">{{ button_cancel }}</button>
+        <button type="button" id="button-cancel" class="btn btn-danger" data-url="index.php?route=account/subscription.cancel&amp;language={{ language }}&amp;customer_token={{ customer_token }}&amp;subscription_id={{ subscription_id }}" data-history="index.php?route=account/subscription.history&amp;language={{ language }}&amp;customer_token={{ customer_token }}&amp;subscription_id={{ subscription_id }}">{{ button_cancel }}</button>
       </div>
       <h2>{{ text_history }}</h2>
       <div id="history">{{ history }}</div>

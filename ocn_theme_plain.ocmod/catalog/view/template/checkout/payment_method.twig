@@ -2,7 +2,7 @@
   <legend>{{ heading_title }}</legend>
   <div class="input-group">
     <span class="input-group-text"><i class="fa fa-credit-card"></i></span><input type="text" name="payment_method" value="{{ payment_method }}" placeholder="{{ entry_payment_method }}" id="input-payment-method" class="form-control" readonly/>
-    <button type="button" id="button-payment-methods" class="btn btn-primary">{{ button_choose }}</button>
+    <button type="button" id="button-payment-methods" class="btn btn-primary" data-title="{{ text_payment_method }}" data-text="{{ text_payment }}" data-continue="{{ button_continue }}">{{ button_choose }}</button>
   </div>
   <input type="hidden" name="code" value="{{ code }}" id="input-payment-code"/>
   <div id="error-payment-method" class="invalid-feedback"></div>

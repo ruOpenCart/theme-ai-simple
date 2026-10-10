@@ -40,6 +40,19 @@ class Plain extends \Opencart\System\Engine\Controller {
 		}
 
 		if (str_starts_with($route, 'extension/')) {
+			if (!str_starts_with($route, 'extension/ocn_theme_plain/')) {
+				$parts = explode('/', $route);
+
+				if (count($parts) >= 3) {
+					$relative = implode('/', array_slice($parts, 2));
+					$override = DIR_EXTENSION . 'ocn_theme_plain/catalog/view/template/' . $relative . '.twig';
+
+					if (is_file($override)) {
+						$route = 'extension/ocn_theme_plain/' . $relative;
+					}
+				}
+			}
+
 			return;
 		}
 
