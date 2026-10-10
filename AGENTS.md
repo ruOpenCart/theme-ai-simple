@@ -69,22 +69,42 @@ Refresh (админка → Extensions → Modifications, либо тот же �
 
 Пока идут вложенные view, тот же метод складывает уже посчитанные контроллером цены (логику цен не копирует):
 
-- `product/thumb`: `product_id`, `price`, `special`, `tax`;
-- `common/cart` и `checkout/cart_list`: строки корзины (`product_id`, `cart_id`, `quantity`, `price`, `total`), итоги (`code`, `title`, `text`), у мини-корзины ещё `text_items`;
-- `common/currency`: `code`, `title`, `symbol_left`, `symbol_right`.
+- `product/thumb`: `product_id`, `name`, `description`, `href`, `price`, `special`, `tax`;
+- `common/cart` и `checkout/cart_list`: строки корзины (`product_id`, `cart_id`, `name`, `href`, `quantity`, `price`, `total`), итоги (`code`, `title`, `text`), у мини-корзины ещё `text_items`;
+- `common/currency`: `code`, `title`, `symbol_left`, `symbol_right`, плюс список `currencies` (`code`, `title`, `symbol_left`, `symbol_right`).
 
-На карточке `product/product` к этому добавляются `price`, `special`, `tax`, скидки (`quantity`, `price`) и цены опций (`product_option_value_id`, `price`, `price_prefix`).
+На карточке `product/product` к этому добавляются `name`, `description`, `model`, `stock`, `manufacturer`, `manufacturers`, `price`, `special`, `tax`, скидки (`quantity`, `price`) и опции (`product_option_id`, `name`, `product_option_value_id`, `value`, `price`, `price_prefix`).
 
-В JSON нет HTML шапки, подвала и колонок, нет паролей и токенов (`upload_token` тоже не отдаётся).
+Для языка тот же проход собирает уже посчитанные контроллером строки, без HTML шапки и подвала:
+
+- `language`: `code`, `lang`, `direction`, `title` (заголовок документа), `description`, `keywords`, `name` (название магазина), `label` и `image` текущего языка;
+- `texts`: языковые ключи шаблона (`text_*`, `button_*`, `entry_*`, `tab_*`, `column_*`, `heading_*`) по маршруту view, уже после подстановки в `$data`;
+- `links`: ссылки шапки (`home`, поиск как `search`, корзина, оформление, аккаунт и соседние), плюс `compare` и `continue` там, где они есть;
+- `breadcrumbs`: `text`, `href`;
+- `menu`, `refine`, `side`: название и `href` пункта, у меню и бокового списка ещё вложенные `children`; у бокового списка есть `category_id`;
+- `page`: заголовок страницы, описание, `results`, поля карточки, `tags`, `attribute_groups`;
+- `sorts` и `limits`: `value`, `text`, `href`; `pagination`: `first`, `prev`, `next`, `last`, `links`;
+- `footer`: подписи не HTML-ом, а `links`, `informations` (`information_id`, `title`, `href`) и строка `powered`;
+- `banners`: `title`, `link`, `image` по модулю; `blocks`: заголовок и HTML-содержимое модуля HTML, не шапка и не подвал.
+
+В JSON нет HTML шапки, подвала и колонок, нет паролей и токенов (`customer_token`, `upload_token`, `review_token` тоже не отдаются).
 
 Форма ответа:
 
 ```json
 {
   "route": "common/home",
+  "language": {"code": "ru-ru", "lang": "ru", "direction": "ltr", "title": "Магазин", "name": "Магазин", "label": "Русский"},
+  "texts": {"common/header": {"text_account": "Личный кабинет"}},
+  "links": {"home": "http://localhost:8088/ru-ru", "search": "http://localhost:8088/index.php?route=common/search.redirect&language=ru-ru"},
+  "breadcrumbs": [],
+  "menu": [{"name": "Компьютеры", "href": "/ru-ru/catalog/desktops", "children": []}],
   "currency": {"code": "RUB", "title": "Рубль", "symbol_left": "", "symbol_right": "₽"},
-  "products": [{"product_id": 40, "price": "100₽", "special": false, "tax": false}],
+  "currencies": [{"code": "RUB", "title": "Рубль", "symbol_left": "", "symbol_right": "₽"}],
+  "products": [{"product_id": 40, "name": "iMac", "description": "…", "href": "/ru-ru/iphone", "price": "100₽", "special": false, "tax": false}],
   "product": null,
+  "page": null,
+  "footer": {"links": {}, "informations": [], "powered": ""},
   "cart": {
     "text_items": "0 item(s) - 0₽",
     "products": [],
@@ -95,7 +115,9 @@ Refresh (админка → Extensions → Modifications, либо тот же �
 
 На карточке `product` — объект, а не `null`. `false` в цене значит, что контроллер цену не отдал.
 
-`src/main.js` после успешного `currency.save` запрашивает тот же адрес с `X-OCN-Data: 1` и `Accept: application/json` (адрес `:8088` заменяется на текущий origin) и пишет значения в уже размеченные узлы. Полной перезагрузки и `location.assign` для успешной валюты нет. Язык по-прежнему грузит страницу целиком. Затемнение, блокировка повторного клика и закрытие меню валют остаются.
+`src/main.js` после успешного `currency.save` запрашивает тот же адрес с `X-OCN-Data: 1` и `Accept: application/json` (адрес `:8088` заменяется на текущий origin) и пишет цены в уже размеченные узлы. Полной перезагрузки и `location.assign` для успешной валюты нет. Затемнение, блокировка повторного клика и закрытие меню валют остаются.
+
+Смена языка идёт тем же заголовком. Клик сразу закрывает меню языка, ставит шторку («Меняем язык…» / «Changing language…»), блокирует повторный POST и после `language.save` запрашивает URL из `redirect` с `X-OCN-Data: 1`. Ответ — JSON, не HTML. Скрипт подставляет тексты и ссылки в помеченные узлы, делает `history.pushState` на новый ЧПУ и обновляет `html lang`. Документ, прокрутка, фото и узлы меню не пересоздаются. Шторка снимается и при успехе, и при ошибке. Если JSON не покрыл страницу, перехода через `location.assign` нет: непомеченные узлы не затираются.
 
 Атрибуты в twig темы:
 
@@ -105,6 +127,16 @@ Refresh (админка → Extensions → Modifications, либо тот же �
 - `data-ocn-currency-symbol` — знак активной валюты;
 - `data-ocn-cart="items"` — подпись мини-корзины;
 - `data-ocn-cart-id` — сумма строки корзины;
-- `data-ocn-total` — итог по `code`.
+- `data-ocn-total` — итог по `code`;
+- `data-ocn-i18n="маршрут.ключ"` — текст из `texts`; `data-ocn-i18n-html`, `data-ocn-i18n-title`, `data-ocn-i18n-placeholder`, `data-ocn-i18n-aria` — тот же ключ для HTML, `title`, `placeholder`, `aria-label`;
+- `data-ocn-href` и `data-ocn-action` — ссылка из `links`; `data-ocn-footer` — ссылка из `footer.links`;
+- `data-ocn-crumb` — хлебная крошка по индексу; `data-ocn-menu` и `data-ocn-menu-all` — пункт меню; `data-ocn-refine` — подкатегория; `data-ocn-side` — пункт бокового списка по `category_id`;
+- `data-ocn-field` и `data-ocn-field-html` — скаляр или HTML из `page`; `data-ocn-alt` — `alt`/`title` из `page`;
+- `data-ocn-product-name`, `data-ocn-product-desc`, `data-ocn-product-href`, `data-ocn-product-alt` — название, описание и ссылка товара;
+- `data-ocn-sort`, `data-ocn-limit`, `data-ocn-page` — сортировка, лимит и страницы;
+- `data-ocn-currency-title` — подпись валюты; `data-ocn-language-image` — флаг текущего языка; `data-ocn-store` — название магазина;
+- `data-ocn-line`, `data-ocn-line-name` — название и ссылка строки корзины; `data-ocn-total-title` — подпись итога;
+- `data-ocn-option-group`, `data-ocn-option-label` — название опции и значения; `data-ocn-tag`, `data-ocn-attr`, `data-ocn-attr-group` — метка и характеристика;
+- `data-ocn-banner`, `data-ocn-banner-link` — баннер; `data-ocn-block`, `data-ocn-block-title`, `data-ocn-block-html` — HTML-модуль; `data-ocn-info` — статья в подвале; `data-ocn-powered` — строка `powered`.
 
 Включить модификацию (`status = 1`) и нажать Refresh. Пока Refresh не выполнен, заголовок ничего не меняет: исполняется исходный `Loader`.

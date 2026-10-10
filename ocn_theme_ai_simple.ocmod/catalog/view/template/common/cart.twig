@@ -2,8 +2,8 @@
   <button type="button" class="btn btn-lg btn-dark" data-bs-toggle="offcanvas" data-bs-target="#cart-offcanvas" aria-controls="cart-offcanvas"><i class="fa-solid fa-cart-shopping"></i> <span data-ocn-price data-ocn-cart="items">{{ text_items }}</span></button>
   <div class="offcanvas offcanvas-end" tabindex="-1" id="cart-offcanvas" aria-labelledby="cart-offcanvas-title">
     <div class="offcanvas-header">
-      <h2 class="offcanvas-title h5" id="cart-offcanvas-title">{{ text_cart }}</h2>
-      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ text_cart }}"></button>
+      <h2 class="offcanvas-title h5" id="cart-offcanvas-title" data-ocn-i18n="common/cart.text_cart">{{ text_cart }}</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ text_cart }}" data-ocn-i18n-aria="common/cart.text_cart"></button>
     </div>
     <div class="offcanvas-body">
       {% if products %}
@@ -11,30 +11,30 @@
           {% for product in products %}
             <li class="d-flex gap-3 mb-3">
               {% if product.thumb %}
-                <a href="{{ product.href }}" class="flex-shrink-0"><img src="{{ product.thumb }}" alt="{{ product.name }}" title="{{ product.name }}" class="img-thumbnail"/></a>
+                <a href="{{ product.href }}" data-ocn-line="{{ product.cart_id }}" class="flex-shrink-0"><img src="{{ product.thumb }}" alt="{{ product.name }}" title="{{ product.name }}" data-ocn-line-alt="{{ product.cart_id }}" class="img-thumbnail"/></a>
               {% endif %}
               <div class="flex-grow-1">
-                <a href="{{ product.href }}">{{ product.name }}</a>
+                <a href="{{ product.href }}" data-ocn-line="{{ product.cart_id }}" data-ocn-line-name="{{ product.cart_id }}">{{ product.name }}</a>
                 <div class="small text-body-secondary">x {{ product.quantity }} · <span data-ocn-price data-ocn-cart-id="{{ product.cart_id }}" data-ocn-kind="total">{{ product.total }}</span></div>
               </div>
               <form action="{{ remove }}" method="post">
                 <input type="hidden" name="key" value="{{ product.cart_id }}"/>
-                <button type="submit" class="btn btn-outline-danger" title="{{ button_remove }}"><i class="fa-solid fa-circle-xmark"></i></button>
+                <button type="submit" class="btn btn-outline-danger" title="{{ button_remove }}" data-ocn-i18n-title="common/cart.button_remove"><i class="fa-solid fa-circle-xmark"></i></button>
               </form>
             </li>
           {% endfor %}
         </ul>
         <ul class="list-group mb-3">
           {% for total in totals %}
-            <li class="list-group-item d-flex justify-content-between"><span>{{ total.title }}</span><span data-ocn-price data-ocn-total="{{ total.code }}">{{ total.text }}</span></li>
+            <li class="list-group-item d-flex justify-content-between"><span data-ocn-total-title="{{ total.code }}">{{ total.title }}</span><span data-ocn-price data-ocn-total="{{ total.code }}">{{ total.text }}</span></li>
           {% endfor %}
         </ul>
         <div class="d-grid gap-2">
-          <a href="{{ cart }}" class="btn btn-outline-secondary"><i class="fa-solid fa-cart-shopping"></i> {{ text_cart }}</a>
-          <a href="{{ checkout }}" class="btn btn-primary"><i class="fa-solid fa-share"></i> {{ text_checkout }}</a>
+          <a href="{{ cart }}" data-ocn-href="cart" class="btn btn-outline-secondary"><i class="fa-solid fa-cart-shopping"></i> <span data-ocn-i18n="common/cart.text_cart">{{ text_cart }}</span></a>
+          <a href="{{ checkout }}" data-ocn-href="checkout" class="btn btn-primary"><i class="fa-solid fa-share"></i> <span data-ocn-i18n="common/cart.text_checkout">{{ text_checkout }}</span></a>
         </div>
       {% else %}
-        <p class="text-center text-body-secondary mb-0">{{ text_no_results }}</p>
+        <p class="text-center text-body-secondary mb-0" data-ocn-i18n="common/cart.text_no_results">{{ text_no_results }}</p>
       {% endif %}
     </div>
   </div>

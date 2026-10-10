@@ -1,8 +1,8 @@
 {% if categories %}
   <div class="container">
     <nav id="menu" class="navbar navbar-expand-lg mb-3">
-      <span class="navbar-brand d-lg-none mb-0">{{ text_category }}</span>
-      <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-menu" aria-controls="navbar-menu" aria-expanded="false" aria-label="{{ text_category }}">
+      <span class="navbar-brand d-lg-none mb-0" data-ocn-i18n="common/menu.text_category">{{ text_category }}</span>
+      <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-menu" aria-controls="navbar-menu" aria-expanded="false" aria-label="{{ text_category }}" data-ocn-i18n-aria="common/menu.text_category">
         <span class="navbar-toggler-icon"></span>
       </button>
       <div id="navbar-menu" class="collapse navbar-collapse">
@@ -10,17 +10,17 @@
           {% for category in categories %}
             {% if category.children %}
               <li class="nav-item dropdown">
-                <a href="{{ category.href }}" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">{{ category.name }}</a>
+                <a href="{{ category.href }}" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" data-ocn-menu="{{ loop.index0 }}" aria-expanded="false">{{ category.name }}</a>
                 <ul class="dropdown-menu">
                   {% for child in category.children %}
-                    <li><a href="{{ child.href }}" class="dropdown-item">{{ child.name }}</a></li>
+                    <li><a href="{{ child.href }}" class="dropdown-item" data-ocn-menu="{{ loop.parent.index0 }}.{{ loop.index0 }}">{{ child.name }}</a></li>
                   {% endfor %}
                   <li><hr class="dropdown-divider"></li>
-                  <li><a href="{{ category.href }}" class="dropdown-item">{{ text_all }} {{ category.name }}</a></li>
+                  <li><a href="{{ category.href }}" class="dropdown-item" data-ocn-menu-all="{{ loop.index0 }}">{{ text_all }} {{ category.name }}</a></li>
                 </ul>
               </li>
             {% else %}
-              <li class="nav-item"><a href="{{ category.href }}" class="nav-link">{{ category.name }}</a></li>
+              <li class="nav-item"><a href="{{ category.href }}" class="nav-link" data-ocn-menu="{{ loop.index0 }}">{{ category.name }}</a></li>
             {% endif %}
           {% endfor %}
         </ul>

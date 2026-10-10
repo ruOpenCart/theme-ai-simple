@@ -1352,7 +1352,7 @@ function holdPage(on) {
   }
 
   ;[...document.body.children].forEach((node) => {
-    if (!(node instanceof HTMLElement) || node.id === 'ocn-currency-veil') {
+    if (!(node instanceof HTMLElement) || node.id === 'ocn-currency-veil' || node.id === 'ocn-language-veil') {
       return
     }
 
@@ -1407,7 +1407,7 @@ function hideCurrencyVeil() {
 }
 
 function beginCurrencySwitch(form) {
-  if (currencyBusy || !(form instanceof HTMLFormElement)) {
+  if (currencyBusy || languageBusy || !(form instanceof HTMLFormElement)) {
     return false
   }
 
@@ -1428,6 +1428,979 @@ function endCurrencySwitch(form) {
   hideCurrencyVeil()
 }
 
+let languageBusy = false
+
+function languageWaitLabel() {
+  const lang = `${document.documentElement.lang || ''} ${languageCode()}`.toLowerCase()
+
+  if (lang.includes('ru')) {
+    return 'Меняем язык…'
+  }
+
+  return 'Changing language…'
+}
+
+function closeLanguageMenu(form) {
+  const toggle = form.querySelector('[data-bs-toggle="dropdown"]')
+
+  if (!(toggle instanceof HTMLElement)) {
+    return
+  }
+
+  const Dropdown = window.bootstrap && window.bootstrap.Dropdown
+
+  if (typeof Dropdown === 'function') {
+    try {
+      Dropdown.getOrCreateInstance(toggle).hide()
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
+  toggle.classList.remove('show')
+  toggle.setAttribute('aria-expanded', 'false')
+  const menu = form.querySelector('.dropdown-menu')
+
+  if (menu instanceof HTMLElement) {
+    menu.classList.remove('show')
+  }
+}
+
+function lockLanguageForm(form, on) {
+  if (on) {
+    form.setAttribute('aria-busy', 'true')
+  } else {
+    form.removeAttribute('aria-busy')
+  }
+
+  form.querySelectorAll('[data-code], [data-ocn-language]').forEach((node) => {
+    if (!(node instanceof HTMLButtonElement)) {
+      return
+    }
+
+    if (on) {
+      node.setAttribute('aria-disabled', 'true')
+      node.style.pointerEvents = 'none'
+
+      if (node.dataset.ocnLanguageDisabled == null) {
+        node.dataset.ocnLanguageDisabled = node.disabled ? '1' : '0'
+      }
+
+      node.disabled = true
+      return
+    }
+
+    node.style.pointerEvents = ''
+    node.removeAttribute('aria-disabled')
+
+    if (node.dataset.ocnLanguageDisabled != null) {
+      node.disabled = node.dataset.ocnLanguageDisabled === '1'
+      delete node.dataset.ocnLanguageDisabled
+    }
+  })
+}
+
+function showLanguageVeil() {
+  if (document.getElementById('ocn-language-veil')) {
+    holdPage(true)
+    document.documentElement.classList.add('ocn-language-busy')
+    return
+  }
+
+  const label = languageWaitLabel()
+  const veil = document.createElement('div')
+  veil.id = 'ocn-language-veil'
+  veil.className = 'ocn-language-veil'
+  veil.setAttribute('role', 'status')
+  veil.setAttribute('aria-live', 'polite')
+  veil.setAttribute('aria-busy', 'true')
+  veil.innerHTML = `<p class="ocn-language-veil__note"><i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i><span>${esc(label)}</span></p>`
+  const stop = (event) => {
+    event.preventDefault()
+    event.stopPropagation()
+  }
+  veil.addEventListener('click', stop, true)
+  veil.addEventListener('pointerdown', stop, true)
+  document.body.append(veil)
+  holdPage(true)
+  document.documentElement.classList.add('ocn-language-busy')
+}
+
+function hideLanguageVeil() {
+  document.getElementById('ocn-language-veil')?.remove()
+  holdPage(false)
+  document.documentElement.classList.remove('ocn-language-busy')
+}
+
+function beginLanguageSwitch(form) {
+  if (languageBusy || currencyBusy || !(form instanceof HTMLFormElement)) {
+    return false
+  }
+
+  languageBusy = true
+  closeLanguageMenu(form)
+  lockLanguageForm(form, true)
+  showLanguageVeil()
+  return true
+}
+
+function endLanguageSwitch(form) {
+  languageBusy = false
+
+  if (form instanceof HTMLFormElement && form.isConnected) {
+    lockLanguageForm(form, false)
+  }
+
+  hideLanguageVeil()
+}
+
+function languageChoice(target) {
+  const node = target instanceof Element ? target : target instanceof Node ? target.parentElement : null
+
+  if (!(node instanceof Element)) {
+    return null
+  }
+
+  const choice = node.closest('#form-language [data-code]')
+
+  return choice instanceof HTMLElement ? choice : null
+}
+
+function browserPath(value) {
+  const absolute = browserUrl(String(value))
+
+  try {
+    const url = new URL(absolute, location.href)
+
+    if (url.origin === location.origin) {
+      return url.pathname + url.search + url.hash
+    }
+
+    return absolute
+  } catch (error) {
+    console.log(error)
+    return absolute
+  }
+}
+
+function withKeptToken(current, next) {
+  try {
+    const from = new URL(current || '', location.href)
+    const token = from.searchParams.get('customer_token')
+    const url = new URL(browserUrl(String(next)), location.href)
+
+    if (token) {
+      url.searchParams.set('customer_token', token)
+    }
+
+    if (url.origin === location.origin) {
+      return url.pathname + url.search + url.hash
+    }
+
+    return url.toString()
+  } catch (error) {
+    console.log(error)
+    return browserPath(next)
+  }
+}
+
+function setHref(node, value) {
+  if (typeof value !== 'string' || value === '') {
+    return
+  }
+
+  const current = node instanceof HTMLFormElement ? node.getAttribute('action') || '' : node.getAttribute('href') || ''
+  const next = withKeptToken(current, value)
+
+  if (node instanceof HTMLFormElement) {
+    node.setAttribute('action', next)
+    return
+  }
+
+  if (node instanceof HTMLAnchorElement) {
+    node.setAttribute('href', next)
+  }
+}
+
+function i18nText(data, key) {
+  const dot = String(key || '').indexOf('.')
+
+  if (dot < 1 || !data.texts || typeof data.texts !== 'object') {
+    return null
+  }
+
+  const bag = data.texts[key.slice(0, dot)]
+  const name = key.slice(dot + 1)
+
+  if (!bag || typeof bag !== 'object' || typeof bag[name] !== 'string') {
+    return null
+  }
+
+  return bag[name]
+}
+
+function setMeta(name, content) {
+  if (typeof content !== 'string') {
+    return
+  }
+
+  let node = document.head.querySelector(`meta[name="${name}"]`)
+
+  if (content === '') {
+    node?.remove()
+    return
+  }
+
+  if (!node) {
+    node = document.createElement('meta')
+    node.setAttribute('name', name)
+    document.head.append(node)
+  }
+
+  node.setAttribute('content', content)
+}
+
+function applyNamedText(data) {
+  document.querySelectorAll('[data-ocn-i18n]').forEach((node) => {
+    const value = i18nText(data, node.getAttribute('data-ocn-i18n'))
+
+    if (value === null) {
+      return
+    }
+
+    node.textContent = value
+  })
+
+  document.querySelectorAll('[data-ocn-i18n-html]').forEach((node) => {
+    const value = i18nText(data, node.getAttribute('data-ocn-i18n-html'))
+
+    if (value === null) {
+      return
+    }
+
+    node.innerHTML = value
+  })
+
+  document.querySelectorAll('[data-ocn-i18n-title]').forEach((node) => {
+    const value = i18nText(data, node.getAttribute('data-ocn-i18n-title'))
+
+    if (value === null) {
+      return
+    }
+
+    node.setAttribute('title', value)
+
+    if (node.hasAttribute('data-bs-original-title')) {
+      node.setAttribute('data-bs-original-title', value)
+    }
+  })
+
+  document.querySelectorAll('[data-ocn-i18n-placeholder]').forEach((node) => {
+    const value = i18nText(data, node.getAttribute('data-ocn-i18n-placeholder'))
+
+    if (value === null || !(node instanceof HTMLInputElement || node instanceof HTMLTextAreaElement)) {
+      return
+    }
+
+    node.placeholder = value
+  })
+
+  document.querySelectorAll('[data-ocn-i18n-aria]').forEach((node) => {
+    const value = i18nText(data, node.getAttribute('data-ocn-i18n-aria'))
+
+    if (value === null) {
+      return
+    }
+
+    node.setAttribute('aria-label', value)
+  })
+}
+
+function applyLanguageData(data) {
+  const language = data.language && typeof data.language === 'object' ? data.language : null
+
+  if (!language || typeof language.code !== 'string' || language.code === '') {
+    return false
+  }
+
+  const lang = typeof language.lang === 'string' && language.lang !== '' ? language.lang : language.code.split('-')[0]
+
+  if (lang) {
+    document.documentElement.lang = lang
+  }
+
+  if (typeof language.direction === 'string' && language.direction !== '') {
+    document.documentElement.dir = language.direction
+  }
+
+  if (typeof language.title === 'string' && language.title !== '') {
+    document.title = language.title
+  }
+
+  setMeta('description', typeof language.description === 'string' ? language.description : '')
+  setMeta('keywords', typeof language.keywords === 'string' ? language.keywords : '')
+
+  document.querySelectorAll('[data-ocn-store]').forEach((node) => {
+    if (typeof language.name !== 'string' || language.name === '') {
+      return
+    }
+
+    if (node instanceof HTMLImageElement) {
+      node.alt = language.name
+      node.title = language.name
+      return
+    }
+
+    node.textContent = language.name
+  })
+
+  const flag = document.querySelector('[data-ocn-language-image]')
+
+  if (flag instanceof HTMLImageElement && typeof language.image === 'string' && language.image !== '') {
+    flag.src = browserPath(language.image)
+
+    if (typeof language.label === 'string' && language.label !== '') {
+      flag.alt = language.label
+      flag.title = language.label
+    }
+  }
+
+  applyNamedText(data)
+
+  const links = data.links && typeof data.links === 'object' ? data.links : {}
+
+  document.querySelectorAll('[data-ocn-href]').forEach((node) => {
+    const key = node.getAttribute('data-ocn-href') || ''
+    setHref(node, links[key])
+  })
+
+  document.querySelectorAll('[data-ocn-action]').forEach((node) => {
+    const key = node.getAttribute('data-ocn-action') || ''
+    setHref(node, links[key])
+  })
+
+  const footer = data.footer && typeof data.footer === 'object' ? data.footer : null
+
+  if (footer && footer.links && typeof footer.links === 'object') {
+    document.querySelectorAll('[data-ocn-footer]').forEach((node) => {
+      setHref(node, footer.links[node.getAttribute('data-ocn-footer') || ''])
+    })
+  }
+
+  if (footer && Array.isArray(footer.informations)) {
+    const infos = new Map(footer.informations.map((item) => [String(item.information_id), item]))
+
+    document.querySelectorAll('[data-ocn-info]').forEach((node) => {
+      const item = infos.get(node.getAttribute('data-ocn-info') || '')
+
+      if (!item) {
+        return
+      }
+
+      if (typeof item.title === 'string' && item.title !== '') {
+        node.textContent = item.title
+      }
+
+      setHref(node, item.href)
+    })
+  }
+
+  if (footer && typeof footer.powered === 'string' && footer.powered !== '') {
+    document.querySelectorAll('[data-ocn-powered]').forEach((node) => {
+      node.innerHTML = footer.powered
+    })
+  }
+
+  const page = data.page && typeof data.page === 'object' ? data.page : null
+
+  if (page) {
+    document.querySelectorAll('[data-ocn-field]').forEach((node) => {
+      const value = page[node.getAttribute('data-ocn-field') || '']
+
+      if (typeof value !== 'string') {
+        return
+      }
+
+      node.textContent = value
+    })
+
+    document.querySelectorAll('[data-ocn-field-html]').forEach((node) => {
+      const value = page[node.getAttribute('data-ocn-field-html') || '']
+
+      if (typeof value !== 'string') {
+        return
+      }
+
+      node.innerHTML = value
+    })
+
+    document.querySelectorAll('[data-ocn-alt]').forEach((node) => {
+      const value = page[node.getAttribute('data-ocn-alt') || '']
+
+      if (typeof value !== 'string' || value === '') {
+        return
+      }
+
+      node.setAttribute('alt', value)
+      node.setAttribute('title', value)
+    })
+
+    if (Array.isArray(data.breadcrumbs)) {
+      document.querySelectorAll('[data-ocn-crumb]').forEach((node) => {
+        const crumb = data.breadcrumbs[Number(node.getAttribute('data-ocn-crumb'))]
+
+        if (!crumb) {
+          return
+        }
+
+        setHref(node, crumb.href)
+
+        if (typeof crumb.text !== 'string') {
+          return
+        }
+
+        if (crumb.text.includes('<')) {
+          node.innerHTML = crumb.text
+          return
+        }
+
+        node.textContent = crumb.text
+      })
+    }
+
+    if (Array.isArray(page.tags)) {
+      document.querySelectorAll('[data-ocn-tag]').forEach((node) => {
+        const tag = page.tags[Number(node.getAttribute('data-ocn-tag'))]
+
+        if (!tag) {
+          return
+        }
+
+        if (typeof tag.tag === 'string') {
+          node.textContent = tag.tag
+        }
+
+        setHref(node, tag.href)
+      })
+    }
+
+    if (Array.isArray(page.attribute_groups)) {
+      document.querySelectorAll('[data-ocn-attr-group]').forEach((node) => {
+        const group = page.attribute_groups[Number(node.getAttribute('data-ocn-attr-group'))]
+
+        if (group && typeof group.name === 'string') {
+          node.textContent = group.name
+        }
+      })
+
+      document.querySelectorAll('[data-ocn-attr]').forEach((node) => {
+        const parts = (node.getAttribute('data-ocn-attr') || '').split('.')
+        const row = page.attribute_groups[Number(parts[0])]?.attribute?.[Number(parts[1])]
+        const part = node.getAttribute('data-ocn-attr-part') || 'name'
+
+        if (row && typeof row[part] === 'string') {
+          node.textContent = row[part]
+        }
+      })
+    }
+  } else if (Array.isArray(data.breadcrumbs)) {
+    document.querySelectorAll('[data-ocn-crumb]').forEach((node) => {
+      const crumb = data.breadcrumbs[Number(node.getAttribute('data-ocn-crumb'))]
+
+      if (!crumb) {
+        return
+      }
+
+      setHref(node, crumb.href)
+
+      if (typeof crumb.text !== 'string') {
+        return
+      }
+
+      if (crumb.text.includes('<')) {
+        node.innerHTML = crumb.text
+        return
+      }
+
+      node.textContent = crumb.text
+    })
+  }
+
+  if (Array.isArray(data.menu)) {
+    const textAll = i18nText(data, 'common/menu.text_all') || ''
+
+    document.querySelectorAll('[data-ocn-menu]').forEach((node) => {
+      const parts = (node.getAttribute('data-ocn-menu') || '').split('.')
+      let item = data.menu[Number(parts[0])]
+
+      if (parts.length > 1 && item) {
+        item = Array.isArray(item.children) ? item.children[Number(parts[1])] : null
+      }
+
+      if (!item) {
+        return
+      }
+
+      if (typeof item.name === 'string') {
+        node.textContent = item.name
+      }
+
+      setHref(node, item.href)
+    })
+
+    document.querySelectorAll('[data-ocn-menu-all]').forEach((node) => {
+      const item = data.menu[Number(node.getAttribute('data-ocn-menu-all'))]
+
+      if (!item) {
+        return
+      }
+
+      node.textContent = `${textAll} ${item.name || ''}`.trim()
+      setHref(node, item.href)
+    })
+  }
+
+  if (Array.isArray(data.refine)) {
+    document.querySelectorAll('[data-ocn-refine]').forEach((node) => {
+      const item = data.refine[Number(node.getAttribute('data-ocn-refine'))]
+
+      if (!item) {
+        return
+      }
+
+      if (typeof item.name === 'string') {
+        node.textContent = item.name
+      }
+
+      setHref(node, item.href)
+    })
+  }
+
+  if (Array.isArray(data.side)) {
+    const side = new Map()
+
+    data.side.forEach((item) => {
+      if (item && item.category_id != null) {
+        side.set(String(item.category_id), item)
+      }
+
+      if (item && Array.isArray(item.children)) {
+        item.children.forEach((child) => {
+          if (child && child.category_id != null) {
+            side.set(String(child.category_id), child)
+          }
+        })
+      }
+    })
+
+    document.querySelectorAll('[data-ocn-side]').forEach((node) => {
+      const item = side.get(node.getAttribute('data-ocn-side') || '')
+
+      if (!item || typeof item.name !== 'string') {
+        return
+      }
+
+      const current = node.textContent || ''
+      const prefix = current.match(/^[\s\u00a0]*-\s*/)?.[0] || ''
+      node.textContent = prefix + item.name
+      setHref(node, item.href)
+    })
+  }
+
+  const products = new Map()
+
+  if (Array.isArray(data.products)) {
+    data.products.forEach((product) => {
+      if (product && product.product_id != null) {
+        products.set(String(product.product_id), product)
+      }
+    })
+  }
+
+  document.querySelectorAll('[data-ocn-product-name]').forEach((node) => {
+    const product = products.get(node.getAttribute('data-ocn-product-name') || '')
+
+    if (product && typeof product.name === 'string' && product.name !== '') {
+      node.textContent = product.name
+    }
+  })
+
+  document.querySelectorAll('[data-ocn-product-desc]').forEach((node) => {
+    const product = products.get(node.getAttribute('data-ocn-product-desc') || '')
+
+    if (product && typeof product.description === 'string') {
+      node.textContent = product.description
+    }
+  })
+
+  document.querySelectorAll('[data-ocn-product-href]').forEach((node) => {
+    const product = products.get(node.getAttribute('data-ocn-product-href') || '')
+
+    if (product) {
+      setHref(node, product.href)
+    }
+  })
+
+  document.querySelectorAll('[data-ocn-product-alt]').forEach((node) => {
+    const product = products.get(node.getAttribute('data-ocn-product-alt') || '')
+
+    if (!product || typeof product.name !== 'string' || product.name === '') {
+      return
+    }
+
+    node.setAttribute('alt', product.name)
+    node.setAttribute('title', product.name)
+  })
+
+  if (Array.isArray(data.sorts)) {
+    const sort = document.getElementById('input-sort')
+
+    if (sort instanceof HTMLSelectElement) {
+      const selected = sort.selectedIndex
+
+      sort.querySelectorAll('[data-ocn-sort]').forEach((option) => {
+        const row = data.sorts.find((item) => item.value === option.getAttribute('data-ocn-sort'))
+
+        if (!row) {
+          return
+        }
+
+        if (typeof row.text === 'string') {
+          option.textContent = row.text
+        }
+
+        if (typeof row.href === 'string' && row.href !== '') {
+          option.value = browserPath(row.href)
+        }
+      })
+
+      sort.selectedIndex = selected
+    }
+  }
+
+  if (Array.isArray(data.limits)) {
+    const limit = document.getElementById('input-limit')
+
+    if (limit instanceof HTMLSelectElement) {
+      const selected = limit.selectedIndex
+
+      limit.querySelectorAll('[data-ocn-limit]').forEach((option) => {
+        const row = data.limits.find((item) => String(item.value) === (option.getAttribute('data-ocn-limit') || ''))
+
+        if (!row) {
+          return
+        }
+
+        if (typeof row.text === 'string') {
+          option.textContent = row.text
+        }
+
+        if (typeof row.href === 'string' && row.href !== '') {
+          option.value = browserPath(row.href)
+        }
+      })
+
+      limit.selectedIndex = selected
+    }
+  }
+
+  if (data.pagination && typeof data.pagination === 'object') {
+    const pages = data.pagination
+
+    document.querySelectorAll('[data-ocn-page]').forEach((node) => {
+      const key = node.getAttribute('data-ocn-page') || ''
+      let href = ''
+
+      if (key === 'first' || key === 'prev' || key === 'next' || key === 'last') {
+        href = typeof pages[key] === 'string' ? pages[key] : ''
+      } else if (Array.isArray(pages.links)) {
+        const link = pages.links.find((item) => String(item.page) === key)
+        href = link && typeof link.href === 'string' ? link.href : ''
+      }
+
+      setHref(node, href)
+    })
+  }
+
+  if (Array.isArray(data.banners)) {
+    const banners = new Map()
+
+    data.banners.forEach((group) => {
+      if (!group || !Array.isArray(group.items)) {
+        return
+      }
+
+      group.items.forEach((item, index) => {
+        banners.set(`${group.module}:${index}`, item)
+      })
+    })
+
+    document.querySelectorAll('[data-ocn-banner]').forEach((node) => {
+      const item = banners.get(node.getAttribute('data-ocn-banner') || '')
+
+      if (!item || !(node instanceof HTMLImageElement)) {
+        return
+      }
+
+      if (typeof item.image === 'string' && item.image !== '') {
+        node.src = browserPath(item.image)
+      }
+
+      if (typeof item.title === 'string') {
+        node.alt = item.title
+      }
+    })
+
+    document.querySelectorAll('[data-ocn-banner-link]').forEach((node) => {
+      const item = banners.get(node.getAttribute('data-ocn-banner-link') || '')
+
+      if (item) {
+        setHref(node, item.link)
+      }
+    })
+  }
+
+  if (Array.isArray(data.blocks)) {
+    document.querySelectorAll('[data-ocn-block]').forEach((node, index) => {
+      const block = data.blocks[index]
+
+      if (!block) {
+        return
+      }
+
+      const title = node.querySelector('[data-ocn-block-title]')
+      const html = node.querySelector('[data-ocn-block-html]')
+
+      if (title && typeof block.heading === 'string') {
+        title.textContent = block.heading
+      }
+
+      if (html && typeof block.html === 'string') {
+        html.innerHTML = block.html
+      }
+    })
+  }
+
+  if (Array.isArray(data.currencies)) {
+    const titles = new Map(data.currencies.map((item) => [String(item.code), item.title]))
+
+    document.querySelectorAll('[data-ocn-currency-title]').forEach((node) => {
+      const title = titles.get(node.getAttribute('data-ocn-currency-title') || '')
+
+      if (typeof title === 'string') {
+        node.textContent = title
+      }
+    })
+  }
+
+  const cart = data.cart && typeof data.cart === 'object' ? data.cart : null
+
+  if (cart && Array.isArray(cart.products)) {
+    const lines = new Map(cart.products.map((item) => [String(item.cart_id), item]))
+
+    document.querySelectorAll('[data-ocn-line]').forEach((node) => {
+      const item = lines.get(node.getAttribute('data-ocn-line') || '')
+
+      if (item) {
+        setHref(node, item.href)
+      }
+    })
+
+    document.querySelectorAll('[data-ocn-line-name]').forEach((node) => {
+      const item = lines.get(node.getAttribute('data-ocn-line-name') || '')
+
+      if (item && typeof item.name === 'string' && item.name !== '') {
+        node.textContent = item.name
+      }
+    })
+
+    document.querySelectorAll('[data-ocn-line-alt]').forEach((node) => {
+      const item = lines.get(node.getAttribute('data-ocn-line-alt') || '')
+
+      if (!item || typeof item.name !== 'string' || item.name === '') {
+        return
+      }
+
+      node.setAttribute('alt', item.name)
+      node.setAttribute('title', item.name)
+    })
+  }
+
+  if (cart && Array.isArray(cart.totals)) {
+    const totals = new Map(cart.totals.map((item) => [String(item.code), item.title]))
+
+    document.querySelectorAll('[data-ocn-total-title]').forEach((node) => {
+      const title = totals.get(node.getAttribute('data-ocn-total-title') || '')
+
+      if (typeof title === 'string') {
+        node.textContent = title
+      }
+    })
+  }
+
+  const optionValues = new Map()
+  const optionNames = new Map()
+
+  if (data.product && Array.isArray(data.product.options)) {
+    data.product.options.forEach((item) => {
+      if (!item) {
+        return
+      }
+
+      if (item.product_option_id != null && typeof item.name === 'string') {
+        optionNames.set(String(item.product_option_id), item.name)
+      }
+
+      if (item.product_option_value_id != null) {
+        optionValues.set(String(item.product_option_value_id), item)
+      }
+    })
+  }
+
+  document.querySelectorAll('[data-ocn-option-group]').forEach((node) => {
+    const name = optionNames.get(node.getAttribute('data-ocn-option-group') || '')
+
+    if (typeof name !== 'string') {
+      return
+    }
+
+    if (node instanceof HTMLInputElement || node instanceof HTMLTextAreaElement) {
+      node.placeholder = name
+      return
+    }
+
+    node.textContent = name
+  })
+
+  document.querySelectorAll('[data-ocn-option-label]').forEach((node) => {
+    const item = optionValues.get(node.getAttribute('data-ocn-option-label') || '')
+
+    if (item && typeof item.value === 'string') {
+      node.textContent = item.value
+    }
+  })
+
+  document.querySelectorAll('option[data-ocn-option]').forEach((node) => {
+    const item = optionValues.get(node.getAttribute('data-ocn-option') || '')
+
+    if (!item || typeof item.value !== 'string') {
+      return
+    }
+
+    node.setAttribute('data-ocn-name', item.value)
+
+    if (priceText(item.price) === null) {
+      node.textContent = item.value
+    }
+  })
+
+  document.querySelectorAll('#form-product, [data-oc-url]').forEach((node) => {
+    const attr = node instanceof HTMLFormElement ? 'action' : 'data-oc-url'
+    const current = node.getAttribute(attr) || ''
+
+    if (!current.includes('language=')) {
+      return
+    }
+
+    try {
+      const url = new URL(current, location.href)
+      url.searchParams.set('language', language.code)
+      node.setAttribute(attr, url.pathname + url.search + url.hash)
+    } catch (error) {
+      console.log(error)
+    }
+  })
+
+  applyCurrencyData(data)
+  syncThemeSwitch()
+  return true
+}
+
+async function patchLanguagePage(url) {
+  try {
+    const response = await fetch(browserUrl(url), {
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: {
+        Accept: 'application/json',
+        'X-OCN-Data': '1',
+      },
+    })
+    const type = response.headers.get('content-type') || ''
+
+    if (!response.ok || !type.includes('application/json')) {
+      return false
+    }
+
+    const data = await response.json()
+
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
+      return false
+    }
+
+    return applyLanguageData(data)
+  } catch (error) {
+    console.log(error)
+    return false
+  }
+}
+
+function saveLanguage(form, button) {
+  const code = button instanceof HTMLElement ? button.getAttribute('data-code') || '' : ''
+  const body = new URLSearchParams(new FormData(form))
+
+  if (code) {
+    body.set('code', code)
+  }
+
+  const posted = body.get('redirect')
+
+  if (posted) {
+    body.set('redirect', postedRedirect(posted))
+  }
+
+  const action = form.getAttribute('action') || form.action
+  setLoading(button, true)
+
+  return request(action, { method: 'POST', body }).then(async (result) => {
+    const json = result.json
+    const redirect = json && typeof json.redirect === 'string' ? json.redirect : ''
+
+    if (!redirect) {
+      if (json && typeof json.error === 'string') {
+        showAlert('danger', json.error)
+      }
+
+      return
+    }
+
+    const next = browserUrl(redirect)
+    const ok = await patchLanguagePage(next)
+
+    if (!ok) {
+      return
+    }
+
+    const url = new URL(next, location.href)
+    const nextUrl = url.pathname + url.search + url.hash
+    const currentUrl = location.pathname + location.search + location.hash
+
+    if (url.origin === location.origin && nextUrl !== currentUrl) {
+      history.pushState({ plainLanguage: 1 }, '', nextUrl)
+    }
+  }).finally(() => {
+    setLoading(button, false)
+  })
+}
+
+function runLanguageSwitch(form, button) {
+  return Promise.resolve()
+    .then(() => saveLanguage(form, button))
+    .finally(() => {
+      endLanguageSwitch(form)
+    })
+}
+
 function runCurrencySwitch(form, button) {
   return Promise.resolve()
     .then(() => saveSwitcher(form, button, { prices: true }))
@@ -1437,7 +2410,7 @@ function runCurrencySwitch(form, button) {
 }
 
 document.addEventListener('keydown', (event) => {
-  if (!currencyBusy) {
+  if (!currencyBusy && !languageBusy) {
     return
   }
 
@@ -1448,6 +2421,21 @@ document.addEventListener('keydown', (event) => {
 }, true)
 
 document.addEventListener('click', (event) => {
+  const language = languageChoice(event.target)
+
+  if (language) {
+    event.preventDefault()
+    event.stopPropagation()
+    const form = language.closest('form')
+
+    if (!(form instanceof HTMLFormElement) || !beginLanguageSwitch(form)) {
+      return
+    }
+
+    chain(() => runLanguageSwitch(form, language))
+    return
+  }
+
   const choice = currencyChoice(event.target)
 
   if (!choice) {
@@ -1492,8 +2480,14 @@ document.addEventListener('submit', (event) => {
 
   if (form.id === 'form-language') {
     event.preventDefault()
-    const button = event.submitter instanceof HTMLElement ? event.submitter : null
-    chain(() => saveSwitcher(form, button))
+    event.stopPropagation()
+
+    if (!beginLanguageSwitch(form)) {
+      return
+    }
+
+    const button = event.submitter instanceof HTMLElement ? event.submitter : languageChoice(event.submitter)
+    chain(() => runLanguageSwitch(form, button))
     return
   }
 
@@ -1514,19 +2508,6 @@ document.addEventListener('click', (event) => {
   if (themeButton) {
     event.preventDefault()
     applyTheme(themeButton.getAttribute('data-theme-value') || 'light')
-    return
-  }
-
-  const languageButton = event.target instanceof Element ? event.target.closest('#form-language [data-code]') : null
-
-  if (languageButton instanceof HTMLElement) {
-    event.preventDefault()
-    const form = languageButton.closest('form')
-
-    if (form instanceof HTMLFormElement) {
-      chain(() => saveSwitcher(form, languageButton))
-    }
-
     return
   }
 

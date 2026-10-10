@@ -72,11 +72,14 @@
 }
 
 html.ocn-currency-busy,
-html.ocn-currency-busy body {
+html.ocn-language-busy,
+html.ocn-currency-busy body,
+html.ocn-language-busy body {
   cursor: wait;
 }
 
-.ocn-currency-veil {
+.ocn-currency-veil,
+.ocn-language-veil {
   position: fixed;
   inset: 0;
   z-index: 2000;
@@ -89,7 +92,8 @@ html.ocn-currency-busy body {
   touch-action: none;
 }
 
-.ocn-currency-veil__note {
+.ocn-currency-veil__note,
+.ocn-language-veil__note {
   display: inline-flex;
   align-items: center;
   gap: 0.75rem;
@@ -103,6 +107,8 @@ html.ocn-currency-busy body {
 }
 
 #form-currency[aria-busy="true"] [data-code],
-#form-currency[aria-busy="true"] [data-ocn-currency] {
+#form-currency[aria-busy="true"] [data-ocn-currency],
+#form-language[aria-busy="true"] [data-code],
+#form-language[aria-busy="true"] [data-ocn-language] {
   pointer-events: none;
 }

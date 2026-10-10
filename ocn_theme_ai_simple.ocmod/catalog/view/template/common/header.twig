@@ -56,10 +56,10 @@
             <li class="list-inline-item me-3">{{ language }}</li>
             <li class="list-inline-item">
               <div class="dropdown">
-                <button type="button" class="btn btn-link link-secondary dropdown-toggle p-0" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-solid fa-sun" data-theme-icon></i> <span class="d-none d-md-inline" data-theme-label>{% if lang == 'ru' %}Светлая{% else %}Light{% endif %}</span></button>
+                <button type="button" class="btn btn-link link-secondary dropdown-toggle p-0" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-solid fa-sun" data-theme-icon></i> <span class="d-none d-md-inline" data-theme-label>{{ text_theme_light }}</span></button>
                 <ul class="dropdown-menu">
-                  <li><button type="button" class="dropdown-item" data-theme-value="light">{% if lang == 'ru' %}Светлая{% else %}Light{% endif %}</button></li>
-                  <li><button type="button" class="dropdown-item" data-theme-value="dark">{% if lang == 'ru' %}Тёмная{% else %}Dark{% endif %}</button></li>
+                  <li><button type="button" class="dropdown-item" data-theme-value="light" data-ocn-i18n="common/header.text_theme_light">{{ text_theme_light }}</button></li>
+                  <li><button type="button" class="dropdown-item" data-theme-value="dark" data-ocn-i18n="common/header.text_theme_dark">{{ text_theme_dark }}</button></li>
                 </ul>
               </div>
             </li>
@@ -67,27 +67,27 @@
         </div>
         <div class="col text-end">
           <ul class="list-inline mb-0">
-            <li class="list-inline-item"><a href="{{ contact }}" class="link-secondary text-decoration-none"><i class="fa-solid fa-phone"></i> <span class="d-none d-lg-inline">{{ telephone }}</span></a></li>
+            <li class="list-inline-item"><a href="{{ contact }}" data-ocn-href="contact" class="link-secondary text-decoration-none"><i class="fa-solid fa-phone"></i> <span class="d-none d-lg-inline">{{ telephone }}</span></a></li>
             <li class="list-inline-item">
               <div class="dropdown">
-                <button type="button" class="btn btn-link link-secondary dropdown-toggle p-0" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-solid fa-user"></i> <span class="d-none d-lg-inline">{{ text_account }}</span></button>
+                <button type="button" class="btn btn-link link-secondary dropdown-toggle p-0" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-solid fa-user"></i> <span class="d-none d-lg-inline" data-ocn-i18n="common/header.text_account">{{ text_account }}</span></button>
                 <ul class="dropdown-menu dropdown-menu-end">
                   {% if not logged %}
-                    <li><a href="{{ register }}" class="dropdown-item">{{ text_register }}</a></li>
-                    <li><a href="{{ login }}" class="dropdown-item">{{ text_login }}</a></li>
+                    <li><a href="{{ register }}" data-ocn-href="register" class="dropdown-item" data-ocn-i18n="common/header.text_register">{{ text_register }}</a></li>
+                    <li><a href="{{ login }}" data-ocn-href="login" class="dropdown-item" data-ocn-i18n="common/header.text_login">{{ text_login }}</a></li>
                   {% else %}
-                    <li><a href="{{ account }}" class="dropdown-item">{{ text_account }}</a></li>
-                    <li><a href="{{ order }}" class="dropdown-item">{{ text_order }}</a></li>
-                    <li><a href="{{ transaction }}" class="dropdown-item">{{ text_transaction }}</a></li>
-                    <li><a href="{{ download }}" class="dropdown-item">{{ text_download }}</a></li>
-                    <li><a href="{{ logout }}" class="dropdown-item">{{ text_logout }}</a></li>
+                    <li><a href="{{ account }}" data-ocn-href="account" class="dropdown-item" data-ocn-i18n="common/header.text_account">{{ text_account }}</a></li>
+                    <li><a href="{{ order }}" data-ocn-href="order" class="dropdown-item" data-ocn-i18n="common/header.text_order">{{ text_order }}</a></li>
+                    <li><a href="{{ transaction }}" data-ocn-href="transaction" class="dropdown-item" data-ocn-i18n="common/header.text_transaction">{{ text_transaction }}</a></li>
+                    <li><a href="{{ download }}" data-ocn-href="download" class="dropdown-item" data-ocn-i18n="common/header.text_download">{{ text_download }}</a></li>
+                    <li><a href="{{ logout }}" data-ocn-href="logout" class="dropdown-item" data-ocn-i18n="common/header.text_logout">{{ text_logout }}</a></li>
                   {% endif %}
                 </ul>
               </div>
             </li>
-            <li class="list-inline-item"><a href="{{ wishlist }}" id="wishlist-total" class="link-secondary text-decoration-none" title="{{ text_wishlist }}"><i class="fa-solid fa-heart"></i> <span class="d-none d-lg-inline">{{ text_wishlist }}</span></a></li>
-            <li class="list-inline-item"><a href="{{ shopping_cart }}" class="link-secondary text-decoration-none" title="{{ text_shopping_cart }}"><i class="fa-solid fa-cart-shopping"></i> <span class="d-none d-lg-inline">{{ text_shopping_cart }}</span></a></li>
-            <li class="list-inline-item"><a href="{{ checkout }}" class="link-secondary text-decoration-none" title="{{ text_checkout }}"><i class="fa-solid fa-share"></i> <span class="d-none d-lg-inline">{{ text_checkout }}</span></a></li>
+            <li class="list-inline-item"><a href="{{ wishlist }}" data-ocn-href="wishlist" id="wishlist-total" class="link-secondary text-decoration-none" title="{{ text_wishlist }}" data-ocn-i18n-title="common/header.text_wishlist"><i class="fa-solid fa-heart"></i> <span class="d-none d-lg-inline" data-ocn-i18n="common/header.text_wishlist">{{ text_wishlist }}</span></a></li>
+            <li class="list-inline-item"><a href="{{ shopping_cart }}" data-ocn-href="shopping_cart" class="link-secondary text-decoration-none" title="{{ text_shopping_cart }}" data-ocn-i18n-title="common/header.text_shopping_cart"><i class="fa-solid fa-cart-shopping"></i> <span class="d-none d-lg-inline" data-ocn-i18n="common/header.text_shopping_cart">{{ text_shopping_cart }}</span></a></li>
+            <li class="list-inline-item"><a href="{{ checkout }}" data-ocn-href="checkout" class="link-secondary text-decoration-none" title="{{ text_checkout }}" data-ocn-i18n-title="common/header.text_checkout"><i class="fa-solid fa-share"></i> <span class="d-none d-lg-inline" data-ocn-i18n="common/header.text_checkout">{{ text_checkout }}</span></a></li>
           </ul>
         </div>
       </div>
@@ -99,9 +99,9 @@
         <div class="col-md-3 col-lg-4">
           <div id="logo" class="text-center text-md-start py-2">
             {% if logo %}
-              <a href="{{ home }}"><img src="{{ logo }}" title="{{ name }}" alt="{{ name }}" class="img-fluid"/></a>
+              <a href="{{ home }}" data-ocn-href="home"><img src="{{ logo }}" title="{{ name }}" alt="{{ name }}" data-ocn-store class="img-fluid"/></a>
             {% else %}
-              <h1><a href="{{ home }}">{{ name }}</a></h1>
+              <h1><a href="{{ home }}" data-ocn-href="home" data-ocn-store>{{ name }}</a></h1>
             {% endif %}
           </div>
         </div>

@@ -52,8 +52,17 @@ class Plain extends \Opencart\System\Engine\Controller {
 
 	public function event(string &$route, array &$args, mixed &$output): void {
 		if ($this->isStoreFrame($route)) {
-			if (isset($args['home']) && is_string($args['home']) && ($route === 'common/header' || $route === 'extension/ocn_theme_ai_simple/common/header')) {
-				$args['home'] = $this->languageHome($args['home']);
+			if ($route === 'common/header' || $route === 'extension/ocn_theme_ai_simple/common/header') {
+				if (isset($args['home']) && is_string($args['home'])) {
+					$args['home'] = $this->languageHome($args['home']);
+				}
+
+				$lang = isset($args['lang']) && is_string($args['lang']) ? $args['lang'] : '';
+
+				if (!isset($args['text_theme_light'])) {
+					$args['text_theme_light'] = $lang === 'ru' ? 'Светлая' : 'Light';
+					$args['text_theme_dark'] = $lang === 'ru' ? 'Тёмная' : 'Dark';
+				}
 			}
 
 			$origin = $this->viteOrigin();

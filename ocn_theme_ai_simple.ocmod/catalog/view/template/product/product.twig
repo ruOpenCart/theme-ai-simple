@@ -2,7 +2,7 @@
 <div id="product-info" class="container">
   <ul class="breadcrumb">
     {% for breadcrumb in breadcrumbs %}
-      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}" data-ocn-crumb="{{ loop.index0 }}">{{ breadcrumb.text }}</a></li>
     {% endfor %}
   </ul>
   <div class="row">{{ column_left }}
@@ -13,12 +13,12 @@
           <div class="col-sm">
             <div class="product-gallery">
               {% if thumb %}
-                <a href="{{ popup }}" title="{{ heading_title }}"><img src="{{ thumb }}" title="{{ heading_title }}" alt="{{ heading_title }}" class="img-thumbnail mb-3"/></a>
+                <a href="{{ popup }}" title="{{ heading_title }}" data-ocn-alt="heading_title"><img src="{{ thumb }}" title="{{ heading_title }}" alt="{{ heading_title }}" data-ocn-alt="heading_title" class="img-thumbnail mb-3"/></a>
               {% endif %}
               {% if images %}
                 <div class="d-flex flex-wrap gap-2 mb-3">
                   {% for image in images %}
-                    <a href="{{ image.popup }}" title="{{ heading_title }}"><img src="{{ image.thumb }}" title="{{ heading_title }}" alt="{{ heading_title }}" class="img-thumbnail"/></a>
+                    <a href="{{ image.popup }}" title="{{ heading_title }}" data-ocn-alt="heading_title"><img src="{{ image.thumb }}" title="{{ heading_title }}" alt="{{ heading_title }}" data-ocn-alt="heading_title" class="img-thumbnail"/></a>
                   {% endfor %}
                 </div>
               {% endif %}
@@ -26,19 +26,19 @@
           </div>
         {% endif %}
         <div class="col-sm">
-          <h1>{{ heading_title }}</h1>
+          <h1 data-ocn-field="heading_title">{{ heading_title }}</h1>
           <ul class="list-unstyled">
             {% if manufacturer %}
-              <li>{{ text_manufacturer }} <a href="{{ manufacturers }}">{{ manufacturer }}</a></li>
+              <li><span data-ocn-i18n="product/product.text_manufacturer">{{ text_manufacturer }}</span> <a href="{{ manufacturers }}" data-ocn-href="manufacturers" data-ocn-field="manufacturer">{{ manufacturer }}</a></li>
             {% endif %}
-            <li>{{ text_model }} {{ model }}</li>
+            <li><span data-ocn-i18n="product/product.text_model">{{ text_model }}</span> <span data-ocn-field="model">{{ model }}</span></li>
             {% for product_code in product_codes %}
               <li>{{ product_code.code }}: {{ product_code.value }}</li>
             {% endfor %}
             {% if reward %}
-              <li>{{ text_reward }} {{ reward }}</li>
+              <li><span data-ocn-i18n="product/product.text_reward">{{ text_reward }}</span> <span data-ocn-field="reward">{{ reward }}</span></li>
             {% endif %}
-            <li>{{ text_stock }} {{ stock }}</li>
+            <li><span data-ocn-i18n="product/product.text_stock">{{ text_stock }}</span> <span data-ocn-field="stock">{{ stock }}</span></li>
           </ul>
           {% if review_status %}
             <div class="rating">
@@ -50,7 +50,7 @@
                     <span class="fa-stack"><i class="fa-solid fa-star fa-stack-1x"></i><i class="fa-regular fa-star fa-stack-1x"></i></span>
                   {% endif %}
                 {% endfor %}
-                <a href="#tab-review" data-bs-toggle="tab">{{ text_reviews }}</a> / <a href="#tab-review" data-bs-toggle="tab">{{ text_write }}</a></p>
+                <a href="#tab-review" data-bs-toggle="tab" data-ocn-i18n="product/product.text_reviews">{{ text_reviews }}</a> / <a href="#tab-review" data-bs-toggle="tab" data-ocn-i18n="product/product.text_write">{{ text_write }}</a></p>
             </div>
           {% endif %}
           {% if price %}
@@ -62,25 +62,25 @@
                 <li><h2><span class="price-new" data-ocn-price data-ocn-product="{{ product_id }}" data-ocn-kind="special">{{ special }}</span></h2></li>
               {% endif %}
               {% if tax %}
-                <li>{{ text_tax }} <span data-ocn-price data-ocn-product="{{ product_id }}" data-ocn-kind="tax">{{ tax }}</span></li>
+                <li><span data-ocn-i18n="product/product.text_tax">{{ text_tax }}</span> <span data-ocn-price data-ocn-product="{{ product_id }}" data-ocn-kind="tax">{{ tax }}</span></li>
               {% endif %}
               {% if points %}
-                <li>{{ text_points }} {{ points }}</li>
+                <li><span data-ocn-i18n="product/product.text_points">{{ text_points }}</span> <span data-ocn-field="points">{{ points }}</span></li>
               {% endif %}
               {% if discounts %}
                 <li>
                   <hr>
                 </li>
                 {% for discount in discounts %}
-                  <li>{{ discount.quantity }}{{ text_discount }}<span data-ocn-price data-ocn-product="{{ product_id }}" data-ocn-discount="{{ discount.quantity }}">{{ discount.price }}</span></li>
+                  <li>{{ discount.quantity }}<span data-ocn-i18n="product/product.text_discount">{{ text_discount }}</span><span data-ocn-price data-ocn-product="{{ product_id }}" data-ocn-discount="{{ discount.quantity }}">{{ discount.price }}</span></li>
                 {% endfor %}
               {% endif %}
             </ul>
           {% endif %}
           <form method="post">
             <div class="btn-group">
-              <button type="submit" formaction="{{ wishlist_add }}" data-bs-toggle="tooltip" class="btn btn-light btn-lg" title="{{ button_wishlist }}"><i class="fa-solid fa-heart"></i></button>
-              <button type="submit" formaction="{{ compare_add }}" data-bs-toggle="tooltip" class="btn btn-light btn-lg" title="{{ button_compare }}"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
+              <button type="submit" formaction="{{ wishlist_add }}" data-bs-toggle="tooltip" class="btn btn-light btn-lg" title="{{ button_wishlist }}" data-ocn-i18n-title="product/product.button_wishlist"><i class="fa-solid fa-heart"></i></button>
+              <button type="submit" formaction="{{ compare_add }}" data-bs-toggle="tooltip" class="btn btn-light btn-lg" title="{{ button_compare }}" data-ocn-i18n-title="product/product.button_compare"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
             </div>
             <input type="hidden" name="product_id" value="{{ product_id }}"/>
           </form>
@@ -89,15 +89,15 @@
             <form id="form-product" method="post" action="index.php?route=checkout/cart.add&language={{ language }}">
               {% if options %}
                 <hr>
-                <h3>{{ text_option }}</h3>
+                <h3 data-ocn-i18n="product/product.text_option">{{ text_option }}</h3>
                 <div>
                   {% for option in options %}
 
                     {% if option.type == 'select' %}
                       <div class="mb-3{% if option.required %} required{% endif %}">
-                        <label for="input-option-{{ option.product_option_id }}" class="form-label">{{ option.name }}</label>
+                        <label for="input-option-{{ option.product_option_id }}" class="form-label" data-ocn-option-group="{{ option.product_option_id }}">{{ option.name }}</label>
                         <select name="option[{{ option.product_option_id }}]" id="input-option-{{ option.product_option_id }}" class="form-select">
-                          <option value="">{{ text_select }}</option>
+                          <option value="" data-ocn-i18n="product/product.text_select">{{ text_select }}</option>
                           {% for option_value in option.product_option_value %}
                             <option value="{{ option_value.product_option_value_id }}"{% if option_value.price %} data-ocn-option="{{ option_value.product_option_value_id }}" data-ocn-name="{{ option_value.name }}"{% endif %}>{{ option_value.name }}
                               {% if option_value.price %}
@@ -111,7 +111,7 @@
 
                     {% if option.type == 'radio' %}
                       <div class="mb-3{% if option.required %} required{% endif %}">
-                        <label class="form-label">{{ option.name }}</label>
+                        <label class="form-label" data-ocn-option-group="{{ option.product_option_id }}">{{ option.name }}</label>
                         <div id="input-option-{{ option.product_option_id }}">
                           {% for option_value in option.product_option_value %}
                             <div class="form-check">
@@ -119,7 +119,7 @@
                               <label for="input-option-value-{{ option_value.product_option_value_id }}" class="form-check-label">
                                 {% if option_value.image %}
                                   <img src="{{ option_value.image }}" alt="{{ option_value.name }} {% if option_value.price %}{{ option_value.price_prefix }} {{ option_value.price }}{% endif %}" class="img-thumbnail"{% if option_value.price %} data-ocn-price-alt{% endif %}/>{% endif %}
-                                {{ option_value.name }}
+                                <span data-ocn-option-label="{{ option_value.product_option_value_id }}">{{ option_value.name }}</span>
                                 {% if option_value.price %}
                                   <span data-ocn-price data-ocn-option="{{ option_value.product_option_value_id }}">({{ option_value.price_prefix }}{{ option_value.price }})</span>
                                 {% endif %}</label>
@@ -132,7 +132,7 @@
 
                     {% if option.type == 'checkbox' %}
                       <div class="mb-3{% if option.required %} required{% endif %}">
-                        <label class="form-label">{{ option.name }}</label>
+                        <label class="form-label" data-ocn-option-group="{{ option.product_option_id }}">{{ option.name }}</label>
                         <div id="input-option-{{ option.product_option_id }}">
                           {% for option_value in option.product_option_value %}
                             <div class="form-check">
@@ -140,7 +140,7 @@
 							                <label for="input-option-value-{{ option_value.product_option_value_id }}" class="form-check-label">
                                 {% if option_value.image %}
                                   <img src="{{ option_value.image }}" alt="{{ option_value.name }} {% if option_value.price %}{{ option_value.price_prefix }} {{ option_value.price }}{% endif %}" class="img-thumbnail"{% if option_value.price %} data-ocn-price-alt{% endif %}/>{% endif %}
-                                {{ option_value.name }}
+                                <span data-ocn-option-label="{{ option_value.product_option_value_id }}">{{ option_value.name }}</span>
                                 {% if option_value.price %}
                                   <span data-ocn-price data-ocn-option="{{ option_value.product_option_value_id }}">({{ option_value.price_prefix }}{{ option_value.price }})</span>
                                 {% endif %}</label>
@@ -153,23 +153,23 @@
 
                     {% if option.type == 'text' %}
                       <div class="mb-3{% if option.required %} required{% endif %}">
-                        <label for="input-option-{{ option.product_option_id }}" class="form-label">{{ option.name }}</label> <input type="text" name="option[{{ option.product_option_id }}]" value="{{ option.value }}" placeholder="{{ option.name }}" id="input-option-{{ option.product_option_id }}" class="form-control"/>
+                        <label for="input-option-{{ option.product_option_id }}" class="form-label" data-ocn-option-group="{{ option.product_option_id }}">{{ option.name }}</label> <input type="text" name="option[{{ option.product_option_id }}]" value="{{ option.value }}" placeholder="{{ option.name }}" data-ocn-option-group="{{ option.product_option_id }}" id="input-option-{{ option.product_option_id }}" class="form-control"/>
                         <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
                       </div>
                     {% endif %}
 
                     {% if option.type == 'textarea' %}
                       <div class="mb-3{% if option.required %} required{% endif %}">
-                        <label for="input-option-{{ option.product_option_id }}" class="form-label">{{ option.name }}</label> <textarea name="option[{{ option.product_option_id }}]" rows="5" placeholder="{{ option.name }}" id="input-option-{{ option.product_option_id }}" class="form-control">{{ option.value }}</textarea>
+                        <label for="input-option-{{ option.product_option_id }}" class="form-label" data-ocn-option-group="{{ option.product_option_id }}">{{ option.name }}</label> <textarea name="option[{{ option.product_option_id }}]" rows="5" placeholder="{{ option.name }}" data-ocn-option-group="{{ option.product_option_id }}" id="input-option-{{ option.product_option_id }}" class="form-control">{{ option.value }}</textarea>
                         <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
                       </div>
                     {% endif %}
 
                     {% if option.type == 'file' %}
                       <div class="mb-3{% if option.required %} required{% endif %}">
-                        <label for="button-upload-{{ option.product_option_id }}" class="form-label">{{ option.name }}</label>
+                        <label for="button-upload-{{ option.product_option_id }}" class="form-label" data-ocn-option-group="{{ option.product_option_id }}">{{ option.name }}</label>
                         <div>
-                          <button type="button" id="button-upload-{{ option.product_option_id }}" data-oc-toggle="upload" data-oc-url="{{ upload }}" data-oc-target="#input-option-{{ option.product_option_id }}" data-oc-size-max="{{ config_file_max_size }}" data-oc-size-error="{{ error_upload_size }}" class="btn btn-light"><i class="fa-solid fa-upload"></i> {{ button_upload }}</button>
+                          <button type="button" id="button-upload-{{ option.product_option_id }}" data-oc-toggle="upload" data-oc-url="{{ upload }}" data-oc-target="#input-option-{{ option.product_option_id }}" data-oc-size-max="{{ config_file_max_size }}" data-oc-size-error="{{ error_upload_size }}" class="btn btn-light"><i class="fa-solid fa-upload"></i> <span data-ocn-i18n="product/product.button_upload">{{ button_upload }}</span></button>
                           <input type="hidden" name="option[{{ option.product_option_id }}]" value="" id="input-option-{{ option.product_option_id }}"/>
                         </div>
                         <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
@@ -178,7 +178,7 @@
 
                     {% if option.type == 'date' %}
                       <div class="mb-3{% if option.required %} required{% endif %}">
-                        <label for="input-option-{{ option.product_option_id }}" class="form-label">{{ option.name }}</label>
+                        <label for="input-option-{{ option.product_option_id }}" class="form-label" data-ocn-option-group="{{ option.product_option_id }}">{{ option.name }}</label>
                         <input type="date" name="option[{{ option.product_option_id }}]" value="{{ option.value }}" id="input-option-{{ option.product_option_id }}" class="form-control"/>
                         <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
                       </div>
@@ -186,7 +186,7 @@
 
                     {% if option.type == 'time' %}
                       <div class="mb-3{% if option.required %} required{% endif %}">
-                        <label for="input-option-{{ option.product_option_id }}" class="form-label">{{ option.name }}</label>
+                        <label for="input-option-{{ option.product_option_id }}" class="form-label" data-ocn-option-group="{{ option.product_option_id }}">{{ option.name }}</label>
                         <input type="time" name="option[{{ option.product_option_id }}]" value="{{ option.value }}" id="input-option-{{ option.product_option_id }}" class="form-control"/>
                         <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
                       </div>
@@ -194,7 +194,7 @@
 
                     {% if option.type == 'datetime' %}
                       <div class="mb-3{% if option.required %} required{% endif %}">
-                        <label for="input-option-{{ option.product_option_id }}" class="form-label">{{ option.name }}</label>
+                        <label for="input-option-{{ option.product_option_id }}" class="form-label" data-ocn-option-group="{{ option.product_option_id }}">{{ option.name }}</label>
                         <input type="datetime-local" name="option[{{ option.product_option_id }}]" value="{{ option.value }}" id="input-option-{{ option.product_option_id }}" class="form-control"/>
                         <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
                       </div>
@@ -205,10 +205,10 @@
 
               {% if subscription_plans %}
                 <hr/>
-                <h3>{{ text_subscription }}</h3>
+                <h3 data-ocn-i18n="product/product.text_subscription">{{ text_subscription }}</h3>
                 <div class="mb-3 required">
                   <select name="subscription_plan_id" id="input-subscription" class="form-select" onchange="document.querySelectorAll('#product .subscription').forEach(function (node) { node.classList.add('d-none'); }); var next = document.getElementById('subscription-description-' + this.value); if (next) next.classList.remove('d-none');">
-                    <option value="">{{ text_select }}</option>
+                    <option value="" data-ocn-i18n="product/product.text_select">{{ text_select }}</option>
                     {% for subscription_plan in subscription_plans %}
                       <option value="{{ subscription_plan.subscription_plan_id }}">{{ subscription_plan.name }}</option>
                     {% endfor %}
@@ -221,35 +221,35 @@
               {% endif %}
               <div class="mb-3">
                 <div class="input-group">
-                  <div class="input-group-text">{{ entry_qty }}</div>
+                  <div class="input-group-text" data-ocn-i18n="product/product.entry_qty">{{ entry_qty }}</div>
                   <input type="text" name="quantity" value="{{ minimum }}" size="2" id="input-quantity" class="form-control"/>
-                  <button type="submit" id="button-cart" class="btn btn-primary btn-lg">{{ button_cart }}</button>
+                  <button type="submit" id="button-cart" class="btn btn-primary btn-lg" data-ocn-i18n="product/product.button_cart">{{ button_cart }}</button>
                 </div>
                 <input type="hidden" name="product_id" value="{{ product_id }}" id="input-product-id"/>
                 <div id="error-quantity" class="form-text"></div>
               </div>
               {% if minimum > 1 %}
-                <div class="alert alert-warning"><i class="fa-solid fa-circle-info"></i> {{ text_minimum }}</div>
+                <div class="alert alert-warning"><i class="fa-solid fa-circle-info"></i> <span data-ocn-i18n="product/product.text_minimum">{{ text_minimum }}</span></div>
               {% endif %}
             </form>
           </div>
         </div>
       </div>
       <ul class="nav nav-tabs">
-        <li class="nav-item"><a href="#tab-description" data-bs-toggle="tab" class="nav-link active">{{ tab_description }}</a></li>
+        <li class="nav-item"><a href="#tab-description" data-bs-toggle="tab" class="nav-link active" data-ocn-i18n="product/product.tab_description">{{ tab_description }}</a></li>
         {% if attribute_groups %}
-          <li class="nav-item"><a href="#tab-specification" data-bs-toggle="tab" class="nav-link">{{ tab_attribute }}</a></li>
+          <li class="nav-item"><a href="#tab-specification" data-bs-toggle="tab" class="nav-link" data-ocn-i18n="product/product.tab_attribute">{{ tab_attribute }}</a></li>
         {% endif %}
         {% if review_status %}
-          <li class="nav-item"><a href="#tab-review" data-bs-toggle="tab" class="nav-link">{{ tab_review }}</a></li>
+          <li class="nav-item"><a href="#tab-review" data-bs-toggle="tab" class="nav-link" data-ocn-i18n="product/product.tab_review">{{ tab_review }}</a></li>
         {% endif %}
       </ul>
       <div class="tab-content">
-        <div id="tab-description" class="tab-pane fade show active mb-4">{{ description }}
+        <div id="tab-description" class="tab-pane fade show active mb-4"><div data-ocn-field-html="description">{{ description }}</div>
           {% if tags %}
-            <p>{{ text_tags }}
+            <p><span data-ocn-i18n="product/product.text_tags">{{ text_tags }}</span>
               {% for tag in tags %}
-                <a href="{{ tag.href }}">{{ tag.tag }}</a>{% if not loop.last %},{% endif %}
+                <a href="{{ tag.href }}" data-ocn-tag="{{ loop.index0 }}">{{ tag.tag }}</a>{% if not loop.last %},{% endif %}
               {% endfor %}
             </p>
           {% endif %}
@@ -261,14 +261,14 @@
                 {% for attribute_group in attribute_groups %}
                   <thead>
                     <tr>
-                      <td colspan="2"><strong>{{ attribute_group.name }}</strong></td>
+                      <td colspan="2"><strong data-ocn-attr-group="{{ loop.index0 }}">{{ attribute_group.name }}</strong></td>
                     </tr>
                   </thead>
                   <tbody>
                     {% for attribute in attribute_group.attribute %}
                       <tr>
-                        <td>{{ attribute.name }}</td>
-                        <td>{{ attribute.text }}</td>
+                        <td data-ocn-attr="{{ loop.parent.index0 }}.{{ loop.index0 }}" data-ocn-attr-part="name">{{ attribute.name }}</td>
+                        <td data-ocn-attr="{{ loop.parent.index0 }}.{{ loop.index0 }}" data-ocn-attr-part="text">{{ attribute.text }}</td>
                       </tr>
                     {% endfor %}
                   </tbody>

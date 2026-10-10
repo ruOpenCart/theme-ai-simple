@@ -4,50 +4,50 @@
     <div class="row">
       {% if informations or blog %}
         <div class="col-sm-3">
-          <h5>{{ text_information }}</h5>
+          <h5 data-ocn-i18n="common/footer.text_information">{{ text_information }}</h5>
           <ul class="list-unstyled">
             {% if blog %}
-              <li><a href="{{ blog }}">{{ text_blog }}</a></li>
+              <li><a href="{{ blog }}" data-ocn-footer="blog" data-ocn-i18n="common/footer.text_blog">{{ text_blog }}</a></li>
             {% endif %}
             {% for information in informations %}
-              <li><a href="{{ information.href }}">{{ information.title }}</a></li>
+              <li><a href="{{ information.href }}" data-ocn-info="{{ information.information_id }}">{{ information.title }}</a></li>
             {% endfor %}
           </ul>
         </div>
       {% endif %}
       <div class="col-sm-3">
-        <h5>{{ text_service }}</h5>
+        <h5 data-ocn-i18n="common/footer.text_service">{{ text_service }}</h5>
         <ul class="list-unstyled">
-          <li><a href="{{ contact }}">{{ text_contact }}</a></li>
-          <li><a href="{{ return }}">{{ text_return }}</a></li>
+          <li><a href="{{ contact }}" data-ocn-footer="contact" data-ocn-i18n="common/footer.text_contact">{{ text_contact }}</a></li>
+          <li><a href="{{ return }}" data-ocn-footer="return" data-ocn-i18n="common/footer.text_return">{{ text_return }}</a></li>
           {% if gdpr %}
-            <li><a href="{{ gdpr }}">{{ text_gdpr }}</a></li>
+            <li><a href="{{ gdpr }}" data-ocn-footer="gdpr" data-ocn-i18n="common/footer.text_gdpr">{{ text_gdpr }}</a></li>
           {% endif %}
-          <li><a href="{{ sitemap }}">{{ text_sitemap }}</a></li>
+          <li><a href="{{ sitemap }}" data-ocn-footer="sitemap" data-ocn-i18n="common/footer.text_sitemap">{{ text_sitemap }}</a></li>
         </ul>
       </div>
       <div class="col-sm-3">
-        <h5>{{ text_extra }}</h5>
+        <h5 data-ocn-i18n="common/footer.text_extra">{{ text_extra }}</h5>
         <ul class="list-unstyled">
-          <li><a href="{{ manufacturer }}">{{ text_manufacturer }}</a></li>
+          <li><a href="{{ manufacturer }}" data-ocn-footer="manufacturer" data-ocn-i18n="common/footer.text_manufacturer">{{ text_manufacturer }}</a></li>
           {% if affiliate %}
-            <li><a href="{{ affiliate }}">{{ text_affiliate }}</a></li>
+            <li><a href="{{ affiliate }}" data-ocn-footer="affiliate" data-ocn-i18n="common/footer.text_affiliate">{{ text_affiliate }}</a></li>
           {% endif %}
-          <li><a href="{{ special }}">{{ text_special }}</a></li>
+          <li><a href="{{ special }}" data-ocn-footer="special" data-ocn-i18n="common/footer.text_special">{{ text_special }}</a></li>
         </ul>
       </div>
       <div class="col-sm-3">
-        <h5>{{ text_account }}</h5>
+        <h5 data-ocn-i18n="common/footer.text_account">{{ text_account }}</h5>
         <ul class="list-unstyled">
-          <li><a href="{{ account }}">{{ text_account }}</a></li>
-          <li><a href="{{ order }}">{{ text_order }}</a></li>
-          <li><a href="{{ wishlist }}">{{ text_wishlist }}</a></li>
-          <li><a href="{{ newsletter }}">{{ text_newsletter }}</a></li>
+          <li><a href="{{ account }}" data-ocn-footer="account" data-ocn-i18n="common/footer.text_account">{{ text_account }}</a></li>
+          <li><a href="{{ order }}" data-ocn-footer="order" data-ocn-i18n="common/footer.text_order">{{ text_order }}</a></li>
+          <li><a href="{{ wishlist }}" data-ocn-footer="wishlist" data-ocn-i18n="common/footer.text_wishlist">{{ text_wishlist }}</a></li>
+          <li><a href="{{ newsletter }}" data-ocn-footer="newsletter" data-ocn-i18n="common/footer.text_newsletter">{{ text_newsletter }}</a></li>
         </ul>
       </div>
     </div>
     <hr>
-    <p>{{ powered }}</p>
+    <p data-ocn-powered>{{ powered }}</p>
     <!--
 OpenCart is open source software and you are free to remove the powered by OpenCart if you want, but its generally accepted practise to make a small donation.
 Please donate via PayPal to donate@opencart.com
