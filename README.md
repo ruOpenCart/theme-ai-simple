@@ -1,6 +1,6 @@
 # Простая тема для OpenCart 4
 
-Простая тема витрины OpenCart 4. Шаблоны лежат в пакете `ocn_theme_plain.ocmod`. Bootstrap, иконки Font Awesome и свои стили подключаются тремя отдельными файлами, скрипты — тоже по одному тегу. Шапка не подключает таблицу стилей ядра `stylesheet.css`. jQuery и `common.js` не подключаются. Свои стили пишутся в `src/main.css`, без импорта Bootstrap и Font Awesome.
+Простая тема витрины OpenCart 4. Шаблоны лежат в пакете `ocn_theme_plain.ocmod`. Bootstrap, иконки Font Awesome и свои стили подключаются тремя отдельными файлами, скрипты — тоже по одному тегу. Шапка не подключает таблицу стилей ядра `stylesheet.css`. jQuery и `common.js` не подключаются. Свои стили пишутся в `src/main.css`, без импорта Bootstrap и Font Awesome. Страницы собраны классами Bootstrap: меню — navbar, аккаунт и язык — dropdown, корзина — offcanvas, галерея товара — modal.
 
 Код пакета: `ocn_theme_plain`. Версия в `ocn_theme_plain.ocmod/install.json` сейчас `0.1.0`. Совместимость: OpenCart 4.1.0.0+.
 
@@ -56,7 +56,7 @@ php ocn/theme/build.php
 
 Файлы пакета уже связаны жёсткими ссылками с `upload/extension/ocn_theme_plain`. Сохранение шаблона сразу видно контейнеру.
 
-Циклы `style`, `script` и `link` в шапке и подвале сохранены: страница товара по-прежнему добавляет через них свои файлы, в том числе Magnific Popup.
+Циклы `style`, `script` и `link` в шапке и подвале сохранены. Из них убираются jQuery, `common.js` и Magnific Popup, если страница пытается их добавить.
 
 ## Чего не делать
 

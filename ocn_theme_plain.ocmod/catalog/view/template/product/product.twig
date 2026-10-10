@@ -11,17 +11,45 @@
       <div class="row mb-3">
         {% if thumb or images %}
           <div class="col-sm">
-            <div class="image magnific-popup">
-              {% if thumb %}
-                <a href="{{ popup }}" title="{{ heading_title }}"><img src="{{ thumb }}" title="{{ heading_title }}" alt="{{ heading_title }}" class="img-thumbnail mb-3"/></a>
-              {% endif %}
-              {% if images %}
-                <div>
-                  {% for image in images %}
-                    <a href="{{ image.popup }}" title="{{ heading_title }}"><img src="{{ image.thumb }}" title="{{ heading_title }}" alt="{{ heading_title }}" class="img-thumbnail"/></a>&nbsp;
-                  {% endfor %}
+            {% if thumb %}
+              <a href="{{ popup }}" title="{{ heading_title }}" data-bs-toggle="modal" data-bs-target="#product-gallery"><img src="{{ thumb }}" title="{{ heading_title }}" alt="{{ heading_title }}" class="img-thumbnail mb-3"/></a>
+            {% endif %}
+            {% if images %}
+              <div class="d-flex flex-wrap gap-2 mb-3">
+                {% for image in images %}
+                  <a href="{{ image.popup }}" title="{{ heading_title }}" data-bs-toggle="modal" data-bs-target="#product-gallery"><img src="{{ image.thumb }}" title="{{ heading_title }}" alt="{{ heading_title }}" class="img-thumbnail"/></a>
+                {% endfor %}
+              </div>
+            {% endif %}
+            <div class="modal fade" id="product-gallery" tabindex="-1" aria-hidden="true">
+              <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h2 class="modal-title fs-5">{{ heading_title }}</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ heading_title }}"></button>
+                  </div>
+                  <div class="modal-body">
+                    <div id="product-carousel" class="carousel slide">
+                      <div class="carousel-inner">
+                        {% if popup %}
+                          <div class="carousel-item active">
+                            <img src="{{ popup }}" class="d-block w-100" alt="{{ heading_title }}"/>
+                          </div>
+                        {% endif %}
+                        {% for image in images %}
+                          <div class="carousel-item{% if not popup and loop.first %} active{% endif %}">
+                            <img src="{{ image.popup }}" class="d-block w-100" alt="{{ heading_title }}"/>
+                          </div>
+                        {% endfor %}
+                      </div>
+                      {% if images %}
+                        <button class="carousel-control-prev" type="button" data-bs-target="#product-carousel" data-bs-slide="prev"><span class="carousel-control-prev-icon" aria-hidden="true"></span></button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#product-carousel" data-bs-slide="next"><span class="carousel-control-next-icon" aria-hidden="true"></span></button>
+                      {% endif %}
+                    </div>
+                  </div>
                 </div>
-              {% endif %}
+              </div>
             </div>
           </div>
         {% endif %}
@@ -50,7 +78,7 @@
                     <span class="fa-stack"><i class="fa-solid fa-star fa-stack-1x"></i><i class="fa-regular fa-star fa-stack-1x"></i></span>
                   {% endif %}
                 {% endfor %}
-                <a href="#" onclick="$('a[href=\'#tab-review\']').tab('show'); return false;">{{ text_reviews }}</a> / <a href="#" onclick="$('a[href=\'#tab-review\']').tab('show'); return false;">{{ text_write }}</a></p>
+                <a href="#tab-review" data-bs-toggle="tab">{{ text_reviews }}</a> / <a href="#tab-review" data-bs-toggle="tab">{{ text_write }}</a></p>
             </div>
           {% endif %}
           {% if price %}
@@ -58,7 +86,7 @@
               {% if not special %}
                 <li><h2><span class="price-new">{{ price }}</span></h2></li>
               {% else %}
-                <li><span class="price-old">{{ price }}</span></li>
+                <li><span class="text-decoration-line-through text-body-secondary">{{ price }}</span></li>
                 <li><h2><span class="price-new">{{ special }}</span></h2></li>
               {% endif %}
               {% if tax %}
@@ -77,7 +105,7 @@
               {% endif %}
             </ul>
           {% endif %}
-          <form method="post" data-oc-toggle="ajax">
+          <form method="post">
             <div class="btn-group">
               <button type="submit" formaction="{{ wishlist_add }}" data-bs-toggle="tooltip" class="btn btn-light btn-lg" title="{{ button_wishlist }}"><i class="fa-solid fa-heart"></i></button>
               <button type="submit" formaction="{{ compare_add }}" data-bs-toggle="tooltip" class="btn btn-light btn-lg" title="{{ button_compare }}"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
@@ -86,7 +114,7 @@
           </form>
           <br/>
           <div id="product">
-            <form id="form-product">
+            <form id="form-product" method="post" action="index.php?route=checkout/cart.add&language={{ language }}">
               {% if options %}
                 <hr>
                 <h3>{{ text_option }}</h3>
@@ -136,7 +164,7 @@
                         <div id="input-option-{{ option.product_option_id }}">
                           {% for option_value in option.product_option_value %}
                             <div class="form-check">
-                              <input type="checkbox" name="option[{{ option.product_option_id }}][]" value="{{ option_value.product_option_value_id }}" id="input-option-value-{{ option_value.product_option_value_id }}" class="form-check-input"/> 
+                              <input type="checkbox" name="option[{{ option.product_option_id }}][]" value="{{ option_value.product_option_value_id }}" id="input-option-value-{{ option_value.product_option_value_id }}" class="form-check-input"/>
 							                <label for="input-option-value-{{ option_value.product_option_value_id }}" class="form-check-label">
                                 {% if option_value.image %}
                                   <img src="{{ option_value.image }}" alt="{{ option_value.name }} {% if option_value.price %}{{ option_value.price_prefix }} {{ option_value.price }}{% endif %}" class="img-thumbnail"/>{% endif %}
@@ -169,7 +197,7 @@
                       <div class="mb-3{% if option.required %} required{% endif %}">
                         <label for="button-upload-{{ option.product_option_id }}" class="form-label">{{ option.name }}</label>
                         <div>
-                          <button type="button" id="button-upload-{{ option.product_option_id }}" data-oc-toggle="upload" data-oc-url="{{ upload }}" data-oc-target="#input-option-{{ option.product_option_id }}" data-oc-size-max="{{ config_file_max_size }}" data-oc-size-error="{{ error_upload_size }}" class="btn btn-light btn-block"><i class="fa-solid fa-upload"></i> {{ button_upload }}</button>
+                          <button type="button" id="button-upload-{{ option.product_option_id }}" data-oc-toggle="upload" data-oc-url="{{ upload }}" data-oc-target="#input-option-{{ option.product_option_id }}" data-oc-size-max="{{ config_file_max_size }}" data-oc-size-error="{{ error_upload_size }}" class="btn btn-light"><i class="fa-solid fa-upload"></i> {{ button_upload }}</button>
                           <input type="hidden" name="option[{{ option.product_option_id }}]" value="" id="input-option-{{ option.product_option_id }}"/>
                         </div>
                         <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
@@ -207,7 +235,7 @@
                 <hr/>
                 <h3>{{ text_subscription }}</h3>
                 <div class="mb-3 required">
-                  <select name="subscription_plan_id" id="input-subscription" class="form-select">
+                  <select name="subscription_plan_id" id="input-subscription" class="form-select" onchange="document.querySelectorAll('#product .subscription').forEach(function (node) { node.classList.add('d-none'); }); var next = document.getElementById('subscription-description-' + this.value); if (next) next.classList.remove('d-none');">
                     <option value="">{{ text_select }}</option>
                     {% for subscription_plan in subscription_plans %}
                       <option value="{{ subscription_plan.subscription_plan_id }}">{{ subscription_plan.name }}</option>
@@ -223,7 +251,7 @@
                 <div class="input-group">
                   <div class="input-group-text">{{ entry_qty }}</div>
                   <input type="text" name="quantity" value="{{ minimum }}" size="2" id="input-quantity" class="form-control"/>
-                  <button type="submit" id="button-cart" class="btn btn-primary btn-lg btn-block">{{ button_cart }}</button>
+                  <button type="submit" id="button-cart" class="btn btn-primary btn-lg">{{ button_cart }}</button>
                 </div>
                 <input type="hidden" name="product_id" value="{{ product_id }}" id="input-product-id"/>
                 <div id="error-quantity" class="form-text"></div>
@@ -287,56 +315,4 @@
     {{ column_right }}
   </div>
 </div>
-<script type="text/javascript"><!--
-$('#input-subscription').on('change', function(e) {
-    var element = this;
-
-    $('.subscription').addClass('d-none');
-
-    $('#subscription-description-' + $(element).val()).removeClass('d-none');
-});
-
-$('#form-product').on('submit', function(e) {
-    e.preventDefault();
-
-    $.ajax({
-        url: 'index.php?route=checkout/cart.add&language={{ language }}',
-        type: 'post',
-        data: $('#form-product').serialize(),
-        dataType: 'json',
-        contentType: 'application/x-www-form-urlencoded',
-        cache: false,
-        processData: false,
-        beforeSend: function() {
-            $('#button-cart').button('loading');
-        },
-        complete: function() {
-            $('#button-cart').button('reset');
-        },
-        success: function(json) {
-            console.log(json);
-
-            $('#form-product').find('.is-invalid').removeClass('is-invalid');
-            $('#form-product').find('.invalid-feedback').removeClass('d-block');
-
-            if (json['error']) {
-                for (key in json['error']) {
-                    $('#input-' + key.replaceAll('_', '-')).addClass('is-invalid').find('.form-control, .form-select, .form-check-input, .form-check-label').addClass('is-invalid');
-                    $('#error-' + key.replaceAll('_', '-')).html(json['error'][key]).addClass('d-block');
-                }
-            }
-
-            if (json['success']) {
-                $('#alert').prepend('<div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-check"></i> ' + json['success'] + ' <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>');
-
-                $('#cart').load('index.php?route=common/cart.info&language={{ language }}');
-            }
-        },
-        error: function(xhr, ajaxOptions, thrownError) {
-            console.log(thrownError + "\r\n" + xhr.statusText + "\r\n" + xhr.responseText);
-        }
-    });
-});
-
-//--></script>
 {{ footer }}

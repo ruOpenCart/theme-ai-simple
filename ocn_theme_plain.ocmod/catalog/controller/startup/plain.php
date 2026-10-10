@@ -36,6 +36,7 @@ class Plain extends \Opencart\System\Engine\Controller {
 
 			$args['css_combined'] = $this->versioned($base . 'stylesheet/combined.css', $this->fileVersion('catalog/view/stylesheet/combined.css'));
 			$args['js_combined'] = $this->versioned($base . 'javascript/combined.js', $this->fileVersion('catalog/view/javascript/combined.js'));
+			$this->dropDocumentLibraries($args);
 		}
 
 		if (str_starts_with($route, 'extension/')) {
@@ -46,6 +47,36 @@ class Plain extends \Opencart\System\Engine\Controller {
 
 		if (is_file($file)) {
 			$route = 'extension/ocn_theme_plain/' . $route;
+		}
+	}
+
+	private function dropDocumentLibraries(array &$args): void {
+		foreach (['styles', 'scripts'] as $key) {
+			if (!isset($args[$key]) || !is_array($args[$key])) {
+				continue;
+			}
+
+			$kept = [];
+
+			foreach ($args[$key] as $item) {
+				$href = '';
+
+				if (is_array($item)) {
+					$href = (string)($item['href'] ?? '');
+				} elseif (is_string($item)) {
+					$href = $item;
+				}
+
+				$href = strtolower($href);
+
+				if (str_contains($href, 'magnific') || str_contains($href, 'jquery') || str_contains($href, 'common.js')) {
+					continue;
+				}
+
+				$kept[] = $item;
+			}
+
+			$args[$key] = $kept;
 		}
 	}
 

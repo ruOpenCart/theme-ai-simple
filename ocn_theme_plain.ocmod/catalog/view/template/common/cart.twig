@@ -1,59 +1,41 @@
-<div class="dropdown d-grid">
-  <button type="button" data-bs-toggle="dropdown" class="btn btn-lg btn-dark d-block dropdown-toggle"><i class="fa-solid fa-cart-shopping"></i> {{ text_items }}</button>
-  <ul class="dropdown-menu dropdown-menu-end p-2">
-    {% if products %}
-      <li>
-        <table class="table table-striped mb-2">
+<div class="d-grid">
+  <button type="button" class="btn btn-lg btn-dark" data-bs-toggle="offcanvas" data-bs-target="#cart-offcanvas" aria-controls="cart-offcanvas"><i class="fa-solid fa-cart-shopping"></i> {{ text_items }}</button>
+  <div class="offcanvas offcanvas-end" tabindex="-1" id="cart-offcanvas" aria-labelledby="cart-offcanvas-title">
+    <div class="offcanvas-header">
+      <h2 class="offcanvas-title h5" id="cart-offcanvas-title">{{ text_cart }}</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ text_cart }}"></button>
+    </div>
+    <div class="offcanvas-body">
+      {% if products %}
+        <ul class="list-unstyled">
           {% for product in products %}
-            <tr>
-              <td class="text-center w-25">{% if product.thumb %}<a href="{{ product.href }}"><img src="{{ product.thumb }}" alt="{{ product.name }}" title="{{ product.name }}" class="img-thumbnail"/></a>{% endif %}</td>
-              <td><a href="{{ product.href }}">{{ product.name }}</a>
-                <ul class="list-unstyled mb-0">
-                  <li>
-                    <small> - {{ text_model }}: {{ product.model }}</small>
-                  </li>
-                  {% for option in product.option %}
-                    <li>
-                      <small> - {{ option.name }}: {{ option.value }}</small>
-                    </li>
-                  {% endfor %}
-                  {% if product.subscription %}
-                    <li>
-                      <small> - {{ text_subscription }}: {{ product.subscription }}</small>
-                    </li>
-                  {% endif %}
-                  {% if product.reward %}
-                    <li>
-                      <small> - {{ text_points }}: {{ product.reward }}</small>
-                    </li>
-                  {% endif %}
-                </ul>
-              </td>
-              <td class="text-end text-nowrap">x {{ product.quantity }}</td>
-              <td class="text-end">{{ product.total }}</td>
-              <td class="text-end">
-                <form action="{{ remove }}" method="post" data-oc-toggle="ajax" data-oc-load="{{ list }}" data-oc-target="#cart">
-                  <input type="hidden" name="key" value="{{ product.cart_id }}">
-                  <button type="submit" data-bs-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa-solid fa-circle-xmark"></i></button>
-                </form>
-              </td>
-            </tr>
+            <li class="d-flex gap-3 mb-3">
+              {% if product.thumb %}
+                <a href="{{ product.href }}" class="flex-shrink-0"><img src="{{ product.thumb }}" alt="{{ product.name }}" title="{{ product.name }}" class="img-thumbnail"/></a>
+              {% endif %}
+              <div class="flex-grow-1">
+                <a href="{{ product.href }}">{{ product.name }}</a>
+                <div class="small text-body-secondary">x {{ product.quantity }} · {{ product.total }}</div>
+              </div>
+              <form action="{{ remove }}" method="post">
+                <input type="hidden" name="key" value="{{ product.cart_id }}"/>
+                <button type="submit" class="btn btn-outline-danger" title="{{ button_remove }}"><i class="fa-solid fa-circle-xmark"></i></button>
+              </form>
+            </li>
           {% endfor %}
-        </table>
-        <div>
-          <table class="table table-sm table-bordered mb-2">
-            {% for total in totals %}
-              <tr>
-                <td class="text-end"><strong>{{ total.title }}</strong></td>
-                <td class="text-end">{{ total.text }}</td>
-              </tr>
-            {% endfor %}
-          </table>
-          <p class="text-end"><a href="{{ cart }}"><strong><i class="fa-solid fa-cart-shopping"></i> {{ text_cart }}</strong></a>&nbsp;&nbsp;&nbsp;<a href="{{ checkout }}"><strong><i class="fa-solid fa-share"></i> {{ text_checkout }}</strong></a></p>
+        </ul>
+        <ul class="list-group mb-3">
+          {% for total in totals %}
+            <li class="list-group-item d-flex justify-content-between"><span>{{ total.title }}</span><span>{{ total.text }}</span></li>
+          {% endfor %}
+        </ul>
+        <div class="d-grid gap-2">
+          <a href="{{ cart }}" class="btn btn-outline-secondary"><i class="fa-solid fa-cart-shopping"></i> {{ text_cart }}</a>
+          <a href="{{ checkout }}" class="btn btn-primary"><i class="fa-solid fa-share"></i> {{ text_checkout }}</a>
         </div>
-      </li>
-    {% else %}
-      <li class="text-center p-4">{{ text_no_results }}</li>
-    {% endif %}
-  </ul>
+      {% else %}
+        <p class="text-center text-body-secondary mb-0">{{ text_no_results }}</p>
+      {% endif %}
+    </div>
+  </div>
 </div>

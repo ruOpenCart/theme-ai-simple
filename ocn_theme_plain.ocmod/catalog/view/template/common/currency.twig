@@ -1,17 +1,15 @@
 {% if currencies|length > 1 %}
-  <form id="form-currency" action="{{ action }}" method="post" data-oc-toggle="ajax">
-    <div class="dropdown"><span role="button" data-bs-toggle="dropdown" class="dropdown-toggle">{% if symbol_left %}<strong>{{ symbol_left }}</strong>{% elseif symbol_right %}<strong>{{ symbol_right }}</strong>{% endif %} <span class="d-none d-md-inline">{{ text_currency }}</span> <i class="fa-solid fa-caret-down"></i></span>
+  <form id="form-currency" action="{{ action }}" method="post">
+    <div class="dropdown">
+      <button type="button" class="btn btn-link link-secondary dropdown-toggle p-0" data-bs-toggle="dropdown" aria-expanded="false">{% if symbol_left %}<strong>{{ symbol_left }}</strong>{% elseif symbol_right %}<strong>{{ symbol_right }}</strong>{% endif %} <span class="d-none d-md-inline">{{ text_currency }}</span></button>
       <ul class="dropdown-menu">
         {% for currency in currencies %}
-          {% if currency.symbol_left %}
-            <li><span role="button" data-code="{{ currency.code }}" class="dropdown-item">{{ currency.symbol_left }} {{ currency.title }}</span></li>
-          {% else %}
-            <li><span role="button" data-code="{{ currency.code }}" class="dropdown-item">{{ currency.symbol_right }} {{ currency.title }}</span></li>
-          {% endif %}
+          <li>
+            <button type="submit" class="dropdown-item" name="code" value="{{ currency.code }}">{% if currency.symbol_left %}{{ currency.symbol_left }}{% else %}{{ currency.symbol_right }}{% endif %} {{ currency.title }}</button>
+          </li>
         {% endfor %}
       </ul>
     </div>
-    <input type="hidden" name="code" value=""/>
     <input type="hidden" name="redirect" value="{{ redirect }}"/>
   </form>
 {% endif %}

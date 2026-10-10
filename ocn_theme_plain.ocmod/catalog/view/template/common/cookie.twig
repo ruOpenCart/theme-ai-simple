@@ -1,9 +1,9 @@
-<div id="cookie">
-  <div class="container">
-    <div class="row mt-2">
-      <div class="col-12 p-2 text-center"><p>{{ text_cookie }}</p>
-        <button type="button" value="{{ agree }}" class="btn bg-primary btn-block text-white">{{ button_agree }}</button>&nbsp;&nbsp;&nbsp;<button type="button" value="{{ disagree }}" class="btn btn-light btn-block">{{ button_disagree }}</button>
-      </div>
+<div id="cookie" class="alert alert-dark position-fixed bottom-0 start-0 end-0 rounded-0 m-0" role="alert">
+  <div class="container d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+    <div class="mb-0">{{ text_cookie }}</div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ agree }}" class="btn btn-primary">{{ button_agree }}</a>
+      <a href="{{ disagree }}" class="btn btn-light">{{ button_disagree }}</a>
     </div>
   </div>
 </div>
