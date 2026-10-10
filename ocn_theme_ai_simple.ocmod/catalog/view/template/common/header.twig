@@ -2,6 +2,14 @@
 <html dir="{{ direction }}" lang="{{ lang }}">
 <head>
   <meta charset="UTF-8"/>
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem('ocn-theme');
+        document.documentElement.setAttribute('data-bs-theme', stored === 'dark' ? 'dark' : 'light');
+      } catch (ignore) {}
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <title>{{ title }}</title>
@@ -42,10 +50,19 @@
   <nav id="top" class="bg-body-tertiary border-bottom py-2 mb-3">
     <div class="container">
       <div class="row align-items-center">
-        <div class="col-4">
+        <div class="col-auto">
           <ul class="list-inline mb-0">
             <li class="list-inline-item me-3">{{ currency }}</li>
-            <li class="list-inline-item">{{ language }}</li>
+            <li class="list-inline-item me-3">{{ language }}</li>
+            <li class="list-inline-item">
+              <div class="dropdown">
+                <button type="button" class="btn btn-link link-secondary dropdown-toggle p-0" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-solid fa-sun" data-theme-icon></i> <span class="d-none d-md-inline" data-theme-label>{% if lang == 'ru' %}Светлая{% else %}Light{% endif %}</span></button>
+                <ul class="dropdown-menu">
+                  <li><button type="button" class="dropdown-item" data-theme-value="light">{% if lang == 'ru' %}Светлая{% else %}Light{% endif %}</button></li>
+                  <li><button type="button" class="dropdown-item" data-theme-value="dark">{% if lang == 'ru' %}Тёмная{% else %}Dark{% endif %}</button></li>
+                </ul>
+              </div>
+            </li>
           </ul>
         </div>
         <div class="col text-end">

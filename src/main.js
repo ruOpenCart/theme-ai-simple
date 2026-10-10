@@ -736,6 +736,8 @@ function bindUpload(button) {
 }
 
 function start() {
+  syncThemeSwitch()
+
   document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((node) => {
     if (window.bootstrap) {
       bootstrap.Tooltip.getOrCreateInstance(node)
@@ -876,6 +878,52 @@ function start() {
 }
 
 const storeOrigin = 'http://localhost:8088'
+const themeKey = 'ocn-theme'
+
+function themeName() {
+  return document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light'
+}
+
+function syncThemeSwitch() {
+  const theme = themeName()
+  const icon = document.querySelector('[data-theme-icon]')
+
+  if (icon) {
+    icon.classList.toggle('fa-sun', theme !== 'dark')
+    icon.classList.toggle('fa-moon', theme === 'dark')
+  }
+
+  document.querySelectorAll('[data-theme-value]').forEach((node) => {
+    const selected = node.getAttribute('data-theme-value') === theme
+    node.classList.toggle('active', selected)
+
+    if (selected) {
+      node.setAttribute('aria-current', 'true')
+    } else {
+      node.removeAttribute('aria-current')
+    }
+  })
+
+  const label = document.querySelector('[data-theme-label]')
+  const current = document.querySelector(`[data-theme-value="${theme}"]`)
+
+  if (label && current) {
+    label.textContent = current.textContent.trim()
+  }
+}
+
+function applyTheme(theme) {
+  const next = theme === 'dark' ? 'dark' : 'light'
+  document.documentElement.setAttribute('data-bs-theme', next)
+
+  try {
+    localStorage.setItem(themeKey, next)
+  } catch (error) {
+    console.log(error)
+  }
+
+  syncThemeSwitch()
+}
 
 function postedRedirect(value) {
   if (location.hostname !== 'localhost' || location.origin === storeOrigin || !value.startsWith(location.origin)) {
@@ -891,13 +939,95 @@ function postedRedirect(value) {
   return storeOrigin + rest
 }
 
-function followStoreRedirect(redirect) {
-  if (!redirect) {
-    location.reload()
+function browserUrl(value) {
+  return String(value).replaceAll(storeOrigin, location.origin)
+}
+
+function syncNamedMeta(doc, name) {
+  const incoming = doc.head ? doc.head.querySelector(`meta[name="${name}"]`) : null
+  const current = document.head.querySelector(`meta[name="${name}"]`)
+
+  if (!incoming) {
+    current?.remove()
     return
   }
 
-  location.assign(String(redirect).replaceAll(storeOrigin, location.origin))
+  const node = current || document.createElement('meta')
+
+  if (!current) {
+    node.setAttribute('name', name)
+    document.head.append(node)
+  }
+
+  node.setAttribute('content', incoming.getAttribute('content') || '')
+}
+
+function takeDocument(doc) {
+  if (doc.title) {
+    document.title = doc.title
+  }
+
+  const lang = doc.documentElement.getAttribute('lang')
+  const dir = doc.documentElement.getAttribute('dir')
+
+  if (lang) {
+    document.documentElement.lang = lang
+  }
+
+  if (dir) {
+    document.documentElement.dir = dir
+  }
+
+  const nextBase = doc.querySelector('base')
+  const base = document.querySelector('base')
+
+  if (nextBase instanceof HTMLBaseElement && base instanceof HTMLBaseElement && nextBase.getAttribute('href')) {
+    base.setAttribute('href', nextBase.getAttribute('href'))
+  }
+
+  syncNamedMeta(doc, 'description')
+  syncNamedMeta(doc, 'keywords')
+  doc.body.querySelectorAll('script').forEach((node) => node.remove())
+  closeProductGallery()
+  document.body.replaceWith(document.adoptNode(doc.body))
+}
+
+async function swapPage(url, { push = true } = {}) {
+  try {
+    const response = await fetch(url, {
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { Accept: 'text/html' },
+    })
+    const type = response.headers.get('content-type') || ''
+    const text = await response.text()
+    const trimmed = text.trimStart()
+
+    if (!response.ok || !type.includes('text/html') || trimmed.startsWith('{') || trimmed.startsWith('[')) {
+      return false
+    }
+
+    const doc = new DOMParser().parseFromString(text, 'text/html')
+
+    if (!(doc.body instanceof HTMLBodyElement) || doc.body.childElementCount < 1) {
+      return false
+    }
+
+    takeDocument(doc)
+    const next = new URL(response.url || url, location.href)
+    const nextUrl = next.pathname + next.search + next.hash
+    const currentUrl = location.pathname + location.search + location.hash
+
+    if (push && next.origin === location.origin && nextUrl !== currentUrl) {
+      history.pushState({ plainSwap: 1 }, '', nextUrl)
+    }
+
+    bootPage()
+    return true
+  } catch (error) {
+    console.log(error)
+    return false
+  }
 }
 
 function saveSwitcher(form, button) {
@@ -915,10 +1045,28 @@ function saveSwitcher(form, button) {
   }
 
   const action = form.getAttribute('action') || form.action
+  setLoading(button, true)
 
-  return request(action, { method: 'POST', body, button }).then((result) => {
-    const next = result.json && typeof result.json.redirect === 'string' ? result.json.redirect : ''
-    followStoreRedirect(next)
+  return request(action, { method: 'POST', body }).then(async (result) => {
+    const json = result.json
+    const redirect = json && typeof json.redirect === 'string' ? json.redirect : ''
+
+    if (!redirect) {
+      if (json && typeof json.error === 'string') {
+        showAlert('danger', json.error)
+      }
+
+      return
+    }
+
+    const next = browserUrl(redirect)
+    const swapped = await swapPage(next)
+
+    if (!swapped) {
+      location.assign(next)
+    }
+  }).finally(() => {
+    setLoading(button, false)
   })
 }
 
@@ -948,6 +1096,14 @@ document.addEventListener('submit', (event) => {
 })
 
 document.addEventListener('click', (event) => {
+  const themeButton = event.target.closest('[data-theme-value]')
+
+  if (themeButton) {
+    event.preventDefault()
+    applyTheme(themeButton.getAttribute('data-theme-value') || 'light')
+    return
+  }
+
   const switcherButton = event.target.closest('#form-currency button[data-code], #form-language button[data-code]')
 
   if (switcherButton) {
@@ -1414,6 +1570,27 @@ document.addEventListener('click', (event) => {
 })
 
 const productPhotoFallback = { width: 800, height: 800 }
+let productLightbox = null
+
+function closeProductGallery() {
+  try {
+    if (globalThis.pswp && typeof globalThis.pswp.destroy === 'function') {
+      globalThis.pswp.destroy()
+    }
+  } catch (error) {
+    console.log(error)
+  }
+
+  try {
+    if (productLightbox && typeof productLightbox.destroy === 'function') {
+      productLightbox.destroy()
+    }
+  } catch (error) {
+    console.log(error)
+  }
+
+  productLightbox = null
+}
 
 function sizeFromPopupUrl(url) {
   let path = url
@@ -1522,6 +1699,7 @@ function measureProductPhoto(link) {
 }
 
 function initProductGallery() {
+  closeProductGallery()
   const gallery = document.querySelector('.product-gallery')
   const Lightbox = globalThis.PhotoSwipeLightbox
   const PhotoSwipe = globalThis.PhotoSwipe
@@ -1565,14 +1743,26 @@ function initProductGallery() {
   })
 
   lightbox.init()
+  productLightbox = lightbox
 }
 
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', () => {
-    start()
-    initProductGallery()
-  })
-} else {
+function bootPage() {
   start()
   initProductGallery()
+}
+
+window.addEventListener('popstate', () => {
+  chain(async () => {
+    const ok = await swapPage(location.href, { push: false })
+
+    if (!ok) {
+      location.reload()
+    }
+  })
+})
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', bootPage)
+} else {
+  bootPage()
 }
