@@ -37,6 +37,26 @@
               </div>
             </div>
           </div>
+          <div class="row mb-3">
+            <label for="input-menu-sticky" class="col-sm-2 col-form-label">{{ entry_menu_sticky }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="theme_ai_simple_menu_sticky" value="0"/>
+                <input type="checkbox" name="theme_ai_simple_menu_sticky" value="1" id="input-menu-sticky" class="form-check-input"{% if theme_ai_simple_menu_sticky %} checked{% endif %}/>
+              </div>
+              <div class="form-text">{{ help_menu_sticky }}</div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-menu-full" class="col-sm-2 col-form-label">{{ entry_menu_full_width }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="theme_ai_simple_menu_full_width" value="0"/>
+                <input type="checkbox" name="theme_ai_simple_menu_full_width" value="1" id="input-menu-full" class="form-check-input"{% if theme_ai_simple_menu_full_width %} checked{% endif %}/>
+              </div>
+              <div class="form-text">{{ help_menu_full_width }}</div>
+            </div>
+          </div>
         </form>
       </div>
     </div>

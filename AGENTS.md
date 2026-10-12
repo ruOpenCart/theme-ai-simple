@@ -14,6 +14,7 @@
 - Свои стили: `src/main.css`. Свои скрипты: `src/main.js`. В разработке их отдаёт Vite.
 - Bootstrap, Font Awesome и PhotoSwipe подключаются отдельными ссылками, не импортом из `src/main.css`.
 - jQuery, `common.js` и `stylesheet.css` ядра тема не подключает. Не возвращайте их.
+- Временная плавающая панель настроек витрины (шестерёнка): обёртка `data-ocn-menu-dev` в `ocn_theme_ai_simple.ocmod/catalog/view/template/common/menu.twig`.
 
 ## Жёсткие ссылки
 

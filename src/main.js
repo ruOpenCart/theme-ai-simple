@@ -1016,6 +1016,107 @@ document.addEventListener('click', (event) => {
   applyFloatPlace(document.documentElement.getAttribute('data-ocn-float') === 'bottom' ? 'top' : 'bottom')
 })
 
+function setMenuDevOpen(open) {
+  const root = document.querySelector('[data-ocn-menu-dev]')
+
+  if (!(root instanceof HTMLElement)) {
+    return
+  }
+
+  const panel = root.querySelector('.ocn-menu-dev__panel')
+  const toggle = root.querySelector('[data-ocn-menu-dev-toggle]')
+
+  if (panel instanceof HTMLElement) {
+    panel.hidden = !open
+  }
+
+  if (toggle instanceof HTMLElement) {
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false')
+  }
+}
+
+document.addEventListener('click', (event) => {
+  const root = document.querySelector('[data-ocn-menu-dev]')
+
+  if (!(root instanceof HTMLElement) || !(event.target instanceof Element)) {
+    return
+  }
+
+  if (event.target.closest('[data-ocn-menu-dev-toggle]')) {
+    const toggle = root.querySelector('[data-ocn-menu-dev-toggle]')
+    const open = toggle instanceof HTMLElement && toggle.getAttribute('aria-expanded') === 'true'
+    setMenuDevOpen(!open)
+    return
+  }
+
+  if (!root.contains(event.target)) {
+    setMenuDevOpen(false)
+  }
+})
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') {
+    setMenuDevOpen(false)
+  }
+})
+
+document.addEventListener('change', (event) => {
+  const input = event.target
+
+  if (!(input instanceof HTMLInputElement) || !input.matches('[data-ocn-menu-setting]')) {
+    return
+  }
+
+  const bar = document.querySelector('.ocn-menu-sticky')
+  const panel = input.closest('[data-ocn-menu-dev]')
+  const attr = input.getAttribute('data-ocn-menu-attr') || ''
+  const key = input.getAttribute('data-ocn-menu-setting') || ''
+  const save = panel instanceof HTMLElement ? panel.getAttribute('data-ocn-menu-save') || '' : ''
+
+  if (!(bar instanceof HTMLElement) || attr === '' || key === '' || save === '') {
+    input.checked = !input.checked
+    return
+  }
+
+  const previous = bar.getAttribute(attr) === '1'
+  bar.setAttribute(attr, input.checked ? '1' : '0')
+  input.disabled = true
+
+  const body = new URLSearchParams()
+  body.set('key', key)
+  body.set('value', input.checked ? '1' : '0')
+
+  fetch(browserUrl(save), {
+    method: 'POST',
+    body,
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
+      'X-Requested-With': 'XMLHttpRequest',
+      Accept: 'application/json'
+    },
+    credentials: 'same-origin'
+  }).then(async (response) => {
+    let data = null
+
+    try {
+      data = await response.json()
+    } catch (error) {
+      console.log(error)
+    }
+
+    if (!response.ok || !data || data.error) {
+      throw new Error(data && data.error ? String(data.error) : 'menu setting')
+    }
+  }).catch((error) => {
+    console.log(error)
+    bar.setAttribute(attr, previous ? '1' : '0')
+    input.checked = previous
+  }).finally(() => {
+    input.disabled = false
+    syncFloatSpace()
+  })
+})
+
 function themeName() {
   return document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light'
 }

@@ -48,6 +48,12 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 
 		$data['theme_ai_simple_default'] = $this->model_setting_setting->getValue('config_theme', $store_id) === self::THEME_CODE;
 
+		$sticky = $setting_info['theme_ai_simple_menu_sticky'] ?? null;
+		$data['theme_ai_simple_menu_sticky'] = ($sticky === null || $sticky === '' || (string)$sticky === '1') ? '1' : '0';
+
+		$full_width = $setting_info['theme_ai_simple_menu_full_width'] ?? null;
+		$data['theme_ai_simple_menu_full_width'] = ((string)$full_width === '1') ? '1' : '0';
+
 		$data['header'] = $this->load->controller('common/header');
 		$data['column_left'] = $this->load->controller('common/column_left');
 		$data['footer'] = $this->load->controller('common/footer');

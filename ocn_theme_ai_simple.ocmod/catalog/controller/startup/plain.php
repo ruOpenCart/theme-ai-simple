@@ -55,6 +55,10 @@ class Plain extends \Opencart\System\Engine\Controller {
 			$this->applyPhoneText($args);
 		}
 
+		if ($route === 'common/menu' || $route === 'extension/ocn_theme_ai_simple/common/menu') {
+			$this->applyMenuBar($args);
+		}
+
 		if ($this->isStoreFrame($route)) {
 			if ($route === 'common/header' || $route === 'extension/ocn_theme_ai_simple/common/header') {
 				if (isset($args['home']) && is_string($args['home'])) {
@@ -317,6 +321,45 @@ class Plain extends \Opencart\System\Engine\Controller {
 		}
 
 		return $text;
+	}
+
+	private function applyMenuBar(array &$args): void {
+		$args['menu_sticky'] = $this->menuFlag('theme_ai_simple_menu_sticky', true);
+		$args['menu_full_width'] = $this->menuFlag('theme_ai_simple_menu_full_width', false);
+		$args['menu_setting_save'] = $this->url->link('extension/ocn_theme_ai_simple/theme/menu.save', 'language=' . $this->config->get('config_language'));
+
+		$lang = isset($args['lang']) && is_string($args['lang']) ? $args['lang'] : '';
+
+		if ($lang === '') {
+			$code = (string)$this->config->get('config_language');
+			$lang = str_starts_with($code, 'ru') ? 'ru' : $code;
+		}
+
+		$ru = str_starts_with($lang, 'ru');
+		$fallback = [
+			'text_menu_sticky'     => $ru ? 'Закреплять меню' : 'Pin the menu',
+			'text_menu_full_width' => $ru ? 'Меню на всю ширину' : 'Full-width menu',
+			'text_menu_dev'        => $ru ? 'Синее меню категорий' : 'The blue category menu'
+		];
+
+		foreach ($fallback as $key => $value) {
+			if (isset($args[$key]) && is_string($args[$key]) && $args[$key] !== '') {
+				continue;
+			}
+
+			$loaded = $this->language->get($key);
+			$args[$key] = ($loaded !== '' && $loaded !== $key) ? $loaded : $value;
+		}
+	}
+
+	private function menuFlag(string $key, bool $default): bool {
+		$value = $this->config->get($key);
+
+		if (!is_scalar($value) || (string)$value === '') {
+			return $default;
+		}
+
+		return (string)$value === '1';
 	}
 
 	private function applyPhoneText(array &$args): void {
