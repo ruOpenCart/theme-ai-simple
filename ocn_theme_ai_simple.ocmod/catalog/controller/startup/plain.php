@@ -51,6 +51,10 @@ class Plain extends \Opencart\System\Engine\Controller {
 	}
 
 	public function event(string &$route, array &$args, mixed &$output): void {
+		if ($route === 'common/header' || $route === 'extension/ocn_theme_ai_simple/common/header' || $route === 'common/menu' || $route === 'extension/ocn_theme_ai_simple/common/menu') {
+			$this->applyPhoneText($args);
+		}
+
 		if ($this->isStoreFrame($route)) {
 			if ($route === 'common/header' || $route === 'extension/ocn_theme_ai_simple/common/header') {
 				if (isset($args['home']) && is_string($args['home'])) {
@@ -313,6 +317,40 @@ class Plain extends \Opencart\System\Engine\Controller {
 		}
 
 		return $text;
+	}
+
+	private function applyPhoneText(array &$args): void {
+		$this->load->language('extension/ocn_theme_ai_simple/theme/phone');
+
+		$lang = isset($args['lang']) && is_string($args['lang']) ? $args['lang'] : '';
+
+		if ($lang === '') {
+			$code = (string)$this->config->get('config_language');
+			$lang = str_starts_with($code, 'ru') ? 'ru' : $code;
+		}
+
+		$ru = str_starts_with($lang, 'ru');
+
+		$fallback = [
+			'text_bar_catalog'  => $ru ? 'Каталог' : 'Catalog',
+			'text_bar_search'   => $ru ? 'Поиск' : 'Search',
+			'text_bar_wishlist' => $ru ? 'Избранное' : 'Wishlist',
+			'text_bar_cart'     => $ru ? 'Корзина' : 'Cart',
+			'text_bar_account'  => $ru ? 'Кабинет' : 'Account',
+			'text_bar_nav'      => $ru ? 'Навигация' : 'Navigation',
+			'text_float_top'    => $ru ? 'Сверху' : 'Top',
+			'text_float_bottom' => $ru ? 'Снизу' : 'Bottom',
+			'text_close'        => $ru ? 'Закрыть' : 'Close'
+		];
+
+		foreach ($fallback as $key => $value) {
+			if (isset($args[$key]) && is_string($args[$key]) && $args[$key] !== '') {
+				continue;
+			}
+
+			$loaded = $this->language->get($key);
+			$args[$key] = ($loaded !== '' && $loaded !== $key) ? $loaded : $value;
+		}
 	}
 
 	private function readJson(string $name): array {

@@ -7,6 +7,8 @@
       try {
         var stored = localStorage.getItem('ocn-theme');
         document.documentElement.setAttribute('data-bs-theme', stored === 'dark' ? 'dark' : 'light');
+        var floatPlace = localStorage.getItem('ocn-float');
+        document.documentElement.setAttribute('data-ocn-float', floatPlace === 'bottom' ? 'bottom' : 'top');
       } catch (ignore) {}
     })();
   </script>
@@ -110,5 +112,34 @@
       </div>
     </div>
   </header>
+  <nav id="ocn-tabbar" class="ocn-tabbar d-lg-none" aria-label="{{ text_bar_nav }}" data-ocn-i18n-aria="common/header.text_bar_nav">
+    <button type="button" class="ocn-tabbar__item" data-bs-toggle="offcanvas" data-bs-target="#navbar-menu" aria-controls="navbar-menu">
+      <i class="fa-solid fa-bars"></i>
+      <span data-ocn-i18n="common/header.text_bar_catalog">{{ text_bar_catalog }}</span>
+    </button>
+    <button type="button" class="ocn-tabbar__item" data-bs-toggle="offcanvas" data-bs-target="#ocn-search-offcanvas" aria-controls="ocn-search-offcanvas">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <span data-ocn-i18n="common/header.text_bar_search">{{ text_bar_search }}</span>
+    </button>
+    <a href="{{ wishlist }}" data-ocn-href="wishlist" class="ocn-tabbar__item">
+      <i class="fa-solid fa-heart"></i>
+      <span data-ocn-i18n="common/header.text_bar_wishlist">{{ text_bar_wishlist }}</span>
+    </a>
+    <button type="button" class="ocn-tabbar__item" data-bs-toggle="offcanvas" data-bs-target="#cart-offcanvas" aria-controls="cart-offcanvas">
+      <i class="fa-solid fa-cart-shopping"></i>
+      <span data-ocn-i18n="common/header.text_bar_cart">{{ text_bar_cart }}</span>
+    </button>
+    {% if not logged %}
+      <a href="{{ login }}" data-ocn-href="login" class="ocn-tabbar__item">
+        <i class="fa-solid fa-user"></i>
+        <span data-ocn-i18n="common/header.text_bar_account">{{ text_bar_account }}</span>
+      </a>
+    {% else %}
+      <a href="{{ account }}" data-ocn-href="account" class="ocn-tabbar__item">
+        <i class="fa-solid fa-user"></i>
+        <span data-ocn-i18n="common/header.text_bar_account">{{ text_bar_account }}</span>
+      </a>
+    {% endif %}
+  </nav>
   <main>
     {{ menu }}

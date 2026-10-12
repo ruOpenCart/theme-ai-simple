@@ -2,7 +2,7 @@
   <a href="{{ href }}" data-ocn-product-href="{{ product_id }}"><img src="{{ thumb }}" alt="{{ name }}" title="{{ name }}" data-ocn-product-alt="{{ product_id }}" class="card-img-top"/></a>
   <div class="card-body">
     <h3 class="h5 card-title"><a href="{{ href }}" data-ocn-product-href="{{ product_id }}" data-ocn-product-name="{{ product_id }}" class="text-decoration-none">{{ name }}</a></h3>
-    <p class="card-text" data-ocn-product-desc="{{ product_id }}">{{ description }}</p>
+    <p class="card-text ocn-thumb-desc" data-ocn-product-desc="{{ product_id }}">{{ description }}</p>
     {% if price %}
       <p class="card-text mb-1">
         {% if not special %}

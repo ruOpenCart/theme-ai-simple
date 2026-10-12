@@ -737,6 +737,7 @@ function bindUpload(button) {
 
 function start() {
   syncThemeSwitch()
+  syncPhoneChrome()
 
   document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((node) => {
     if (window.bootstrap) {
@@ -879,6 +880,141 @@ function start() {
 
 const storeOrigin = 'http://localhost:8088'
 const themeKey = 'ocn-theme'
+const floatKey = 'ocn-float'
+const phoneMedia = window.matchMedia('(max-width: 991.98px)')
+
+function applyFloatPlace(place) {
+  const next = place === 'bottom' ? 'bottom' : 'top'
+  document.documentElement.setAttribute('data-ocn-float', next)
+
+  try {
+    localStorage.setItem(floatKey, next)
+  } catch (error) {
+    console.log(error)
+  }
+
+  syncFloatSpace()
+}
+
+function parkMenuPanel() {
+  const panel = document.getElementById('navbar-menu')
+  const nav = document.getElementById('menu')
+
+  if (!panel || !nav || phoneMedia.matches || panel.parentElement === nav) {
+    return
+  }
+
+  nav.appendChild(panel)
+}
+
+function syncMenuParents() {
+  const narrow = phoneMedia.matches
+
+  document.querySelectorAll('[data-ocn-menu-parent]').forEach((node) => {
+    if (narrow) {
+      if (window.bootstrap && bootstrap.Dropdown) {
+        bootstrap.Dropdown.getInstance(node)?.dispose()
+      }
+
+      node.removeAttribute('data-bs-toggle')
+      node.classList.remove('show')
+      node.nextElementSibling?.classList.remove('show')
+      return
+    }
+
+    if (!node.hasAttribute('data-bs-toggle')) {
+      node.setAttribute('data-bs-toggle', 'dropdown')
+    }
+  })
+}
+
+function syncFloatPrice() {
+  const slot = document.querySelector('[data-ocn-float-price]')
+
+  if (!(slot instanceof HTMLElement)) {
+    return
+  }
+
+  const source = document.querySelector('#product-info .price-new')
+
+  if (!(source instanceof HTMLElement) || source.textContent.trim() === '') {
+    slot.hidden = true
+    slot.textContent = ''
+    slot.removeAttribute('data-ocn-price')
+    slot.removeAttribute('data-ocn-product')
+    slot.removeAttribute('data-ocn-kind')
+    return
+  }
+
+  slot.hidden = false
+  slot.setAttribute('data-ocn-price', '')
+  slot.setAttribute('data-ocn-product', source.getAttribute('data-ocn-product') || '')
+  slot.setAttribute('data-ocn-kind', source.getAttribute('data-ocn-kind') || 'price')
+  slot.textContent = source.textContent.trim()
+}
+
+function syncFloatSpace() {
+  const bar = document.getElementById('ocn-tabbar')
+  const menu = document.querySelector('.ocn-menu-sticky')
+
+  if (bar) {
+    document.documentElement.style.setProperty('--ocn-tabbar-height', `${bar.offsetHeight}px`)
+  }
+
+  if (menu) {
+    document.documentElement.style.setProperty('--ocn-float-height', `${menu.offsetHeight}px`)
+  }
+}
+
+function syncPhoneChrome() {
+  syncMenuParents()
+  syncFloatPrice()
+  syncFloatSpace()
+}
+
+phoneMedia.addEventListener('change', () => {
+  if (!phoneMedia.matches) {
+    const panel = document.getElementById('navbar-menu')
+    const instance = panel && window.bootstrap ? bootstrap.Offcanvas.getInstance(panel) : null
+
+    if (instance) {
+      instance.hide()
+    }
+
+    parkMenuPanel()
+  }
+
+  syncMenuParents()
+  syncFloatSpace()
+})
+
+document.addEventListener('click', (event) => {
+  const opener = event.target instanceof Element ? event.target.closest('[data-bs-target="#navbar-menu"]') : null
+
+  if (!opener || !phoneMedia.matches) {
+    return
+  }
+
+  const panel = document.getElementById('navbar-menu')
+
+  if (panel && panel.parentElement !== document.body) {
+    document.body.appendChild(panel)
+  }
+}, true)
+
+document.addEventListener('hidden.bs.offcanvas', (event) => {
+  if (event.target instanceof HTMLElement && event.target.id === 'navbar-menu') {
+    parkMenuPanel()
+  }
+})
+
+document.addEventListener('click', (event) => {
+  if (!(event.target instanceof Element) || !event.target.closest('[data-ocn-float-toggle]')) {
+    return
+  }
+
+  applyFloatPlace(document.documentElement.getAttribute('data-ocn-float') === 'bottom' ? 'top' : 'bottom')
+})
 
 function themeName() {
   return document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light'
@@ -2313,6 +2449,8 @@ function applyLanguageData(data) {
 
   applyCurrencyData(data)
   syncThemeSwitch()
+  syncFloatPrice()
+  syncFloatSpace()
   return true
 }
 

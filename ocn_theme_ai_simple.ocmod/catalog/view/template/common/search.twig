@@ -2,3 +2,15 @@
   <input type="text" name="search" value="{{ search }}" placeholder="{{ text_search }}" data-ocn-i18n-placeholder="common/search.text_search" class="form-control form-control-lg"/>
   <button type="submit" class="btn btn-light btn-lg" title="{{ text_search }}" data-ocn-i18n-title="common/search.text_search"><i class="fa-solid fa-magnifying-glass"></i></button>
 </form>
+<div class="offcanvas offcanvas-top" tabindex="-1" id="ocn-search-offcanvas" aria-labelledby="ocn-search-title">
+  <div class="offcanvas-header">
+    <h2 class="offcanvas-title h5" id="ocn-search-title" data-ocn-i18n="common/search.text_search">{{ text_search }}</h2>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ text_search }}" data-ocn-i18n-aria="common/search.text_search"></button>
+  </div>
+  <div class="offcanvas-body">
+    <form action="{{ action }}" method="post" class="input-group" data-ocn-action="search">
+      <input type="text" name="search" value="{{ search }}" placeholder="{{ text_search }}" data-ocn-i18n-placeholder="common/search.text_search" class="form-control form-control-lg"/>
+      <button type="submit" class="btn btn-light btn-lg" title="{{ text_search }}" data-ocn-i18n-title="common/search.text_search"><i class="fa-solid fa-magnifying-glass"></i></button>
+    </form>
+  </div>
+</div>
