@@ -1,5 +1,4 @@
-<div class="d-grid">
-  <button type="button" class="btn btn-lg btn-dark" data-bs-toggle="offcanvas" data-bs-target="#cart-offcanvas" aria-controls="cart-offcanvas"><i class="fa-solid fa-cart-shopping"></i> <span data-ocn-price data-ocn-cart="items">{{ text_items }}</span></button>
+<button type="button" class="btn btn-lg btn-dark text-nowrap" data-bs-toggle="offcanvas" data-bs-target="#cart-offcanvas" aria-controls="cart-offcanvas"><i class="fa-solid fa-cart-shopping"></i> <span data-ocn-price data-ocn-cart="items">{{ text_items }}</span></button>
   <div class="offcanvas offcanvas-end" tabindex="-1" id="cart-offcanvas" aria-labelledby="cart-offcanvas-title">
     <div class="offcanvas-header">
       <h2 class="offcanvas-title h5" id="cart-offcanvas-title" data-ocn-i18n="common/cart.text_cart">{{ text_cart }}</h2>
@@ -38,4 +37,3 @@
       {% endif %}
     </div>
   </div>
-</div>

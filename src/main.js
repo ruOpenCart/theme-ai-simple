@@ -1044,7 +1044,13 @@ function syncThemeSwitch() {
   const current = document.querySelector(`[data-theme-value="${theme}"]`)
 
   if (label && current) {
-    label.textContent = current.textContent.trim()
+    const name = current.textContent.trim()
+    label.textContent = name
+    const toggle = label.closest('button')
+
+    if (toggle) {
+      toggle.setAttribute('aria-label', name)
+    }
   }
 }
 

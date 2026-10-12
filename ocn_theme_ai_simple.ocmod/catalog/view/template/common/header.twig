@@ -49,66 +49,80 @@
 <body>
 <div id="container">
   <div id="alert"></div>
-  <nav id="top" class="bg-body-tertiary border-bottom py-2 mb-3">
+  <nav id="top" class="navbar navbar-expand bg-body-tertiary border-bottom py-0 mb-3">
     <div class="container">
-      <div class="row align-items-center">
-        <div class="col-auto">
-          <ul class="list-inline mb-0">
-            <li class="list-inline-item me-3">{{ currency }}</li>
-            <li class="list-inline-item me-3">{{ language }}</li>
-            <li class="list-inline-item">
-              <div class="dropdown">
-                <button type="button" class="btn btn-link link-secondary dropdown-toggle p-0" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-solid fa-sun" data-theme-icon></i> <span class="d-none d-md-inline" data-theme-label>{{ text_theme_light }}</span></button>
-                <ul class="dropdown-menu">
-                  <li><button type="button" class="dropdown-item" data-theme-value="light" data-ocn-i18n="common/header.text_theme_light">{{ text_theme_light }}</button></li>
-                  <li><button type="button" class="dropdown-item" data-theme-value="dark" data-ocn-i18n="common/header.text_theme_dark">{{ text_theme_dark }}</button></li>
-                </ul>
-              </div>
-            </li>
+      <ul class="navbar-nav flex-nowrap me-auto">
+        {{ currency }}
+        {{ language }}
+        <li class="nav-item dropdown">
+          <button type="button" class="nav-link dropdown-toggle d-inline-flex align-items-center gap-1 lh-1 text-nowrap" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ text_theme_light }}"><i class="fa-solid fa-sun" data-theme-icon></i> <span class="d-none d-sm-inline" data-theme-label>{{ text_theme_light }}</span></button>
+          <ul class="dropdown-menu">
+            <li><button type="button" class="dropdown-item" data-theme-value="light" data-ocn-i18n="common/header.text_theme_light">{{ text_theme_light }}</button></li>
+            <li><button type="button" class="dropdown-item" data-theme-value="dark" data-ocn-i18n="common/header.text_theme_dark">{{ text_theme_dark }}</button></li>
           </ul>
-        </div>
-        <div class="col text-end">
-          <ul class="list-inline mb-0">
-            <li class="list-inline-item"><a href="{{ contact }}" data-ocn-href="contact" class="link-secondary text-decoration-none"><i class="fa-solid fa-phone"></i> <span class="d-none d-lg-inline">{{ telephone }}</span></a></li>
-            <li class="list-inline-item">
-              <div class="dropdown">
-                <button type="button" class="btn btn-link link-secondary dropdown-toggle p-0" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-solid fa-user"></i> <span class="d-none d-lg-inline" data-ocn-i18n="common/header.text_account">{{ text_account }}</span></button>
-                <ul class="dropdown-menu dropdown-menu-end">
-                  {% if not logged %}
-                    <li><a href="{{ register }}" data-ocn-href="register" class="dropdown-item" data-ocn-i18n="common/header.text_register">{{ text_register }}</a></li>
-                    <li><a href="{{ login }}" data-ocn-href="login" class="dropdown-item" data-ocn-i18n="common/header.text_login">{{ text_login }}</a></li>
-                  {% else %}
-                    <li><a href="{{ account }}" data-ocn-href="account" class="dropdown-item" data-ocn-i18n="common/header.text_account">{{ text_account }}</a></li>
-                    <li><a href="{{ order }}" data-ocn-href="order" class="dropdown-item" data-ocn-i18n="common/header.text_order">{{ text_order }}</a></li>
-                    <li><a href="{{ transaction }}" data-ocn-href="transaction" class="dropdown-item" data-ocn-i18n="common/header.text_transaction">{{ text_transaction }}</a></li>
-                    <li><a href="{{ download }}" data-ocn-href="download" class="dropdown-item" data-ocn-i18n="common/header.text_download">{{ text_download }}</a></li>
-                    <li><a href="{{ logout }}" data-ocn-href="logout" class="dropdown-item" data-ocn-i18n="common/header.text_logout">{{ text_logout }}</a></li>
-                  {% endif %}
-                </ul>
-              </div>
-            </li>
-            <li class="list-inline-item"><a href="{{ wishlist }}" data-ocn-href="wishlist" id="wishlist-total" class="link-secondary text-decoration-none" title="{{ text_wishlist }}" data-ocn-i18n-title="common/header.text_wishlist"><i class="fa-solid fa-heart"></i> <span class="d-none d-lg-inline" data-ocn-i18n="common/header.text_wishlist">{{ text_wishlist }}</span></a></li>
-            <li class="list-inline-item"><a href="{{ shopping_cart }}" data-ocn-href="shopping_cart" class="link-secondary text-decoration-none" title="{{ text_shopping_cart }}" data-ocn-i18n-title="common/header.text_shopping_cart"><i class="fa-solid fa-cart-shopping"></i> <span class="d-none d-lg-inline" data-ocn-i18n="common/header.text_shopping_cart">{{ text_shopping_cart }}</span></a></li>
-            <li class="list-inline-item"><a href="{{ checkout }}" data-ocn-href="checkout" class="link-secondary text-decoration-none" title="{{ text_checkout }}" data-ocn-i18n-title="common/header.text_checkout"><i class="fa-solid fa-share"></i> <span class="d-none d-lg-inline" data-ocn-i18n="common/header.text_checkout">{{ text_checkout }}</span></a></li>
+        </li>
+      </ul>
+      <ul class="navbar-nav flex-nowrap">
+        <li class="nav-item"><a href="{{ contact }}" data-ocn-href="contact" class="nav-link d-inline-flex align-items-center gap-1 lh-1 text-nowrap"><i class="fa-solid fa-phone"></i> <span>{{ telephone }}</span></a></li>
+        <li class="nav-item dropdown d-none d-lg-block">
+          <button type="button" class="nav-link dropdown-toggle d-inline-flex align-items-center gap-1 lh-1 text-nowrap" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-solid fa-user"></i> <span data-ocn-i18n="common/header.text_account">{{ text_account }}</span></button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            {% if not logged %}
+              <li><a href="{{ register }}" data-ocn-href="register" class="dropdown-item" data-ocn-i18n="common/header.text_register">{{ text_register }}</a></li>
+              <li><a href="{{ login }}" data-ocn-href="login" class="dropdown-item" data-ocn-i18n="common/header.text_login">{{ text_login }}</a></li>
+            {% else %}
+              <li><a href="{{ account }}" data-ocn-href="account" class="dropdown-item" data-ocn-i18n="common/header.text_account">{{ text_account }}</a></li>
+              <li><a href="{{ order }}" data-ocn-href="order" class="dropdown-item" data-ocn-i18n="common/header.text_order">{{ text_order }}</a></li>
+              <li><a href="{{ transaction }}" data-ocn-href="transaction" class="dropdown-item" data-ocn-i18n="common/header.text_transaction">{{ text_transaction }}</a></li>
+              <li><a href="{{ download }}" data-ocn-href="download" class="dropdown-item" data-ocn-i18n="common/header.text_download">{{ text_download }}</a></li>
+              <li><a href="{{ logout }}" data-ocn-href="logout" class="dropdown-item" data-ocn-i18n="common/header.text_logout">{{ text_logout }}</a></li>
+            {% endif %}
           </ul>
-        </div>
-      </div>
+        </li>
+        <li class="nav-item d-none d-lg-block"><a href="{{ wishlist }}" data-ocn-href="wishlist" id="wishlist-total" class="nav-link d-inline-flex align-items-center gap-1 lh-1 text-nowrap" title="{{ text_wishlist }}" data-ocn-i18n-title="common/header.text_wishlist"><i class="fa-solid fa-heart"></i> <span data-ocn-i18n="common/header.text_wishlist">{{ text_wishlist }}</span></a></li>
+        <li class="nav-item d-none d-lg-block"><a href="{{ shopping_cart }}" data-ocn-href="shopping_cart" class="nav-link d-inline-flex align-items-center gap-1 lh-1 text-nowrap" title="{{ text_shopping_cart }}" data-ocn-i18n-title="common/header.text_shopping_cart"><i class="fa-solid fa-cart-shopping"></i> <span data-ocn-i18n="common/header.text_shopping_cart">{{ text_shopping_cart }}</span></a></li>
+        <li class="nav-item d-none d-lg-block"><a href="{{ checkout }}" data-ocn-href="checkout" class="nav-link d-inline-flex align-items-center gap-1 lh-1 text-nowrap" title="{{ text_checkout }}" data-ocn-i18n-title="common/header.text_checkout"><i class="fa-solid fa-share"></i> <span data-ocn-i18n="common/header.text_checkout">{{ text_checkout }}</span></a></li>
+        <li class="nav-item dropdown d-lg-none">
+          <button type="button" class="nav-link dropdown-toggle d-inline-flex align-items-center gap-1 lh-1 text-nowrap" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ text_bar_nav }}" data-ocn-i18n-aria="common/header.text_bar_nav"><i class="fa-solid fa-ellipsis"></i></button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><h6 class="dropdown-header" data-ocn-i18n="common/header.text_account">{{ text_account }}</h6></li>
+            {% if not logged %}
+              <li><a href="{{ register }}" data-ocn-href="register" class="dropdown-item" data-ocn-i18n="common/header.text_register">{{ text_register }}</a></li>
+              <li><a href="{{ login }}" data-ocn-href="login" class="dropdown-item" data-ocn-i18n="common/header.text_login">{{ text_login }}</a></li>
+            {% else %}
+              <li><a href="{{ account }}" data-ocn-href="account" class="dropdown-item" data-ocn-i18n="common/header.text_account">{{ text_account }}</a></li>
+              <li><a href="{{ order }}" data-ocn-href="order" class="dropdown-item" data-ocn-i18n="common/header.text_order">{{ text_order }}</a></li>
+              <li><a href="{{ transaction }}" data-ocn-href="transaction" class="dropdown-item" data-ocn-i18n="common/header.text_transaction">{{ text_transaction }}</a></li>
+              <li><a href="{{ download }}" data-ocn-href="download" class="dropdown-item" data-ocn-i18n="common/header.text_download">{{ text_download }}</a></li>
+              <li><a href="{{ logout }}" data-ocn-href="logout" class="dropdown-item" data-ocn-i18n="common/header.text_logout">{{ text_logout }}</a></li>
+            {% endif %}
+            <li><hr class="dropdown-divider"></li>
+            <li><a href="{{ wishlist }}" data-ocn-href="wishlist" class="dropdown-item d-flex align-items-center gap-2" title="{{ text_wishlist }}" data-ocn-i18n-title="common/header.text_wishlist"><i class="fa-solid fa-heart"></i> <span data-ocn-i18n="common/header.text_wishlist">{{ text_wishlist }}</span></a></li>
+            <li><a href="{{ shopping_cart }}" data-ocn-href="shopping_cart" class="dropdown-item d-flex align-items-center gap-2" title="{{ text_shopping_cart }}" data-ocn-i18n-title="common/header.text_shopping_cart"><i class="fa-solid fa-cart-shopping"></i> <span data-ocn-i18n="common/header.text_shopping_cart">{{ text_shopping_cart }}</span></a></li>
+            <li><a href="{{ checkout }}" data-ocn-href="checkout" class="dropdown-item d-flex align-items-center gap-2" title="{{ text_checkout }}" data-ocn-i18n-title="common/header.text_checkout"><i class="fa-solid fa-share"></i> <span data-ocn-i18n="common/header.text_checkout">{{ text_checkout }}</span></a></li>
+          </ul>
+        </li>
+      </ul>
     </div>
   </nav>
-  <header class="mb-3">
+  <header class="mb-4">
     <div class="container">
-      <div class="row align-items-center">
-        <div class="col-md-3 col-lg-4">
-          <div id="logo" class="text-center text-md-start py-2">
+      <div class="row align-items-center g-2 g-md-3">
+        <div class="col-12 col-md-auto">
+          <div id="logo" class="d-flex align-items-center justify-content-center justify-content-md-start">
             {% if logo %}
-              <a href="{{ home }}" data-ocn-href="home"><img src="{{ logo }}" title="{{ name }}" alt="{{ name }}" data-ocn-store class="img-fluid"/></a>
+              <a href="{{ home }}" data-ocn-href="home" class="d-inline-flex align-items-center"><img src="{{ logo }}" title="{{ name }}" alt="{{ name }}" data-ocn-store class="img-fluid"/></a>
             {% else %}
-              <h1><a href="{{ home }}" data-ocn-href="home" data-ocn-store>{{ name }}</a></h1>
+              <h1 class="mb-0"><a href="{{ home }}" data-ocn-href="home" data-ocn-store>{{ name }}</a></h1>
             {% endif %}
           </div>
         </div>
-        <div class="col-md-5">{{ search }}</div>
-        <div id="cart" class="col-md-4 col-lg-3 mb-2">{{ cart }}</div>
+        <div class="col-12 col-md">
+          <div class="d-flex flex-wrap align-items-stretch gap-2">
+            <div class="d-flex flex-grow-1">{{ search }}</div>
+            <div id="cart" class="d-flex align-items-stretch">{{ cart }}</div>
+          </div>
+        </div>
       </div>
     </div>
   </header>

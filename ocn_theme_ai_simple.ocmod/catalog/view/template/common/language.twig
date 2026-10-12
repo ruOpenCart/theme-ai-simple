@@ -1,14 +1,14 @@
 {% if languages|length > 1 %}
-  <form id="form-language" action="{{ action }}" method="post" data-ocn-action="language">
-    <div class="dropdown">
-      <button type="button" class="btn btn-link link-secondary dropdown-toggle p-0" data-bs-toggle="dropdown" data-ocn-language aria-expanded="false"><img src="{{ image }}" alt="{{ name }}" title="{{ name }}" data-ocn-language-image/> <span class="d-none d-md-inline" data-ocn-i18n="common/language.text_language">{{ text_language }}</span></button>
+  <li class="nav-item">
+    <form id="form-language" class="dropdown" action="{{ action }}" method="post" data-ocn-action="language">
+      <button type="button" class="nav-link dropdown-toggle d-inline-flex align-items-center gap-1 lh-1 text-nowrap" data-bs-toggle="dropdown" data-ocn-language aria-expanded="false" aria-label="{{ text_language }}" data-ocn-i18n-aria="common/language.text_language"><img src="{{ image }}" alt="{{ name }}" title="{{ name }}" data-ocn-language-image/> <span class="d-none d-sm-inline" data-ocn-i18n="common/language.text_language">{{ text_language }}</span></button>
       <ul class="dropdown-menu">
         {% for language in languages %}
-          <li><button type="button" class="dropdown-item" data-code="{{ language.code }}"><img src="{{ language.image }}" alt="{{ language.name }}" title="{{ language.name }}"/> {{ language.name }}</button></li>
+          <li><button type="button" class="dropdown-item d-flex align-items-center gap-2" data-code="{{ language.code }}"><img src="{{ language.image }}" alt="{{ language.name }}" title="{{ language.name }}"/> <span>{{ language.name }}</span></button></li>
         {% endfor %}
       </ul>
-    </div>
-    <input type="hidden" name="code" value=""/>
-    <input type="hidden" name="redirect" value="{{ redirect }}"/>
-  </form>
+      <input type="hidden" name="code" value=""/>
+      <input type="hidden" name="redirect" value="{{ redirect }}"/>
+    </form>
+  </li>
 {% endif %}

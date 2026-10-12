@@ -24,13 +24,16 @@
   background-color: rgba(255, 255, 255, 0.16);
 }
 
-#top .link-secondary {
-  color: var(--bs-secondary-color) !important;
+#top .navbar-nav .nav-link img,
+#top .dropdown-item img {
+  width: 1em;
+  height: 1em;
+  object-fit: contain;
+  flex: 0 0 auto;
 }
 
-#top .link-secondary:hover,
-#top .link-secondary:focus-visible {
-  color: var(--bs-emphasis-color) !important;
+#top .navbar-nav .dropdown-toggle::after {
+  margin-left: 0;
 }
 
 .btn-light {
@@ -113,7 +116,8 @@ html.ocn-language-busy body {
   pointer-events: none;
 }
 
-#top {
+#top.navbar {
+  --bs-navbar-padding-y: 0;
   position: relative;
   z-index: 1030;
 }
