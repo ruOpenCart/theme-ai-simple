@@ -8,6 +8,7 @@
 - Настройки: ключи `theme_ai_simple_*` (статус темы, `theme_ai_simple_combine` и дальше в том же префиксе).
 - PHP-классы темы: `Opencart\Catalog\Controller\Extension\OcnThemeAiSimple\...` и `Opencart\Admin\Controller\Extension\OcnThemeAiSimple\...`.
 - Свои шаблоны витрины — файлами в `ocn_theme_ai_simple.ocmod/catalog/view/template/`. Это не окмод и не правка ядра.
+- Свой слайдер живёт в `ocn/slider` (пакет `ocn_slider`). Модуль баннера OpenCart на карусели Bootstrap остаётся слайдером по умолчанию.
 
 ## Стили и скрипты
 
