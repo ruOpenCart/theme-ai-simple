@@ -1,0 +1,56 @@
+[OCN] AI Simple v4.1.1.0 Beta for OpenCart 4.1
+
+AI Simple is an open-source, responsive storefront theme with English and Russian interfaces. Preview five styles in the admin panel, set the store's default appearance and choose which settings shoppers can change. For example, you can keep the category menu visible on desktop, label the icons on mobile and let shoppers pick from a shortlist of accent colours.
+
+Tested on stock OpenCart 4.1.0.4. This is a beta release. Test your OpenCart build and third-party extensions on a staging copy before deploying to a live store.
+
+NEW IN 4.1.1.0 BETA
+
+- Compare Classic, Compact, Minimal, Soft and Showcase in a live preview before saving.
+- Choose from ten accent colours or enter your own. Set page, card and text colours separately for light and dark mode.
+- Control which palettes shoppers can choose, show or hide the settings button and manage icon labels separately for desktop and mobile.
+- The package includes two category modules and a privacy extension.
+- The Version tab lets you check GitHub releases, read release notes and confirm installation of eligible updates.
+
+SHOPPING EXPERIENCE
+
+- Mobile shoppers can open the catalogue from the bottom navigation bar. Cart items appear as cards with quantity controls that recalculate totals.
+- Shoppers can browse a grid or list and see which products are already on their wish list or comparison list.
+- The comparison page can filter products by category and show only differences. Shoppers can open a product gallery directly from the comparison table.
+- Checkout displays validation messages beside the relevant fields and supports guest checkout when enabled in the store.
+- Language and currency changes update the storefront without a full page reload and retain form entries.
+
+TECHNICAL NOTES
+
+The storefront uses Bootstrap 6.0.0-alpha.2, native JavaScript and PhotoSwipe. It runs without jQuery and requires no core file edits. Check any extensions that depend on jQuery or the default storefront markup, especially payment, shipping and CAPTCHA integrations. The packaged ZIP requires no local build tools.
+
+INSTALLATION
+
+1. Back up your files and database. Start with a staging copy.
+2. Use the installation package named ocn_theme_ai_simple.ocmod.zip. Keep this filename because OpenCart uses it to identify the extension. On GitHub, select the packaged ZIP under Assets for the intended release. The Source code downloads require a separate build.
+3. Upload and install the ZIP in Extensions > Installer. Open Extensions > Extensions, select Themes and install [OCN] AI Simple.
+4. Open OCN > AI Simple, enable the theme, set it as the default and save.
+5. Check a product page, add items to the cart and place a test order. To return to the stock theme, clear the default theme option in AI Simple and save.
+
+OPTIONAL MODULES
+
+Install the category modules you want under Extensions > Extensions > Modules. Create and enable instances, then assign them to layouts. The theme leaves existing layouts unchanged. If you already use standalone editions of these modules, check your layout assignments on staging because the routes and instance codes differ.
+
+Consent collection is off by default. Before enabling it, select your consent and privacy policy pages under OCN > Privacy. If the standalone ocn_privacy extension is already installed, the theme uses it.
+
+UPGRADING
+
+Version 4.1.0.0 Beta has no built-in updater. Test the ZIP upgrade on staging and save the theme settings for the main store after installation. For subsequent updates through the Version tab, the server needs access to GitHub and the PHP ZIP and DOM extensions. Back up first because installing an update replaces theme files.
+
+PROJECT LINKS
+
+Documentation and source code
+https://github.com/ruOpenCart/ocn-theme-ai-simple
+
+Releases
+https://github.com/ruOpenCart/ocn-theme-ai-simple/releases
+
+Issue reports
+https://github.com/ruOpenCart/ocn-theme-ai-simple/issues
+
+Please include your OpenCart, theme and PHP versions, browser, steps to reproduce and the expected result. Remove customer information and admin URLs from screenshots.
