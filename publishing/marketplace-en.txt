@@ -45,12 +45,12 @@ Version 4.1.0.0 Beta has no built-in updater. Test the ZIP upgrade on staging an
 PROJECT LINKS
 
 Documentation and source code
-https://github.com/ruOpenCart/ocn-theme-ai-simple
+https://github.com/ruOpenCart/theme-ai-simple
 
 Releases
-https://github.com/ruOpenCart/ocn-theme-ai-simple/releases
+https://github.com/ruOpenCart/theme-ai-simple/releases
 
 Issue reports
-https://github.com/ruOpenCart/ocn-theme-ai-simple/issues
+https://github.com/ruOpenCart/theme-ai-simple/issues
 
 Please include your OpenCart, theme and PHP versions, browser, steps to reproduce and the expected result. Remove customer information and admin URLs from screenshots.

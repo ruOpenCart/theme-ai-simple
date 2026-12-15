@@ -2,7 +2,7 @@
 namespace Opencart\System\Library\Extension\OcnThemeAiSimple;
 
 final class ThemeRelease {
-	private const REPO = 'ruOpenCart/ocn-theme-ai-simple';
+	private const REPO = 'ruOpenCart/theme-ai-simple';
 	private const ASSET = 'ocn_theme_ai_simple.ocmod.zip';
 
 	public static function catalog(): array {
