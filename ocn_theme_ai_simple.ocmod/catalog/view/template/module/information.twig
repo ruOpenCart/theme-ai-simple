@@ -1,0 +1,7 @@
+<nav class="list-group mb-3" aria-label="{{ heading_title }}">
+  {% for information in informations %}
+    <a href="{{ information.href }}" class="list-group-item list-group-item-action">{{ information.title }}</a>
+  {% endfor %}
+  <a href="{{ contact }}" class="list-group-item list-group-item-action">{{ text_contact }}</a>
+  <a href="{{ sitemap }}" class="list-group-item list-group-item-action">{{ text_sitemap }}</a>
+</nav>

@@ -82,13 +82,12 @@ class Plain extends \Opencart\System\Engine\Controller {
 
 			$args['vite_dev'] = $dev;
 			$args['vite_origin'] = $origin;
-			$args['combine'] = $combine;
+			$args['combine'] = !$dev && $combine;
 
 			if ($dev) {
 				$args['css_bootstrap'] = $this->versioned($origin . '/node_modules/bootstrap/dist/css/bootstrap.min.css', $versions['bootstrap']);
 				$args['css_icons'] = $this->versioned($origin . '/node_modules/@fortawesome/fontawesome-free/css/all.min.css', $versions['fontawesome']);
 				$args['css_theme'] = $this->versioned($origin . '/src/main.css', $this->devVersion('css', 'catalog/view/stylesheet/theme.css'));
-				$args['js_bootstrap'] = $this->versioned($origin . '/node_modules/bootstrap/dist/js/bootstrap.bundle.min.js', $versions['bootstrap']);
 				$args['js_theme'] = $this->versioned($origin . '/src/main.js', $this->devVersion('js', 'catalog/view/javascript/theme.js'));
 				$args['css_photoswipe'] = $this->versioned($origin . '/node_modules/photoswipe/dist/photoswipe.css', $versions['photoswipe']);
 				$args['js_photoswipe'] = $this->versioned($origin . '/node_modules/photoswipe/dist/umd/photoswipe.umd.min.js', $versions['photoswipe']);
@@ -326,30 +325,6 @@ class Plain extends \Opencart\System\Engine\Controller {
 	private function applyMenuBar(array &$args): void {
 		$args['menu_sticky'] = $this->menuFlag('theme_ai_simple_menu_sticky', true);
 		$args['menu_full_width'] = $this->menuFlag('theme_ai_simple_menu_full_width', false);
-		$args['menu_setting_save'] = $this->url->link('extension/ocn_theme_ai_simple/theme/menu.save', 'language=' . $this->config->get('config_language'));
-
-		$lang = isset($args['lang']) && is_string($args['lang']) ? $args['lang'] : '';
-
-		if ($lang === '') {
-			$code = (string)$this->config->get('config_language');
-			$lang = str_starts_with($code, 'ru') ? 'ru' : $code;
-		}
-
-		$ru = str_starts_with($lang, 'ru');
-		$fallback = [
-			'text_menu_sticky'     => $ru ? 'Закреплять меню' : 'Pin the menu',
-			'text_menu_full_width' => $ru ? 'Меню на всю ширину' : 'Full-width menu',
-			'text_menu_dev'        => $ru ? 'Синее меню категорий' : 'The blue category menu'
-		];
-
-		foreach ($fallback as $key => $value) {
-			if (isset($args[$key]) && is_string($args[$key]) && $args[$key] !== '') {
-				continue;
-			}
-
-			$loaded = $this->language->get($key);
-			$args[$key] = ($loaded !== '' && $loaded !== $key) ? $loaded : $value;
-		}
 	}
 
 	private function menuFlag(string $key, bool $default): bool {
@@ -381,8 +356,6 @@ class Plain extends \Opencart\System\Engine\Controller {
 			'text_bar_cart'     => $ru ? 'Корзина' : 'Cart',
 			'text_bar_account'  => $ru ? 'Кабинет' : 'Account',
 			'text_bar_nav'      => $ru ? 'Навигация' : 'Navigation',
-			'text_float_top'    => $ru ? 'Сверху' : 'Top',
-			'text_float_bottom' => $ru ? 'Снизу' : 'Bottom',
 			'text_close'        => $ru ? 'Закрыть' : 'Close'
 		];
 

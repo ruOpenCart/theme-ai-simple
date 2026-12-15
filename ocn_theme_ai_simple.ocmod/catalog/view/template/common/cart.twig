@@ -1,10 +1,10 @@
-<button type="button" class="btn btn-lg btn-dark text-nowrap" data-bs-toggle="offcanvas" data-bs-target="#cart-offcanvas" aria-controls="cart-offcanvas"><i class="fa-solid fa-cart-shopping"></i> <span data-ocn-price data-ocn-cart="items">{{ text_items }}</span></button>
-  <div class="offcanvas offcanvas-end" tabindex="-1" id="cart-offcanvas" aria-labelledby="cart-offcanvas-title">
-    <div class="offcanvas-header">
-      <h2 class="offcanvas-title h5" id="cart-offcanvas-title" data-ocn-i18n="common/cart.text_cart">{{ text_cart }}</h2>
-      <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ text_cart }}" data-ocn-i18n-aria="common/cart.text_cart"></button>
+  <button type="button" class="btn btn-lg btn-solid theme-inverse text-nowrap" data-bs-toggle="drawer" data-bs-target="#cart-offcanvas" aria-controls="cart-offcanvas" data-ocn-cart-count="{{ products|reduce((count, product) => count + product.quantity, 0) }}"><i class="fa-solid fa-cart-shopping"></i> <span data-ocn-price data-ocn-cart="items">{{ text_items }}</span></button>
+  <dialog class="drawer drawer-end" id="cart-offcanvas" aria-labelledby="cart-offcanvas-title">
+    <div class="drawer-header">
+      <h2 class="drawer-title h5" id="cart-offcanvas-title" data-ocn-i18n="common/cart.text_cart">{{ text_cart }}</h2>
+      <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="{{ text_cart }}" data-ocn-i18n-aria="common/cart.text_cart"></button>
     </div>
-    <div class="offcanvas-body">
+    <div class="drawer-body">
       {% if products %}
         <ul class="list-unstyled">
           {% for product in products %}
@@ -14,11 +14,11 @@
               {% endif %}
               <div class="flex-grow-1">
                 <a href="{{ product.href }}" data-ocn-line="{{ product.cart_id }}" data-ocn-line-name="{{ product.cart_id }}">{{ product.name }}</a>
-                <div class="small text-body-secondary">x {{ product.quantity }} · <span data-ocn-price data-ocn-cart-id="{{ product.cart_id }}" data-ocn-kind="total">{{ product.total }}</span></div>
+                <div class="small fg-2">x {{ product.quantity }} · <span data-ocn-price data-ocn-cart-id="{{ product.cart_id }}" data-ocn-kind="total">{{ product.total }}</span></div>
               </div>
               <form action="{{ remove }}" method="post">
                 <input type="hidden" name="key" value="{{ product.cart_id }}"/>
-                <button type="submit" class="btn btn-outline-danger" title="{{ button_remove }}" data-ocn-i18n-title="common/cart.button_remove"><i class="fa-solid fa-circle-xmark"></i></button>
+                <button type="submit" class="btn btn-outline theme-danger" title="{{ button_remove }}" data-ocn-i18n-title="common/cart.button_remove"><i class="fa-solid fa-circle-xmark"></i></button>
               </form>
             </li>
           {% endfor %}
@@ -29,11 +29,11 @@
           {% endfor %}
         </ul>
         <div class="d-grid gap-2">
-          <a href="{{ cart }}" data-ocn-href="cart" class="btn btn-outline-secondary"><i class="fa-solid fa-cart-shopping"></i> <span data-ocn-i18n="common/cart.text_cart">{{ text_cart }}</span></a>
-          <a href="{{ checkout }}" data-ocn-href="checkout" class="btn btn-primary"><i class="fa-solid fa-share"></i> <span data-ocn-i18n="common/cart.text_checkout">{{ text_checkout }}</span></a>
+          <a href="{{ cart }}" data-ocn-href="cart" class="btn btn-outline theme-secondary"><i class="fa-solid fa-cart-shopping"></i> <span data-ocn-i18n="common/cart.text_cart">{{ text_cart }}</span></a>
+          <a href="{{ checkout }}" data-ocn-href="checkout" class="btn btn-solid theme-primary"><i class="fa-solid fa-share"></i> <span data-ocn-i18n="common/cart.text_checkout">{{ text_checkout }}</span></a>
         </div>
       {% else %}
-        <p class="text-center text-body-secondary mb-0" data-ocn-i18n="common/cart.text_no_results">{{ text_no_results }}</p>
+        <p class="text-center fg-2 mb-0" data-ocn-i18n="common/cart.text_no_results">{{ text_no_results }}</p>
       {% endif %}
     </div>
-  </div>
+  </dialog>

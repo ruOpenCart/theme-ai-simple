@@ -1,5 +1,5 @@
 {% if products %}
-  <div class="table-responsive">
+  <div class="ocn-wishlist">
     <table class="table table-bordered table-hover">
       <thead>
         <tr>
@@ -17,13 +17,13 @@
           <tr>
             <td class="text-center">{% if product.thumb %}<a href="{{ product.href }}"><img src="{{ product.thumb }}" alt="{{ product.name }}" title="{{ product.name }}"/></a>{% endif %}</td>
             <td><a href="{{ product.href }}">{{ product.name }}</a>
-              <form id="form-product-{{ product_row }}" action="{{ cart_add }}" method="post">
+              <form id="form-wish-{{ product_row }}" action="{{ cart_add }}" method="post">
                 <input type="hidden" name="product_id" value="{{ product.product_id }}"/>
                 <input type="hidden" name="quantity" value="{{ product.minimum }}"/>
               </form>
             </td>
-            <td>{{ product.model }}</td>
-            <td class="text-end">{{ product.stock }}</td>
+            <td><small>{{ column_model }}</small>{{ product.model }}</td>
+            <td class="text-end"><small>{{ column_stock }}</small>{{ product.stock }}</td>
             <td class="text-end text-nowrap">
               {% if product.price %}
                 <div class="price" data-ocn-price>
@@ -34,10 +34,10 @@
                   {% endif %}
                 </div>
               {% endif %}</td>
-            <td class="text-end text-nowrap" style="width: 1px;">
+            <td class="text-end ocn-wish-actions">
               <div class="d-grid">
-                <button type="submit" form="form-product-{{ product_row }}" class="btn btn-primary mb-1">{{ button_cart }}</button>
-                <a href="{{ product.remove }}" class="btn btn-danger">{{ button_remove }}</a>
+                <button type="submit" form="form-wish-{{ product_row }}" class="btn btn-solid theme-primary">{{ button_cart }}</button>
+                <a href="{{ product.remove }}" class="btn btn-solid theme-danger">{{ button_remove }}</a>
               </div>
             </td>
           </tr>

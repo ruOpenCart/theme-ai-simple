@@ -1,15 +1,18 @@
 {{ header }}
 <div id="information-sitemap" class="container">
-  <ul class="breadcrumb">
+  <ul class="breadcrumb mb-3">
     {% for breadcrumb in breadcrumbs %}
-      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+      <li class="breadcrumb-item align-items-center">
+        {% if not loop.first %}<span class="breadcrumb-divider" aria-hidden="true"></span>{% endif %}
+        <a href="{{ breadcrumb.href }}" class="breadcrumb-link{% if loop.last %} active{% endif %}"{% if loop.last %} aria-current="page"{% endif %}>{{ breadcrumb.text }}</a>
+      </li>
     {% endfor %}
   </ul>
   <div class="row">{{ column_left }}
     <div id="content" class="col">{{ content_top }}
       <h1>{{ heading_title }}</h1>
       <div class="row">
-        <div class="col-sm-6">
+        <div class="sm:col-6">
           <ul>
             {% for category_1 in categories %}
               <li><a href="{{ category_1.href }}">{{ category_1.name }}</a>
@@ -32,7 +35,7 @@
             {% endfor %}
           </ul>
         </div>
-        <div class="col-sm-6">
+        <div class="sm:col-6">
           <ul>
             <li><a href="{{ special }}">{{ text_special }}</a></li>
             <li><a href="{{ account }}">{{ text_account }}</a>

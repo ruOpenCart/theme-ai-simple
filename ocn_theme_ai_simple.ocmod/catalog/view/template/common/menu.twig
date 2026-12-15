@@ -1,50 +1,26 @@
 {% if categories %}
-  {# Временный блок разработки: data-ocn-menu-dev. Удалить вместе со строкой в AGENTS.md. #}
-  <div class="ocn-menu-dev" data-ocn-menu-dev data-ocn-menu-save="{{ menu_setting_save }}">
-    <div class="ocn-menu-dev__panel" id="ocn-menu-dev-panel" hidden>
-      <p class="ocn-menu-dev__hint" data-ocn-i18n="common/menu.text_menu_dev">{{ text_menu_dev }}</p>
-      <label class="form-check form-switch">
-        <input class="form-check-input" type="checkbox" data-ocn-menu-setting="theme_ai_simple_menu_sticky" data-ocn-menu-attr="data-ocn-menu-sticky"{% if menu_sticky %} checked{% endif %}/>
-        <span class="form-check-label" data-ocn-i18n="common/menu.text_menu_sticky">{{ text_menu_sticky }}</span>
-      </label>
-      <label class="form-check form-switch mb-0">
-        <input class="form-check-input" type="checkbox" data-ocn-menu-setting="theme_ai_simple_menu_full_width" data-ocn-menu-attr="data-ocn-menu-full"{% if menu_full_width %} checked{% endif %}/>
-        <span class="form-check-label" data-ocn-i18n="common/menu.text_menu_full_width">{{ text_menu_full_width }}</span>
-      </label>
-    </div>
-    <button type="button" class="ocn-menu-dev__toggle" data-ocn-menu-dev-toggle aria-expanded="false" aria-controls="ocn-menu-dev-panel" aria-label="{{ text_menu_dev }}" data-ocn-i18n-aria="common/menu.text_menu_dev"><i class="fa-solid fa-gear"></i></button>
-  </div>
   <div class="ocn-menu-sticky" data-ocn-menu-sticky="{{ menu_sticky ? '1' : '0' }}" data-ocn-menu-full="{{ menu_full_width ? '1' : '0' }}">
     <div class="container">
-      <nav id="menu" class="navbar navbar-expand-lg">
-        <span class="navbar-brand d-lg-none mb-0" data-ocn-i18n="common/menu.text_category">{{ text_category }}</span>
-        <span class="ocn-float-price d-lg-none" data-ocn-float-price hidden></span>
-        <button type="button" class="btn btn-link ocn-float-toggle d-lg-none" data-ocn-float-toggle>
-          <i class="fa-solid fa-arrow-down" data-ocn-float-icon="bottom"></i>
-          <i class="fa-solid fa-arrow-up" data-ocn-float-icon="top"></i>
-          <span data-ocn-float-label="bottom" data-ocn-i18n="common/menu.text_float_bottom">{{ text_float_bottom }}</span>
-          <span data-ocn-float-label="top" data-ocn-i18n="common/menu.text_float_top">{{ text_float_top }}</span>
-        </button>
-        <button type="button" class="navbar-toggler" data-bs-toggle="offcanvas" data-bs-target="#navbar-menu" aria-controls="navbar-menu" aria-expanded="false" aria-label="{{ text_category }}" data-ocn-i18n-aria="common/menu.text_category">
-          <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="offcanvas offcanvas-start" tabindex="-1" id="navbar-menu" aria-labelledby="navbar-menu-title">
-          <div class="offcanvas-header">
-            <h2 class="offcanvas-title h5" id="navbar-menu-title" data-ocn-i18n="common/menu.text_category">{{ text_category }}</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ text_close }}" data-ocn-i18n-aria="common/menu.text_close"></button>
+      <nav id="menu" class="navbar navbar-expand">
+        <dialog class="lg:drawer drawer-start" id="navbar-menu" aria-labelledby="navbar-menu-title">
+          <div class="drawer-header">
+            <h2 class="drawer-title h5" id="navbar-menu-title" data-ocn-i18n="common/menu.text_category">{{ text_category }}</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="{{ text_close }}" data-ocn-i18n-aria="common/menu.text_close"></button>
           </div>
-          <div class="offcanvas-body">
+          <div class="drawer-body">
             <ul class="navbar-nav">
               {% for category in categories %}
+                {% set category_index = loop.index0 %}
                 {% if category.children %}
-                  <li class="nav-item dropdown">
-                    <a href="{{ category.href }}" class="nav-link dropdown-toggle" data-bs-toggle="dropdown" data-ocn-menu-parent data-ocn-menu="{{ loop.index0 }}" aria-expanded="false">{{ category.name }}</a>
-                    <ul class="dropdown-menu">
+                  <li class="nav-item">
+                    <a href="{{ category.href }}" class="nav-link dropdown-toggle" data-bs-toggle="menu" id="ocn-parent-{{ category_index }}" data-ocn-menu-parent data-ocn-menu="{{ loop.index0 }}" aria-expanded="false">{{ category.name }}</a>
+                    <button type="button" class="ocn-submenu-toggle" aria-expanded="false" aria-labelledby="ocn-parent-{{ category_index }}" aria-controls="ocn-children-{{ category_index }}"></button>
+                    <ul class="menu" id="ocn-children-{{ category_index }}">
                       {% for child in category.children %}
-                        <li><a href="{{ child.href }}" class="dropdown-item" data-ocn-menu="{{ loop.parent.index0 }}.{{ loop.index0 }}">{{ child.name }}</a></li>
+                        <li><a href="{{ child.href }}" class="menu-item" data-ocn-menu="{{ category_index }}.{{ loop.index0 }}">{{ child.name }}</a></li>
                       {% endfor %}
-                      <li><hr class="dropdown-divider"></li>
-                      <li><a href="{{ category.href }}" class="dropdown-item" data-ocn-menu-all="{{ loop.index0 }}">{{ text_all }} {{ category.name }}</a></li>
+                      <li><hr class="menu-divider"></li>
+                      <li><a href="{{ category.href }}" class="menu-item" data-ocn-menu-all="{{ loop.index0 }}">{{ text_all }} {{ category.name }}</a></li>
                     </ul>
                   </li>
                 {% else %}
@@ -53,7 +29,7 @@
               {% endfor %}
             </ul>
           </div>
-        </div>
+        </dialog>
       </nav>
     </div>
   </div>

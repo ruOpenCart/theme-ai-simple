@@ -1,8 +1,11 @@
 {{ header }}
 <div id="information-contact" class="container">
-  <ul class="breadcrumb">
+  <ul class="breadcrumb mb-3">
     {% for breadcrumb in breadcrumbs %}
-      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+      <li class="breadcrumb-item align-items-center">
+        {% if not loop.first %}<span class="breadcrumb-divider" aria-hidden="true"></span>{% endif %}
+        <a href="{{ breadcrumb.href }}" class="breadcrumb-link{% if loop.last %} active{% endif %}"{% if loop.last %} aria-current="page"{% endif %}>{{ breadcrumb.text }}</a>
+      </li>
     {% endfor %}
   </ul>
   <div class="row">{{ column_left }}
@@ -13,26 +16,26 @@
         <div class="card-body">
           <div class="row">
             {% if image %}
-              <div class="col-sm-3"><img src="{{ image }}" alt="{{ store }}" title="{{ store }}" class="img-thumbnail"/></div>
+              <div class="sm:col-3"><img src="{{ image }}" alt="{{ store }}" title="{{ store }}" class="img-thumbnail"/></div>
             {% endif %}
-            <div class="col-sm-3"><strong>{{ store }}</strong>
+            <div class="sm:col-3"><strong>{{ store }}</strong>
               <br/>
               <address>
                 {{ address }}
               </address>
               {% if geocode %}
-                <a href="https://maps.google.com/maps?q={{ geocode|url_encode }}&hl={{ geocode_hl }}&t=m&z=15" target="_blank" class="btn btn-info"><i class="fa-solid fa-location-dot"></i> {{ button_map }}</a>
+                <a href="https://maps.google.com/maps?q={{ geocode|url_encode }}&hl={{ geocode_hl }}&t=m&z=15" target="_blank" class="btn btn-solid theme-info"><i class="fa-solid fa-location-dot"></i> {{ button_map }}</a>
               {% endif %}
             </div>
             {% if telephone %}
-              <div class="col-sm-3"><strong>{{ text_telephone }}</strong>
+              <div class="sm:col-3"><strong>{{ text_telephone }}</strong>
                 <br/>
                 {{ telephone }}
                 <br/>
                 <br/>
               </div>
             {% endif %}
-            <div class="col-sm-3">
+            <div class="sm:col-3">
               {% if open %}
                 <strong>{{ text_open }}</strong>
                 <br/>
@@ -55,48 +58,43 @@
 
           {% for location in locations %}
 
-            <div class="accordion-item">
-              <h2 class="accordion-header">
-                <button type="button" class="accordion-button" data-bs-toggle="collapse" data-bs-target="#collapse-location-{{ location.location_id }}">{{ location.name }}</button>
-              </h2>
+            <details class="accordion-item" name="accordion" id="collapse-location-{{ location.location_id }}">
+              <summary class="accordion-header">{{ location.name }}<span class="accordion-icon" aria-hidden="true"></span></summary>
 
-              <div id="collapse-location-{{ location.location_id }}" class="accordion-collapse collapse" data-bs-parent="#accordion">
-
-                <div class="accordion-body">
-                  <div class="row">
-                    {% if location.image %}
-                      <div class="col-sm-3"><img src="{{ location.image }}" alt="{{ location.name }}" title="{{ location.name }}" class="img-thumbnail"/></div>
+              <div class="accordion-body">
+                <div class="row">
+                  {% if location.image %}
+                    <div class="sm:col-3"><img src="{{ location.image }}" alt="{{ location.name }}" title="{{ location.name }}" class="img-thumbnail"/></div>
+                  {% endif %}
+                  <div class="sm:col-3"><strong>{{ location.name }}</strong>
+                    <br/>
+                    <address>
+                      {{ location.address }}
+                    </address>
+                    {% if location.geocode %}
+                      <a href="https://maps.google.com/maps?q={{ location.geocode|url_encode }}&hl={{ geocode_hl }}&t=m&z=15" target="_blank" class="btn btn-outline theme-secondary"><i class="fa-solid fa-location-dot"></i> {{ button_map }}</a>
                     {% endif %}
-                    <div class="col-sm-3"><strong>{{ location.name }}</strong>
+                  </div>
+                  <div class="sm:col-3"><strong>{{ text_telephone }}</strong>
+                    <br/>
+                    {{ location.telephone }}
+                    <br/>
+                    <br/>
+                  </div>
+                  <div class="sm:col-3">
+                    {% if location.open %}
+                      <strong>{{ text_open }}</strong>
                       <br/>
-                      <address>
-                        {{ location.address }}
-                      </address>
-                      {% if location.geocode %}
-                        <a href="https://maps.google.com/maps?q={{ location.geocode|url_encode }}&hl={{ geocode_hl }}&t=m&z=15" target="_blank" class="btn btn-outline-secondary"><i class="fa-solid fa-location-dot"></i> {{ button_map }}</a>
-                      {% endif %}
-                    </div>
-                    <div class="col-sm-3"><strong>{{ text_telephone }}</strong>
+                      {{ location.open }}
                       <br/>
-                      {{ location.telephone }}
-                      <br/>
-                      <br/>
-                    </div>
-                    <div class="col-sm-3">
-                      {% if location.open %}
-                        <strong>{{ text_open }}</strong>
-                        <br/>
-                        {{ location.open }}
-                        <br/>
-                      {% endif %}
-                      {% if location.comment %}
-                        {{ location.comment }}
-                      {% endif %}
-                    </div>
+                    {% endif %}
+                    {% if location.comment %}
+                      {{ location.comment }}
+                    {% endif %}
                   </div>
                 </div>
               </div>
-            </div>
+            </details>
           {% endfor %}
         </div>
       {% endif %}
@@ -104,22 +102,22 @@
         <fieldset>
           <legend>{{ text_contact }}</legend>
           <div class="row mb-3 required">
-            <label for="input-name" class="col-sm-2 col-form-label">{{ entry_name }}</label>
-            <div class="col-sm-10">
+            <label for="input-name" class="sm:col-2 col-form-label">{{ entry_name }}</label>
+            <div class="sm:col-10">
               <input type="text" name="name" value="{{ name }}" id="input-name" class="form-control"/>
               <div id="error-name" class="invalid-feedback"></div>
             </div>
           </div>
           <div class="row mb-3 required">
-            <label for="input-email" class="col-sm-2 col-form-label">{{ entry_email }}</label>
-            <div class="col-sm-10">
+            <label for="input-email" class="sm:col-2 col-form-label">{{ entry_email }}</label>
+            <div class="sm:col-10">
               <input type="text" name="email" value="{{ email }}" id="input-email" class="form-control"/>
               <div id="error-email" class="invalid-feedback"></div>
             </div>
           </div>
           <div class="row mb-3 required">
-            <label for="input-enquiry" class="col-sm-2 col-form-label">{{ entry_enquiry }}</label>
-            <div class="col-sm-10">
+            <label for="input-enquiry" class="sm:col-2 col-form-label">{{ entry_enquiry }}</label>
+            <div class="sm:col-10">
               <textarea name="enquiry" rows="10" id="input-enquiry" class="form-control"></textarea>
               <div id="error-enquiry" class="invalid-feedback"></div>
             </div>
@@ -127,7 +125,7 @@
           {{ captcha }}
         </fieldset>
         <div class="text-end">
-          <button type="submit" class="btn btn-primary">{{ button_submit }}</button>
+          <button type="submit" class="btn btn-solid theme-primary">{{ button_submit }}</button>
         </div>
       </form>
       {{ content_bottom }}</div>

@@ -1,8 +1,11 @@
 {{ header }}
 <div id="account-tracking" class="container">
-  <ul class="breadcrumb">
+  <ul class="breadcrumb mb-3">
     {% for breadcrumb in breadcrumbs %}
-      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+      <li class="breadcrumb-item align-items-center">
+        {% if not loop.first %}<span class="breadcrumb-divider" aria-hidden="true"></span>{% endif %}
+        <a href="{{ breadcrumb.href }}" class="breadcrumb-link{% if loop.last %} active{% endif %}"{% if loop.last %} aria-current="page"{% endif %}>{{ breadcrumb.text }}</a>
+      </li>
     {% endfor %}
   </ul>
   <div class="row">{{ column_left }}
@@ -11,27 +14,27 @@
       <p>{{ text_description }}</p>
       <form>
         <div class="row mb-3">
-          <label for="input-code" class="col-md-2 col-form-label">{{ entry_code }}</label>
-          <div class="col-md-10">
+          <label for="input-code" class="md:col-2 col-form-label">{{ entry_code }}</label>
+          <div class="md:col-10">
             <textarea cols="40" rows="5" placeholder="{{ entry_code }}" id="input-code" class="form-control">{{ code }}</textarea>
           </div>
         </div>
         <div class="row mb-3">
-          <label for="input-generator" class="col-md-2 col-form-label">{{ entry_generator }}</label>
-          <div class="col-md-10">
+          <label for="input-generator" class="md:col-2 col-form-label">{{ entry_generator }}</label>
+          <div class="md:col-10">
             <input type="text" name="product" value="" placeholder="{{ entry_generator }}" id="input-generator" data-oc-target="autocomplete-generator" class="form-control" autocomplete="off"/>
-            <ul id="autocomplete-generator" class="dropdown-menu"></ul>
-            <div class="text-muted">{{ help_generator }}</div>
+            <ul id="autocomplete-generator" class="menu"></ul>
+            <div class="fg-2">{{ help_generator }}</div>
           </div>
         </div>
         <div class="row mb-3">
-          <label for="input-link" class="col-md-2 col-form-label">{{ entry_link }}</label>
-          <div class="col-md-10">
+          <label for="input-link" class="md:col-2 col-form-label">{{ entry_link }}</label>
+          <div class="md:col-10">
             <textarea name="link" cols="40" rows="5" placeholder="{{ entry_link }}" id="input-link" class="form-control"></textarea>
           </div>
         </div>
       </form>
-      <div class="text-end"><a href="{{ continue }}" class="btn btn-primary">{{ button_continue }}</a></div>
+      <div class="text-end"><a href="{{ continue }}" class="btn btn-solid theme-primary">{{ button_continue }}</a></div>
       {{ content_bottom }}</div>
     {{ column_right }}</div>
 </div>

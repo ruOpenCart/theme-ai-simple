@@ -1,0 +1,85 @@
+.ocn-popular {
+  margin: 0 0 1.5rem;
+}
+
+.ocn-popular__title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 0 0 1rem;
+}
+
+.ocn-popular__card {
+  overflow: hidden;
+  background: var(--bs-body-bg);
+  border: 1px solid var(--bs-border-color);
+  border-radius: .5rem;
+  transition: box-shadow .2s ease, transform .2s ease;
+}
+
+.ocn-popular__card:hover {
+  box-shadow: 0 .25rem .75rem rgba(0, 0, 0, .15);
+  transform: translateY(-2px);
+}
+
+.ocn-popular__media {
+  display: block;
+}
+
+.ocn-popular__card img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ocn-popular__name {
+  font-weight: 600;
+}
+
+.ocn-popular__list {
+  font-size: .9rem;
+}
+
+.ocn-popular__list li {
+  padding: .15rem 0;
+}
+
+.ocn-popular__list a {
+  color: var(--bs-secondary-color, #6c757d);
+  text-decoration: none;
+}
+
+.ocn-popular__list a:hover {
+  color: var(--bs-link-color, #0d6efd);
+  text-decoration: underline;
+}
+
+.ocn-popular__all {
+  font-size: .875rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--bs-link-color, #0d6efd);
+}
+
+.ocn-popular__all:hover {
+  text-decoration: underline;
+}
+
+/* Подкатегории справа от изображения. */
+.ocn-popular--right .ocn-popular__card {
+  display: flex;
+  flex-direction: row;
+}
+
+.ocn-popular--right .ocn-popular__media {
+  flex: 0 0 40%;
+}
+
+.ocn-popular--right .ocn-popular__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ocn-popular--right .ocn-popular__body {
+  flex: 1 1 auto;
+}

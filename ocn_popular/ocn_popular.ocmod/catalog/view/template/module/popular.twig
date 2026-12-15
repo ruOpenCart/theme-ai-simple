@@ -1,0 +1,29 @@
+<section id="ocn-popular-{{ module }}" class="ocn-popular ocn-popular--{{ layout }}" aria-label="{{ text_popular }}">
+  {% if title %}
+    <h2 class="ocn-popular__title">{{ title }}</h2>
+  {% endif %}
+  <div class="row g-3 {{ row_class }}">
+    {% for category in categories %}
+      <div class="col">
+        <div class="ocn-popular__card card h-100">
+          <a href="{{ category.href }}" class="ocn-popular__media text-decoration-none text-reset">
+            <img src="{{ category.image }}" alt="{{ category.name }}" width="{{ width }}" height="{{ height }}" loading="lazy"/>
+          </a>
+          <div class="ocn-popular__body card-body d-flex flex-column">
+            <h3 class="ocn-popular__name card-title h6 mb-2">
+              <a class="text-reset text-decoration-none" href="{{ category.href }}">{{ category.name }}</a>
+            </h3>
+            {% if category.children %}
+              <ul class="ocn-popular__list list-unstyled mb-3">
+                {% for child in category.children %}
+                  <li><a href="{{ child.href }}">{{ child.name }}</a></li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+            <a href="{{ category.href }}" class="ocn-popular__all mt-auto">{{ text_all_categories }}</a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>

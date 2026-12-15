@@ -1,12 +1,15 @@
 {{ header }}
 <div id="product-compare" class="container">
-  <ul class="breadcrumb">
+  <ul class="breadcrumb mb-3">
     {% for breadcrumb in breadcrumbs %}
-      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+      <li class="breadcrumb-item align-items-center">
+        {% if not loop.first %}<span class="breadcrumb-divider" aria-hidden="true"></span>{% endif %}
+        <a href="{{ breadcrumb.href }}" class="breadcrumb-link{% if loop.last %} active{% endif %}"{% if loop.last %} aria-current="page"{% endif %}>{{ breadcrumb.text }}</a>
+      </li>
     {% endfor %}
   </ul>
   {% if success %}
-    <div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-check"></i> {{ success }}
+    <div class="alert theme-success"><i class="fa-solid fa-circle-check"></i> {{ success }}
       <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
   {% endif %}
@@ -14,6 +17,7 @@
     <div id="content" class="col">{{ content_top }}
       <h1>{{ heading_title }}</h1>
       {% if products %}
+        <div class="ocn-compare-table" tabindex="0" role="region" aria-label="{{ heading_title }}">
         <table class="table table-bordered">
           <thead>
             <tr>
@@ -119,17 +123,18 @@
             {% for product in products %}
               <td class="text-center">
                 <form action="{{ cart_add }}" method="post">
-                  <button type="submit" id="button-confirm" class="btn btn-primary">{{ button_cart }}</button>
+                  <button type="submit" class="btn btn-solid theme-primary">{{ button_cart }}</button>
                   <input type="hidden" name="product_id" value="{{ product.product_id }}"/> <input type="hidden" name="quantity" value="{{ product.minimum }}"/>
-                  <a href="{{ product.remove }}" class="btn btn-danger">{{ button_remove }}</a>
+                  <a href="{{ product.remove }}" class="btn btn-solid theme-danger">{{ button_remove }}</a>
                 </form>
               </td>
             {% endfor %}
           </tr>
         </table>
+        </div>
       {% else %}
         <p>{{ text_no_results }}</p>
-        <div class="text-end"><a href="{{ continue }}" class="btn btn-primary">{{ button_continue }}</a></div>
+        <div class="text-end"><a href="{{ continue }}" class="btn btn-solid theme-primary">{{ button_continue }}</a></div>
       {% endif %}
       {{ content_bottom }}</div>
     {{ column_right }}</div>

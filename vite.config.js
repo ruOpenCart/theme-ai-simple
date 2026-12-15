@@ -5,12 +5,14 @@ import zlib from 'node:zlib'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import liveReload from 'vite-plugin-live-reload'
+import { devAssets } from './dev-assets.js'
 
 const themeRoot = path.dirname(fileURLToPath(import.meta.url))
 const packageRoot = path.join(themeRoot, 'ocn_theme_ai_simple.ocmod')
 const uploadRoot = path.resolve(themeRoot, '../../upload/extension/ocn_theme_ai_simple')
-const origin = 'http://localhost:5173'
-const storeOrigin = 'http://localhost:8088'
+const port = Number(process.env.OCN_DEV_PORT || 5173)
+const origin = 'http://localhost:' + port
+const bootstrapModule = 'bootstrap/dist/js/bootstrap.bundle.min.js'
 const hotFile = path.join(packageRoot, 'hot')
 const uploadHotFile = path.join(uploadRoot, 'hot')
 const assetsFile = path.join(packageRoot, 'assets.json')
@@ -228,7 +230,7 @@ function themeFiles() {
   }
 }
 
-function themeCssHmr() {
+function themeCssHmr(publish) {
   return {
     name: 'plain-theme-css-hmr',
     apply: 'serve',
@@ -236,7 +238,7 @@ function themeCssHmr() {
       const file = path.normalize(ctx.file)
 
       if (file === path.normalize(mainJs)) {
-        writeDevJson()
+        if (publish) writeDevJson()
         return
       }
 
@@ -244,7 +246,7 @@ function themeCssHmr() {
         return
       }
 
-      writeDevJson()
+      if (publish) writeDevJson()
       ctx.server.ws.send({
         type: 'custom',
         event: 'plain:theme-css',
@@ -410,7 +412,11 @@ function isViteAsset(url) {
     || pathname.startsWith('/node_modules/')
 }
 
-function phpProxy() {
+function phpProxy({ upstream = 'http://localhost:8088', frontend = origin, transform } = {}) {
+  const store = new URL(upstream)
+  if (store.protocol !== 'http:' || !['localhost', '127.0.0.1'].includes(store.hostname)) {
+    throw new Error('OCN_STORE_ORIGIN must point to a local HTTP store')
+  }
   return {
     name: 'ocn-php-proxy',
     configureServer(server) {
@@ -422,19 +428,20 @@ function phpProxy() {
           return
         }
 
-        proxyStore(req, res)
+        proxyStore(req, res, store, frontend, transform)
       })
     },
   }
 }
 
-function proxyStore(req, res) {
-  const headers = { ...req.headers, host: 'localhost:8088' }
+function proxyStore(req, res, store, origin, transform) {
+  const storeOrigin = store.origin
+  const headers = { ...req.headers, host: store.host }
   delete headers['accept-encoding']
 
   const proxyReq = http.request({
     hostname: '127.0.0.1',
-    port: 8088,
+    port: store.port || 80,
     method: req.method,
     path: req.url,
     headers,
@@ -465,9 +472,8 @@ function proxyStore(req, res) {
         let html = body.toString('utf8')
         html = html.replaceAll(storeOrigin, origin)
 
-        if (!html.includes('plain-scripts') && !html.includes('/@vite/client') && html.includes('</body>')) {
-          const tags = `<script type="module" src="${origin}/@vite/client"></script>\n<script type="module" src="${origin}/src/main.js"></script>\n`
-          html = html.replace('</body>', tags + '</body>')
+        if (transform) {
+          html = transform(html)
         }
 
         body = Buffer.from(html)
@@ -487,7 +493,7 @@ function proxyStore(req, res) {
     if (!res.headersSent) {
       res.statusCode = 504
       res.setHeader('content-type', 'text/plain; charset=utf-8')
-      res.end('Витрина http://localhost:8088 не ответила')
+      res.end(`Витрина ${storeOrigin} не ответила`)
     }
   })
 
@@ -498,7 +504,7 @@ function proxyStore(req, res) {
 
     res.statusCode = 502
     res.setHeader('content-type', 'text/plain; charset=utf-8')
-    res.end('Витрина http://localhost:8088 недоступна')
+    res.end(`Витрина ${storeOrigin} недоступна`)
   })
 
   req.on('aborted', () => {
@@ -526,12 +532,15 @@ function decodeBody(body, headers) {
   return body
 }
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, command }) => {
   const combined = mode === 'combined'
+  const vanilla = command === 'serve' && mode === 'vanilla'
+  const upstream = vanilla ? process.env.OCN_STORE_ORIGIN || 'http://localhost:8097' : 'http://localhost:8088'
 
   return {
     appType: 'custom',
     publicDir: false,
+    define: { __OCN_STORE_ORIGIN__: JSON.stringify(new URL(upstream).origin) },
     plugins: [
       cssCharset(),
       liveReload([
@@ -539,13 +548,16 @@ export default defineConfig(({ mode }) => {
         'ocn_theme_ai_simple.ocmod/**/*.php',
       ], { alwaysReload: true }),
       vendorFiles(),
-      themeCssHmr(),
-      themeFiles(),
-      phpProxy(),
+      themeCssHmr(!vanilla),
+      !vanilla && themeFiles(),
+      phpProxy({
+        upstream,
+        transform: vanilla ? devAssets : undefined,
+      }),
     ],
     server: {
       host: 'localhost',
-      port: 5173,
+      port,
       strictPort: true,
       origin,
       cors: true,
@@ -569,10 +581,12 @@ export default defineConfig(({ mode }) => {
       assetsInlineLimit: 0,
       sourcemap: false,
       rollupOptions: {
+        external: combined ? [] : [bootstrapModule],
         input: combined
           ? path.join(themeRoot, 'src/combined.js')
           : path.join(themeRoot, 'src/main.js'),
         output: {
+          paths: { [bootstrapModule]: './bootstrap.bundle.min.js?v=' + readPackageVersions().bootstrap },
           entryFileNames: combined ? 'javascript/combined.js' : 'javascript/theme.js',
           chunkFileNames: 'javascript/[name].js',
           assetFileNames(assetInfo) {

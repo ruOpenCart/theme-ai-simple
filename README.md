@@ -1,60 +1,80 @@
-# AI Simple для OpenCart 4
+# AI Simple для OpenCart 4.1 — v4.1.0.0 Beta
 
-Тема витрины AI Simple для OpenCart 4. Шаблоны лежат в пакете `ocn_theme_ai_simple.ocmod`. Bootstrap, иконки Font Awesome и свои стили подключаются тремя отдельными файлами, скрипты — тоже по одному тегу. Шапка не подключает таблицу стилей ядра `stylesheet.css`. jQuery и `common.js` не подключаются. Свои стили пишутся в `src/main.css`, без импорта Bootstrap и Font Awesome. Страницы собраны классами Bootstrap: меню — navbar, аккаунт и язык — dropdown, корзина — offcanvas. Фото товара открывает PhotoSwipe.
+AI Simple — открытая тема витрины. Бета-версия проверена на **оригинальном OpenCart 4.1.0.4** с русским и английским языками. Совместимость с другими версиями OpenCart и сторонними расширениями нужно проверить на копии своего магазина.
 
-Код пакета: `ocn_theme_ai_simple`. Версия в `ocn_theme_ai_simple.ocmod/install.json` сейчас `4.1.0.0`. Совместимость: OpenCart 4.1.0.0+.
+[Изменения и ограничения](CHANGELOG.md) · [План](PLAN.md) · [Устройство пакета и OCMOD](DEVELOPMENT.md) · [Сборка ZIP](BUILD.md)
 
-Структура пакета и окмоды: [AGENTS.md](AGENTS.md).
+## Установка
 
-Пакеты темы: Bootstrap `5.3.8`, Font Awesome `@fortawesome/fontawesome-free` `7.2.0` — те же версии, что лежат в ядре.
+**Для установки всегда используйте имя `ocn_theme_ai_simple.ocmod.zip`.** Если скачали архивную копию `ocn_theme_ai_simple-4.1.0.0.ocmod.zip`, перед загрузкой переименуйте её в `ocn_theme_ai_simple.ocmod.zip`. Установщик OpenCart определяет код расширения по имени файла.
 
-## Как открыть магазин в разработке
+Если каталог `extension/ocn_theme_ai_simple` уже занят, проверьте текущую установку до повторной загрузки пакета.
 
-Из каталога `ocn/theme`:
+1. На тестовой копии магазина откройте установщик расширений OpenCart, загрузите ZIP и установите пакет.
+2. В списке расширений выберите тип «Темы» и установите AI Simple.
+3. Откройте настройки AI Simple, включите тему, выберите её по умолчанию и сохраните. Там же можно изменить закрепление и ширину меню категорий.
+4. Проверьте главную, товар, корзину и оформление заказа. Для возврата к базовой теме снимите у AI Simple выбор по умолчанию и сохраните.
+
+Код расширения — `ocn_theme_ai_simple`, код темы — `ai_simple`. Для готового пакета не нужны Node.js и Vite. Смена языка и валюты работает без включения OCMOD.
+
+## Возможности и ограничения бета-версии
+
+Витрина использует Bootstrap 6.0.0-alpha.2, Font Awesome 7.2.0 и PhotoSwipe 5.4.4. В ней есть адаптивное меню, нижняя навигация на телефоне, светлая и тёмная темы, переключение языка и валюты без перезагрузки документа. Корзина автоматически пересчитывает количество, а оформление заказа показывает сводку и ошибки ввода.
+
+Тема не подключает jQuery, `common.js` и `stylesheet.css` ядра. Админка использует библиотеки OpenCart. Модули витрины с зависимостью от jQuery могут потребовать адаптации. Списание реальных баллов, CAPTCHA и внешние плагины пока не проверены. Следующий этап — дизайн главной страницы в версии 4.1.1.0.
+
+## Версии
+
+В номере `4.1.X.Y` первые две части обозначают ветку OpenCart, `X` — этап развития темы, `Y` — исправления в рамках этапа. В `install.json` записан числовой номер темы `4.1.0.0`. Пометка Beta относится к статусу выпуска.
+
+## Чистая витрина для проверки темы
+
+На чистом OpenCart 4.1.0.4 с включённой AI Simple по адресу http://localhost:8097/ доступны собранные ресурсы. Чтобы редактировать тему с обновлением стилей в браузере, выполните в каталоге `ocn/theme`
 
 ```text
-npm install
+npm ci
 npm run dev
 ```
 
-Сайт: http://localhost:5173/ . Vite проксирует витрину с http://localhost:8088/ .
+Откройте http://localhost:5173/. Команда `npm run dev:vanilla` запускает тот же режим. Vite заменяет ссылки на ресурсы во всех ответах витрины с шапкой и подвалом темы. Скрипты меню, поиска и корзины общие для всех страниц. При изменениях PHP и Twig браузер перезагружает страницу. Пакет на диске не зависит от Vite.
 
-Пока работает `npm run dev`, в каталоге пакета есть файл `hot` с адресом Vite. Порт из этого файла, в шаблоне он не зашит. В шапке три ссылки, каждую отдаёт Vite: `bootstrap.min.css`, `all.min.css` Font Awesome и `/src/main.css`. В подвале отдельные теги: `bootstrap.bundle.min.js`, клиент Vite и `src/main.js`. У библиотек в query стоит версия из `package.json` (`?v=5.3.8`, `?v=7.2.0`). У `main.css` и `main.js` — метка времени файла, её пишет `dev.json`. Правка `src/main.css` меняет эту метку у ссылки и обновляет стили без перезагрузки и без второй копии Bootstrap.
+Порт можно задать перед запуском в PowerShell через `$env:OCN_DEV_PORT = '5176'`, адрес другого локального магазина через `$env:OCN_STORE_ORIGIN = 'http://localhost:8099'`.
 
-Сохранение twig или php в `ocn_theme_ai_simple.ocmod` перезагружает страницу.
+Для разработки в русской сборке на http://localhost:8088/ предусмотрена команда `npm run dev:re`. На этом стенде Vite создаёт `hot` и `dev.json` в пакете. При остановке сервера файл `hot` удаляется.
 
 ## Как собирать
 
-Из каталога `ocn/theme`, затем из корня форка:
+Запустите сборку из каталога `ocn/theme`.
 
 ```text
-npm run build
+npm ci
 npm run build:combined
-php ocn/theme/build.php
+php build.php
 ```
 
-`npm run build` копирует из `node_modules` отдельные файлы пакета и связывает их жёсткой ссылкой с `upload/extension/ocn_theme_ai_simple`:
+`npm run build` собирает раздельные ресурсы и связывает их жёсткими ссылками с `upload/extension/ocn_theme_ai_simple`.
 
 - `catalog/view/stylesheet/bootstrap.min.css`
 - `catalog/view/stylesheet/fontawesome.min.css` и шрифты в `catalog/view/webfonts/` (как в `url(../webfonts/...)`)
 - `catalog/view/stylesheet/theme.css` — только `src/main.css`
 - `catalog/view/javascript/bootstrap.bundle.min.js`
 - `catalog/view/javascript/theme.js`
+- `catalog/view/stylesheet/photoswipe.css`, `catalog/view/javascript/photoswipe.umd.min.js` и `catalog/view/javascript/photoswipe-lightbox.umd.min.js`
 
 `npm run build:combined` сначала делает то же самое, затем собирает один `catalog/view/stylesheet/combined.css` и один `catalog/view/javascript/combined.js`.
 
-Флаг объединения — настройка `theme_ai_simple_combine`. По умолчанию её нет, это `0`: шапка и подвал выводят отдельные ссылки. Если выставить `1`, шаблон переключается на заранее собранные `combined.css` и `combined.js`. В админку эта настройка не вынесена. Версии библиотек лежат в `assets.json` (из `package.json`). Версия `theme.css` и `theme.js` в проде — время изменения файла.
+Настройка `theme_ai_simple_combine` по умолчанию равна `0` или отсутствует. В этом режиме шапка и подвал выводят отдельные ссылки. Значение `1` подключает заранее собранные `combined.css` и `combined.js`. В админке нет отдельного переключателя, при сохранении формы значение сохраняется. Версии библиотек лежат в `assets.json` и берутся из `package.json`. Версия `theme.css` и `theme.js` на витрине определяется по времени изменения файла.
 
-`php ocn/theme/build.php` пишет архив `ocn/theme/dist/ocn_theme_ai_simple.ocmod.zip`. Версия внутри архива берётся из `install.json` (сейчас `4.1.0.0`), код пакета — `ocn_theme_ai_simple`. Другую версию можно передать аргументом, рабочее дерево при этом не меняется: `php ocn/theme/build.php --version=4.1.0.0`.
+`php build.php` создаёт установочный архив `dist/ocn_theme_ai_simple.ocmod.zip`. Версия внутри архива берётся из `install.json`. Команда `php build.php --version=4.1.0.0` задаёт версию внутри ZIP, сохраняя исходный файл без изменений.
 
-Когда dev-сервер остановлен и файла `hot` нет, шапка подключает собранные отдельные css, подвал — отдельные js. Старые `plain.css` и `plain.js` в этом режиме не используются.
+В раздельной сборке `theme.js` импортирует модуль Bootstrap из соседнего файла. В объединённой сборке он входит в `combined.js`. Не добавляйте второй тег Bootstrap в шаблон.
 
 ## Куда класть правки
 
-- Свои стили: `ocn/theme/src/main.css`
-- Свои скрипты: `ocn/theme/src/main.js`
-- Пакеты темы: `ocn/theme/package.json`
-- Шаблоны: `ocn/theme/ocn_theme_ai_simple.ocmod/catalog/view/template`
+- Свои стили — `src/main.css`
+- Скрипты витрины — `src/main.js`, общая навигация — `src/navigation.js`, перенос состояния форм и обновление цен — `src/storefront.js`, импорт Bootstrap — `src/bootstrap.js`
+- Зависимости темы — `package.json`
+- Шаблоны — `ocn_theme_ai_simple.ocmod/catalog/view/template`
 
 Файлы пакета уже связаны жёсткими ссылками с `upload/extension/ocn_theme_ai_simple`. Сохранение шаблона сразу видно контейнеру.
 
@@ -62,9 +82,4 @@ php ocn/theme/build.php
 
 ## Принципы
 
-Проект открытый: без IonCube, ключей на домен, пробных ограничений и кодирования исходников.
-
-## Чего не делать
-
-- Не ставьте тему повторно кнопкой «Установить», если каталог `extension/ocn_theme_ai_simple` уже занят.
-- Не открывайте в разработке голый http://localhost:8088/ , если нужен Vite HMR своих стилей. Для своих стилей нужен http://localhost:5173/ .
+Исходники открыты. Нет IonCube, ключей на домен и пробных ограничений.

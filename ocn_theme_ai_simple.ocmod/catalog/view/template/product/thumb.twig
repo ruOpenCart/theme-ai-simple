@@ -1,22 +1,22 @@
 <div class="card h-100">
   <a href="{{ href }}" data-ocn-product-href="{{ product_id }}"><img src="{{ thumb }}" alt="{{ name }}" title="{{ name }}" data-ocn-product-alt="{{ product_id }}" class="card-img-top"/></a>
   <div class="card-body">
-    <h3 class="h5 card-title"><a href="{{ href }}" data-ocn-product-href="{{ product_id }}" data-ocn-product-name="{{ product_id }}" class="text-decoration-none">{{ name }}</a></h3>
-    <p class="card-text ocn-thumb-desc" data-ocn-product-desc="{{ product_id }}">{{ description }}</p>
+    <h3 class="h5 mb-2"><a href="{{ href }}" data-ocn-product-href="{{ product_id }}" data-ocn-product-name="{{ product_id }}" class="text-decoration-none">{{ name }}</a></h3>
+    <p class="ocn-thumb-desc" data-ocn-product-desc="{{ product_id }}">{{ description }}</p>
     {% if price %}
-      <p class="card-text mb-1">
+      <p class="mb-1">
         {% if not special %}
           <span data-ocn-price data-ocn-product="{{ product_id }}" data-ocn-kind="price">{{ price }}</span>
         {% else %}
-          <span class="fw-semibold" data-ocn-price data-ocn-product="{{ product_id }}" data-ocn-kind="special">{{ special }}</span> <span class="text-decoration-line-through text-body-secondary" data-ocn-price data-ocn-product="{{ product_id }}" data-ocn-kind="price">{{ price }}</span>
+          <span class="fw-semibold" data-ocn-price data-ocn-product="{{ product_id }}" data-ocn-kind="special">{{ special }}</span> <span class="text-decoration-line-through fg-2" data-ocn-price data-ocn-product="{{ product_id }}" data-ocn-kind="price">{{ price }}</span>
         {% endif %}
       </p>
       {% if tax %}
-        <p class="card-text"><small class="text-body-secondary"><span data-ocn-i18n="product/thumb.text_tax">{{ text_tax }}</span> <span data-ocn-price data-ocn-product="{{ product_id }}" data-ocn-kind="tax">{{ tax }}</span></small></p>
+        <p class="mb-0"><small class="fg-2"><span data-ocn-i18n="product/thumb.text_tax">{{ text_tax }}</span> <span data-ocn-price data-ocn-product="{{ product_id }}" data-ocn-kind="tax">{{ tax }}</span></small></p>
       {% endif %}
     {% endif %}
     {% if review_status and rating %}
-      <p class="card-text">
+      <p class="mb-0">
         {% for i in 1..5 %}
           {% if rating < i %}
             <i class="fa-regular fa-star"></i>
@@ -30,9 +30,9 @@
   <div class="card-footer bg-transparent">
     <form method="post">
       <div class="btn-group w-100">
-        <button type="submit" formaction="{{ cart_add }}" class="btn btn-outline-primary" title="{{ button_cart }}" data-ocn-i18n-title="product/thumb.button_cart"><i class="fa-solid fa-shopping-cart"></i></button>
-        <button type="submit" formaction="{{ wishlist_add }}" class="btn btn-outline-secondary" title="{{ button_wishlist }}" data-ocn-i18n-title="product/thumb.button_wishlist"><i class="fa-solid fa-heart"></i></button>
-        <button type="submit" formaction="{{ compare_add }}" class="btn btn-outline-secondary" title="{{ button_compare }}" data-ocn-i18n-title="product/thumb.button_compare"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
+        <button type="submit" formaction="{{ cart_add }}" class="btn btn-outline theme-primary" title="{{ button_cart }}" data-ocn-i18n-title="product/thumb.button_cart"><i class="fa-solid fa-shopping-cart"></i></button>
+        <button type="submit" formaction="{{ wishlist_add }}" class="btn btn-outline theme-secondary" title="{{ button_wishlist }}" data-ocn-i18n-title="product/thumb.button_wishlist"><i class="fa-solid fa-heart"></i></button>
+        <button type="submit" formaction="{{ compare_add }}" class="btn btn-outline theme-secondary" title="{{ button_compare }}" data-ocn-i18n-title="product/thumb.button_compare"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
       </div>
       <input type="hidden" name="product_id" value="{{ product_id }}"/>
       <input type="hidden" name="quantity" value="{{ minimum }}"/>

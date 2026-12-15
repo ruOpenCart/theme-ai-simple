@@ -3,7 +3,7 @@
   <div class="container">
     <div class="row">
       {% if informations or blog %}
-        <div class="col-sm-3">
+        <div class="sm:col-3">
           <h5 data-ocn-i18n="common/footer.text_information">{{ text_information }}</h5>
           <ul class="list-unstyled">
             {% if blog %}
@@ -15,7 +15,7 @@
           </ul>
         </div>
       {% endif %}
-      <div class="col-sm-3">
+      <div class="sm:col-3">
         <h5 data-ocn-i18n="common/footer.text_service">{{ text_service }}</h5>
         <ul class="list-unstyled">
           <li><a href="{{ contact }}" data-ocn-footer="contact" data-ocn-i18n="common/footer.text_contact">{{ text_contact }}</a></li>
@@ -26,7 +26,7 @@
           <li><a href="{{ sitemap }}" data-ocn-footer="sitemap" data-ocn-i18n="common/footer.text_sitemap">{{ text_sitemap }}</a></li>
         </ul>
       </div>
-      <div class="col-sm-3">
+      <div class="sm:col-3">
         <h5 data-ocn-i18n="common/footer.text_extra">{{ text_extra }}</h5>
         <ul class="list-unstyled">
           <li><a href="{{ manufacturer }}" data-ocn-footer="manufacturer" data-ocn-i18n="common/footer.text_manufacturer">{{ text_manufacturer }}</a></li>
@@ -36,7 +36,7 @@
           <li><a href="{{ special }}" data-ocn-footer="special" data-ocn-i18n="common/footer.text_special">{{ text_special }}</a></li>
         </ul>
       </div>
-      <div class="col-sm-3">
+      <div class="sm:col-3">
         <h5 data-ocn-i18n="common/footer.text_account">{{ text_account }}</h5>
         <ul class="list-unstyled">
           <li><a href="{{ account }}" data-ocn-footer="account" data-ocn-i18n="common/footer.text_account">{{ text_account }}</a></li>
@@ -62,7 +62,6 @@ Please donate via PayPal to donate@opencart.com
   <script src="{{ js_photoswipe_lightbox }}" type="text/javascript"></script>
   <script type="module" src="{{ js_combined }}"></script>
 {% else %}
-  <script src="{{ js_bootstrap }}" type="text/javascript"></script>
   <script src="{{ js_photoswipe }}" type="text/javascript"></script>
   <script src="{{ js_photoswipe_lightbox }}" type="text/javascript"></script>
   {% if vite_dev %}

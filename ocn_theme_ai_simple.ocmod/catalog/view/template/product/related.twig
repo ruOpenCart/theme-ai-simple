@@ -1,6 +1,6 @@
 {% if products %}
   <h3 data-ocn-i18n="product/related.text_related">{{ text_related }}</h3>
-  <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-xl-4">
+  <div class="row row-cols-1 sm:row-cols-2 md:row-cols-3 xl:row-cols-4">
     {% for product in products %}
       <div class="col mb-3">{{ product }}</div>
     {% endfor %}

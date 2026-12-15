@@ -1,8 +1,11 @@
 {{ header }}
 <div id="product-search" class="container">
-  <ul class="breadcrumb">
+  <ul class="breadcrumb mb-3">
     {% for breadcrumb in breadcrumbs %}
-      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+      <li class="breadcrumb-item align-items-center">
+        {% if not loop.first %}<span class="breadcrumb-divider" aria-hidden="true"></span>{% endif %}
+        <a href="{{ breadcrumb.href }}" class="breadcrumb-link{% if loop.last %} active{% endif %}"{% if loop.last %} aria-current="page"{% endif %}>{{ breadcrumb.text }}</a>
+      </li>
     {% endfor %}
   </ul>
   <div class="row">
@@ -16,16 +19,16 @@
       <div class="row">
         <div class="col"><label for="input-search" class="col-form-label">{{ entry_search }}</label></div>
       </div>
-      <div class="row row-cols-1 row-cols-md-2">
+      <div class="row row-cols-1 md:row-cols-2">
         <div class="col mb-3">
           <input type="text" name="search" value="{{ search }}" placeholder="{{ text_keyword }}" id="input-search" class="form-control mb-1"/>
-          <div class="form-check">
-            <input type="checkbox" name="description" value="1" id="input-description" class="form-check-input"{% if description %} checked{% endif %}/>
-            <label for="input-description" class="form-check-label">{{ entry_description }}</label>
+          <div class="d-flex align-items-center gap-2">
+            <input type="checkbox" name="description" value="1" id="input-description" class="check"{% if description %} checked{% endif %}/>
+            <label for="input-description" class="form-label mb-0">{{ entry_description }}</label>
           </div>
         </div>
         <div class="col mb-3">
-          <select name="category_id" id="input-category" class="form-select mb-1">
+          <select name="category_id" id="input-category" class="form-control mb-1">
             <option value="0">{{ text_category }}</option>
             {% for category_1 in categories %}
               <option value="{{ category_1.category_id }}"{% if category_1.category_id == category_id %} selected{% endif %}>{{ category_1.name }}</option>
@@ -37,41 +40,39 @@
               {% endfor %}
             {% endfor %}
           </select>
-          <div class="form-check">
-            <input type="checkbox" name="sub_category" value="1" id="input-sub-category" class="form-check-input"{% if sub_category %} checked{% endif %}/>
-            <label for="input-sub-category" class="form-check-label">{{ text_sub_category }}</label>
+          <div class="d-flex align-items-center gap-2">
+            <input type="checkbox" name="sub_category" value="1" id="input-sub-category" class="check"{% if sub_category %} checked{% endif %}/>
+            <label for="input-sub-category" class="form-label mb-0">{{ text_sub_category }}</label>
           </div>
         </div>
       </div>
       <div class="row">
         <div class="col text-end">
-          <button type="submit" id="button-search" class="btn btn-primary">{{ button_search }}</button>
+          <button type="submit" id="button-search" class="btn btn-solid theme-primary">{{ button_search }}</button>
         </div>
       </div>
       </form>
       <hr/>
       <h2>{{ text_search }}</h2>
       {% if products %}
-        <div id="display-control" class="row">
-          <div class="col-md-3">
-            <div class="mb-3">
-              <a href="{{ compare }}" id="compare-total" class="btn btn-primary d-block"><i class="fa-solid fa-arrow-right-arrow-left"></i> <span class="d-inline d-md-none d-lg-inline">{{ text_compare }}</span></a>
-            </div>
+        <div id="display-control" class="ocn-product-controls">
+          <div>
+            <a href="{{ compare }}" id="compare-total" class="btn btn-solid theme-primary"><i class="fa-solid fa-arrow-right-arrow-left"></i> <span>{{ text_compare }}</span></a>
           </div>
-          <div class="col-md-5 col-6">
-            <div class="input-group mb-3">
-              <label for="input-sort" class="input-group-text">{{ text_sort }}</label>
-              <select id="input-sort" class="form-select" onchange="location = this.value;">
+          <div>
+            <div class="ocn-product-select">
+              <label for="input-sort" class="form-label">{{ text_sort }}</label>
+              <select id="input-sort" class="form-control" onchange="location = this.value;">
                 {% for sorts in sorts %}
                   <option value="{{ sorts.href }}"{% if sorts.value == '%s-%s'|format(sort, order) %} selected{% endif %}>{{ sorts.text }}</option>
                 {% endfor %}
               </select>
             </div>
           </div>
-          <div class="col-md-3 col-6">
-            <div class="input-group mb-3">
-              <label for="input-limit" class="input-group-text">{{ text_limit }}</label>
-              <select id="input-limit" class="form-select" onchange="location = this.value;">
+          <div>
+            <div class="ocn-product-select">
+              <label for="input-limit" class="form-label">{{ text_limit }}</label>
+              <select id="input-limit" class="form-control" onchange="location = this.value;">
                 {% for limits in limits %}
                   <option value="{{ limits.href }}"{% if limits.value == limit %} selected{% endif %}>{{ limits.text }}</option>
                 {% endfor %}
@@ -79,14 +80,14 @@
             </div>
           </div>
         </div>
-        <div id="product-list" class="row row-cols-1 row-cols-sm-2 row-cols-md-2 row-cols-lg-4">
+        <div id="product-list" class="row row-cols-1 sm:row-cols-2 md:row-cols-2 lg:row-cols-4">
           {% for product in products %}
             <div class="col mb-3">{{ product }}</div>
           {% endfor %}
         </div>
         <div class="row">
-          <div class="col-sm-6 text-start">{{ pagination }}</div>
-          <div class="col-sm-6 text-end">{{ results }}</div>
+          <div class="sm:col-6 text-start">{{ pagination }}</div>
+          <div class="sm:col-6 text-end">{{ results }}</div>
         </div>
       {% else %}
         <p>{{ text_no_results }}</p>

@@ -1,12 +1,12 @@
 <div class="text-center">
   {% if logged %}
-    <button type="button" value="{{ like }}" data-bs-toggle="tooltip" title="{{ button_like }}" data-oc-toggle="rate" class="btn btn-secondary"><i class="fa fa-thumbs-up"></i></button>
-    <button type="button" value="{{ dislike }}" data-bs-toggle="tooltip" title="{{ button_dislike }}" data-oc-toggle="rate" class="btn btn-secondary"><i class="fa fa-thumbs-down"></i></button>
-    <button type="button" value="{{ comment_add }}" data-oc-toggle="comment" data-oc-target="#comment-0" data-oc-trigger="#button-refresh" class="btn btn-secondary">{{ button_comment }}</button>
+    <button type="button" value="{{ like }}" data-bs-toggle="tooltip" title="{{ button_like }}" data-oc-toggle="rate" class="btn btn-solid theme-secondary"><i class="fa fa-thumbs-up"></i></button>
+    <button type="button" value="{{ dislike }}" data-bs-toggle="tooltip" title="{{ button_dislike }}" data-oc-toggle="rate" class="btn btn-solid theme-secondary"><i class="fa fa-thumbs-down"></i></button>
+    <button type="button" value="{{ comment_add }}" data-oc-toggle="comment" data-oc-target="#comment-0" data-oc-trigger="#button-refresh" class="btn btn-solid theme-secondary">{{ button_comment }}</button>
   {% else %}
-    <a href="{{ login }}" class="btn btn-secondary"><i class="fa fa-thumbs-up"></i></a>
-    <a href="{{ login }}" class="btn btn-secondary"><i class="fa fa-thumbs-down"></i></a>
-    <a href="{{ login }}" class="btn btn-secondary">{{ button_login }}</a>
+    <a href="{{ login }}" class="btn btn-solid theme-secondary"><i class="fa fa-thumbs-up"></i></a>
+    <a href="{{ login }}" class="btn btn-solid theme-secondary"><i class="fa fa-thumbs-down"></i></a>
+    <a href="{{ login }}" class="btn btn-solid theme-secondary">{{ button_login }}</a>
   {% endif %}
 </div>
 <hr/>
@@ -14,10 +14,10 @@
   <div class="col">
     <h2>{{ heading_title }}</h2>
   </div>
-  <div class="col-4">
-    <div class="input-group">
-      <label for="input-sort" class="input-group-text">{{ text_sort }}</label>
-      <select id="input-sort" class="form-select">
+  <div class="lg:col-5">
+    <div class="ocn-product-select">
+      <label for="input-sort" class="form-label">{{ text_sort }}</label>
+      <select id="input-sort" class="form-control">
         {% for sorts in sorts %}
           <option value="{{ sorts.href }}"{% if sorts.value == '%s-%s'|format(sort, order) %} selected{% endif %}>{{ sorts.text }}</option>
         {% endfor %}
@@ -26,31 +26,27 @@
   </div>
 </div>
 <div id="comment">{{ list }}</div>
-<div id="modal-comment" class="modal">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">{{ text_write }}</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
-      <div class="modal-body">
-        <form id="form-comment" action="" data-oc-target="" data-oc-trigger="">
-          <div class="mb-3 required">
-            <label for="input-author" class="form-label">{{ entry_author }}</label>
-            <input type="text" name="author" value="{{ author }}" placeholder="{{ entry_author }}" id="input-author" class="form-control"/>
-            <div id="error-author" class="invalid-feedback"></div>
-          </div>
-          <div class="mb-3 required">
-            <label for="input-comment" class="form-label">{{ entry_comment }}</label>
-            <textarea name="comment" rows="5" placeholder="{{ entry_comment }}" id="input-comment" class="form-control">{{ comment }}</textarea>
-            <div id="error-comment" class="invalid-feedback"></div>
-          </div>
-          {{ captcha }}
-        </form>
-      </div>
-      <div class="modal-footer">
-        <button type="submit" id="button-comment" form="form-comment" class="btn btn-primary">{{ button_comment }}</button>
-      </div>
-    </div>
+<dialog id="modal-comment" class="dialog" aria-labelledby="dialog-comment-title">
+  <div class="dialog-header">
+    <h5 class="dialog-title" id="dialog-comment-title">{{ text_write }}</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
   </div>
-</div>
+  <div class="dialog-body">
+    <form id="form-comment" action="" data-oc-target="" data-oc-trigger="">
+      <div class="mb-3 required">
+        <label for="input-author" class="form-label">{{ entry_author }}</label>
+        <input type="text" name="author" value="{{ author }}" placeholder="{{ entry_author }}" id="input-author" class="form-control"/>
+        <div id="error-author" class="invalid-feedback"></div>
+      </div>
+      <div class="mb-3 required">
+        <label for="input-comment" class="form-label">{{ entry_comment }}</label>
+        <textarea name="comment" rows="5" placeholder="{{ entry_comment }}" id="input-comment" class="form-control">{{ comment }}</textarea>
+        <div id="error-comment" class="invalid-feedback"></div>
+      </div>
+      {{ captcha }}
+    </form>
+  </div>
+  <div class="dialog-footer">
+    <button type="submit" id="button-comment" form="form-comment" class="btn btn-solid theme-primary">{{ button_comment }}</button>
+  </div>
+</dialog>

@@ -1,8 +1,11 @@
 {{ header }}
 <div id="product-category" class="container">
-  <ul class="breadcrumb">
+  <ul class="breadcrumb mb-3">
     {% for breadcrumb in breadcrumbs %}
-      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}" data-ocn-crumb="{{ loop.index0 }}">{{ breadcrumb.text }}</a></li>
+      <li class="breadcrumb-item align-items-center">
+        {% if not loop.first %}<span class="breadcrumb-divider" aria-hidden="true"></span>{% endif %}
+        <a href="{{ breadcrumb.href }}" class="breadcrumb-link{% if loop.last %} active{% endif %}"{% if loop.last %} aria-current="page"{% endif %} data-ocn-crumb="{{ loop.index0 }}">{{ breadcrumb.text }}</a>
+      </li>
     {% endfor %}
   </ul>
   <div class="row">{{ column_left }}
@@ -24,7 +27,7 @@
         <h3 data-ocn-i18n="product/category.text_refine">{{ text_refine }}</h3>
         {% if categories|length <= 5 %}
           <div class="row">
-            <div class="col-sm-3">
+            <div class="sm:col-3">
               <ul>
                 {% for category in categories %}
                   <li><a href="{{ category.href }}" data-ocn-refine="{{ loop.index0 }}">{{ category.name }}</a></li>
@@ -33,7 +36,7 @@
             </div>
           </div>
         {% else %}
-          <div class="row row-cols-sm-2 row-cols-lg-4">
+          <div class="row sm:row-cols-2 lg:row-cols-4">
             {% set total = category.children|length %}
             {% if total > 20 %}
               {% set batch = (total / 4)|round(0, 'ceil') %}
@@ -44,7 +47,7 @@
               <div class="col">
                 <ul>
                   {% for child in category %}
-                    <li><a href="{{ child.href }}" data-ocn-refine="{{ loop.parent.index0 * batch + loop.index0 }}">{{ child.name }}</a></li>
+                    <li><a href="{{ child.href }}" data-ocn-refine="{{ loop.parent.loop.index0 * batch + loop.index0 }}">{{ child.name }}</a></li>
                   {% endfor %}
                 </ul>
               </div>
@@ -55,32 +58,30 @@
       {% endif %}
 
       {% if products %}
-        <div class="row">
-          <div class="col-lg-3">
-            <div class="mb-3">
-              <a href="{{ compare }}" id="compare-total" data-ocn-href="compare" class="btn btn-primary d-block"><i class="fa-solid fa-arrow-right-arrow-left"></i> <span class="d-none d-xl-inline" data-ocn-i18n="product/category.text_compare">{{ text_compare }}</span></a>
-            </div>
+        <div id="display-control" class="ocn-product-controls">
+          <div>
+            <a href="{{ compare }}" id="compare-total" data-ocn-href="compare" class="btn btn-solid theme-primary"><i class="fa-solid fa-arrow-right-arrow-left"></i> <span data-ocn-i18n="product/category.text_compare">{{ text_compare }}</span></a>
           </div>
-          <div class="col-lg-1 d-none d-lg-block">
+          <div class="ocn-product-view">
             <div class="btn-group">
-              <button type="button" id="button-list" class="btn btn-light" data-bs-toggle="tooltip" title="{{ button_list }}" data-ocn-i18n-title="product/category.button_list"><i class="fa-solid fa-table-list"></i></button>
-              <button type="button" id="button-grid" class="btn btn-light" data-bs-toggle="tooltip" title="{{ button_grid }}" data-ocn-i18n-title="product/category.button_grid"><i class="fa-solid fa-table-cells"></i></button>
+              <button type="button" id="button-list" class="btn btn-subtle theme-secondary" aria-label="{{ button_list }}" title="{{ button_list }}" aria-controls="product-list" data-ocn-i18n-title="product/category.button_list"><i class="fa-solid fa-table-list"></i></button>
+              <button type="button" id="button-grid" class="btn btn-subtle theme-secondary" aria-label="{{ button_grid }}" title="{{ button_grid }}" aria-controls="product-list" data-ocn-i18n-title="product/category.button_grid"><i class="fa-solid fa-table-cells"></i></button>
             </div>
           </div>
-          <div class="col-lg-4 offset-lg-1 col-6">
-            <div class="input-group mb-3">
-              <label for="input-sort" class="input-group-text" data-ocn-i18n="product/category.text_sort">{{ text_sort }}</label>
-              <select id="input-sort" class="form-select" onchange="location = this.value;">
+          <div>
+            <div class="ocn-product-select">
+              <label for="input-sort" class="form-label" data-ocn-i18n="product/category.text_sort">{{ text_sort }}</label>
+              <select id="input-sort" class="form-control" onchange="location = this.value;">
                 {% for sorts in sorts %}
                   <option value="{{ sorts.href }}" data-ocn-sort="{{ sorts.value }}"{% if sorts.value == '%s-%s'|format(sort, order) %} selected{% endif %}>{{ sorts.text }}</option>
                 {% endfor %}
               </select>
             </div>
           </div>
-          <div class="col-lg-3 col-6">
-            <div class="input-group mb-3">
-              <label for="input-limit" class="input-group-text" data-ocn-i18n="product/category.text_limit">{{ text_limit }}</label>
-              <select id="input-limit" class="form-select" onchange="location = this.value;">
+          <div>
+            <div class="ocn-product-select">
+              <label for="input-limit" class="form-label" data-ocn-i18n="product/category.text_limit">{{ text_limit }}</label>
+              <select id="input-limit" class="form-control" onchange="location = this.value;">
                 {% for limits in limits %}
                   <option value="{{ limits.href }}" data-ocn-limit="{{ limits.value }}"{% if limits.value == limit %} selected{% endif %}>{{ limits.text }}</option>
                 {% endfor %}
@@ -89,20 +90,20 @@
           </div>
         </div>
 
-        <div id="product-list" class="row row-cols-1 row-cols-sm-2 row-cols-md-2 row-cols-lg-4">
+        <div id="product-list" class="row row-cols-1 sm:row-cols-2 md:row-cols-2 lg:row-cols-4">
           {% for product in products %}
             <div class="col mb-3">{{ product }}</div>
           {% endfor %}
         </div>
 
         <div class="row">
-          <div class="col-sm-6 text-start">{{ pagination }}</div>
-          <div class="col-sm-6 text-end" data-ocn-field="results">{{ results }}</div>
+          <div class="sm:col-6 text-start">{{ pagination }}</div>
+          <div class="sm:col-6 text-end" data-ocn-field="results">{{ results }}</div>
         </div>
       {% endif %}
       {% if not categories and not products %}
         <p data-ocn-i18n="product/category.text_no_results">{{ text_no_results }}</p>
-        <div class="text-end"><a href="{{ continue }}" data-ocn-href="continue" class="btn btn-primary" data-ocn-i18n="product/category.button_continue">{{ button_continue }}</a></div>
+        <div class="text-end"><a href="{{ continue }}" data-ocn-href="continue" class="btn btn-solid theme-primary" data-ocn-i18n="product/category.button_continue">{{ button_continue }}</a></div>
       {% endif %}
       {{ content_bottom }}</div>
     {{ column_right }}</div>

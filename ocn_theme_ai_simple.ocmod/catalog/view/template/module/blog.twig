@@ -1,0 +1,16 @@
+<section class="mb-4">
+  <h3>{{ heading_title }}</h3>
+  <div class="row row-cols-1 sm:row-cols-2 xl:row-cols-3 gy-3">
+    {% for blog in blogs %}
+      <div class="col">
+        <article class="card h-100">
+          <img src="{{ blog.thumb }}" alt="" class="card-img-top" loading="lazy"/>
+          <div class="card-body">
+            <h4 class="h5"><a href="{{ blog.href }}" class="stretched-link text-decoration-none">{{ blog.name }}</a></h4>
+            <p class="mb-0">{{ blog.description }}</p>
+          </div>
+        </article>
+      </div>
+    {% endfor %}
+  </div>
+</section>

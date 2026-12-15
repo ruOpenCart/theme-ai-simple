@@ -74,8 +74,8 @@ function buildUsage(): string {
 	return implode(PHP_EOL, [
 		'Сборка темы. Запуск из корня форка или из каталога скрипта:',
 		'  php ocn/theme/build.php',
-		'  php build.php 0.1.0',
-		'  php build.php --version=0.1.0',
+		'  php build.php 4.1.0.0',
+		'  php build.php --version=4.1.0.0',
 		'Без версии поле version берётся из ocn_theme_ai_simple.ocmod/install.json.',
 		'Рабочее дерево не меняется. Zip пишется в dist/.',
 	]);
@@ -430,7 +430,7 @@ function verifyZip(string $zipPath, string $version): void {
 		fail('В шапке архива нет развилки отдельных стилей и общего css');
 	}
 
-	if (!str_contains($footer, 'combine') || !str_contains($footer, 'js_combined') || !str_contains($footer, 'js_bootstrap') || !str_contains($footer, 'js_theme') || !str_contains($footer, 'vite_dev') || !str_contains($footer, 'vite_origin') || !str_contains($footer, '@vite/client')) {
+	if (!str_contains($footer, 'combine') || !str_contains($footer, 'js_combined') || !str_contains($header, 'js_bootstrap') || !str_contains($footer, 'js_theme') || !str_contains($footer, 'vite_dev') || !str_contains($footer, 'vite_origin') || !str_contains($footer, '@vite/client')) {
 		fail('В подвале архива нет отдельных скриптов и тега Vite');
 	}
 
@@ -448,8 +448,16 @@ function verifyZip(string $zipPath, string $version): void {
 
 	$themeCss = zipRead($zipPath, 'catalog/view/stylesheet/theme.css');
 
-	if (str_contains($themeCss, '--bs-') || stripos($themeCss, 'fontawesome') !== false || stripos($themeCss, 'bootstrap') !== false) {
+	// Переменные --bs-* тема переопределяет сама. Признак вшитой библиотеки — её баннер.
+	if (preg_match('/Bootstrap\s+v\d|Font Awesome (Free|Pro)|@fortawesome/i', $themeCss)) {
 		fail('theme.css содержит Bootstrap или Font Awesome');
+	}
+
+	$assets = json_decode(zipRead($zipPath, 'assets.json'), true);
+	$bootstrap = $assets['bootstrap'] ?? '';
+
+	if (!str_starts_with($bootstrap, '6.') || !str_contains(zipRead($zipPath, 'catalog/view/javascript/theme.js'), 'bootstrap.bundle.min.js?v=' . $bootstrap)) {
+		fail('Пересоберите тему с Bootstrap 6 через npm run build:combined.');
 	}
 
 	if (!str_contains(zipRead($zipPath, 'catalog/view/stylesheet/bootstrap.min.css'), '--bs-')) {

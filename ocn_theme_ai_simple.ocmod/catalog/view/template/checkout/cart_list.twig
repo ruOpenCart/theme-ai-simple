@@ -1,68 +1,71 @@
 {% if products %}
   {% if error_warning %}
-    <div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> {{ error_warning }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    <div class="alert theme-danger"><i class="fa-solid fa-circle-exclamation"></i> {{ error_warning }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
   {% endif %}
   {% if error_stock %}
-    <div class="alert alert-danger alert-dismissible"><i class="fa-solid fa-circle-exclamation"></i> {{ error_stock }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    <div class="alert theme-danger"><i class="fa-solid fa-circle-exclamation"></i> {{ error_stock }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
   {% endif %}
   {% if success %}
-    <div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-check"></i> {{ success }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    <div class="alert theme-success"><i class="fa-solid fa-circle-check"></i> {{ success }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
   {% endif %}
   {% if attention %}
-    <div class="alert alert-info"><i class="fa-solid fa-circle-info"></i> {{ attention }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    <div class="alert theme-info"><i class="fa-solid fa-circle-info"></i> {{ attention }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
   {% endif %}
   <h1>{{ heading_title }}{% if weight %} ({{ weight }}){% endif %}</h1>
-  <div id="output-cart" class="table-responsive">
-    <table class="table table-bordered">
+  <div id="output-cart">
+    <table class="table ocn-cart-table" aria-label="{{ heading_title }}">
       <thead>
         <tr>
-          <th class="text-center">{{ column_image }}</th>
-          <th>{{ column_name }}</th>
-          <th>{{ column_quantity }}</th>
-          <th class="text-end">{{ column_price }}</th>
-          <th class="text-end">{{ column_total }}</th>
+          <th scope="col"><span class="visually-hidden">{{ column_image }}</span></th>
+          <th scope="col">{{ column_name }}</th>
+          <th scope="col">{{ column_quantity }}</th>
+          <th scope="col" class="text-end">{{ column_price }}</th>
+          <th scope="col" class="text-end">{{ column_total }}</th>
+          <th scope="col"><span class="visually-hidden">{{ button_remove }}</span></th>
         </tr>
       </thead>
       <tbody>
         {% for product in products %}
           <tr>
-            <td class="text-center">{% if product.thumb %}<a href="{{ product.href }}"><img src="{{ product.thumb }}" alt="{{ product.name }}" title="{{ product.name }}" class="img-thumbnail"/></a>{% endif %}</td>
-            <td class="text-start text-wrap"><a href="{{ product.href }}">{{ product.name }}</a>{% if not product.stock %} <span class="text-danger">***</span>{% endif %}
+            <td class="ocn-cart-photo">{% if product.thumb %}<a href="{{ product.href }}" tabindex="-1"><img src="{{ product.thumb }}" alt="{{ product.name }}"/></a>{% endif %}</td>
+            <td class="ocn-cart-info"><a id="cart-name-{{ product.cart_id }}" href="{{ product.href }}">{{ product.name }}</a>{% if not product.stock %} <span class="fg-danger">***</span>{% endif %}
               <ul class="list-unstyled mb-0">
                 <li>
-                  <small> - {{ text_model }}: {{ product.model }}</small>
+                  <small>{{ text_model }}: {{ product.model }}</small>
                 </li>
                 {% for option in product.option %}
                   <li>
-                    <small> - {{ option.name }}: {{ option.value }}</small>
+                    <small>{{ option.name }}: {{ option.value }}</small>
                   </li>
                 {% endfor %}
                 {% if product.subscription %}
                   <li>
-                    <small> - {{ text_subscription }}: {{ product.subscription }}</small>
+                    <small>{{ text_subscription }}: {{ product.subscription }}</small>
                   </li>
                 {% endif %}
                 {% if product.reward %}
                   <li>
-                    <small> - {{ text_points }}: {{ product.reward }}</small>
+                    <small>{{ text_points }}: {{ product.reward }}</small>
                   </li>
                 {% endif %}
               </ul>
             </td>
-            <td>
-              <form method="post">
-                <div class="input-group">
-                  <input type="text" name="quantity" value="{{ product.quantity }}" size="1" class="form-control{% if product.minimum %} is-invalid{% endif %}"/>
-                  <input type="hidden" name="key" value="{{ product.cart_id }}"/>
-                  <button type="submit" formaction="{{ edit }}" data-bs-toggle="tooltip" title="{{ button_update }}" class="btn btn-primary"><i class="fa-solid fa-rotate"></i></button>
-                  <a href="{{ product.remove }}" data-bs-toggle="tooltip" title="{{ button_remove }}" class="btn btn-danger"><i class="fa-solid fa-circle-xmark"></i></a>
+            <td class="ocn-cart-qty">
+              <form action="{{ edit }}" method="post" aria-labelledby="cart-name-{{ product.cart_id }}">
+                <input type="hidden" name="key" value="{{ product.cart_id }}"/>
+                <div class="ocn-cart-stepper">
+                  <button type="button" data-ocn-cart-step="-1" class="btn btn-subtle theme-secondary" aria-label="{{ column_quantity }} −1">−</button>
+                  <input type="number" name="quantity" value="{{ product.quantity }}" min="1" step="1" required inputmode="numeric" aria-label="{{ column_quantity }}" aria-describedby="cart-name-{{ product.cart_id }}{% if product.minimum %} cart-error-{{ product.cart_id }}{% endif %}" class="form-control{% if product.minimum %} is-invalid{% endif %}"{% if product.minimum %} aria-invalid="true"{% endif %}/>
+                  <button type="button" data-ocn-cart-step="1" class="btn btn-subtle theme-secondary" aria-label="{{ column_quantity }} +1">+</button>
                 </div>
+                <button type="submit" formaction="{{ edit }}" class="btn btn-subtle theme-primary" aria-label="{{ button_update }}" title="{{ button_update }}"><i class="fa-solid fa-rotate" aria-hidden="true"></i><span>{{ button_update }}</span></button>
               </form>
               {% if product.minimum %}
-                <small class="invalid-feedback d-block">{{ product.minimum }}</small>
+                <small id="cart-error-{{ product.cart_id }}" class="invalid-feedback d-block">{{ product.minimum }}</small>
               {% endif %}</td>
-            <td class="text-end" data-ocn-price>{{ product.price }}</td>
-            <td class="text-end" data-ocn-price>{{ product.total }}</td>
+            <td class="ocn-cart-unit"><small aria-hidden="true">{{ column_price }}</small><span data-ocn-price>{{ product.price }}</span></td>
+            <td class="ocn-cart-line"><small aria-hidden="true">{{ column_total }}</small><strong data-ocn-price>{{ product.total }}</strong></td>
+            <td class="ocn-cart-remove"><a href="{{ product.remove }}" class="btn btn-subtle theme-danger" aria-label="{{ button_remove }}" aria-describedby="cart-name-{{ product.cart_id }}" title="{{ button_remove }}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></a></td>
           </tr>
         {% endfor %}
       </tbody>
@@ -70,7 +73,7 @@
         {% for total in totals %}
           <tr>
             <td colspan="4" class="text-end"><strong>{{ total.title }}</strong></td>
-            <td class="text-end" data-ocn-price>{{ total.text }}</td>
+            <td colspan="2" class="text-end" data-ocn-price>{{ total.text }}</td>
           </tr>
         {% endfor %}
       </tfoot>
@@ -87,13 +90,12 @@
     </div>
   {% endif %}
 
-  <br/>
-  <div class="row">
-    <div class="col"><a href="{{ continue }}" class="btn btn-light">{{ button_shopping }}</a></div>
-    <div class="col text-end"><a href="{{ checkout }}" class="btn btn-primary">{{ button_checkout }}</a></div>
+  <div class="ocn-cart-actions">
+    <a href="{{ continue }}" class="btn btn-subtle theme-secondary">{{ button_shopping }}</a>
+    <a href="{{ checkout }}" class="btn btn-solid theme-primary">{{ button_checkout }}</a>
   </div>
 {% else %}
   <h1>{{ heading_title }}</h1>
   <p>{{ text_no_results }}</p>
-  <div class="text-end"><a href="{{ continue }}" class="btn btn-primary">{{ button_continue }}</a></div>
+  <div class="text-end"><a href="{{ continue }}" class="btn btn-solid theme-primary">{{ button_continue }}</a></div>
 {% endif %}

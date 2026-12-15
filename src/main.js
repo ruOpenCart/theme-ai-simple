@@ -1,3 +1,7 @@
+import './bootstrap.js'
+import { initNavigation } from './navigation.js'
+import { transferPageState, updatePrices } from './storefront.js'
+
 globalThis.plainTheme = globalThis.plainTheme || {}
 
 if (import.meta.hot) {
@@ -140,16 +144,28 @@ function setLoading(button, on) {
   delete button.dataset.plainDisabled
 }
 
+function closeLabel() {
+  return document.documentElement.lang.startsWith('ru') ? 'Закрыть' : 'Close'
+}
+
 function showAlert(kind, message) {
-  const host = document.getElementById('alert')
+  const dialog = kind === 'success' ? null : document.querySelector('dialog.dialog[open] .dialog-body')
+  const host = dialog || document.getElementById('alert')
 
   if (!host || !message) {
     return
   }
 
   const icon = kind === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation'
-  const type = kind === 'success' ? 'alert-success' : 'alert-danger'
-  host.insertAdjacentHTML('afterbegin', `<div class="alert ${type} alert-dismissible"><i class="fa-solid ${icon}"></i> ${message} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>`)
+  const type = kind === 'success' ? 'theme-success' : 'theme-danger'
+  host.insertAdjacentHTML('afterbegin', `<div class="alert ${type}" role="alert"><i class="fa-solid ${icon}" aria-hidden="true"></i><div>${message}</div><button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="${closeLabel()}"></button></div>`)
+  const alert = host.firstElementChild
+
+  window.setTimeout(() => {
+    if (alert.isConnected && !alert.classList.contains('hiding')) {
+      bootstrap.Alert.getOrCreateInstance(alert).close()
+    }
+  }, 3000)
 }
 
 function clearInvalid(form) {
@@ -168,7 +184,7 @@ function markInvalid(prefix, key, message) {
 
   if (input) {
     input.classList.add('is-invalid')
-    input.querySelectorAll('.form-control, .form-select, .form-check-input, .form-check-label').forEach((node) => node.classList.add('is-invalid'))
+    input.querySelectorAll('.form-control, .check, .switch, .radio, .form-label').forEach((node) => node.classList.add('is-invalid'))
   }
 
   if (error) {
@@ -239,13 +255,42 @@ async function fill(selector, url) {
   }
 
   const result = await request(url)
+  disposeComponents(node)
   node.innerHTML = result.text
+  initComponents(node)
 }
 
-async function refreshCart() {
-  await fill('#cart', route('common/cart.info'))
+// A cart refresh replaces every row, including other rows still being edited.
+const cartEdits = new Map()
 
-  if (document.getElementById('shopping-cart')) {
+function cancelCartEdit(key) {
+  clearTimeout(cartEdits.get(key)?.timer)
+  cartEdits.delete(key)
+}
+
+function cartRow(key) {
+  return document.getElementById('cart-name-' + key)?.closest('tr').querySelector('form')
+}
+
+function cartRedirect(url) {
+  const target = new URL(browserUrl(url), location.href)
+  if (document.getElementById('shopping-cart') && target.origin === location.origin &&
+      (target.searchParams.get('route') === 'checkout/cart' || target.pathname + target.search === location.pathname + location.search)) {
+    return refreshCart()
+  }
+  location.href = url
+}
+
+document.addEventListener('input', (event) => {
+  if (event.target.matches('#output-cart input[name="quantity"]')) {
+    cancelCartEdit(event.target.form.elements.namedItem('key').value)
+  }
+})
+
+async function refreshCart(refreshed) {
+  if (refreshed !== '#cart') await fill('#cart', route('common/cart.info'))
+
+  if (refreshed !== '#shopping-cart' && document.getElementById('shopping-cart')) {
     await fill('#shopping-cart', route('checkout/cart.list'))
   }
 }
@@ -292,9 +337,17 @@ function cartAction(url) {
   return /cart\.(?:add|edit|remove)/.test(url)
 }
 
+function removeDialog(id) {
+  const node = document.getElementById(id)
+  if (node instanceof HTMLDialogElement) {
+    bootstrap.Dialog.getInstance(node)?.dispose()
+    node.remove()
+  }
+}
+
 function showModal(node) {
-  if (node && window.bootstrap) {
-    bootstrap.Modal.getOrCreateInstance(node).show()
+  if (node instanceof HTMLDialogElement && window.bootstrap) {
+    bootstrap.Dialog.getOrCreateInstance(node).show()
   }
 }
 
@@ -303,7 +356,7 @@ function hideModal(node) {
     return
   }
 
-  const modal = bootstrap.Modal.getInstance(node)
+  const modal = bootstrap.Dialog.getInstance(node)
 
   if (modal) {
     modal.hide()
@@ -390,7 +443,7 @@ function checkedLabel(name) {
 }
 
 function methodModal({ id, formId, action, title, text, name, groups, groupKey, buttonText, current }) {
-  document.getElementById(id)?.remove()
+  removeDialog(id)
 
   let body = `<p>${esc(text)}</p>`
   let first = true
@@ -399,20 +452,20 @@ function methodModal({ id, formId, action, title, text, name, groups, groupKey, 
     body += `<p><strong>${esc(group.name)}</strong></p>`
 
     if (group.error) {
-      body += `<div class="alert alert-danger">${esc(group.error)}</div>`
+      body += `<div class="alert theme-danger" role="alert">${esc(group.error)}</div>`
       continue
     }
 
     for (const [itemId, item] of Object.entries(group[groupKey] || {})) {
-      const code = groupId + '-' + String(itemId).replaceAll('_', '-')
+      const code = esc(groupId + '-' + String(itemId).replaceAll('_', '-'))
       const selected = item.code === current || (!current && first)
       first = first && !selected
-      body += `<div class="form-check"><input type="radio" name="${name}" value="${esc(item.code)}" id="input-${name}-${code}"${selected ? ' checked' : ''}/><label for="input-${name}-${code}">${esc(item.name)}${item.text ? ' - ' + esc(item.text) : ''}</label></div>`
+      body += `<div class="d-flex gap-2 mb-2"><input class="radio" type="radio" name="${name}" value="${esc(item.code)}" id="input-${name}-${code}"${selected ? ' checked' : ''}/><label for="input-${name}-${code}">${esc(item.name)}${item.text ? ' - ' + esc(item.text) : ''}</label></div>`
     }
   }
 
   const wrap = document.createElement('div')
-  wrap.innerHTML = `<div id="${id}" class="modal"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">${esc(title)}</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><form id="${formId}" action="${esc(action)}">${body}<div class="text-end"><button type="submit" class="btn btn-primary">${esc(buttonText)}</button></div></form></div></div></div></div>`
+  wrap.innerHTML = `<dialog id="${id}" class="dialog" aria-labelledby="${id}-title"><div class="dialog-header"><h5 id="${id}-title" class="dialog-title">${esc(title)}</h5><button type="button" class="btn-close" aria-label="${closeLabel()}" data-bs-dismiss="dialog"></button></div><div class="dialog-body"><form id="${formId}" action="${esc(action)}">${body}<div class="text-end"><button type="submit" class="btn btn-solid theme-primary">${esc(buttonText)}</button></div></form></div></dialog>`
   const modal = wrap.firstElementChild
   document.body.append(modal)
   showModal(modal)
@@ -511,17 +564,43 @@ async function applyForm(form, json, action) {
   }
 
   clearInvalid(form)
-  document.querySelectorAll('#alert .alert-dismissible').forEach((node) => node.remove())
+  document.querySelectorAll('#alert .alert:has([data-bs-dismiss="alert"])').forEach((node) => node.remove())
 
-  if (json.redirect && !json.error) {
-    location.href = json.redirect
+  const needsOptions = cartAction(action) && form.id !== 'form-product' && !form.closest('#account-order')
+  if (json.redirect && (!json.error || needsOptions)) {
+    location.href = browserUrl(json.redirect)
     return
   }
 
   applyErrors(form, json)
 
+  if (form.closest('.ocn-checkout-customer, #product-info, [id^="account-"], #information-contact')) {
+    const controls = form.querySelectorAll('input, select, textarea')
+    let first
+    for (const field of controls) {
+      const invalid = field.classList.contains('is-invalid')
+      const id = field.closest('[id^="input-"]:not(input, textarea, select)')?.id || field.id
+      const message = id ? document.getElementById(id.replace(/^input-/, 'error-')) : null
+      if (message?.classList.contains('invalid-feedback')) {
+        field.setAttribute('aria-describedby', message.id)
+        field.setAttribute('aria-invalid', String(invalid))
+      }
+      if (invalid && !first && !field.disabled && field.getClientRects().length) first = field
+    }
+    if (first) {
+      first.focus({ preventScroll: true })
+      first.scrollIntoView({ block: 'center' })
+    }
+  }
+
   if (json.success) {
     showAlert('success', json.success)
+    if (json.total && /(?:wishlist|compare)\.add/.test(action)) {
+      const counter = document.getElementById(action.includes('wishlist.add') ? 'wishlist-total' : 'compare-total')
+      const text = counter?.querySelector('span')
+      if (text) text.textContent = json.total
+      if (counter?.hasAttribute('title')) counter.title = json.total
+    }
     const load = form.getAttribute('data-oc-load') || form.dataset.plainLoad
     const target = form.getAttribute('data-oc-target') || form.dataset.plainTarget
 
@@ -530,7 +609,7 @@ async function applyForm(form, json, action) {
     }
 
     if (cartAction(action) || target === '#cart' || target === '#shopping-cart') {
-      await refreshCart()
+      await refreshCart(load ? target : null)
     }
 
     if (form.id === 'form-review') {
@@ -546,13 +625,14 @@ async function applyForm(form, json, action) {
     }
 
     if (form.id === 'form-comment') {
+      hideModal(document.getElementById('modal-comment'))
       const field = document.getElementById('input-comment')
 
       if (field && field.form === form) {
         field.value = ''
       }
 
-      const trigger = document.querySelector(form.dataset.ocTrigger || form.getAttribute('data-oc-trigger') || '')
+      const trigger = form.dataset.ocTrigger && document.querySelector(form.dataset.ocTrigger)
 
       if (trigger) {
         trigger.click()
@@ -576,6 +656,7 @@ async function applyForm(form, json, action) {
 
       if (shippingList) {
         shippingList.style.display = 'block'
+        document.getElementById('shipping-address')?.style.removeProperty('display')
       }
 
       document.getElementById('input-shipping-existing')?.click()
@@ -621,6 +702,7 @@ async function loadZones(country) {
   }
 
   const selected = zone.dataset.ocValue || zone.value
+  delete zone.dataset.ocValue
   country.disabled = true
   zone.disabled = true
   const result = await request(route('localisation/country', { country_id: country.value }))
@@ -628,7 +710,7 @@ async function loadZones(country) {
   zone.disabled = false
   const json = result.json
 
-  if (!json) {
+  if (!json || !country.isConnected) {
     return
   }
 
@@ -659,6 +741,7 @@ async function loadCustomFields(select) {
   select.disabled = true
   const result = await request(route('account/custom_field', { customer_group_id: select.value }))
   select.disabled = false
+  if (!select.isConnected) return
   const list = Array.isArray(result.json) ? result.json : []
   document.querySelectorAll('.custom-field').forEach((node) => {
     node.classList.add('d-none')
@@ -692,7 +775,7 @@ function bindUpload(button) {
   form.append(input)
   document.body.append(form)
   input.click()
-  input.addEventListener('change', async () => {
+  input.addEventListener('change', () => chain(async () => {
     const file = input.files && input.files[0]
 
     if (!file) {
@@ -732,32 +815,45 @@ function bindUpload(button) {
         target.value = json.code
       }
     }
-  })
+  }))
+}
+
+function initComponents(root) {
+  if (commentPending) lockCommentConfirmation()
+  for (const [key, edit] of cartEdits) {
+    const row = cartRow(key)
+    if (row) row.elements.namedItem('quantity').value = edit.value
+    else cancelCartEdit(key)
+  }
+
+  root.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(node => bootstrap.Tooltip.getOrCreateInstance(node))
+  root.querySelectorAll('[data-bs-toggle="tab"].active').forEach(node => bootstrap.Tab.getOrCreateInstance(node))
+  root.querySelectorAll('.carousel[data-bs-autoplay="true"]').forEach(node => bootstrap.Carousel.getOrCreateInstance(node))
+}
+
+function disposeComponents(root) {
+  root.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(node => bootstrap.Tooltip.getInstance(node)?.dispose())
+  root.querySelectorAll('[data-bs-toggle="tab"]').forEach(node => bootstrap.Tab.getInstance(node)?.dispose())
+  root.querySelectorAll('.carousel').forEach(node => bootstrap.Carousel.getInstance(node)?.dispose())
+  root.querySelectorAll('dialog.dialog').forEach(node => bootstrap.Dialog.getInstance(node)?.dispose())
+}
+
+function productView(mode) {
+  document.getElementById('product-list')?.classList.toggle('ocn-list', mode === 'list')
+  for (const view of ['grid', 'list']) {
+    document.getElementById('button-' + view)?.setAttribute('aria-pressed', String(mode === view))
+  }
 }
 
 function start() {
   syncThemeSwitch()
-  syncPhoneChrome()
 
-  document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((node) => {
-    if (window.bootstrap) {
-      bootstrap.Tooltip.getOrCreateInstance(node)
-    }
-  })
+  initComponents(document)
 
-  const alertHost = document.getElementById('alert')
-
-  if (alertHost) {
-    const observer = new MutationObserver(() => {
-      window.setTimeout(() => {
-        alertHost.querySelectorAll('.alert-dismissible').forEach((node) => {
-          node.style.transition = 'opacity 0.4s'
-          node.style.opacity = '0'
-          window.setTimeout(() => node.remove(), 400)
-        })
-      }, 3000)
-    })
-    observer.observe(alertHost, { childList: true })
+  if (document.getElementById('button-list')) {
+    let mode = 'grid'
+    try { if (localStorage.getItem('display') === 'list') mode = 'list' } catch {}
+    productView(mode)
   }
 
   const category = document.getElementById('input-category')
@@ -831,7 +927,7 @@ function start() {
 
         const code = document.getElementById('input-code')
         const token = new URLSearchParams(location.search).get('customer_token') || ''
-        menu.innerHTML = '<li><span class="dropdown-item text-center disabled"><i class="fa-solid fa-circle-notch fa-spin"></i></span></li>'
+        menu.innerHTML = '<li><span class="menu-item text-center disabled"><i class="fa-solid fa-circle-notch fa-spin"></i></span></li>'
         menu.classList.add('show')
         const result = await request(route('account/tracking.autocomplete', {
           customer_token: token,
@@ -839,7 +935,7 @@ function start() {
           tracking: code ? code.value : '',
         }))
         const items = Array.isArray(result.json) ? result.json : []
-        menu.innerHTML = items.map((item) => `<li><a href="${esc(item.link)}" class="dropdown-item">${esc(item.name)}</a></li>`).join('')
+        menu.innerHTML = items.map((item) => `<li><a href="${esc(item.link)}" class="menu-item">${esc(item.name)}</a></li>`).join('')
 
         if (!items.length) {
           menu.classList.remove('show')
@@ -855,7 +951,7 @@ function start() {
 
       const next = event.relatedTarget
 
-      if (!(next instanceof Element) || !next.classList.contains('dropdown-item')) {
+      if (!(next instanceof Element) || !next.classList.contains('menu-item')) {
         window.setTimeout(() => menu.classList.remove('show'), 150)
       }
     })
@@ -878,244 +974,8 @@ function start() {
   }
 }
 
-const storeOrigin = 'http://localhost:8088'
+const storeOrigin = import.meta.env.DEV ? __OCN_STORE_ORIGIN__ : window.location.origin
 const themeKey = 'ocn-theme'
-const floatKey = 'ocn-float'
-const phoneMedia = window.matchMedia('(max-width: 991.98px)')
-
-function applyFloatPlace(place) {
-  const next = place === 'bottom' ? 'bottom' : 'top'
-  document.documentElement.setAttribute('data-ocn-float', next)
-
-  try {
-    localStorage.setItem(floatKey, next)
-  } catch (error) {
-    console.log(error)
-  }
-
-  syncFloatSpace()
-}
-
-function parkMenuPanel() {
-  const panel = document.getElementById('navbar-menu')
-  const nav = document.getElementById('menu')
-
-  if (!panel || !nav || phoneMedia.matches || panel.parentElement === nav) {
-    return
-  }
-
-  nav.appendChild(panel)
-}
-
-function syncMenuParents() {
-  const narrow = phoneMedia.matches
-
-  document.querySelectorAll('[data-ocn-menu-parent]').forEach((node) => {
-    if (narrow) {
-      if (window.bootstrap && bootstrap.Dropdown) {
-        bootstrap.Dropdown.getInstance(node)?.dispose()
-      }
-
-      node.removeAttribute('data-bs-toggle')
-      node.classList.remove('show')
-      node.nextElementSibling?.classList.remove('show')
-      return
-    }
-
-    if (!node.hasAttribute('data-bs-toggle')) {
-      node.setAttribute('data-bs-toggle', 'dropdown')
-    }
-  })
-}
-
-function syncFloatPrice() {
-  const slot = document.querySelector('[data-ocn-float-price]')
-
-  if (!(slot instanceof HTMLElement)) {
-    return
-  }
-
-  const source = document.querySelector('#product-info .price-new')
-
-  if (!(source instanceof HTMLElement) || source.textContent.trim() === '') {
-    slot.hidden = true
-    slot.textContent = ''
-    slot.removeAttribute('data-ocn-price')
-    slot.removeAttribute('data-ocn-product')
-    slot.removeAttribute('data-ocn-kind')
-    return
-  }
-
-  slot.hidden = false
-  slot.setAttribute('data-ocn-price', '')
-  slot.setAttribute('data-ocn-product', source.getAttribute('data-ocn-product') || '')
-  slot.setAttribute('data-ocn-kind', source.getAttribute('data-ocn-kind') || 'price')
-  slot.textContent = source.textContent.trim()
-}
-
-function syncFloatSpace() {
-  const bar = document.getElementById('ocn-tabbar')
-  const menu = document.querySelector('.ocn-menu-sticky')
-
-  if (bar) {
-    document.documentElement.style.setProperty('--ocn-tabbar-height', `${bar.offsetHeight}px`)
-  }
-
-  if (menu) {
-    document.documentElement.style.setProperty('--ocn-float-height', `${menu.offsetHeight}px`)
-  }
-}
-
-function syncPhoneChrome() {
-  syncMenuParents()
-  syncFloatPrice()
-  syncFloatSpace()
-}
-
-phoneMedia.addEventListener('change', () => {
-  if (!phoneMedia.matches) {
-    const panel = document.getElementById('navbar-menu')
-    const instance = panel && window.bootstrap ? bootstrap.Offcanvas.getInstance(panel) : null
-
-    if (instance) {
-      instance.hide()
-    }
-
-    parkMenuPanel()
-  }
-
-  syncMenuParents()
-  syncFloatSpace()
-})
-
-document.addEventListener('click', (event) => {
-  const opener = event.target instanceof Element ? event.target.closest('[data-bs-target="#navbar-menu"]') : null
-
-  if (!opener || !phoneMedia.matches) {
-    return
-  }
-
-  const panel = document.getElementById('navbar-menu')
-
-  if (panel && panel.parentElement !== document.body) {
-    document.body.appendChild(panel)
-  }
-}, true)
-
-document.addEventListener('hidden.bs.offcanvas', (event) => {
-  if (event.target instanceof HTMLElement && event.target.id === 'navbar-menu') {
-    parkMenuPanel()
-  }
-})
-
-document.addEventListener('click', (event) => {
-  if (!(event.target instanceof Element) || !event.target.closest('[data-ocn-float-toggle]')) {
-    return
-  }
-
-  applyFloatPlace(document.documentElement.getAttribute('data-ocn-float') === 'bottom' ? 'top' : 'bottom')
-})
-
-function setMenuDevOpen(open) {
-  const root = document.querySelector('[data-ocn-menu-dev]')
-
-  if (!(root instanceof HTMLElement)) {
-    return
-  }
-
-  const panel = root.querySelector('.ocn-menu-dev__panel')
-  const toggle = root.querySelector('[data-ocn-menu-dev-toggle]')
-
-  if (panel instanceof HTMLElement) {
-    panel.hidden = !open
-  }
-
-  if (toggle instanceof HTMLElement) {
-    toggle.setAttribute('aria-expanded', open ? 'true' : 'false')
-  }
-}
-
-document.addEventListener('click', (event) => {
-  const root = document.querySelector('[data-ocn-menu-dev]')
-
-  if (!(root instanceof HTMLElement) || !(event.target instanceof Element)) {
-    return
-  }
-
-  if (event.target.closest('[data-ocn-menu-dev-toggle]')) {
-    const toggle = root.querySelector('[data-ocn-menu-dev-toggle]')
-    const open = toggle instanceof HTMLElement && toggle.getAttribute('aria-expanded') === 'true'
-    setMenuDevOpen(!open)
-    return
-  }
-
-  if (!root.contains(event.target)) {
-    setMenuDevOpen(false)
-  }
-})
-
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') {
-    setMenuDevOpen(false)
-  }
-})
-
-document.addEventListener('change', (event) => {
-  const input = event.target
-
-  if (!(input instanceof HTMLInputElement) || !input.matches('[data-ocn-menu-setting]')) {
-    return
-  }
-
-  const bar = document.querySelector('.ocn-menu-sticky')
-  const panel = input.closest('[data-ocn-menu-dev]')
-  const attr = input.getAttribute('data-ocn-menu-attr') || ''
-  const key = input.getAttribute('data-ocn-menu-setting') || ''
-  const save = panel instanceof HTMLElement ? panel.getAttribute('data-ocn-menu-save') || '' : ''
-
-  if (!(bar instanceof HTMLElement) || attr === '' || key === '' || save === '') {
-    input.checked = !input.checked
-    return
-  }
-
-  const previous = bar.getAttribute(attr) === '1'
-  bar.setAttribute(attr, input.checked ? '1' : '0')
-  input.disabled = true
-
-  const body = new URLSearchParams()
-  body.set('key', key)
-  body.set('value', input.checked ? '1' : '0')
-
-  fetch(browserUrl(save), {
-    method: 'POST',
-    body,
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
-      'X-Requested-With': 'XMLHttpRequest',
-      Accept: 'application/json'
-    },
-    credentials: 'same-origin'
-  }).then(async (response) => {
-    let data = null
-
-    try {
-      data = await response.json()
-    } catch (error) {
-      console.log(error)
-    }
-
-    if (!response.ok || !data || data.error) {
-      throw new Error(data && data.error ? String(data.error) : 'menu setting')
-    }
-  }).catch((error) => {
-    console.log(error)
-    bar.setAttribute(attr, previous ? '1' : '0')
-    input.checked = previous
-  }).finally(() => {
-    input.disabled = false
-    syncFloatSpace()
-  })
-})
 
 function themeName() {
   return document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light'
@@ -1232,275 +1092,82 @@ function takeDocument(doc) {
   syncNamedMeta(doc, 'keywords')
   doc.body.querySelectorAll('script').forEach((node) => node.remove())
   closeProductGallery()
+  disposeComponents(document.body)
   document.body.replaceWith(document.adoptNode(doc.body))
 }
 
-async function swapPage(url, { push = true } = {}) {
-  try {
-    const response = await fetch(url, {
-      credentials: 'same-origin',
-      cache: 'no-store',
-      headers: { Accept: 'text/html' },
-    })
-    const type = response.headers.get('content-type') || ''
-    const text = await response.text()
-    const trimmed = text.trimStart()
+// POST the preference once, then read the current storefront in the selected
+// locale. Nested cart, checkout and module views are not part of the root JSON.
+let navigationVersion = 0
+let renderedPath = location.pathname + location.search
 
-    if (!response.ok || !type.includes('text/html') || trimmed.startsWith('{') || trimmed.startsWith('[')) {
-      return false
-    }
-
-    const doc = new DOMParser().parseFromString(text, 'text/html')
-
-    if (!(doc.body instanceof HTMLBodyElement) || doc.body.childElementCount < 1) {
-      return false
-    }
-
-    takeDocument(doc)
-    const next = new URL(response.url || url, location.href)
-    const nextUrl = next.pathname + next.search + next.hash
-    const currentUrl = location.pathname + location.search + location.hash
-
-    if (push && next.origin === location.origin && nextUrl !== currentUrl) {
-      history.pushState({ plainSwap: 1 }, '', nextUrl)
-    }
-
-    bootPage()
-    return true
-  } catch (error) {
-    console.log(error)
-    return false
-  }
+function switchError() {
+  showAlert('danger', document.documentElement.lang.startsWith('ru')
+    ? 'Не удалось обновить страницу магазина. Попробуйте ещё раз.'
+    : 'The store could not be updated. Please try again.')
 }
 
-function priceText(value) {
-  if (typeof value !== 'string' && typeof value !== 'number') {
-    return null
-  }
+async function refreshStorefront(url, { currency = false, push = false, version }) {
+  const next = new URL(browserUrl(url), location.href)
+  if (next.origin !== location.origin) throw new Error('Unexpected store origin')
 
-  return String(value)
-}
-
-function applyCurrencyData(data) {
-  const currency = data.currency && typeof data.currency === 'object' ? data.currency : null
-
-  if (!currency || typeof currency.code !== 'string' || currency.code === '') {
-    return false
-  }
-
-  const symbol = typeof currency.symbol_left === 'string' && currency.symbol_left !== ''
-    ? currency.symbol_left
-    : (typeof currency.symbol_right === 'string' ? currency.symbol_right : '')
-
-  document.querySelectorAll('[data-ocn-currency-symbol]').forEach((node) => {
-    node.textContent = symbol
+  const response = await fetch(next, {
+    credentials: 'same-origin',
+    cache: 'no-store',
+    headers: { Accept: 'text/html' },
   })
-
-  const products = new Map()
-
-  if (Array.isArray(data.products)) {
-    data.products.forEach((product) => {
-      if (product && product.product_id != null) {
-        products.set(String(product.product_id), product)
-      }
-    })
+  if ((!response.ok && response.status !== 404) || !response.headers.get('content-type')?.includes('text/html')) {
+    throw new Error('Invalid storefront response')
+  }
+  const doc = new DOMParser().parseFromString(await response.text(), 'text/html')
+  if (version !== navigationVersion) return
+  const page = document.querySelector('main > .container[id]')
+  const incoming = doc.querySelector('main > .container[id]')
+  if (!doc.querySelector('#container #top') || (page && page.id !== incoming?.id) ||
+      (response.status === 404 && (page?.id !== 'error-not-found' || incoming?.id !== 'error-not-found'))) {
+    throw new Error('Unexpected storefront route')
   }
 
-  if (data.product && typeof data.product === 'object' && data.product.product_id != null) {
-    const id = String(data.product.product_id)
-    products.set(id, { ...products.get(id), ...data.product })
+  if (currency && updatePrices(doc)) return
+
+  const scroll = [window.scrollX, window.scrollY]
+  const tab = document.querySelector('[data-bs-toggle="tab"].active')?.getAttribute('href')
+  transferPageState(doc)
+  if (push) {
+    const destination = new URL(response.url || next.href)
+    destination.hash = location.hash
+    if (destination.href !== location.href) history.pushState({ plainLanguage: true }, '', destination)
   }
-
-  document.querySelectorAll('[data-ocn-product][data-ocn-kind]').forEach((node) => {
-    const product = products.get(node.getAttribute('data-ocn-product') || '')
-
-    if (!product) {
-      return
-    }
-
-    const text = priceText(product[node.getAttribute('data-ocn-kind') || ''])
-
-    if (text === null) {
-      return
-    }
-
-    node.textContent = text
-  })
-
-  if (data.product && Array.isArray(data.product.discounts)) {
-    document.querySelectorAll('[data-ocn-discount]').forEach((node) => {
-      if (String(data.product.product_id) !== (node.getAttribute('data-ocn-product') || '')) {
-        return
-      }
-
-      const row = data.product.discounts.find((item) => String(item.quantity) === (node.getAttribute('data-ocn-discount') || ''))
-      const text = row ? priceText(row.price) : null
-
-      if (text === null) {
-        return
-      }
-
-      node.textContent = text
-    })
+  takeDocument(doc)
+  renderedPath = location.pathname + location.search
+  bootPage()
+  if (tab) {
+    const active = Array.from(document.querySelectorAll('[data-bs-toggle="tab"]')).find(link => link.getAttribute('href') === tab)
+    if (active) bootstrap.Tab.getOrCreateInstance(active).show()
   }
-
-  if (data.product && Array.isArray(data.product.options)) {
-    const options = new Map(data.product.options.map((item) => [String(item.product_option_value_id), item]))
-
-    document.querySelectorAll('[data-ocn-option]').forEach((node) => {
-      const item = options.get(node.getAttribute('data-ocn-option') || '')
-      const text = item ? priceText(item.price) : null
-
-      if (text === null) {
-        return
-      }
-
-      const prefix = item && typeof item.price_prefix === 'string' ? item.price_prefix : ''
-      const price = `${prefix}${text}`
-
-      if (node instanceof HTMLOptionElement) {
-        const name = node.getAttribute('data-ocn-name') || ''
-        node.textContent = price ? `${name} (${price})` : name
-        return
-      }
-
-      node.textContent = `(${price})`
-    })
-  }
-
-  const cart = data.cart && typeof data.cart === 'object' ? data.cart : null
-
-  if (cart) {
-    if (typeof cart.text_items === 'string') {
-      document.querySelectorAll('[data-ocn-cart="items"]').forEach((node) => {
-        node.textContent = cart.text_items
-      })
-    }
-
-    const lines = new Map()
-
-    if (Array.isArray(cart.products)) {
-      cart.products.forEach((item) => {
-        if (item && item.cart_id != null) {
-          lines.set(String(item.cart_id), item)
-        }
-      })
-    }
-
-    document.querySelectorAll('[data-ocn-cart-id]').forEach((node) => {
-      const item = lines.get(node.getAttribute('data-ocn-cart-id') || '')
-      const text = item ? priceText(item[node.getAttribute('data-ocn-kind') || 'total']) : null
-
-      if (text === null) {
-        return
-      }
-
-      node.textContent = text
-    })
-
-    const totals = new Map()
-
-    if (Array.isArray(cart.totals)) {
-      cart.totals.forEach((item) => {
-        if (item && item.code) {
-          totals.set(String(item.code), item)
-        }
-      })
-    }
-
-    document.querySelectorAll('[data-ocn-total]').forEach((node) => {
-      const item = totals.get(node.getAttribute('data-ocn-total') || '')
-      const text = item ? priceText(item.text) : null
-
-      if (text === null) {
-        return
-      }
-
-      node.textContent = text
-    })
-  }
-
-  return document.querySelector('[data-ocn-currency-symbol]') instanceof HTMLElement
+  window.scrollTo(...scroll)
 }
 
-async function patchCurrencyPage(url) {
-  try {
-    const response = await fetch(browserUrl(url), {
-      credentials: 'same-origin',
-      cache: 'no-store',
-      headers: {
-        Accept: 'application/json',
-        'X-OCN-Data': '1',
-      },
-    })
-    const type = response.headers.get('content-type') || ''
-
-    if (!response.ok || !type.includes('application/json')) {
-      return false
-    }
-
-    const data = await response.json()
-
-    if (!data || typeof data !== 'object' || Array.isArray(data)) {
-      return false
-    }
-
-    return applyCurrencyData(data)
-  } catch (error) {
-    console.log(error)
-    return false
-  }
-}
-
-function saveSwitcher(form, button, { swap = false, prices = false } = {}) {
-  const code = button instanceof HTMLElement ? button.getAttribute('data-code') || '' : ''
+async function saveSwitcher(form, button, currency) {
+  const version = navigationVersion
+  if (!form.isConnected) return
   const body = new URLSearchParams(new FormData(form))
+  if (button?.dataset.code) body.set('code', button.dataset.code)
+  if (body.get('redirect')) body.set('redirect', postedRedirect(body.get('redirect')))
 
-  if (code) {
-    body.set('code', code)
+  try {
+    const { json } = await request(form.action, { method: 'POST', body })
+    if (version !== navigationVersion) return
+    if (!json?.redirect || json.error) {
+      if (typeof json?.error === 'string') showAlert('danger', esc(json.error))
+      else switchError()
+      return
+    }
+    await refreshStorefront(json.redirect, { currency, push: !currency, version })
+  } catch (error) {
+    console.warn(error)
+    if (version === navigationVersion) switchError()
   }
-
-  const redirect = body.get('redirect')
-
-  if (redirect) {
-    body.set('redirect', postedRedirect(redirect))
-  }
-
-  const action = form.getAttribute('action') || form.action
-  setLoading(button, true)
-
-  return request(action, { method: 'POST', body }).then(async (result) => {
-    const json = result.json
-    const redirect = json && typeof json.redirect === 'string' ? json.redirect : ''
-
-    if (!redirect) {
-      if (json && typeof json.error === 'string') {
-        showAlert('danger', json.error)
-      }
-
-      return
-    }
-
-    const next = browserUrl(redirect)
-
-    if (prices) {
-      await patchCurrencyPage(next)
-      return
-    }
-
-    if (!swap) {
-      location.assign(next)
-      return
-    }
-
-    const swapped = await swapPage(next)
-
-    if (!swapped) {
-      location.assign(next)
-    }
-  }).finally(() => {
-    setLoading(button, false)
-  })
 }
 
 let currencyBusy = false
@@ -1527,29 +1194,10 @@ function currencyWaitLabel() {
   return 'Changing currency…'
 }
 
-function closeCurrencyMenu(form) {
-  const toggle = form.querySelector('[data-bs-toggle="dropdown"]')
-
-  if (!(toggle instanceof HTMLElement)) {
-    return
-  }
-
-  const Dropdown = window.bootstrap && window.bootstrap.Dropdown
-
-  if (typeof Dropdown === 'function') {
-    try {
-      Dropdown.getOrCreateInstance(toggle).hide()
-    } catch (error) {
-      console.log(error)
-    }
-  }
-
-  toggle.classList.remove('show')
-  toggle.setAttribute('aria-expanded', 'false')
-  const menu = form.querySelector('.dropdown-menu')
-
-  if (menu instanceof HTMLElement) {
-    menu.classList.remove('show')
+function closeSelectorMenu(form) {
+  const toggle = form.querySelector('[data-bs-toggle="menu"]')
+  if (toggle) {
+    bootstrap.Menu.getInstance(toggle)?.hide()
   }
 }
 
@@ -1655,7 +1303,7 @@ function beginCurrencySwitch(form) {
   }
 
   currencyBusy = true
-  closeCurrencyMenu(form)
+  closeSelectorMenu(form)
   lockCurrencyForm(form, true)
   showCurrencyVeil()
   return true
@@ -1681,32 +1329,6 @@ function languageWaitLabel() {
   }
 
   return 'Changing language…'
-}
-
-function closeLanguageMenu(form) {
-  const toggle = form.querySelector('[data-bs-toggle="dropdown"]')
-
-  if (!(toggle instanceof HTMLElement)) {
-    return
-  }
-
-  const Dropdown = window.bootstrap && window.bootstrap.Dropdown
-
-  if (typeof Dropdown === 'function') {
-    try {
-      Dropdown.getOrCreateInstance(toggle).hide()
-    } catch (error) {
-      console.log(error)
-    }
-  }
-
-  toggle.classList.remove('show')
-  toggle.setAttribute('aria-expanded', 'false')
-  const menu = form.querySelector('.dropdown-menu')
-
-  if (menu instanceof HTMLElement) {
-    menu.classList.remove('show')
-  }
 }
 
 function lockLanguageForm(form, on) {
@@ -1781,7 +1403,7 @@ function beginLanguageSwitch(form) {
   }
 
   languageBusy = true
-  closeLanguageMenu(form)
+  closeSelectorMenu(form)
   lockLanguageForm(form, true)
   showLanguageVeil()
   return true
@@ -1809,838 +1431,9 @@ function languageChoice(target) {
   return choice instanceof HTMLElement ? choice : null
 }
 
-function browserPath(value) {
-  const absolute = browserUrl(String(value))
-
-  try {
-    const url = new URL(absolute, location.href)
-
-    if (url.origin === location.origin) {
-      return url.pathname + url.search + url.hash
-    }
-
-    return absolute
-  } catch (error) {
-    console.log(error)
-    return absolute
-  }
-}
-
-function withKeptToken(current, next) {
-  try {
-    const from = new URL(current || '', location.href)
-    const token = from.searchParams.get('customer_token')
-    const url = new URL(browserUrl(String(next)), location.href)
-
-    if (token) {
-      url.searchParams.set('customer_token', token)
-    }
-
-    if (url.origin === location.origin) {
-      return url.pathname + url.search + url.hash
-    }
-
-    return url.toString()
-  } catch (error) {
-    console.log(error)
-    return browserPath(next)
-  }
-}
-
-function setHref(node, value) {
-  if (typeof value !== 'string' || value === '') {
-    return
-  }
-
-  const current = node instanceof HTMLFormElement ? node.getAttribute('action') || '' : node.getAttribute('href') || ''
-  const next = withKeptToken(current, value)
-
-  if (node instanceof HTMLFormElement) {
-    node.setAttribute('action', next)
-    return
-  }
-
-  if (node instanceof HTMLAnchorElement) {
-    node.setAttribute('href', next)
-  }
-}
-
-function i18nText(data, key) {
-  const dot = String(key || '').indexOf('.')
-
-  if (dot < 1 || !data.texts || typeof data.texts !== 'object') {
-    return null
-  }
-
-  const bag = data.texts[key.slice(0, dot)]
-  const name = key.slice(dot + 1)
-
-  if (!bag || typeof bag !== 'object' || typeof bag[name] !== 'string') {
-    return null
-  }
-
-  return bag[name]
-}
-
-function setMeta(name, content) {
-  if (typeof content !== 'string') {
-    return
-  }
-
-  let node = document.head.querySelector(`meta[name="${name}"]`)
-
-  if (content === '') {
-    node?.remove()
-    return
-  }
-
-  if (!node) {
-    node = document.createElement('meta')
-    node.setAttribute('name', name)
-    document.head.append(node)
-  }
-
-  node.setAttribute('content', content)
-}
-
-function applyNamedText(data) {
-  document.querySelectorAll('[data-ocn-i18n]').forEach((node) => {
-    const value = i18nText(data, node.getAttribute('data-ocn-i18n'))
-
-    if (value === null) {
-      return
-    }
-
-    node.textContent = value
-  })
-
-  document.querySelectorAll('[data-ocn-i18n-html]').forEach((node) => {
-    const value = i18nText(data, node.getAttribute('data-ocn-i18n-html'))
-
-    if (value === null) {
-      return
-    }
-
-    node.innerHTML = value
-  })
-
-  document.querySelectorAll('[data-ocn-i18n-title]').forEach((node) => {
-    const value = i18nText(data, node.getAttribute('data-ocn-i18n-title'))
-
-    if (value === null) {
-      return
-    }
-
-    node.setAttribute('title', value)
-
-    if (node.hasAttribute('data-bs-original-title')) {
-      node.setAttribute('data-bs-original-title', value)
-    }
-  })
-
-  document.querySelectorAll('[data-ocn-i18n-placeholder]').forEach((node) => {
-    const value = i18nText(data, node.getAttribute('data-ocn-i18n-placeholder'))
-
-    if (value === null || !(node instanceof HTMLInputElement || node instanceof HTMLTextAreaElement)) {
-      return
-    }
-
-    node.placeholder = value
-  })
-
-  document.querySelectorAll('[data-ocn-i18n-aria]').forEach((node) => {
-    const value = i18nText(data, node.getAttribute('data-ocn-i18n-aria'))
-
-    if (value === null) {
-      return
-    }
-
-    node.setAttribute('aria-label', value)
-  })
-}
-
-function applyLanguageData(data) {
-  const language = data.language && typeof data.language === 'object' ? data.language : null
-
-  if (!language || typeof language.code !== 'string' || language.code === '') {
-    return false
-  }
-
-  const lang = typeof language.lang === 'string' && language.lang !== '' ? language.lang : language.code.split('-')[0]
-
-  if (lang) {
-    document.documentElement.lang = lang
-  }
-
-  if (typeof language.direction === 'string' && language.direction !== '') {
-    document.documentElement.dir = language.direction
-  }
-
-  if (typeof language.title === 'string' && language.title !== '') {
-    document.title = language.title
-  }
-
-  setMeta('description', typeof language.description === 'string' ? language.description : '')
-  setMeta('keywords', typeof language.keywords === 'string' ? language.keywords : '')
-
-  document.querySelectorAll('[data-ocn-store]').forEach((node) => {
-    if (typeof language.name !== 'string' || language.name === '') {
-      return
-    }
-
-    if (node instanceof HTMLImageElement) {
-      node.alt = language.name
-      node.title = language.name
-      return
-    }
-
-    node.textContent = language.name
-  })
-
-  const flag = document.querySelector('[data-ocn-language-image]')
-
-  if (flag instanceof HTMLImageElement && typeof language.image === 'string' && language.image !== '') {
-    flag.src = browserPath(language.image)
-
-    if (typeof language.label === 'string' && language.label !== '') {
-      flag.alt = language.label
-      flag.title = language.label
-    }
-  }
-
-  applyNamedText(data)
-
-  const links = data.links && typeof data.links === 'object' ? data.links : {}
-
-  document.querySelectorAll('[data-ocn-href]').forEach((node) => {
-    const key = node.getAttribute('data-ocn-href') || ''
-    setHref(node, links[key])
-  })
-
-  document.querySelectorAll('[data-ocn-action]').forEach((node) => {
-    const key = node.getAttribute('data-ocn-action') || ''
-    setHref(node, links[key])
-  })
-
-  const footer = data.footer && typeof data.footer === 'object' ? data.footer : null
-
-  if (footer && footer.links && typeof footer.links === 'object') {
-    document.querySelectorAll('[data-ocn-footer]').forEach((node) => {
-      setHref(node, footer.links[node.getAttribute('data-ocn-footer') || ''])
-    })
-  }
-
-  if (footer && Array.isArray(footer.informations)) {
-    const infos = new Map(footer.informations.map((item) => [String(item.information_id), item]))
-
-    document.querySelectorAll('[data-ocn-info]').forEach((node) => {
-      const item = infos.get(node.getAttribute('data-ocn-info') || '')
-
-      if (!item) {
-        return
-      }
-
-      if (typeof item.title === 'string' && item.title !== '') {
-        node.textContent = item.title
-      }
-
-      setHref(node, item.href)
-    })
-  }
-
-  if (footer && typeof footer.powered === 'string' && footer.powered !== '') {
-    document.querySelectorAll('[data-ocn-powered]').forEach((node) => {
-      node.innerHTML = footer.powered
-    })
-  }
-
-  const page = data.page && typeof data.page === 'object' ? data.page : null
-
-  if (page) {
-    document.querySelectorAll('[data-ocn-field]').forEach((node) => {
-      const value = page[node.getAttribute('data-ocn-field') || '']
-
-      if (typeof value !== 'string') {
-        return
-      }
-
-      node.textContent = value
-    })
-
-    document.querySelectorAll('[data-ocn-field-html]').forEach((node) => {
-      const value = page[node.getAttribute('data-ocn-field-html') || '']
-
-      if (typeof value !== 'string') {
-        return
-      }
-
-      node.innerHTML = value
-    })
-
-    document.querySelectorAll('[data-ocn-alt]').forEach((node) => {
-      const value = page[node.getAttribute('data-ocn-alt') || '']
-
-      if (typeof value !== 'string' || value === '') {
-        return
-      }
-
-      node.setAttribute('alt', value)
-      node.setAttribute('title', value)
-    })
-
-    if (Array.isArray(data.breadcrumbs)) {
-      document.querySelectorAll('[data-ocn-crumb]').forEach((node) => {
-        const crumb = data.breadcrumbs[Number(node.getAttribute('data-ocn-crumb'))]
-
-        if (!crumb) {
-          return
-        }
-
-        setHref(node, crumb.href)
-
-        if (typeof crumb.text !== 'string') {
-          return
-        }
-
-        if (crumb.text.includes('<')) {
-          node.innerHTML = crumb.text
-          return
-        }
-
-        node.textContent = crumb.text
-      })
-    }
-
-    if (Array.isArray(page.tags)) {
-      document.querySelectorAll('[data-ocn-tag]').forEach((node) => {
-        const tag = page.tags[Number(node.getAttribute('data-ocn-tag'))]
-
-        if (!tag) {
-          return
-        }
-
-        if (typeof tag.tag === 'string') {
-          node.textContent = tag.tag
-        }
-
-        setHref(node, tag.href)
-      })
-    }
-
-    if (Array.isArray(page.attribute_groups)) {
-      document.querySelectorAll('[data-ocn-attr-group]').forEach((node) => {
-        const group = page.attribute_groups[Number(node.getAttribute('data-ocn-attr-group'))]
-
-        if (group && typeof group.name === 'string') {
-          node.textContent = group.name
-        }
-      })
-
-      document.querySelectorAll('[data-ocn-attr]').forEach((node) => {
-        const parts = (node.getAttribute('data-ocn-attr') || '').split('.')
-        const row = page.attribute_groups[Number(parts[0])]?.attribute?.[Number(parts[1])]
-        const part = node.getAttribute('data-ocn-attr-part') || 'name'
-
-        if (row && typeof row[part] === 'string') {
-          node.textContent = row[part]
-        }
-      })
-    }
-  } else if (Array.isArray(data.breadcrumbs)) {
-    document.querySelectorAll('[data-ocn-crumb]').forEach((node) => {
-      const crumb = data.breadcrumbs[Number(node.getAttribute('data-ocn-crumb'))]
-
-      if (!crumb) {
-        return
-      }
-
-      setHref(node, crumb.href)
-
-      if (typeof crumb.text !== 'string') {
-        return
-      }
-
-      if (crumb.text.includes('<')) {
-        node.innerHTML = crumb.text
-        return
-      }
-
-      node.textContent = crumb.text
-    })
-  }
-
-  if (Array.isArray(data.menu)) {
-    const textAll = i18nText(data, 'common/menu.text_all') || ''
-
-    document.querySelectorAll('[data-ocn-menu]').forEach((node) => {
-      const parts = (node.getAttribute('data-ocn-menu') || '').split('.')
-      let item = data.menu[Number(parts[0])]
-
-      if (parts.length > 1 && item) {
-        item = Array.isArray(item.children) ? item.children[Number(parts[1])] : null
-      }
-
-      if (!item) {
-        return
-      }
-
-      if (typeof item.name === 'string') {
-        node.textContent = item.name
-      }
-
-      setHref(node, item.href)
-    })
-
-    document.querySelectorAll('[data-ocn-menu-all]').forEach((node) => {
-      const item = data.menu[Number(node.getAttribute('data-ocn-menu-all'))]
-
-      if (!item) {
-        return
-      }
-
-      node.textContent = `${textAll} ${item.name || ''}`.trim()
-      setHref(node, item.href)
-    })
-  }
-
-  if (Array.isArray(data.refine)) {
-    document.querySelectorAll('[data-ocn-refine]').forEach((node) => {
-      const item = data.refine[Number(node.getAttribute('data-ocn-refine'))]
-
-      if (!item) {
-        return
-      }
-
-      if (typeof item.name === 'string') {
-        node.textContent = item.name
-      }
-
-      setHref(node, item.href)
-    })
-  }
-
-  if (Array.isArray(data.side)) {
-    const side = new Map()
-
-    data.side.forEach((item) => {
-      if (item && item.category_id != null) {
-        side.set(String(item.category_id), item)
-      }
-
-      if (item && Array.isArray(item.children)) {
-        item.children.forEach((child) => {
-          if (child && child.category_id != null) {
-            side.set(String(child.category_id), child)
-          }
-        })
-      }
-    })
-
-    document.querySelectorAll('[data-ocn-side]').forEach((node) => {
-      const item = side.get(node.getAttribute('data-ocn-side') || '')
-
-      if (!item || typeof item.name !== 'string') {
-        return
-      }
-
-      const current = node.textContent || ''
-      const prefix = current.match(/^[\s\u00a0]*-\s*/)?.[0] || ''
-      node.textContent = prefix + item.name
-      setHref(node, item.href)
-    })
-  }
-
-  const products = new Map()
-
-  if (Array.isArray(data.products)) {
-    data.products.forEach((product) => {
-      if (product && product.product_id != null) {
-        products.set(String(product.product_id), product)
-      }
-    })
-  }
-
-  document.querySelectorAll('[data-ocn-product-name]').forEach((node) => {
-    const product = products.get(node.getAttribute('data-ocn-product-name') || '')
-
-    if (product && typeof product.name === 'string' && product.name !== '') {
-      node.textContent = product.name
-    }
-  })
-
-  document.querySelectorAll('[data-ocn-product-desc]').forEach((node) => {
-    const product = products.get(node.getAttribute('data-ocn-product-desc') || '')
-
-    if (product && typeof product.description === 'string') {
-      node.textContent = product.description
-    }
-  })
-
-  document.querySelectorAll('[data-ocn-product-href]').forEach((node) => {
-    const product = products.get(node.getAttribute('data-ocn-product-href') || '')
-
-    if (product) {
-      setHref(node, product.href)
-    }
-  })
-
-  document.querySelectorAll('[data-ocn-product-alt]').forEach((node) => {
-    const product = products.get(node.getAttribute('data-ocn-product-alt') || '')
-
-    if (!product || typeof product.name !== 'string' || product.name === '') {
-      return
-    }
-
-    node.setAttribute('alt', product.name)
-    node.setAttribute('title', product.name)
-  })
-
-  if (Array.isArray(data.sorts)) {
-    const sort = document.getElementById('input-sort')
-
-    if (sort instanceof HTMLSelectElement) {
-      const selected = sort.selectedIndex
-
-      sort.querySelectorAll('[data-ocn-sort]').forEach((option) => {
-        const row = data.sorts.find((item) => item.value === option.getAttribute('data-ocn-sort'))
-
-        if (!row) {
-          return
-        }
-
-        if (typeof row.text === 'string') {
-          option.textContent = row.text
-        }
-
-        if (typeof row.href === 'string' && row.href !== '') {
-          option.value = browserPath(row.href)
-        }
-      })
-
-      sort.selectedIndex = selected
-    }
-  }
-
-  if (Array.isArray(data.limits)) {
-    const limit = document.getElementById('input-limit')
-
-    if (limit instanceof HTMLSelectElement) {
-      const selected = limit.selectedIndex
-
-      limit.querySelectorAll('[data-ocn-limit]').forEach((option) => {
-        const row = data.limits.find((item) => String(item.value) === (option.getAttribute('data-ocn-limit') || ''))
-
-        if (!row) {
-          return
-        }
-
-        if (typeof row.text === 'string') {
-          option.textContent = row.text
-        }
-
-        if (typeof row.href === 'string' && row.href !== '') {
-          option.value = browserPath(row.href)
-        }
-      })
-
-      limit.selectedIndex = selected
-    }
-  }
-
-  if (data.pagination && typeof data.pagination === 'object') {
-    const pages = data.pagination
-
-    document.querySelectorAll('[data-ocn-page]').forEach((node) => {
-      const key = node.getAttribute('data-ocn-page') || ''
-      let href = ''
-
-      if (key === 'first' || key === 'prev' || key === 'next' || key === 'last') {
-        href = typeof pages[key] === 'string' ? pages[key] : ''
-      } else if (Array.isArray(pages.links)) {
-        const link = pages.links.find((item) => String(item.page) === key)
-        href = link && typeof link.href === 'string' ? link.href : ''
-      }
-
-      setHref(node, href)
-    })
-  }
-
-  if (Array.isArray(data.banners)) {
-    const banners = new Map()
-
-    data.banners.forEach((group) => {
-      if (!group || !Array.isArray(group.items)) {
-        return
-      }
-
-      group.items.forEach((item, index) => {
-        banners.set(`${group.module}:${index}`, item)
-      })
-    })
-
-    document.querySelectorAll('[data-ocn-banner]').forEach((node) => {
-      const item = banners.get(node.getAttribute('data-ocn-banner') || '')
-
-      if (!item || !(node instanceof HTMLImageElement)) {
-        return
-      }
-
-      if (typeof item.image === 'string' && item.image !== '') {
-        node.src = browserPath(item.image)
-      }
-
-      if (typeof item.title === 'string') {
-        node.alt = item.title
-      }
-    })
-
-    document.querySelectorAll('[data-ocn-banner-link]').forEach((node) => {
-      const item = banners.get(node.getAttribute('data-ocn-banner-link') || '')
-
-      if (item) {
-        setHref(node, item.link)
-      }
-    })
-  }
-
-  if (Array.isArray(data.blocks)) {
-    document.querySelectorAll('[data-ocn-block]').forEach((node, index) => {
-      const block = data.blocks[index]
-
-      if (!block) {
-        return
-      }
-
-      const title = node.querySelector('[data-ocn-block-title]')
-      const html = node.querySelector('[data-ocn-block-html]')
-
-      if (title && typeof block.heading === 'string') {
-        title.textContent = block.heading
-      }
-
-      if (html && typeof block.html === 'string') {
-        html.innerHTML = block.html
-      }
-    })
-  }
-
-  if (Array.isArray(data.currencies)) {
-    const titles = new Map(data.currencies.map((item) => [String(item.code), item.title]))
-
-    document.querySelectorAll('[data-ocn-currency-title]').forEach((node) => {
-      const title = titles.get(node.getAttribute('data-ocn-currency-title') || '')
-
-      if (typeof title === 'string') {
-        node.textContent = title
-      }
-    })
-  }
-
-  const cart = data.cart && typeof data.cart === 'object' ? data.cart : null
-
-  if (cart && Array.isArray(cart.products)) {
-    const lines = new Map(cart.products.map((item) => [String(item.cart_id), item]))
-
-    document.querySelectorAll('[data-ocn-line]').forEach((node) => {
-      const item = lines.get(node.getAttribute('data-ocn-line') || '')
-
-      if (item) {
-        setHref(node, item.href)
-      }
-    })
-
-    document.querySelectorAll('[data-ocn-line-name]').forEach((node) => {
-      const item = lines.get(node.getAttribute('data-ocn-line-name') || '')
-
-      if (item && typeof item.name === 'string' && item.name !== '') {
-        node.textContent = item.name
-      }
-    })
-
-    document.querySelectorAll('[data-ocn-line-alt]').forEach((node) => {
-      const item = lines.get(node.getAttribute('data-ocn-line-alt') || '')
-
-      if (!item || typeof item.name !== 'string' || item.name === '') {
-        return
-      }
-
-      node.setAttribute('alt', item.name)
-      node.setAttribute('title', item.name)
-    })
-  }
-
-  if (cart && Array.isArray(cart.totals)) {
-    const totals = new Map(cart.totals.map((item) => [String(item.code), item.title]))
-
-    document.querySelectorAll('[data-ocn-total-title]').forEach((node) => {
-      const title = totals.get(node.getAttribute('data-ocn-total-title') || '')
-
-      if (typeof title === 'string') {
-        node.textContent = title
-      }
-    })
-  }
-
-  const optionValues = new Map()
-  const optionNames = new Map()
-
-  if (data.product && Array.isArray(data.product.options)) {
-    data.product.options.forEach((item) => {
-      if (!item) {
-        return
-      }
-
-      if (item.product_option_id != null && typeof item.name === 'string') {
-        optionNames.set(String(item.product_option_id), item.name)
-      }
-
-      if (item.product_option_value_id != null) {
-        optionValues.set(String(item.product_option_value_id), item)
-      }
-    })
-  }
-
-  document.querySelectorAll('[data-ocn-option-group]').forEach((node) => {
-    const name = optionNames.get(node.getAttribute('data-ocn-option-group') || '')
-
-    if (typeof name !== 'string') {
-      return
-    }
-
-    if (node instanceof HTMLInputElement || node instanceof HTMLTextAreaElement) {
-      node.placeholder = name
-      return
-    }
-
-    node.textContent = name
-  })
-
-  document.querySelectorAll('[data-ocn-option-label]').forEach((node) => {
-    const item = optionValues.get(node.getAttribute('data-ocn-option-label') || '')
-
-    if (item && typeof item.value === 'string') {
-      node.textContent = item.value
-    }
-  })
-
-  document.querySelectorAll('option[data-ocn-option]').forEach((node) => {
-    const item = optionValues.get(node.getAttribute('data-ocn-option') || '')
-
-    if (!item || typeof item.value !== 'string') {
-      return
-    }
-
-    node.setAttribute('data-ocn-name', item.value)
-
-    if (priceText(item.price) === null) {
-      node.textContent = item.value
-    }
-  })
-
-  document.querySelectorAll('#form-product, [data-oc-url]').forEach((node) => {
-    const attr = node instanceof HTMLFormElement ? 'action' : 'data-oc-url'
-    const current = node.getAttribute(attr) || ''
-
-    if (!current.includes('language=')) {
-      return
-    }
-
-    try {
-      const url = new URL(current, location.href)
-      url.searchParams.set('language', language.code)
-      node.setAttribute(attr, url.pathname + url.search + url.hash)
-    } catch (error) {
-      console.log(error)
-    }
-  })
-
-  applyCurrencyData(data)
-  syncThemeSwitch()
-  syncFloatPrice()
-  syncFloatSpace()
-  return true
-}
-
-async function patchLanguagePage(url) {
-  try {
-    const response = await fetch(browserUrl(url), {
-      credentials: 'same-origin',
-      cache: 'no-store',
-      headers: {
-        Accept: 'application/json',
-        'X-OCN-Data': '1',
-      },
-    })
-    const type = response.headers.get('content-type') || ''
-
-    if (!response.ok || !type.includes('application/json')) {
-      return false
-    }
-
-    const data = await response.json()
-
-    if (!data || typeof data !== 'object' || Array.isArray(data)) {
-      return false
-    }
-
-    return applyLanguageData(data)
-  } catch (error) {
-    console.log(error)
-    return false
-  }
-}
-
-function saveLanguage(form, button) {
-  const code = button instanceof HTMLElement ? button.getAttribute('data-code') || '' : ''
-  const body = new URLSearchParams(new FormData(form))
-
-  if (code) {
-    body.set('code', code)
-  }
-
-  const posted = body.get('redirect')
-
-  if (posted) {
-    body.set('redirect', postedRedirect(posted))
-  }
-
-  const action = form.getAttribute('action') || form.action
-  setLoading(button, true)
-
-  return request(action, { method: 'POST', body }).then(async (result) => {
-    const json = result.json
-    const redirect = json && typeof json.redirect === 'string' ? json.redirect : ''
-
-    if (!redirect) {
-      if (json && typeof json.error === 'string') {
-        showAlert('danger', json.error)
-      }
-
-      return
-    }
-
-    const next = browserUrl(redirect)
-    const ok = await patchLanguagePage(next)
-
-    if (!ok) {
-      return
-    }
-
-    const url = new URL(next, location.href)
-    const nextUrl = url.pathname + url.search + url.hash
-    const currentUrl = location.pathname + location.search + location.hash
-
-    if (url.origin === location.origin && nextUrl !== currentUrl) {
-      history.pushState({ plainLanguage: 1 }, '', nextUrl)
-    }
-  }).finally(() => {
-    setLoading(button, false)
-  })
-}
-
 function runLanguageSwitch(form, button) {
   return Promise.resolve()
-    .then(() => saveLanguage(form, button))
+    .then(() => saveSwitcher(form, button, false))
     .finally(() => {
       endLanguageSwitch(form)
     })
@@ -2648,7 +1441,7 @@ function runLanguageSwitch(form, button) {
 
 function runCurrencySwitch(form, button) {
   return Promise.resolve()
-    .then(() => saveSwitcher(form, button, { prices: true }))
+    .then(() => saveSwitcher(form, button, true))
     .finally(() => {
       endCurrencySwitch(form)
     })
@@ -2744,10 +1537,47 @@ document.addEventListener('submit', (event) => {
   const button = event.submitter instanceof HTMLElement ? event.submitter : null
   const action = actionUrl(form, event.submitter).replaceAll('&amp;', '&')
   const body = new URLSearchParams(new FormData(form))
+  if (form.closest('.ocn-cart-qty')) {
+    const key = body.get('key')
+    const edit = { value: body.get('quantity') }
+    cancelCartEdit(key)
+    cartEdits.set(key, edit)
+    chain(async () => {
+      try {
+        const { json } = await request(action, { method: 'POST', body, button })
+        if (json?.redirect) return await cartRedirect(json.redirect)
+        if (!json?.success && cartEdits.get(key) === edit) {
+          const quantity = cartRow(key)?.elements.namedItem('quantity')
+          if (quantity) quantity.value = quantity.defaultValue
+        }
+        if (!json?.success && !json?.error) {
+          showAlert('danger', document.documentElement.lang.startsWith('ru')
+            ? 'Не удалось изменить количество товара. Попробуйте ещё раз.'
+            : 'Could not update the quantity. Please try again.')
+          return
+        }
+        await applyForm(cartRow(key) || form, json, action)
+      } finally {
+        if (cartEdits.get(key) === edit) cartEdits.delete(key)
+      }
+    })
+    return
+  }
   chain(() => request(action, { method: 'POST', body, button }).then((result) => applyForm(form, result.json, action)))
 })
 
 document.addEventListener('click', (event) => {
+  const review = event.target.closest('a[data-ocn-review-tab]')
+  const tab = review && document.getElementById('tab-review-link')
+
+  if (tab) {
+    event.preventDefault()
+    bootstrap.Tab.getOrCreateInstance(tab).show().then(() => {
+      tab.scrollIntoView({ block: 'center' })
+    })
+    return
+  }
+
   const themeButton = event.target.closest('[data-theme-value]')
 
   if (themeButton) {
@@ -2832,10 +1662,16 @@ document.addEventListener('click', (event) => {
     return
   }
 
+  if (event.target.closest('#button-update-comment')) {
+    document.querySelector('#checkout-payment-method #input-comment')?.dispatchEvent(new Event('input', { bubbles: true }))
+    return
+  }
+
   const confirmButton = event.target.closest('[data-confirm]')
 
   if (confirmButton) {
     event.preventDefault()
+    if (commentPending) return
     chain(() => request(route(confirmButton.dataset.confirm), { button: confirmButton }).then((result) => {
       const json = result.json
 
@@ -2854,11 +1690,23 @@ document.addEventListener('click', (event) => {
     return
   }
 
+  const view = event.target.closest('.ocn-product-view button')
+
+  if (view) {
+    const mode = view.id === 'button-list' ? 'list' : 'grid'
+    productView(mode)
+    try { localStorage.setItem('display', mode) } catch {}
+    return
+  }
+
   const filterButton = event.target.closest('#button-filter')
 
   if (filterButton) {
     const ids = [...document.querySelectorAll('input[name="filter[]"]:checked')].map((node) => node.value)
-    location.href = (filterButton.dataset.filterAction || '') + '&filter=' + ids.join(',')
+    const url = new URL(browserUrl(filterButton.dataset.filterAction), document.baseURI)
+    if (ids.length) url.searchParams.set('filter', ids.join(','))
+    else url.searchParams.delete('filter')
+    location.href = url.href
     return
   }
 
@@ -2925,25 +1773,6 @@ document.addEventListener('click', (event) => {
         }
       }
     }))
-    return
-  }
-
-  const blogSearch = event.target.closest('#button-search')
-
-  if (blogSearch && !blogSearch.closest('form') && document.getElementById('input-topic')) {
-    const search = document.getElementById('input-search')
-    const topic = document.getElementById('input-topic')
-    const url = new URL(route('cms/blog'), document.baseURI)
-
-    if (search && search.value) {
-      url.searchParams.set('search', search.value)
-    }
-
-    if (topic && topic.value && topic.value !== '0') {
-      url.searchParams.set('topic_id', topic.value)
-    }
-
-    location.href = url.pathname + url.search
     return
   }
 
@@ -3018,14 +1847,47 @@ document.addEventListener('click', (event) => {
     return
   }
 
-  const removeLink = event.target.closest('#shopping-cart a.btn-danger, #wishlist a.btn-danger, #address a.btn-danger, #product-compare a.btn-danger')
+  const step = event.target.closest('[data-ocn-cart-step]')
+
+  if (step) {
+    const quantity = step.form.elements.namedItem('quantity')
+    const key = step.form.elements.namedItem('key').value
+    const previous = quantity.value
+    quantity.stepUp(Number(step.dataset.ocnCartStep))
+    if (previous === quantity.value) return
+    quantity.dispatchEvent(new Event('input', { bubbles: true }))
+    const timer = setTimeout(() => cartRow(key)?.requestSubmit(), 350)
+    cartEdits.set(key, { value: quantity.value, timer })
+    return
+  }
+
+  const checkout = event.target.closest('.ocn-cart-actions a.theme-primary, #cart a[data-ocn-href="checkout"]')
+
+  if (checkout && cartEdits.size) {
+    event.preventDefault()
+    const pending = [...cartEdits]
+    for (const [key, edit] of pending) {
+      if (edit.timer) cartRow(key)?.requestSubmit()
+    }
+    chain(() => {
+      if (!cartEdits.size && pending.every(([key, edit]) => cartRow(key)?.elements.namedItem('quantity').defaultValue === edit.value)) {
+        location.href = checkout.href
+      }
+    })
+    return
+  }
+
+  const removeLink = event.target.closest('#shopping-cart a.theme-danger, #wishlist a.theme-danger, #address a.theme-danger')
 
   if (removeLink) {
     event.preventDefault()
+    const key = removeLink.closest('.ocn-cart-remove')?.parentElement.querySelector('[name="key"]')
+    if (key) cancelCartEdit(key.value)
     chain(() => request(removeLink.href, { button: removeLink }).then(async (result) => {
       const json = result.json || {}
 
       if (json.redirect) {
+        if (key) return cartRedirect(json.redirect)
         location.href = json.redirect
         return
       }
@@ -3068,8 +1930,8 @@ document.addEventListener('click', (event) => {
 
   if (modalLink) {
     event.preventDefault()
-    document.getElementById('modal-information')?.remove()
     chain(() => request(modalLink.href).then((result) => {
+      removeDialog('modal-information')
       document.body.insertAdjacentHTML('beforeend', result.text)
       showModal(document.getElementById('modal-information'))
     }))
@@ -3084,7 +1946,7 @@ document.addEventListener('change', (event) => {
   }
 
   if (target instanceof HTMLSelectElement && (target.id === 'input-country' || target.id.endsWith('-country') || /_country_id$/.test(target.name))) {
-    loadZones(target)
+    chain(() => loadZones(target))
   }
 
   if (target.name === 'shipping_existing' || target.name === 'payment_existing') {
@@ -3127,14 +1989,9 @@ document.addEventListener('change', (event) => {
     }))
   }
 
-  if (target.name === 'action' && document.getElementById('collapse-remove')) {
-    const node = document.getElementById('collapse-remove')
-    const show = target.value === 'remove' && target.checked
-
-    if (window.bootstrap && bootstrap.Collapse) {
-      bootstrap.Collapse.getOrCreateInstance(node, { toggle: false })[show ? 'show' : 'hide']()
-    } else {
-      node.classList.toggle('show', show)
+  if (target.matches('#checkout-register input[name="account"]')) {
+    for (const id of ['password', 'register-agree']) {
+      document.getElementById(id)?.classList.toggle('d-none', target.value === '0')
     }
   }
 
@@ -3142,7 +1999,7 @@ document.addEventListener('change', (event) => {
     const box = document.getElementById('shipping-address')
 
     if (box) {
-      box.hidden = target.checked
+      box.classList.toggle('d-none', target.checked)
     }
   }
 
@@ -3162,41 +2019,57 @@ document.addEventListener('change', (event) => {
   }
 })
 
-document.addEventListener('keydown', (event) => {
+let commentPending = null
+
+function lockCommentConfirmation() {
+  const button = document.querySelector('#checkout-payment #button-confirm:not(:disabled)')
+  if (button) {
+    button.disabled = true
+    button.dataset.commentPending = ''
+  }
+  const error = document.getElementById('error-checkout-comment')
+  const retry = document.getElementById('button-update-comment')
+  if (error && retry) {
+    error.textContent = commentPending?.error || ''
+    error.classList.toggle('d-block', !!error.textContent)
+    retry.hidden = !error.textContent
+  }
+}
+
+document.addEventListener('input', (event) => {
   const field = event.target
 
   if (!(field instanceof HTMLTextAreaElement) || field.id !== 'input-comment' || !field.closest('#checkout-payment-method')) {
     return
   }
 
-  const button = document.getElementById('button-confirm')
-
-  if (button) {
-    button.disabled = true
-  }
-
-  window.clearTimeout(field.plainTimer)
-  field.plainTimer = window.setTimeout(() => {
+  clearTimeout(commentPending?.timer)
+  const pending = { value: field.value }
+  commentPending = pending
+  lockCommentConfirmation()
+  pending.timer = setTimeout(() => {
     chain(() => request(route('checkout/payment_method.comment'), {
       method: 'POST',
-      body: new URLSearchParams({ comment: field.value }),
+      body: new URLSearchParams({ comment: pending.value }),
     }).then((result) => {
+      if (commentPending !== pending) return
       const json = result.json || {}
-      document.querySelectorAll('#alert .alert-dismissible').forEach((node) => node.remove())
-
-      if (typeof json.error === 'string') {
-        showAlert('danger', json.error)
+      if (!json.success) {
+        pending.error = json.error || (document.documentElement.lang.startsWith('ru')
+          ? 'Комментарий не сохранён. Попробуйте ещё раз.'
+          : 'Your comment was not saved. Please try again.')
+        lockCommentConfirmation()
+        return
       }
-
-      if (json.success) {
-        showAlert('success', json.success)
-      }
-
+      commentPending = null
+      const button = document.querySelector('#checkout-payment [data-comment-pending]')
       if (button) {
+        delete button.dataset.commentPending
         button.disabled = false
       }
+      showAlert('success', json.success)
     }))
-  }, 1000)
+  }, 500)
 })
 
 document.addEventListener('click', (event) => {
@@ -3386,16 +2259,22 @@ function initProductGallery() {
 }
 
 function bootPage() {
+  initNavigation(window.bootstrap)
   start()
   initProductGallery()
 }
 
 window.addEventListener('popstate', () => {
+  const version = ++navigationVersion
+  if (location.pathname + location.search === renderedPath) return
+  const url = location.href
   chain(async () => {
-    const ok = await swapPage(location.href, { push: false })
-
-    if (!ok) {
-      location.reload()
+    if (version !== navigationVersion) return
+    try {
+      await refreshStorefront(url, { version })
+    } catch (error) {
+      console.warn(error)
+      if (version === navigationVersion) switchError()
     }
   })
 })

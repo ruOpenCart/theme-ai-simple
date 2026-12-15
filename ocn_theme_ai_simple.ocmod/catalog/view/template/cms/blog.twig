@@ -1,8 +1,11 @@
 {{ header }}
-<div id="product-category" class="container">
-  <ul class="breadcrumb">
+<div id="cms-blog-list" class="container">
+  <ul class="breadcrumb mb-3">
     {% for breadcrumb in breadcrumbs %}
-      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+      <li class="breadcrumb-item align-items-center">
+        {% if not loop.first %}<span class="breadcrumb-divider" aria-hidden="true"></span>{% endif %}
+        <a href="{{ breadcrumb.href }}" class="breadcrumb-link{% if loop.last %} active{% endif %}"{% if loop.last %} aria-current="page"{% endif %}>{{ breadcrumb.text }}</a>
+      </li>
     {% endfor %}
   </ul>
   <div class="row">
@@ -18,22 +21,24 @@
       {% endif %}
       <hr/>
       <h3>{{ text_refine }}</h3>
-      <div class="input-group dropdown mb-3">
-        <input type="text" name="search" value="{{ search }}" placeholder="{{ entry_search }}" id="input-search" class="form-control"/>
+      <form method="get" action="index.php" class="ocn-blog-search mb-3">
+        <input type="hidden" name="route" value="cms/blog"/>
+        <input type="hidden" name="language" value="{{ language }}"/>
+        <input type="text" name="search" value="{{ search }}" placeholder="{{ entry_search }}" aria-label="{{ entry_search }}" id="input-search" class="form-control"/>
         {% if topics %}
-          <select name="topic_id" id="input-topic" class="form-select" onchange="">
+          <select name="topic_id" aria-label="{{ text_all }}" id="input-topic" class="form-control">
             <option value="">{{ text_all }}</option>
             {% for topic in topics %}
               <option value="{{ topic.topic_id }}"{% if topic.topic_id == topic_id %} selected{% endif %}>{{ topic.name }}</option>
             {% endfor %}
           </select>
         {% endif %}
-        <button id="button-search" class="btn btn-primary">{{ button_search }}</button>
-      </div>
+        <button type="submit" id="button-search" class="btn btn-solid theme-primary">{{ button_search }}</button>
+      </form>
       <div class="row mb-3">
-        <div class="col-lg offset-lg-8">
+        <div class="lg:col lg:offset-8">
           <div class="input-group">
-            <label for="input-sort" class="input-group-text">{{ text_sort }}</label> <select id="input-sort" class="form-select" onchange="location = this.value;">
+            <label for="input-sort" class="input-group-text">{{ text_sort }}</label> <select id="input-sort" class="form-control" onchange="location = this.value;">
               {% for sorts in sorts %}
                 <option value="{{ sorts.href }}"{% if sorts.value == '%s-%s'|format(sort, order) %} selected{% endif %}>{{ sorts.text }}</option>
               {% endfor %}
@@ -54,12 +59,12 @@
               <li class="list-inline-item">{{ article.comment_total }} {{ text_comment }}</li>
             </ul>
             <p class="mb-3">{{ article.description }}</p>
-            <div class="text-end"><a href="{{ article.href }}" class="btn btn-primary">{{ button_continue }}</a></div>
+            <div class="text-end"><a href="{{ article.href }}" class="btn btn-solid theme-primary">{{ button_continue }}</a></div>
           </div>
         {% endfor %}
         <div class="row">
-          <div class="col-sm-6 text-start">{{ pagination }}</div>
-          <div class="col-sm-6 text-end">{{ results }}</div>
+          <div class="sm:col-6 text-start">{{ pagination }}</div>
+          <div class="sm:col-6 text-end">{{ results }}</div>
         </div>
       {% else %}
         <p class="text-center">{{ text_no_results }}</p>

@@ -1,4 +1,4 @@
-<form id="form-review">
+<form id="form-review" method="post" action="index.php?route=product/review.write&amp;language={{ language }}&amp;review_token={{ review_token }}&amp;product_id={{ product_id }}">
   <div id="review">{{ list }}</div>
   <h2 data-ocn-i18n="product/review.text_write">{{ text_write }}</h2>
   {% if review_guest %}
@@ -11,28 +11,22 @@
       <label for="input-text" class="form-label" data-ocn-i18n="product/review.entry_review">{{ entry_review }}</label>
       <textarea name="text" rows="5" id="input-text" class="form-control"></textarea>
       <div id="error-text" class="invalid-feedback"></div>
-      <div class="invalid-feedback" data-ocn-i18n-html="product/review.text_note">{{ text_note }}</div>
+      <div class="form-text" data-ocn-i18n-html="product/review.text_note">{{ text_note }}</div>
     </div>
     <div class="row mb-3 required">
       <label class="form-label" data-ocn-i18n="product/review.entry_rating">{{ entry_rating }}</label>
-      <div id="input-rating">
+      <div id="input-rating" role="radiogroup" aria-label="{{ entry_rating }}">
         <span data-ocn-i18n="product/review.entry_bad">{{ entry_bad }}</span>&nbsp;
-        <input type="radio" name="rating" value="1" class="form-check-input"/>
-        &nbsp;
-        <input type="radio" name="rating" value="2" class="form-check-input"/>
-        &nbsp;
-        <input type="radio" name="rating" value="3" class="form-check-input"/>
-        &nbsp;
-        <input type="radio" name="rating" value="4" class="form-check-input"/>
-        &nbsp;
-        <input type="radio" name="rating" value="5" class="form-check-input"/>
+        {% for score in 1..5 %}
+          <input type="radio" name="rating" value="{{ score }}" class="radio" aria-label="{{ score }}"/>
+        {% endfor %}
         &nbsp;<span data-ocn-i18n="product/review.entry_good">{{ entry_good }}</span>
       </div>
       <div id="error-rating" class="invalid-feedback"></div>
     </div>
     {{ captcha }}
     <div class="text-end">
-      <button type="submit" id="button-review" class="btn btn-primary" data-ocn-i18n="product/review.button_continue">{{ button_continue }}</button>
+      <button type="submit" id="button-review" class="btn btn-solid theme-primary" data-ocn-i18n="product/review.button_continue">{{ button_continue }}</button>
     </div>
   {% else %}
     <div data-ocn-i18n-html="product/review.text_login">{{ text_login }}</div>

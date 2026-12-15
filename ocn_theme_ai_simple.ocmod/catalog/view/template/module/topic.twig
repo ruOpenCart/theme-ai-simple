@@ -1,0 +1,5 @@
+<nav class="list-group mb-3" aria-label="{{ heading_title }}">
+  {% for topic in topics %}
+    <a href="{{ topic.href }}" class="list-group-item list-group-item-action{% if topic.topic_id == topic_id %} active{% endif %}"{% if topic.topic_id == topic_id %} aria-current="page"{% endif %}>{{ topic.name }}</a>
+  {% endfor %}
+</nav>

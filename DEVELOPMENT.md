@@ -1,4 +1,4 @@
-# Тема AI Simple — заметки для агентов
+# Тема AI Simple — устройство пакета
 
 Запуск витрины (`npm run dev`, http://localhost:5173/) описан в [README.md](README.md). Здесь только устройство пакета и окмоды.
 
@@ -9,13 +9,15 @@
 - PHP-классы темы: `Opencart\Catalog\Controller\Extension\OcnThemeAiSimple\...` и `Opencart\Admin\Controller\Extension\OcnThemeAiSimple\...`.
 - Свои шаблоны витрины — файлами в `ocn_theme_ai_simple.ocmod/catalog/view/template/`. Это не окмод и не правка ядра.
 - Свой слайдер живёт в `ocn/slider` (пакет `ocn_slider`). Модуль баннера OpenCart на карусели Bootstrap остаётся слайдером по умолчанию.
+- Стена категорий — `ocn/theme/ocn_wall` (пакет `ocn_wall`): отдельный модуль, сетка карточек категорий верхнего уровня. Выгружается `php ocn/theme/ocn_wall/build.php`.
+- Популярные категории — `ocn/theme/ocn_popular` (пакет `ocn_popular`): отдельный модуль, стена блоков категорий (категория, заголовок блока, отмеченные чекбоксами подкатегории, порядок сортировки). Админка: вкладки блоков, выбор категории, подкатегории по AJAX, заголовок на витрине по языкам, вид (под изображением/справа), колонок по брейкпоинтам. Своя админ-модель `admin/model/category.php`. Выгружается `php ocn/theme/ocn_popular/build.php`.
 
 ## Стили и скрипты
 
-- Свои стили: `src/main.css`. Свои скрипты: `src/main.js`. В разработке их отдаёт Vite.
+- В разработке Vite отдаёт стили из `src/main.css` и скрипты из `src/main.js`, `src/navigation.js`, `src/bootstrap.js` и `src/storefront.js`.
 - Bootstrap, Font Awesome и PhotoSwipe подключаются отдельными ссылками, не импортом из `src/main.css`.
 - jQuery, `common.js` и `stylesheet.css` ядра тема не подключает. Не возвращайте их.
-- Временная плавающая панель настроек витрины (шестерёнка): обёртка `data-ocn-menu-dev` в `ocn_theme_ai_simple.ocmod/catalog/view/template/common/menu.twig`.
+- Общая навигация использует Bootstrap 6 Menu и Drawer. Функция `initNavigation` из `src/navigation.js` вызывается при запуске и при замене страницы. Закрепление и ширина меню задаются в админке.
 
 ## Жёсткие ссылки
 
@@ -61,7 +63,7 @@ Refresh (админка → Extensions → Modifications, либо тот же �
 
 Файл: `ocn_theme_ai_simple.ocmod/ocmod/ocn_theme_ai_simple.ocmod.xml`. Код модификации: `ocn_theme_ai_simple`.
 
-Заголовок запроса зафиксирован: `X-OCN-Data: 1`.
+Модификация предоставляет дополнительный JSON по заголовку `X-OCN-Data: 1`. Штатные переключатели темы работают независимо от этой модификации.
 
 Патч стоит в `system/engine/loader.php`, метод `view`, сразу после `view/<маршрут>/before`. Событие темы к этому моменту уже может подменить `$route` на `extension/ocn_theme_ai_simple/...`, поэтому флаг корневого view смотрит на `$trigger` — маршрут до этой подмены.
 
@@ -95,31 +97,55 @@ Refresh (админка → Extensions → Modifications, либо тот же �
 
 ```json
 {
-  "route": "common/home",
-  "language": {"code": "ru-ru", "lang": "ru", "direction": "ltr", "title": "Магазин", "name": "Магазин", "label": "Русский"},
-  "texts": {"common/header": {"text_account": "Личный кабинет"}},
-  "links": {"home": "http://localhost:8088/ru-ru", "search": "http://localhost:8088/index.php?route=common/search.redirect&language=ru-ru"},
-  "breadcrumbs": [],
-  "menu": [{"name": "Компьютеры", "href": "/ru-ru/catalog/desktops", "children": []}],
-  "currency": {"code": "RUB", "title": "Рубль", "symbol_left": "", "symbol_right": "₽"},
-  "currencies": [{"code": "RUB", "title": "Рубль", "symbol_left": "", "symbol_right": "₽"}],
-  "products": [{"product_id": 40, "name": "iMac", "description": "…", "href": "/ru-ru/iphone", "price": "100₽", "special": false, "tax": false}],
-  "product": null,
-  "page": null,
-  "footer": {"links": {}, "informations": [], "powered": ""},
-  "cart": {
-    "text_items": "0 item(s) - 0₽",
-    "products": [],
-    "totals": [{"code": "total", "title": "Total", "text": "0₽"}]
-  }
+	"route": "common/home",
+	"language": {
+		"code": "ru-ru",
+		"lang": "ru",
+		"direction": "ltr",
+		"title": "Магазин",
+		"name": "Магазин",
+		"label": "Русский"
+	},
+	"texts": { "common/header": { "text_account": "Личный кабинет" } },
+	"links": {
+		"home": "http://localhost:8088/ru-ru",
+		"search": "http://localhost:8088/index.php?route=common/search.redirect&language=ru-ru"
+	},
+	"breadcrumbs": [],
+	"menu": [{ "name": "Компьютеры", "href": "/ru-ru/catalog/desktops", "children": [] }],
+	"currency": { "code": "RUB", "title": "Рубль", "symbol_left": "", "symbol_right": "₽" },
+	"currencies": [{ "code": "RUB", "title": "Рубль", "symbol_left": "", "symbol_right": "₽" }],
+	"products": [
+		{
+			"product_id": 40,
+			"name": "iMac",
+			"description": "…",
+			"href": "/ru-ru/iphone",
+			"price": "100₽",
+			"special": false,
+			"tax": false
+		}
+	],
+	"product": null,
+	"page": null,
+	"footer": { "links": {}, "informations": [], "powered": "" },
+	"cart": {
+		"text_items": "0 item(s) - 0₽",
+		"products": [],
+		"totals": [{ "code": "total", "title": "Total", "text": "0₽" }]
+	}
 }
 ```
 
 На карточке `product` — объект, а не `null`. `false` в цене значит, что контроллер цену не отдал.
 
-`src/main.js` после успешного `currency.save` запрашивает тот же адрес с `X-OCN-Data: 1` и `Accept: application/json` (адрес `:8088` заменяется на текущий origin) и пишет цены в уже размеченные узлы. Полной перезагрузки и `location.assign` для успешной валюты нет. Затемнение, блокировка повторного клика и закрытие меню валют остаются.
+## Переключение языка и валюты
 
-Смена языка идёт тем же заголовком. Клик сразу закрывает меню языка, ставит шторку («Меняем язык…» / «Changing language…»), блокирует повторный POST и после `language.save` запрашивает URL из `redirect` с `X-OCN-Data: 1`. Ответ — JSON, не HTML. Скрипт подставляет тексты и ссылки в помеченные узлы, делает `history.pushState` на новый ЧПУ и обновляет `html lang`. Документ, прокрутка, фото и узлы меню не пересоздаются. Шторка снимается и при успехе, и при ошибке. Если JSON не покрыл страницу, перехода через `location.assign` нет: непомеченные узлы не затираются.
+После `currency.save` или `language.save` скрипт получает HTML по адресу `redirect` через `fetch`. В ответ входят вложенные шаблоны, включая список товаров в корзине и подтверждение заказа. Повторный клик блокируется до окончания запроса. При ошибке скрипт снимает блокировку и показывает сообщение.
+
+При смене валюты `src/storefront.js` обновляет знак валюты, размеченные цены и доплаты за опции. При несовпадении структуры цен или смене языка `src/main.js` заменяет `body` и заново запускает компоненты. Скрипт переносит между соответствующими полями ввод пользователя, выбор опций и коды загруженных файлов. Ссылки, адреса форм и служебные поля поступают из новой разметки. Введённые значения не записываются в историю браузера.
+
+Языковой адрес попадает в историю через `history.pushState`. Переходы назад и вперёд обновляют витрину, если поменялся путь или строка запроса. Изменение только якоря не затрагивает содержимое страницы.
 
 Атрибуты в twig темы:
 

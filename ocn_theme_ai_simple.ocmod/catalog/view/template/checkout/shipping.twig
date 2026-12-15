@@ -1,39 +1,37 @@
-<div class="accordion-item">
-  <h2 class="accordion-header"><button type="button" class="accordion-button collapsed" data-bs-toggle="collapse" data-bs-target="#collapse-shipping">{{ heading_title }}</button></h2>
-  <div id="collapse-shipping" class="accordion-collapse collapse" data-bs-parent="#accordion">
-    <div class="accordion-body">
-      <form id="form-quote" data-title="{{ text_shipping_method }}" data-text="{{ text_estimate }}" data-continue="{{ button_shipping }}" data-code="{{ code }}" data-text-select="{{ text_select }}" data-text-none="{{ text_none }}">
-        <p>{{ text_destination }}</p>
-        <div class="row mb-3 required">
-          <label for="input-country" class="col-md-4 col-form-label">{{ entry_country }}</label>
-          <div class="col-md-8">
-            <select name="country_id" id="input-country" class="form-select">
-              <option value="">{{ text_select }}</option>
-              {% for country in countries %}
-                <option value="{{ country.country_id }}"{% if country.country_id == country_id %} selected{% endif %}>{{ country.name }}</option>
-              {% endfor %}
-            </select>
-            <div id="error-country" class="invalid-feedback"></div>
-          </div>
+<details class="accordion-item" name="accordion" id="collapse-shipping">
+  <summary class="accordion-header">{{ heading_title }}<span class="accordion-icon" aria-hidden="true"></span></summary>
+  <div class="accordion-body">
+    <form id="form-quote" data-title="{{ text_shipping_method }}" data-text="{{ text_estimate }}" data-continue="{{ button_shipping }}" data-code="{{ code }}" data-text-select="{{ text_select }}" data-text-none="{{ text_none }}">
+      <p>{{ text_destination }}</p>
+      <div class="row mb-3 required">
+        <label for="input-country" class="md:col-4 col-form-label">{{ entry_country }}</label>
+        <div class="md:col-8">
+          <select name="country_id" id="input-country" class="form-control">
+            <option value="">{{ text_select }}</option>
+            {% for country in countries %}
+              <option value="{{ country.country_id }}"{% if country.country_id == country_id %} selected{% endif %}>{{ country.name }}</option>
+            {% endfor %}
+          </select>
+          <div id="error-country" class="invalid-feedback"></div>
         </div>
-        <div class="row mb-3 required">
-          <label for="input-zone" class="col-md-4 col-form-label">{{ entry_zone }}</label>
-          <div class="col-md-8">
-            <select name="zone_id" id="input-zone" class="form-select" data-text-none="{{ text_none }}"></select>
-            <div id="error-zone" class="invalid-feedback"></div>
-          </div>
+      </div>
+      <div class="row mb-3 required">
+        <label for="input-zone" class="md:col-4 col-form-label">{{ entry_zone }}</label>
+        <div class="md:col-8">
+          <select name="zone_id" id="input-zone" class="form-control" data-text-none="{{ text_none }}"></select>
+          <div id="error-zone" class="invalid-feedback"></div>
         </div>
-        <div class="row mb-3 required">
-          <label for="input-postcode" class="col-md-4 col-form-label">{{ entry_postcode }}</label>
-          <div class="col-md-8">
-            <input type="text" name="postcode" value="{{ postcode }}" placeholder="{{ entry_postcode }}" id="input-postcode" class="form-control"/>
-            <div id="error-postcode" class="invalid-feedback"></div>
-          </div>
+      </div>
+      <div class="row mb-3 required">
+        <label for="input-postcode" class="md:col-4 col-form-label">{{ entry_postcode }}</label>
+        <div class="md:col-8">
+          <input type="text" name="postcode" value="{{ postcode }}" placeholder="{{ entry_postcode }}" id="input-postcode" class="form-control"/>
+          <div id="error-postcode" class="invalid-feedback"></div>
         </div>
-        <div class="text-end">
-          <button type="submit" id="button-quote" class="btn btn-primary">{{ button_quote }}</button>
-        </div>
-      </form>
-    </div>
+      </div>
+      <div class="text-end">
+        <button type="submit" id="button-quote" class="btn btn-solid theme-primary">{{ button_quote }}</button>
+      </div>
+    </form>
   </div>
-</div>
+</details>

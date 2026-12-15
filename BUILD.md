@@ -1,29 +1,34 @@
-# Сборка темы
+# Сборка AI Simple
 
-`build.php` в корне этого репозитория собирает пакет темы для OpenCart 4. Каркас — каталог `ocn_theme_ai_simple.ocmod` рядом со скриптом. В архив попадают файлы пакета: шаблоны и собранные css/js. Исходники Vite (`src`), `node_modules` и файл `hot` в архив не копируются.
+## Локальная сборка
 
-Перед запуском нужен собранный фронт: `npm install`, затем `npm run build`. Команда раскладывает отдельные файлы: `bootstrap.min.css`, `fontawesome.min.css`, `theme.css`, `bootstrap.bundle.min.js`, `theme.js` и шрифты в `catalog/view/webfonts/`. Общий бандл — отдельная команда `npm run build:combined`, она добавляет `combined.css` и `combined.js`.
+Из корня репозитория темы (`ocn/theme` в форке) выполните команды с Node.js 24 или новее, npm и PHP 8.3 или новее.
 
-Готовый архив появляется в `dist/ocn_theme_ai_simple.ocmod.zip`. Каталоги `dist/` и `build/` в git не попадают.
-
-## Запуск
-
-Скрипт запускается из корня форка OpenCart или из этого каталога (в форке это `ocn/theme`).
-
-Без аргументов версия для `install.json` внутри архива читается из `ocn_theme_ai_simple.ocmod/install.json`:
-
-```text
-php ocn/theme/build.php
+```sh
+npm ci
+node .github/check-version.mjs
+npm run build:combined
 php build.php
 ```
 
-Версию архива можно передать позиционным аргументом или флагом. Рабочее дерево при этом не меняется, другая версия попадает только в zip:
+Vite собирает раздельные и объединённые CSS и JavaScript. PHP копирует содержимое `ocn_theme_ai_simple.ocmod/` в `build/staging/`, создаёт и проверяет `dist/ocn_theme_ai_simple.ocmod.zip`. Каталог `build/` пересоздаётся при каждом запуске. Сборка не требует установленного магазина.
 
-```text
-php build.php 0.1.0
-php ocn/theme/build.php --version=0.1.0
+Установщик OpenCart определяет код по имени файла. Для установки используйте **ocn_theme_ai_simple.ocmod.zip**. Для хранения версии можно сохранить копию, например в PowerShell
+
+```powershell
+Copy-Item dist/ocn_theme_ai_simple.ocmod.zip dist/ocn_theme_ai_simple-4.1.0.0.ocmod.zip
 ```
 
-Нужен один позиционный аргумент — сама версия. Пустая строка и строка из пробелов не подставляются. Справка: `php build.php --help`.
+Параметры `php build.php --version=4.1.0.1` и `php build.php 4.1.0.1` меняют только версию в `install.json` внутри тестового архива. Для выпуска обновите метаданные в исходниках.
 
-Параметры пакета в `install.json`: имя, описание, код, версия, автор, ссылка. Совместимость с OpenCart 4.1.0.0+ указана в `README.md`.
+## Сборка в GitHub Actions
+
+[Build AI Simple](.github/workflows/build.yml) работает в самостоятельном репозитории темы. В корне этого репозитория должны находиться `package-lock.json`, `build.php` и каталог `.github/`. Публикация только ссылки на подмодуль в форке не запускает этот процесс.
+
+Сборка запускается при отправке изменений в `main`, в запросах на слияние в `main`, при отправке тега `v*` и вручную через **Actions → Build AI Simple → Run workflow**. В разделе **Artifacts** успешного запуска доступен установочный ZIP. Срок хранения определяется настройками GitHub Actions. Процесс имеет права только на чтение содержимого репозитория и не публикует GitHub Release.
+
+## Новая версия
+
+1. Укажите одинаковую четырёхкомпонентную версию в `ocn_theme_ai_simple.ocmod/install.json`, `ocn_theme_ai_simple.ocmod/ocmod/ocn_theme_ai_simple.ocmod.xml` и `composer.json`. Статус Beta указывайте отдельно.
+2. Обновите `CHANGELOG.md` и `README.md`, соберите тему, проверьте ZIP и зафиксируйте изменения.
+3. Создайте аннотированный тег вида `v4.1.0.0` для коммита выпуска. При сборке по тегу проверяется его совпадение с версией темы.

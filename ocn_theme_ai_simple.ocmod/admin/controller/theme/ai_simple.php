@@ -80,6 +80,9 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 			$this->load->model('setting/setting');
 
 			$post = $this->request->post;
+			// The form doesn't include combine, and editSetting replaces the whole group.
+			$combine = $this->model_setting_setting->getValue('theme_ai_simple_combine', $store_id);
+			$post['theme_ai_simple_combine'] = $combine === '1' ? '1' : '0';
 			$default = (int)($post['theme_default'] ?? 0) === 1;
 
 			if ($default) {

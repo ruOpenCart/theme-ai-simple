@@ -1,12 +1,15 @@
 {{ header }}
 <div id="account-gdpr" class="container">
-  <ul class="breadcrumb">
+  <ul class="breadcrumb mb-3">
     {% for breadcrumb in breadcrumbs %}
-      <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+      <li class="breadcrumb-item align-items-center">
+        {% if not loop.first %}<span class="breadcrumb-divider" aria-hidden="true"></span>{% endif %}
+        <a href="{{ breadcrumb.href }}" class="breadcrumb-link{% if loop.last %} active{% endif %}"{% if loop.last %} aria-current="page"{% endif %}>{{ breadcrumb.text }}</a>
+      </li>
     {% endfor %}
   </ul>
   {% if success %}
-    <div class="alert alert-success alert-dismissible"><i class="fa-solid fa-circle-check"></i> {{ success }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    <div class="alert theme-success"><i class="fa-solid fa-circle-check"></i> {{ success }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
   {% endif %}
   <div class="row">{{ column_left }}
     <div id="content" class="col">{{ content_top }}
@@ -16,7 +19,7 @@
         <fieldset>
           <legend id="account">{{ text_verification }}</legend>
           <div class="mb-3">
-            <p><label for="input-email" class="form-check-label">{{ text_email }}</label></p>
+            <p><label for="input-email" class="form-label mb-0">{{ text_email }}</label></p>
             <div class="input-group">
               <input type="text" name="email" value="{{ email }}" placeholder="{{ entry_email }}" id="input-email" class="form-control"/>
               <div class="input-group-text"><i class="fa-solid fa-envelope"></i></div>
@@ -28,15 +31,15 @@
           <legend id="action">{{ text_action }}</legend>
 
           <div class="mb-3">
-            <div class="form-check">
-              <input type="radio" name="action" value="export" id="input-export" checked class="form-check-input"/> <label for="input-export" class="form-check-label"><strong>{{ text_export }}</strong></label>
+            <div class="d-flex align-items-center gap-2">
+              <input type="radio" name="action" value="export" id="input-export" checked class="radio"/> <label for="input-export" class="form-label mb-0"><strong>{{ text_export }}</strong></label>
             </div>
-            <div class="form-check">
-              <input type="radio" name="action" value="remove" id="input-remove" class="form-check-input"/> <label for="input-remove" class="form-check-label"><strong>{{ text_remove }}</strong></label>
+            <div class="d-flex align-items-center gap-2">
+              <input type="radio" name="action" value="remove" id="input-remove" class="radio"/> <label for="input-remove" class="form-label mb-0"><strong>{{ text_remove }}</strong></label>
             </div>
           </div>
 
-          <div id="collapse-remove" class="alert alert-warning collapse">
+          <div id="collapse-remove" class="alert theme-warning">
             <p><i class="fa-solid fa-triangle-exclamation"></i> {{ text_warning }}</p>
             <ul>
               <li>{{ text_access|format(store) }}</li>
@@ -47,10 +50,10 @@
         </fieldset>
         <div class="row">
           <div class="col">
-            <a href="{{ cancel }}" class="btn btn-light">{{ button_cancel }}</a>
+            <a href="{{ cancel }}" class="btn btn-subtle theme-secondary">{{ button_cancel }}</a>
           </div>
           <div class="col text-end">
-            <button type="submit" class="btn btn-primary">{{ button_continue }}</button>
+            <button type="submit" class="btn btn-solid theme-primary">{{ button_continue }}</button>
           </div>
         </div>
       </form>

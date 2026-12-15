@@ -1,13 +1,4 @@
-<div id="carousel-banner-{{ module }}" class="carousel slide{% if effect == 'fade' %} carousel-fade{% endif %}" data-bs-ride="carousel" data-bs-interval="{{ interval }}">
-  {% if indicators and banners|batch(items)|length > 1 %}
-    <div class="carousel-indicators">
-      {% set banner_row = 0 %}
-      {% for banner in banners|batch(items) %}
-        <button type="button" data-bs-target="#carousel-banner-{{ module }}" data-bs-slide-to="{{ banner_row }}"{% if banner_row == 0 %} class="active"{% endif %}></button>
-        {% set banner_row = banner_row + 1 %}
-      {% endfor %}
-    </div>
-  {% endif %}
+<div id="carousel-banner-{{ module }}" class="carousel carousel-overlay{% if effect == 'fade' %} carousel-fade{% endif %}" data-bs-autoplay="true" data-bs-interval="{{ interval }}">
   <div class="carousel-inner">
     {% set banner_row = 0 %}
     {% for carousel in banners|batch(items) %}
@@ -16,9 +7,9 @@
           {% for banner in carousel %}
             <div class="col-{{ (12 / items)|round }} text-center">
               {% if banner.link %}
-                <a href="{{ banner.link }}" data-ocn-banner-link="{{ module }}:{{ loop.parent.index0 * items + loop.index0 }}"><img src="{{ banner.image }}" alt="{{ banner.title }}" data-ocn-banner="{{ module }}:{{ loop.parent.index0 * items + loop.index0 }}" class="img-fluid"/></a>
+                <a href="{{ banner.link }}" data-ocn-banner-link="{{ module }}:{{ loop.parent.loop.index0 * items + loop.index0 }}"><img src="{{ banner.image }}" alt="{{ banner.title }}" data-ocn-banner="{{ module }}:{{ loop.parent.loop.index0 * items + loop.index0 }}" class="img-fluid"/></a>
               {% else %}
-                <img src="{{ banner.image }}" alt="{{ banner.title }}" data-ocn-banner="{{ module }}:{{ loop.parent.index0 * items + loop.index0 }}" class="img-fluid"/>
+                <img src="{{ banner.image }}" alt="{{ banner.title }}" data-ocn-banner="{{ module }}:{{ loop.parent.loop.index0 * items + loop.index0 }}" class="img-fluid"/>
               {% endif %}
             </div>
           {% endfor %}
@@ -27,8 +18,23 @@
       {% set banner_row = banner_row + 1 %}
     {% endfor %}
   </div>
-  {% if controls and banners|batch(items)|length > 1 %}
-    <button type="button" class="carousel-control-prev" data-bs-target="#carousel-banner-{{ module }}" data-bs-slide="prev"><span class="fa-solid fa-chevron-left"></span></button>
-    <button type="button" class="carousel-control-next" data-bs-target="#carousel-banner-{{ module }}" data-bs-slide="next"><span class="fa-solid fa-chevron-right"></span></button>
+  {% if (controls or indicators) and banners|batch(items)|length > 1 %}
+    <div class="carousel-overlay-controls">
+      {% if controls %}
+        <button type="button" class="btn btn-icon btn-subtle theme-secondary" data-bs-target="#carousel-banner-{{ module }}" data-bs-slide="prev" aria-label="‹"><span class="carousel-icon-prev" aria-hidden="true"></span></button>
+      {% endif %}
+      {% if indicators %}
+        <div class="carousel-indicators">
+          {% set banner_row = 0 %}
+          {% for banner in banners|batch(items) %}
+            <button type="button" data-bs-target="#carousel-banner-{{ module }}" aria-label="{{ banner_row + 1 }}" data-bs-slide-to="{{ banner_row }}"{% if banner_row == 0 %} class="active"{% endif %}></button>
+            {% set banner_row = banner_row + 1 %}
+          {% endfor %}
+        </div>
+      {% endif %}
+      {% if controls %}
+        <button type="button" class="btn btn-icon btn-subtle theme-secondary" data-bs-target="#carousel-banner-{{ module }}" data-bs-slide="next" aria-label="›"><span class="carousel-icon-next" aria-hidden="true"></span></button>
+      {% endif %}
+    </div>
   {% endif %}
 </div>

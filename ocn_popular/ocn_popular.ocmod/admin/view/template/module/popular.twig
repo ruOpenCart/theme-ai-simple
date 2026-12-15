@@ -1,0 +1,450 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <button type="submit" form="form-module" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-save"></i></button>
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit }}</div>
+      <div class="card-body">
+        <form id="form-module" action="{{ save }}" method="post" data-oc-toggle="ajax">
+          <div class="row mb-3 required">
+            <label for="input-name" class="col-sm-2 col-form-label">{{ entry_name }}</label>
+            <div class="col-sm-10">
+              <input type="text" name="name" value="{{ name }}" placeholder="{{ entry_name }}" id="input-name" class="form-control"/>
+              <div id="error-name" class="invalid-feedback"></div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label">{{ entry_title }}</label>
+            <div class="col-sm-10">
+              <ul class="nav nav-tabs">
+                {% for language in languages %}
+                  <li class="nav-item">
+                    <a class="nav-link{% if loop.first %} active{% endif %}" href="#language-{{ language.language_id }}" data-bs-toggle="tab">
+                      <img src="{{ language.image }}" alt="{{ language.name }}" title="{{ language.name }}" width="16" height="16" onerror="this.remove()"/> {{ language.name }}
+                    </a>
+                  </li>
+                {% endfor %}
+              </ul>
+              <div class="tab-content border border-top-0 p-3">
+                {% for language in languages %}
+                  <div class="tab-pane fade{% if loop.first %} show active{% endif %}" id="language-{{ language.language_id }}">
+                    <input type="text" name="title[{{ language.language_id }}]" value="{{ titles[language.language_id]|default('') }}" placeholder="{{ entry_title }}" class="form-control"/>
+                  </div>
+                {% endfor %}
+              </div>
+              <div id="error-title" class="invalid-feedback"></div>
+              <div class="form-text">{{ help_title }}</div>
+            </div>
+          </div>
+          <div class="row mb-3 required">
+            <label class="col-sm-2 col-form-label">{{ text_blocks }}</label>
+            <div class="col-sm-10">
+              <ul class="nav nav-tabs mb-3" id="block-tabs">
+                {% for block in blocks %}
+                  <li class="nav-item" data-block="{{ loop.index0 }}">
+                    <button type="button" class="nav-link{% if loop.first %} active{% endif %}" data-block-tab="{{ loop.index0 }}">{{ block.category_name ?: '—' }}</button>
+                  </li>
+                {% endfor %}
+              </ul>
+              <div id="block-panels">
+                {% for block in blocks %}
+                  <div class="ocn-block-panel" id="block-panel-{{ loop.index0 }}" data-block="{{ loop.index0 }}"{% if not loop.first %} style="display: none"{% endif %}>
+                    <div class="row mb-3">
+                      <label class="col-sm-3 col-form-label">{{ entry_category }}</label>
+                      <div class="col-sm-9">
+                        <select name="blocks[{{ loop.index0 }}][category_id]" class="form-select block-category">
+                          <option value="0">—</option>
+                          {% for category in categories %}
+                            <option value="{{ category.category_id }}"{% if block.category_id == category.category_id %} selected{% endif %}>{{ category.name }}</option>
+                          {% endfor %}
+                        </select>
+                      </div>
+                    </div>
+                    <div class="row mb-3">
+                      <label class="col-sm-3 col-form-label">{{ entry_block_title }}</label>
+                      <div class="col-sm-9">
+                        <input type="text" name="blocks[{{ loop.index0 }}][title]" value="{{ block.title }}" placeholder="{{ entry_block_title }}" class="form-control"/>
+                        <div class="form-text">{{ help_block_title }}</div>
+                      </div>
+                    </div>
+                    <div class="row mb-3">
+                      <label class="col-sm-3 col-form-label">{{ entry_subcategories }}</label>
+                      <div class="col-sm-9">
+                        <div class="border rounded p-2 block-subs" style="max-height: 220px; overflow: auto;">
+                          {% if block.category_id > 0 %}
+                            {% if block.children %}
+                              {% for sub in block.children %}
+                                <div class="form-check">
+                                  <input class="form-check-input" type="checkbox" name="blocks[{{ loop.parent.loop.index0 }}][subcategories][]" value="{{ sub.category_id }}" id="sub-{{ loop.parent.loop.index0 }}-{{ sub.category_id }}"{% if sub.category_id in block.subcategories %} checked{% endif %}/>
+                                  <label class="form-check-label" for="sub-{{ loop.parent.loop.index0 }}-{{ sub.category_id }}">{{ sub.name|default(sub.category_id) }}</label>
+                                </div>
+                              {% endfor %}
+                            {% else %}
+                              <p class="text-body-secondary mb-0">{{ text_no_sub }}</p>
+                            {% endif %}
+                          {% else %}
+                            <p class="text-body-secondary mb-0">{{ text_pick_first }}</p>
+                          {% endif %}
+                        </div>
+                        <div class="form-text">{{ help_subcategories }}</div>
+                      </div>
+                    </div>
+                    <div class="row mb-3">
+                      <label class="col-sm-3 col-form-label">{{ entry_sort_order }}</label>
+                      <div class="col-sm-3">
+                        <input type="number" name="blocks[{{ loop.index0 }}][sort_order]" value="{{ block.sort_order }}" class="form-control"/>
+                      </div>
+                    </div>
+                    <div class="text-end">
+                      <button type="button" class="btn btn-danger btn-sm block-remove">{{ button_remove_block }}</button>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+              <p class="text-body-secondary" id="no-blocks"{% if blocks %} style="display: none"{% endif %}>{{ text_no_blocks }}</p>
+              <button type="button" class="btn btn-primary" id="button-block-add"><i class="fa-solid fa-plus"></i> {{ button_add_block }}</button>
+              <div id="error-blocks" class="invalid-feedback"></div>
+              <div id="error-category" class="invalid-feedback"></div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label for="input-layout" class="col-sm-2 col-form-label">{{ entry_layout }}</label>
+            <div class="col-sm-10">
+              <select name="layout" id="input-layout" class="form-select">
+                <option value="bottom"{% if layout == 'bottom' %} selected{% endif %}>{{ option_layout_bottom }}</option>
+                <option value="right"{% if layout == 'right' %} selected{% endif %}>{{ option_layout_right }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="row mb-3 required">
+            <label for="input-width" class="col-sm-2 col-form-label">{{ entry_width }}</label>
+            <div class="col-sm-4">
+              <input type="number" name="width" value="{{ width }}" placeholder="{{ entry_width }}" id="input-width" class="form-control"/>
+              <div id="error-width" class="invalid-feedback"></div>
+              <div class="form-text">{{ help_size }}</div>
+            </div>
+            <label for="input-height" class="col-sm-2 col-form-label">{{ entry_height }}</label>
+            <div class="col-sm-4">
+              <input type="number" name="height" value="{{ height }}" placeholder="{{ entry_height }}" id="input-height" class="form-control"/>
+              <div id="error-height" class="invalid-feedback"></div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label">{{ entry_columns }}</label>
+            <div class="col-sm-10">
+              <div class="row g-2">
+                <div class="col-12 col-md">
+                  <label class="form-label">{{ entry_columns_sm }}</label>
+                  <select name="columns_sm" class="form-select">
+                    {% for i in 1..6 %}
+                      <option value="{{ i }}"{% if columns_sm == i %} selected{% endif %}>{{ i }}</option>
+                    {% endfor %}
+                  </select>
+                  <div id="error-columns_sm" class="invalid-feedback"></div>
+                </div>
+                <div class="col-12 col-md">
+                  <label class="form-label">{{ entry_columns_md }}</label>
+                  <select name="columns_md" class="form-select">
+                    {% for i in 1..6 %}
+                      <option value="{{ i }}"{% if columns_md == i %} selected{% endif %}>{{ i }}</option>
+                    {% endfor %}
+                  </select>
+                  <div id="error-columns_md" class="invalid-feedback"></div>
+                </div>
+                <div class="col-12 col-md">
+                  <label class="form-label">{{ entry_columns_lg }}</label>
+                  <select name="columns_lg" class="form-select">
+                    {% for i in 1..6 %}
+                      <option value="{{ i }}"{% if columns_lg == i %} selected{% endif %}>{{ i }}</option>
+                    {% endfor %}
+                  </select>
+                  <div id="error-columns_lg" class="invalid-feedback"></div>
+                </div>
+                <div class="col-12 col-md">
+                  <label class="form-label">{{ entry_columns_xl }}</label>
+                  <select name="columns_xl" class="form-select">
+                    {% for i in 1..6 %}
+                      <option value="{{ i }}"{% if columns_xl == i %} selected{% endif %}>{{ i }}</option>
+                    {% endfor %}
+                  </select>
+                  <div id="error-columns_xl" class="invalid-feedback"></div>
+                </div>
+                <div class="col-12 col-md">
+                  <label class="form-label">{{ entry_columns_xxl }}</label>
+                  <select name="columns_xxl" class="form-select">
+                    {% for i in 1..6 %}
+                      <option value="{{ i }}"{% if columns_xxl == i %} selected{% endif %}>{{ i }}</option>
+                    {% endfor %}
+                  </select>
+                  <div id="error-columns_xxl" class="invalid-feedback"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row mb-3">
+            <label class="col-sm-2 col-form-label">{{ entry_status }}</label>
+            <div class="col-sm-10">
+              <div class="form-check form-switch form-switch-lg">
+                <input type="hidden" name="status" value="0"/>
+                <input type="checkbox" name="status" value="1" id="input-status" class="form-check-input"{% if status %} checked{% endif %}/>
+              </div>
+            </div>
+          </div>
+          <input type="hidden" name="module_id" value="{{ module_id }}" id="input-module-id"/>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<template id="template-block">
+  <div class="ocn-block-panel" id="block-panel-__IDX__" data-block="__IDX__">
+    <div class="row mb-3">
+      <label class="col-sm-3 col-form-label">{{ entry_category }}</label>
+      <div class="col-sm-9">
+        <select name="blocks[__IDX__][category_id]" class="form-select block-category">
+          <option value="0">—</option>
+          {% for category in categories %}
+            <option value="{{ category.category_id }}">{{ category.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="row mb-3">
+      <label class="col-sm-3 col-form-label">{{ entry_block_title }}</label>
+      <div class="col-sm-9">
+        <input type="text" name="blocks[__IDX__][title]" value="" placeholder="{{ entry_block_title }}" class="form-control"/>
+        <div class="form-text">{{ help_block_title }}</div>
+      </div>
+    </div>
+    <div class="row mb-3">
+      <label class="col-sm-3 col-form-label">{{ entry_subcategories }}</label>
+      <div class="col-sm-9">
+        <div class="border rounded p-2 block-subs" style="max-height: 220px; overflow: auto;">
+          <p class="text-body-secondary mb-0">{{ text_pick_first }}</p>
+        </div>
+        <div class="form-text">{{ help_subcategories }}</div>
+      </div>
+    </div>
+    <div class="row mb-3">
+      <label class="col-sm-3 col-form-label">{{ entry_sort_order }}</label>
+      <div class="col-sm-3">
+        <input type="number" name="blocks[__IDX__][sort_order]" value="0" class="form-control"/>
+      </div>
+    </div>
+    <div class="text-end">
+      <button type="button" class="btn btn-danger btn-sm block-remove">{{ button_remove_block }}</button>
+    </div>
+  </div>
+</template>
+<template id="template-block-tab">
+  <li class="nav-item" data-block="__IDX__">
+    <button type="button" class="nav-link" data-block-tab="__IDX__">—</button>
+  </li>
+</template>
+<script type="text/javascript"><!--
+var ocnPopular = {
+  subcategoriesUrl: '{{ subcategories_url }}',
+  textPickFirst: '{{ text_pick_first }}',
+  textNoSub: '{{ text_no_sub }}',
+  textLoading: '{{ text_loading }}'
+};
+
+function ocnEscapeHtml(text) {
+  return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function ocnBlocksActivate(index) {
+  document.querySelectorAll('#block-tabs [data-block-tab]').forEach(function (button) {
+    button.classList.toggle('active', button.getAttribute('data-block-tab') === String(index));
+  });
+
+  document.querySelectorAll('#block-panels .ocn-block-panel').forEach(function (panel) {
+    panel.style.display = panel.getAttribute('data-block') === String(index) ? '' : 'none';
+  });
+}
+
+function ocnBlocksReindex() {
+  var panels = document.querySelectorAll('#block-panels > .ocn-block-panel');
+
+  panels.forEach(function (panel, index) {
+    panel.setAttribute('data-block', index);
+    panel.id = 'block-panel-' + index;
+
+    panel.querySelectorAll('[name]').forEach(function (input) {
+      input.setAttribute('name', input.getAttribute('name').replace(/^blocks\[\d+\]/, 'blocks[' + index + ']'));
+    });
+  });
+
+  var tabs = document.querySelectorAll('#block-tabs > .nav-item');
+
+  tabs.forEach(function (item, index) {
+    item.setAttribute('data-block', index);
+
+    var button = item.querySelector('[data-block-tab]');
+
+    if (button) {
+      button.setAttribute('data-block-tab', index);
+    }
+  });
+}
+
+function ocnBlockLoadSubcategories(panel, categoryId, preserve) {
+  var container = panel.querySelector('.block-subs');
+
+  if (!categoryId) {
+    container.innerHTML = '<p class="text-body-secondary mb-0">' + ocnPopular.textPickFirst + '</p>';
+
+    return;
+  }
+
+  container.innerHTML = '<p class="text-body-secondary mb-0">' + ocnPopular.textLoading + '</p>';
+
+  fetch(ocnPopular.subcategoriesUrl + '&category_id=' + categoryId)
+    .then(function (response) {
+      return response.json();
+    })
+    .then(function (data) {
+      if (data.error) {
+        container.innerHTML = '<p class="text-danger mb-0">' + ocnEscapeHtml(data.error) + '</p>';
+
+        return;
+      }
+
+      if (!data.length) {
+        container.innerHTML = '<p class="text-body-secondary mb-0">' + ocnPopular.textNoSub + '</p>';
+
+        return;
+      }
+
+      var index = parseInt(panel.getAttribute('data-block'));
+      var html = '';
+
+      data.forEach(function (sub) {
+        var checked = preserve.indexOf(String(sub.category_id)) !== -1 ? ' checked' : '';
+
+        html += '<div class="form-check">';
+        html += '<input class="form-check-input" type="checkbox" name="blocks[' + index + '][subcategories][]" value="' + sub.category_id + '" id="sub-' + index + '-' + sub.category_id + '"' + checked + '/>';
+        html += '<label class="form-check-label" for="sub-' + index + '-' + sub.category_id + '">' + ocnEscapeHtml(sub.name || sub.category_id) + '</label>';
+        html += '</div>';
+      });
+
+      container.innerHTML = html;
+    })
+    .catch(function () {
+      container.innerHTML = '<p class="text-danger mb-0">' + ocnPopular.textNoSub + '</p>';
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+  var tabs = document.getElementById('block-tabs');
+  var panels = document.getElementById('block-panels');
+
+  if (tabs) {
+    tabs.addEventListener('click', function (event) {
+      var button = event.target.closest('[data-block-tab]');
+
+      if (button) {
+        ocnBlocksActivate(button.getAttribute('data-block-tab'));
+      }
+    });
+  }
+
+  if (panels) {
+    panels.addEventListener('change', function (event) {
+      if (!event.target.classList.contains('block-category')) {
+        return;
+      }
+
+      var panel = event.target.closest('.ocn-block-panel');
+      var index = panel.getAttribute('data-block');
+      var tab = document.querySelector('#block-tabs [data-block-tab="' + index + '"]');
+      var categoryId = parseInt(event.target.value);
+
+      if (tab) {
+        tab.textContent = categoryId > 0 ? event.target.options[event.target.selectedIndex].text.replace(/^-+\s*/, '') : '—';
+      }
+
+      var checked = [];
+
+      panel.querySelectorAll('.block-subs input[type="checkbox"]').forEach(function (checkbox) {
+        if (checkbox.checked) {
+          checked.push(checkbox.value);
+        }
+      });
+
+      ocnBlockLoadSubcategories(panel, categoryId, checked);
+    });
+
+    panels.addEventListener('click', function (event) {
+      if (!event.target.classList.contains('block-remove')) {
+        return;
+      }
+
+      var panel = event.target.closest('.ocn-block-panel');
+      var index = panel.getAttribute('data-block');
+
+      panel.remove();
+
+      var item = document.querySelector('#block-tabs [data-block-tab="' + index + '"]');
+
+      if (item) {
+        item.closest('.nav-item').remove();
+      }
+
+      ocnBlocksReindex();
+
+      if (!panels.querySelector('.ocn-block-panel')) {
+        var hint = document.getElementById('no-blocks');
+
+        if (hint) {
+          hint.style.display = '';
+        }
+      } else {
+        ocnBlocksActivate(0);
+      }
+    });
+  }
+
+  var add = document.getElementById('button-block-add');
+
+  if (add) {
+    add.addEventListener('click', function () {
+      var index = document.querySelectorAll('#block-panels > .ocn-block-panel').length;
+
+      var wrapper = document.createElement('div');
+      wrapper.innerHTML = document.getElementById('template-block').innerHTML.replace(/__IDX__/g, index).trim();
+
+      var panel = wrapper.firstElementChild;
+
+      panels.appendChild(panel);
+
+      var tabWrapper = document.createElement('ul');
+      tabWrapper.innerHTML = document.getElementById('template-block-tab').innerHTML.replace(/__IDX__/g, index).trim();
+
+      tabs.appendChild(tabWrapper.firstElementChild);
+
+      var hint = document.getElementById('no-blocks');
+
+      if (hint) {
+        hint.style.display = 'none';
+      }
+
+      ocnBlocksActivate(index);
+    });
+  }
+});
+//--></script>
+{{ footer }}

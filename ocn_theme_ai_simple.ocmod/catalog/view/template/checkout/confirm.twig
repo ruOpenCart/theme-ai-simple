@@ -1,58 +1,52 @@
-<div class="table-responsive">
-  <table class="table table-bordered table-hover">
-    <thead>
+<table class="table ocn-checkout-summary">
+  <thead>
+    <tr>
+      <th scope="col">{{ column_product }}</th>
+      <th scope="col" class="text-end">{{ column_total }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for product in products %}
       <tr>
-        <th>{{ column_product }}</th>
-        <th class="text-end">{{ column_total }}</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for product in products %}
-        <tr>
-          <td>{{ product.quantity }}x <a href="{{ product.href }}">{{ product.name }}</a>
-
-            <ul class="list-unstyled mb-0">
+        <td><span class="ocn-checkout-count">{{ product.quantity }}×</span> <a href="{{ product.href }}">{{ product.name }}</a>
+          <ul class="list-unstyled mb-0">
+            <li>
+              <small>{{ text_model }}: {{ product.model }}</small>
+            </li>
+            {% for option in product.option %}
               <li>
-                <small> - {{ text_model }}: {{ product.model }}</small>
+                <small>{{ option.name }}: {{ option.value }}</small>
               </li>
-              {% for option in product.option %}
-                <li>
-                  <small> - {{ option.name }}: {{ option.value }}</small>
-                </li>
-              {% endfor %}
-
-              {% if product.subscription %}
-                <li>
-                  <small> - {{ text_subscription }}: {{ product.subscription }}</small>
-                </li>
-              {% endif %}
-
-              {% if product.reward %}
-                <li>
-                  <small> - {{ text_points }}: {{ product.reward }}</small>
-                </li>
-              {% endif %}
-            </ul>
-
-          </td>
-          <td class="text-end" data-ocn-price>{{ product.total }}</td>
-        </tr>
-      {% endfor %}
-    </tbody>
-    <tfoot>
-      {% for total in totals %}
-        <tr>
-          <td class="text-end"><strong>{{ total.title }}</strong></td>
-          <td class="text-end" data-ocn-price>{{ total.text }}</td>
-        </tr>
-      {% endfor %}
-    </tfoot>
-  </table>
-</div>
+            {% endfor %}
+            {% if product.subscription %}
+              <li>
+                <small>{{ text_subscription }}: {{ product.subscription }}</small>
+              </li>
+            {% endif %}
+            {% if product.reward %}
+              <li>
+                <small>{{ text_points }}: {{ product.reward }}</small>
+              </li>
+            {% endif %}
+          </ul>
+        </td>
+        <td class="text-end" data-ocn-price>{{ product.total }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    {% for total in totals %}
+      <tr>
+        <td><strong>{{ total.title }}</strong></td>
+        <td class="text-end" data-ocn-price>{{ total.text }}</td>
+      </tr>
+    {% endfor %}
+  </tfoot>
+</table>
 <div id="checkout-payment">
   {% if payment %}
     {{ payment }}
   {% else %}
-    <div class="text-end"><button type="button" class="btn btn-primary" disabled>{{ button_confirm }}</button></div>
+    <div class="text-end"><button type="button" class="btn btn-solid theme-primary" disabled>{{ button_confirm }}</button></div>
   {% endif %}
 </div>
