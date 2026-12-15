@@ -1,5 +1,5 @@
 {{ header }}
-<div id="account-login" class="container">
+<div id="account-login" class="container ocn-account">
   <ul class="breadcrumb mb-3">
     {% for breadcrumb in breadcrumbs %}
       <li class="breadcrumb-item align-items-center">
@@ -8,50 +8,41 @@
       </li>
     {% endfor %}
   </ul>
+  {% set close_label = text_close|default(code starts with 'ru' ? 'Закрыть' : 'Close') %}
   {% if success %}
-    <div class="alert theme-success"><i class="fa-solid fa-circle-check"></i> {{ success }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    <div class="alert theme-success" role="status">
+      <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+      <div>{{ success }}</div>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ close_label }}"></button>
+    </div>
   {% endif %}
   {% if error_warning %}
-    <div class="alert theme-danger"><i class="fa-solid fa-circle-exclamation"></i> {{ error_warning }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    <div class="alert theme-danger" role="alert">
+      <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+      <div>{{ error_warning }}</div>
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ close_label }}"></button>
+    </div>
   {% endif %}
   <div class="row">
     {{ column_left }}
     <div id="content" class="col">
       {{ content_top }}
-      <div class="row">
-        <div class="col mb-3">
-          <div class="border rounded p-3 d-flex flex-column h-100">
-            <h2>{{ text_new_customer }}</h2>
-            <p><strong>{{ text_register }}</strong></p>
-            <p>{{ text_register_account }}</p>
-            <div class="text-end">
-              <a href="{{ register }}" class="btn btn-solid theme-primary">{{ button_continue }}</a>
-            </div>
-          </div>
-        </div>
-        <div class="col mb-3">
-          <div class="border rounded p-3 d-flex flex-column h-100">
-            <form id="form-login" action="{{ login }}" method="post">
-              <h2>{{ text_returning_customer }}</h2>
-              <p><strong>{{ text_i_am_returning_customer }}</strong></p>
-              <div class="mb-3">
-                <label for="input-email" class="col-form-label">{{ entry_email }}</label>
-                <input type="email" name="email" value="{{ email }}" placeholder="{{ entry_email }}" id="input-email" class="form-control"/>
-              </div>
-              <div class="mb-3">
-                <label for="input-password" class="col-form-label">{{ entry_password }}</label>
-                <input type="password" name="password" value="{{ password }}" placeholder="{{ entry_password }}" id="input-password" class="form-control mb-1"/>
-                <a href="{{ forgotten }}">{{ text_forgotten }}</a>
-              </div>
-              {% if redirect %}
-                <input type="hidden" name="redirect" value="{{ redirect }}"/>
-              {% endif %}
-              <div class="text-end">
-                <button type="submit" class="btn btn-solid theme-primary">{{ button_login }}</button>
-              </div>
-            </form>
-          </div>
-        </div>
+      <h1>{{ heading_title }}</h1>
+      <div class="ocn-login-layout">
+        <form data-bs-validate id="form-login" action="{{ login }}" method="post" class="ocn-account-panel ocn-account-form">
+          <h2 class="ocn-account-title">{{ text_returning_customer }}</h2>
+          {% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/input.twig' with {id: 'input-email', name: 'email', type: 'email', autocomplete: 'username', value: email, required: true, maxlength: 96, label: entry_email, placeholder: entry_email} only %}
+          {% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/password.twig' with {id: 'input-password', name: 'password', label: entry_password, placeholder: entry_password, value: password, required: true} only %}
+          <a class="ocn-forgotten-link" href="{{ forgotten }}">{{ text_forgotten }}</a>
+          {% if redirect %}<input type="hidden" name="redirect" value="{{ redirect }}"/>{% endif %}
+          <button type="submit" class="btn btn-solid theme-primary w-100"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> {{ button_login }}</button>
+        </form>
+        <section class="ocn-account-panel ocn-login-register">
+          <span class="ocn-account-icon"><i class="fa-solid fa-user-plus" aria-hidden="true"></i></span>
+          <h2 class="ocn-account-title">{{ text_new_customer }}</h2>
+          <p>{{ text_register_account }}</p>
+          <a href="{{ register }}" class="btn btn-outline theme-primary">{{ text_register }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </section>
       </div>
       {{ content_bottom }}
     </div>

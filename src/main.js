@@ -1,5 +1,11 @@
 import './bootstrap.js'
+import { notifyStore, clearNotices } from './notifications.js'
+import { initForms, disposeForms, formFocusTarget } from './forms.js'
 import { initNavigation } from './navigation.js'
+import { initCompare } from './compare.js'
+import { initCompareGallery } from './compare-gallery.js'
+import { syncLists, toggleProduct, removedText } from './lists.js'
+import { initCartProduct, syncCartProduct } from './cart-product.js'
 import { transferPageState, updatePrices } from './storefront.js'
 
 globalThis.plainTheme = globalThis.plainTheme || {}
@@ -150,22 +156,10 @@ function closeLabel() {
 
 function showAlert(kind, message) {
   const dialog = kind === 'success' ? null : document.querySelector('dialog.dialog[open] .dialog-body')
-  const host = dialog || document.getElementById('alert')
-
-  if (!host || !message) {
-    return
-  }
-
-  const icon = kind === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation'
-  const type = kind === 'success' ? 'theme-success' : 'theme-danger'
-  host.insertAdjacentHTML('afterbegin', `<div class="alert ${type}" role="alert"><i class="fa-solid ${icon}" aria-hidden="true"></i><div>${message}</div><button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="${closeLabel()}"></button></div>`)
-  const alert = host.firstElementChild
-
-  window.setTimeout(() => {
-    if (alert.isConnected && !alert.classList.contains('hiding')) {
-      bootstrap.Alert.getOrCreateInstance(alert).close()
-    }
-  }, 3000)
+  if (!message) return
+  if (!dialog) return notifyStore(kind, browserUrl(message), closeLabel())
+  dialog.querySelector(':scope > .alert')?.remove()
+  dialog.insertAdjacentHTML('afterbegin', `<div class="alert theme-danger" role="alert"><div>${message}</div><button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="${closeLabel()}"></button></div>`)
 }
 
 function clearInvalid(form) {
@@ -173,7 +167,10 @@ function clearInvalid(form) {
     return
   }
 
-  form.querySelectorAll('.is-invalid').forEach((node) => node.classList.remove('is-invalid'))
+  form.querySelectorAll('.is-invalid').forEach((node) => {
+    node.classList.remove('is-invalid')
+    node.removeAttribute('aria-invalid')
+  })
   form.querySelectorAll('.invalid-feedback').forEach((node) => node.classList.remove('d-block'))
 }
 
@@ -184,6 +181,7 @@ function markInvalid(prefix, key, message) {
 
   if (input) {
     input.classList.add('is-invalid')
+    input.setAttribute('aria-invalid', 'true')
     input.querySelectorAll('.form-control, .check, .switch, .radio, .form-label').forEach((node) => node.classList.add('is-invalid'))
   }
 
@@ -273,12 +271,12 @@ function cartRow(key) {
 }
 
 function cartRedirect(url) {
-  const target = new URL(browserUrl(url), location.href)
+  const target = new URL(redirectUrl(url), location.href)
   if (document.getElementById('shopping-cart') && target.origin === location.origin &&
       (target.searchParams.get('route') === 'checkout/cart' || target.pathname + target.search === location.pathname + location.search)) {
     return refreshCart()
   }
-  location.href = url
+  location.href = target.href
 }
 
 document.addEventListener('input', (event) => {
@@ -340,6 +338,7 @@ function cartAction(url) {
 function removeDialog(id) {
   const node = document.getElementById(id)
   if (node instanceof HTMLDialogElement) {
+    disposeForms(node)
     bootstrap.Dialog.getInstance(node)?.dispose()
     node.remove()
   }
@@ -363,13 +362,17 @@ function hideModal(node) {
   }
 }
 
-function applyErrors(form, json) {
+function applyErrors(form, json, action = '') {
   if (!json || json.error == null) {
     return
   }
 
   if (typeof json.error === 'string') {
-    showAlert('danger', json.error)
+    if (form.id === 'form-authorize' && form.querySelector('#error-code')) {
+      markInvalid('', 'code', json.error)
+      return
+    }
+    showAlert(action.includes('wishlist.add') ? 'wishlist' : 'danger', json.error)
     return
   }
 
@@ -460,14 +463,19 @@ function methodModal({ id, formId, action, title, text, name, groups, groupKey, 
       const code = esc(groupId + '-' + String(itemId).replaceAll('_', '-'))
       const selected = item.code === current || (!current && first)
       first = first && !selected
-      body += `<div class="d-flex gap-2 mb-2"><input class="radio" type="radio" name="${name}" value="${esc(item.code)}" id="input-${name}-${code}"${selected ? ' checked' : ''}/><label for="input-${name}-${code}">${esc(item.name)}${item.text ? ' - ' + esc(item.text) : ''}</label></div>`
+      body += `<div class="d-flex gap-2 mb-2"><input class="radio" type="radio" required name="${name}" value="${esc(item.code)}" id="input-${name}-${code}"${selected ? ' checked' : ''}/><label for="input-${name}-${code}">${esc(item.name)}${item.text ? ' - ' + esc(item.text) : ''}</label></div>`
     }
   }
 
   const wrap = document.createElement('div')
-  wrap.innerHTML = `<dialog id="${id}" class="dialog" aria-labelledby="${id}-title"><div class="dialog-header"><h5 id="${id}-title" class="dialog-title">${esc(title)}</h5><button type="button" class="btn-close" aria-label="${closeLabel()}" data-bs-dismiss="dialog"></button></div><div class="dialog-body"><form id="${formId}" action="${esc(action)}">${body}<div class="text-end"><button type="submit" class="btn btn-solid theme-primary">${esc(buttonText)}</button></div></form></div></dialog>`
+  wrap.innerHTML = `<dialog id="${id}" class="dialog" aria-labelledby="${id}-title"><div class="dialog-header"><h5 id="${id}-title" class="dialog-title">${esc(title)}</h5><button type="button" class="btn-close" aria-label="${closeLabel()}" data-bs-dismiss="dialog"></button></div><div class="dialog-body"><form data-bs-validate id="${formId}" action="${esc(action)}">
+    <div id="input-${formId}" role="radiogroup" aria-labelledby="${id}-title" aria-describedby="error-${formId}">${body}</div>
+    <div class="invalid-feedback" id="error-${formId}" role="alert"></div>
+    <div class="text-end"><button type="submit" class="btn btn-solid theme-primary">${esc(buttonText)} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button></div></form></div></dialog>`
   const modal = wrap.firstElementChild
   document.body.append(modal)
+  if (!modal.querySelector('input[type="radio"]')) modal.querySelector('[type="submit"]').disabled = true
+  initForms(modal)
   showModal(modal)
 }
 
@@ -500,7 +508,7 @@ async function applyForm(form, json, action) {
 
   if (form.id === 'form-shipping') {
     if (json.redirect) {
-      location.href = json.redirect
+      location.href = redirectUrl(json.redirect)
       return
     }
 
@@ -519,7 +527,7 @@ async function applyForm(form, json, action) {
     const kind = form.id === 'form-shipping-method' ? 'shipping' : 'payment'
 
     if (json.redirect) {
-      location.href = json.redirect
+      location.href = redirectUrl(json.redirect)
       return
     }
 
@@ -564,28 +572,31 @@ async function applyForm(form, json, action) {
   }
 
   clearInvalid(form)
-  document.querySelectorAll('#alert .alert:has([data-bs-dismiss="alert"])').forEach((node) => node.remove())
+  clearNotices()
 
   const needsOptions = cartAction(action) && form.id !== 'form-product' && !form.closest('#account-order')
   if (json.redirect && (!json.error || needsOptions)) {
-    location.href = browserUrl(json.redirect)
+    location.href = redirectUrl(json.redirect)
     return
   }
 
-  applyErrors(form, json)
+  applyErrors(form, json, action)
 
-  if (form.closest('.ocn-checkout-customer, #product-info, [id^="account-"], #information-contact')) {
+  if (form.closest('.ocn-checkout-customer, #product-info, [id^="account-"], #information-contact, #form-authorize')) {
     const controls = form.querySelectorAll('input, select, textarea')
     let first
     for (const field of controls) {
       const invalid = field.classList.contains('is-invalid')
       const id = field.closest('[id^="input-"]:not(input, textarea, select)')?.id || field.id
       const message = id ? document.getElementById(id.replace(/^input-/, 'error-')) : null
+      const focusTarget = field.closest('.ocn-option-file')?.querySelector('[data-oc-toggle="upload"]') || formFocusTarget(field)
       if (message?.classList.contains('invalid-feedback')) {
-        field.setAttribute('aria-describedby', message.id)
-        field.setAttribute('aria-invalid', String(invalid))
+        const hint = field.id === 'input-quantity' && form.querySelector('#product-minimum') ? ' product-minimum' : ''
+        focusTarget.setAttribute('aria-describedby', message.id + hint)
+        focusTarget.setAttribute('aria-invalid', String(invalid))
+        if (field !== focusTarget) field.setAttribute('aria-invalid', String(invalid))
       }
-      if (invalid && !first && !field.disabled && field.getClientRects().length) first = field
+      if (invalid && !first && !focusTarget.disabled && focusTarget.getClientRects().length) first = focusTarget
     }
     if (first) {
       first.focus({ preventScroll: true })
@@ -595,7 +606,9 @@ async function applyForm(form, json, action) {
 
   if (json.success) {
     showAlert('success', json.success)
-    if (json.total && /(?:wishlist|compare)\.add/.test(action)) {
+    if (json.ocn_lists) {
+      syncLists(json.ocn_lists)
+    } else if (json.total && /(?:wishlist|compare)\.add/.test(action)) {
       const counter = document.getElementById(action.includes('wishlist.add') ? 'wishlist-total' : 'compare-total')
       const text = counter?.querySelector('span')
       if (text) text.textContent = json.total
@@ -613,15 +626,16 @@ async function applyForm(form, json, action) {
     }
 
     if (form.id === 'form-review') {
-      const text = document.getElementById('input-text')
-
-      if (text) {
-        text.value = ''
+      const author = form.elements.namedItem('author')
+      const name = author?.value
+      form.reset()
+      if (author) author.value = name
+      const image = form.querySelector('#captcha img[src*="basic.captcha"]')
+      if (image) {
+        const url = new URL(image.src)
+        url.searchParams.set('_', Date.now())
+        image.src = url.href
       }
-
-      document.querySelectorAll('#input-rating input[type="radio"]').forEach((node) => {
-        node.checked = false
-      })
     }
 
     if (form.id === 'form-comment') {
@@ -718,7 +732,9 @@ async function loadZones(country) {
   const holder = postcode && postcode.closest('.mb-3, .row')
 
   if (holder) {
-    holder.classList.toggle('required', String(json.postcode_required) === '1')
+    postcode.required = String(json.postcode_required) === '1'
+    holder.classList.toggle('required', postcode.required)
+    if (!postcode.required) postcode.dispatchEvent(new Event('input', { bubbles: true }))
   }
 
   const placeholder = (zone.querySelector('option[value=""]') || country.querySelector('option[value=""]') || {}).textContent || ''
@@ -735,6 +751,8 @@ async function loadZones(country) {
   }
 
   zone.innerHTML = html
+  zone.required = zones.length > 0
+  zone.dispatchEvent(new Event('input', { bubbles: true }))
 }
 
 async function loadCustomFields(select) {
@@ -742,20 +760,30 @@ async function loadCustomFields(select) {
   const result = await request(route('account/custom_field', { customer_group_id: select.value }))
   select.disabled = false
   if (!select.isConnected) return
-  const list = Array.isArray(result.json) ? result.json : []
-  document.querySelectorAll('.custom-field').forEach((node) => {
+  if (!Array.isArray(result.json)) return
+  const list = result.json
+  select.form.querySelectorAll('.custom-field').forEach((node) => {
+    clearInvalid(node)
     node.classList.add('d-none')
     node.style.display = 'none'
     node.classList.remove('required')
   })
 
   for (const field of list) {
-    document.querySelectorAll('.custom-field-' + field.custom_field_id).forEach((node) => {
+    select.form.querySelectorAll('.custom-field-' + field.custom_field_id).forEach((node) => {
       node.classList.remove('d-none')
       node.style.display = ''
 
-      if (field.required) {
-        node.classList.add('required')
+      const required = field.required === true || Number(field.required) === 1
+      node.classList.toggle('required', required)
+      for (const input of node.querySelectorAll('input[name], select[name], textarea[name]')) {
+        if (input.type === 'checkbox') {
+          input.closest('[id^="input-"]:not(input)')?.toggleAttribute('data-ocn-required-group', required)
+        } else if (input.type === 'hidden') {
+          input.toggleAttribute('data-ocn-required-upload', required)
+        } else {
+          input.required = required
+        }
       }
     })
   }
@@ -813,12 +841,16 @@ function bindUpload(button) {
 
       if (target) {
         target.value = json.code
+        target.dispatchEvent(new Event('change', { bubbles: true }))
       }
     }
   }))
 }
 
 function initComponents(root) {
+  syncCartProduct()
+  syncLists(undefined, root)
+  initForms(root)
   if (commentPending) lockCommentConfirmation()
   for (const [key, edit] of cartEdits) {
     const row = cartRow(key)
@@ -826,12 +858,16 @@ function initComponents(root) {
     else cancelCartEdit(key)
   }
 
-  root.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(node => bootstrap.Tooltip.getOrCreateInstance(node))
+  // Touch focus can leave a tooltip covering the title after the action completes.
+  const tooltipOptions = window.matchMedia('(hover: hover)').matches ? {} : { trigger: 'manual' }
+  root.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(node => bootstrap.Tooltip.getOrCreateInstance(node, tooltipOptions))
   root.querySelectorAll('[data-bs-toggle="tab"].active').forEach(node => bootstrap.Tab.getOrCreateInstance(node))
   root.querySelectorAll('.carousel[data-bs-autoplay="true"]').forEach(node => bootstrap.Carousel.getOrCreateInstance(node))
 }
 
 function disposeComponents(root) {
+  if (root === document.body) clearNotices()
+  disposeForms(root)
   root.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(node => bootstrap.Tooltip.getInstance(node)?.dispose())
   root.querySelectorAll('[data-bs-toggle="tab"]').forEach(node => bootstrap.Tab.getInstance(node)?.dispose())
   root.querySelectorAll('.carousel').forEach(node => bootstrap.Carousel.getInstance(node)?.dispose())
@@ -845,10 +881,34 @@ function productView(mode) {
   }
 }
 
+function syncFilters(panel) {
+  const count = panel.querySelectorAll('input[name="filter[]"]:checked').length
+  const badge = panel.querySelector('.ocn-filter-count')
+  badge.textContent = count
+  badge.hidden = !count
+  panel.querySelector('.ocn-filter-reset').hidden = !count && !panel.querySelector('input[checked]')
+}
+
 function start() {
-  syncThemeSwitch()
 
   initComponents(document)
+
+  const plan = document.querySelector('#form-product #input-subscription')
+  if (plan) {
+    const syncPlan = () => {
+      document.querySelectorAll('#form-product .subscription').forEach((node) => {
+        node.classList.toggle('d-none', node.id !== 'subscription-description-' + plan.value)
+      })
+    }
+    plan.addEventListener('change', syncPlan)
+    syncPlan()
+  }
+
+  const filters = document.getElementById('ocn-filters')
+  if (filters) {
+    if (window.matchMedia('(min-width: 768px)').matches) filters.open = true
+    syncFilters(filters)
+  }
 
   if (document.getElementById('button-list')) {
     let mode = 'grid'
@@ -862,6 +922,7 @@ function start() {
   if (category && subCategory) {
     const syncCategory = () => {
       subCategory.disabled = category.value === '0'
+      if (subCategory.disabled) subCategory.checked = false
     }
     category.addEventListener('change', syncCategory)
     syncCategory()
@@ -975,58 +1036,6 @@ function start() {
 }
 
 const storeOrigin = import.meta.env.DEV ? __OCN_STORE_ORIGIN__ : window.location.origin
-const themeKey = 'ocn-theme'
-
-function themeName() {
-  return document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light'
-}
-
-function syncThemeSwitch() {
-  const theme = themeName()
-  const icon = document.querySelector('[data-theme-icon]')
-
-  if (icon) {
-    icon.classList.toggle('fa-sun', theme !== 'dark')
-    icon.classList.toggle('fa-moon', theme === 'dark')
-  }
-
-  document.querySelectorAll('[data-theme-value]').forEach((node) => {
-    const selected = node.getAttribute('data-theme-value') === theme
-    node.classList.toggle('active', selected)
-
-    if (selected) {
-      node.setAttribute('aria-current', 'true')
-    } else {
-      node.removeAttribute('aria-current')
-    }
-  })
-
-  const label = document.querySelector('[data-theme-label]')
-  const current = document.querySelector(`[data-theme-value="${theme}"]`)
-
-  if (label && current) {
-    const name = current.textContent.trim()
-    label.textContent = name
-    const toggle = label.closest('button')
-
-    if (toggle) {
-      toggle.setAttribute('aria-label', name)
-    }
-  }
-}
-
-function applyTheme(theme) {
-  const next = theme === 'dark' ? 'dark' : 'light'
-  document.documentElement.setAttribute('data-bs-theme', next)
-
-  try {
-    localStorage.setItem(themeKey, next)
-  } catch (error) {
-    console.log(error)
-  }
-
-  syncThemeSwitch()
-}
 
 function postedRedirect(value) {
   if (location.hostname !== 'localhost' || location.origin === storeOrigin || !value.startsWith(location.origin)) {
@@ -1044,6 +1053,13 @@ function postedRedirect(value) {
 
 function browserUrl(value) {
   return String(value).replaceAll(storeOrigin, location.origin)
+}
+
+// JSON redirects can contain the backend origin, even when HTML is served by Vite.
+// A payment provider's URL may contain a signed return URL. Leave it intact.
+function redirectUrl(value) {
+  if (!import.meta.env.DEV || !value.startsWith(storeOrigin + '/')) return value
+  return location.origin + value.slice(storeOrigin.length)
 }
 
 function syncNamedMeta(doc, name) {
@@ -1090,6 +1106,18 @@ function takeDocument(doc) {
 
   syncNamedMeta(doc, 'description')
   syncNamedMeta(doc, 'keywords')
+  const appearance = document.getElementById('ocn-appearance')
+  const incoming = doc.getElementById('ocn-appearance')
+  if (appearance && incoming) appearance.dataset.config = incoming.dataset.config
+  // Keep the store defaults and allowed colors in sync when replacing the page.
+  const oldPalette = document.getElementById('ocn-palette')
+  const palette = doc.getElementById('ocn-palette')
+  if (palette) {
+    if (oldPalette) oldPalette.replaceWith(palette)
+    else document.head.append(palette)
+  } else oldPalette?.remove()
+  if (doc.documentElement.hasAttribute('data-ocn-accent')) document.documentElement.dataset.ocnAccent = ''
+  else document.documentElement.removeAttribute('data-ocn-accent')
   doc.body.querySelectorAll('script').forEach((node) => node.remove())
   closeProductGallery()
   disposeComponents(document.body)
@@ -1512,7 +1540,7 @@ document.addEventListener('submit', (event) => {
 document.addEventListener('submit', (event) => {
   const form = event.target
 
-  if (!(form instanceof HTMLFormElement)) {
+  if (event.defaultPrevented || !(form instanceof HTMLFormElement)) {
     return
   }
 
@@ -1535,8 +1563,13 @@ document.addEventListener('submit', (event) => {
 
   event.preventDefault()
   const button = event.submitter instanceof HTMLElement ? event.submitter : null
+  if (button) bootstrap.Tooltip.getInstance(button)?.hide()
   const action = actionUrl(form, event.submitter).replaceAll('&amp;', '&')
   const body = new URLSearchParams(new FormData(form))
+  if (button?.dataset.ocnList) {
+    chain(() => toggleProduct({ form, button, action, body, request, browserUrl, showAlert, switchError }))
+    return
+  }
   if (form.closest('.ocn-cart-qty')) {
     const key = body.get('key')
     const edit = { value: body.get('quantity') }
@@ -1566,6 +1599,10 @@ document.addEventListener('submit', (event) => {
   chain(() => request(action, { method: 'POST', body, button }).then((result) => applyForm(form, result.json, action)))
 })
 
+document.addEventListener('ocn:cookie-confirmed', () => {
+  for (const control of document.querySelectorAll('[data-ocn-cookie-reset]')) control.hidden = false
+})
+
 document.addEventListener('click', (event) => {
   const review = event.target.closest('a[data-ocn-review-tab]')
   const tab = review && document.getElementById('tab-review-link')
@@ -1573,18 +1610,20 @@ document.addEventListener('click', (event) => {
   if (tab) {
     event.preventDefault()
     bootstrap.Tab.getOrCreateInstance(tab).show().then(() => {
-      tab.scrollIntoView({ block: 'center' })
+      const target = review.dataset.ocnReviewTab === 'write' ? document.querySelector('#form-review h2') : tab
+      ;(target || tab).scrollIntoView({ block: 'start' })
     })
     return
   }
 
-  const themeButton = event.target.closest('[data-theme-value]')
-
-  if (themeButton) {
-    event.preventDefault()
-    applyTheme(themeButton.getAttribute('data-theme-value') || 'light')
+  const quantityStep = event.target.closest('#form-product [data-ocn-quantity-step]')
+  if (quantityStep) {
+    const field = quantityStep.form.elements.namedItem('quantity')
+    field.stepUp(Number(quantityStep.dataset.ocnQuantityStep))
+    field.dispatchEvent(new Event('input', { bubbles: true }))
     return
   }
+
 
   const shippingChoose = event.target.closest('#button-shipping-methods')
 
@@ -1684,7 +1723,7 @@ document.addEventListener('click', (event) => {
       }
 
       if (json.redirect) {
-        location.href = json.redirect
+        location.href = redirectUrl(json.redirect)
       }
     }))
     return
@@ -1702,7 +1741,8 @@ document.addEventListener('click', (event) => {
   const filterButton = event.target.closest('#button-filter')
 
   if (filterButton) {
-    const ids = [...document.querySelectorAll('input[name="filter[]"]:checked')].map((node) => node.value)
+    const block = filterButton.closest('.ocn-filters') || document
+    const ids = [...block.querySelectorAll('input[name="filter[]"]:checked')].map((node) => node.value)
     const url = new URL(browserUrl(filterButton.dataset.filterAction), document.baseURI)
     if (ids.length) url.searchParams.set('filter', ids.join(','))
     else url.searchParams.delete('filter')
@@ -1718,7 +1758,7 @@ document.addEventListener('click', (event) => {
       const json = result.json || {}
 
       if (json.redirect) {
-        location.href = json.redirect
+        location.href = redirectUrl(json.redirect)
       }
 
       if (typeof json.error === 'string') {
@@ -1740,7 +1780,7 @@ document.addEventListener('click', (event) => {
       const json = result.json || {}
 
       if (json.redirect) {
-        location.href = json.redirect
+        location.href = redirectUrl(json.redirect)
       }
 
       if (typeof json.error === 'string') {
@@ -1888,7 +1928,7 @@ document.addEventListener('click', (event) => {
 
       if (json.redirect) {
         if (key) return cartRedirect(json.redirect)
-        location.href = json.redirect
+        location.href = redirectUrl(json.redirect)
         return
       }
 
@@ -1897,7 +1937,8 @@ document.addEventListener('click', (event) => {
       }
 
       if (json.success) {
-        showAlert('success', json.success)
+        if (json.ocn_lists) syncLists(json.ocn_lists)
+        showAlert('success', removeLink.closest('#wishlist') ? removedText('wishlist') : json.success)
         const token = new URLSearchParams(location.search).get('customer_token') || ''
 
         if (removeLink.closest('#shopping-cart')) {
@@ -1914,15 +1955,46 @@ document.addEventListener('click', (event) => {
     return
   }
 
-  const cookieLink = event.target.closest('#cookie a')
-
-  if (cookieLink && /cookie\.confirm/.test(cookieLink.href)) {
+  const cookieReset = event.target.closest('[data-ocn-cookie-reset]')
+  if (cookieReset) {
     event.preventDefault()
-    chain(() => request(cookieLink.href).then((result) => {
-      if (result.json && result.json.success) {
+    const first = document.querySelector('#cookie button[value]')
+    if (first) {
+      first.focus()
+      return
+    }
+    if (cookieReset.hasAttribute('aria-busy')) return
+    cookieReset.setAttribute('aria-busy', 'true')
+    chain(async () => {
+      const { json } = await request(cookieReset.dataset.ocnCookieReset, { method: 'POST', button: cookieReset })
+      cookieReset.removeAttribute('aria-busy')
+      if (json?.success) location.reload()
+      else switchError()
+    })
+    return
+  }
+
+  const choice = event.target.closest('#cookie button[value]')
+  if (choice) {
+    event.preventDefault()
+    const banner = choice.closest('#cookie')
+    if (banner.hasAttribute('aria-busy')) return
+    banner.setAttribute('aria-busy', 'true')
+    const buttons = banner.querySelectorAll('button')
+    for (const button of buttons) button.disabled = true
+    chain(async () => {
+      const { json } = await request(choice.value)
+      if (json?.success) {
+        const agreed = new URL(choice.value, document.baseURI).searchParams.get('agree') === '1'
         document.getElementById('cookie')?.remove()
+        document.dispatchEvent(new CustomEvent('ocn:cookie-confirmed', { detail: { agreed } }))
+      } else {
+        banner.removeAttribute('aria-busy')
+        for (const button of buttons) button.disabled = false
+        choice.focus()
+        switchError()
       }
-    }))
+    })
     return
   }
 
@@ -1931,6 +2003,10 @@ document.addEventListener('click', (event) => {
   if (modalLink) {
     event.preventDefault()
     chain(() => request(modalLink.href).then((result) => {
+      if (modalLink.closest('#cookie') && !result.text.includes('modal-information')) {
+        switchError()
+        return
+      }
       removeDialog('modal-information')
       document.body.insertAdjacentHTML('beforeend', result.text)
       showModal(document.getElementById('modal-information'))
@@ -1942,6 +2018,16 @@ document.addEventListener('change', (event) => {
   const target = event.target
 
   if (!(target instanceof HTMLElement)) {
+    return
+  }
+
+  if (target.matches('select[data-ocn-navigate]') && target.value) {
+    location.href = browserUrl(target.value)
+    return
+  }
+
+  if (target.matches('.ocn-filters input[name="filter[]"]')) {
+    syncFilters(target.closest('.ocn-filters'))
     return
   }
 
@@ -2258,8 +2344,12 @@ function initProductGallery() {
   productLightbox = lightbox
 }
 
+initCartProduct({ chain, request, refreshCart, showAlert })
+initCompareGallery({ browserUrl, productPhotoSize, writeSlideSize })
+
 function bootPage() {
   initNavigation(window.bootstrap)
+  initCompare({ browserUrl, chain, showAlert, switchError })
   start()
   initProductGallery()
 }

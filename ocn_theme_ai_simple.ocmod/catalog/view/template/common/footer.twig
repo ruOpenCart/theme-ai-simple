@@ -1,10 +1,10 @@
 </main>
-<footer class="border-top mt-5 py-4">
+<footer class="ocn-footer">
   <div class="container">
-    <div class="row">
+    <div class="ocn-footer-links">
       {% if informations or blog %}
-        <div class="sm:col-3">
-          <h5 data-ocn-i18n="common/footer.text_information">{{ text_information }}</h5>
+        <div>
+          <h2 data-ocn-i18n="common/footer.text_information">{{ text_information }}</h2>
           <ul class="list-unstyled">
             {% if blog %}
               <li><a href="{{ blog }}" data-ocn-footer="blog" data-ocn-i18n="common/footer.text_blog">{{ text_blog }}</a></li>
@@ -15,8 +15,8 @@
           </ul>
         </div>
       {% endif %}
-      <div class="sm:col-3">
-        <h5 data-ocn-i18n="common/footer.text_service">{{ text_service }}</h5>
+      <div>
+        <h2 data-ocn-i18n="common/footer.text_service">{{ text_service }}</h2>
         <ul class="list-unstyled">
           <li><a href="{{ contact }}" data-ocn-footer="contact" data-ocn-i18n="common/footer.text_contact">{{ text_contact }}</a></li>
           <li><a href="{{ return }}" data-ocn-footer="return" data-ocn-i18n="common/footer.text_return">{{ text_return }}</a></li>
@@ -24,10 +24,13 @@
             <li><a href="{{ gdpr }}" data-ocn-footer="gdpr" data-ocn-i18n="common/footer.text_gdpr">{{ text_gdpr }}</a></li>
           {% endif %}
           <li><a href="{{ sitemap }}" data-ocn-footer="sitemap" data-ocn-i18n="common/footer.text_sitemap">{{ text_sitemap }}</a></li>
+          {% if ocn_cookie_reset %}
+            <li><button type="button" class="ocn-cookie-reset" data-ocn-cookie-reset="{{ ocn_cookie_reset }}"{% if not ocn_cookie_chosen %} hidden{% endif %}>{{ text_ocn_cookie_reset }}</button></li>
+          {% endif %}
         </ul>
       </div>
-      <div class="sm:col-3">
-        <h5 data-ocn-i18n="common/footer.text_extra">{{ text_extra }}</h5>
+      <div>
+        <h2 data-ocn-i18n="common/footer.text_extra">{{ text_extra }}</h2>
         <ul class="list-unstyled">
           <li><a href="{{ manufacturer }}" data-ocn-footer="manufacturer" data-ocn-i18n="common/footer.text_manufacturer">{{ text_manufacturer }}</a></li>
           {% if affiliate %}
@@ -36,8 +39,8 @@
           <li><a href="{{ special }}" data-ocn-footer="special" data-ocn-i18n="common/footer.text_special">{{ text_special }}</a></li>
         </ul>
       </div>
-      <div class="sm:col-3">
-        <h5 data-ocn-i18n="common/footer.text_account">{{ text_account }}</h5>
+      <div>
+        <h2 data-ocn-i18n="common/footer.text_account">{{ text_account }}</h2>
         <ul class="list-unstyled">
           <li><a href="{{ account }}" data-ocn-footer="account" data-ocn-i18n="common/footer.text_account">{{ text_account }}</a></li>
           <li><a href="{{ order }}" data-ocn-footer="order" data-ocn-i18n="common/footer.text_order">{{ text_order }}</a></li>
@@ -46,7 +49,6 @@
         </ul>
       </div>
     </div>
-    <hr>
     <p data-ocn-powered>{{ powered }}</p>
     <!--
 OpenCart is open source software and you are free to remove the powered by OpenCart if you want, but its generally accepted practise to make a small donation.

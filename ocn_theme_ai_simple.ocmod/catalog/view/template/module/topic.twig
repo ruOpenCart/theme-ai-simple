@@ -1,5 +1,6 @@
-<nav class="list-group mb-3" aria-label="{{ heading_title }}">
+<nav class="ocn-topics mb-3" aria-label="{{ heading_title }}">
+  {% if heading_title %}<h2><i class="fa-solid fa-layer-group" aria-hidden="true"></i> {{ heading_title }}</h2>{% endif %}
   {% for topic in topics %}
-    <a href="{{ topic.href }}" class="list-group-item list-group-item-action{% if topic.topic_id == topic_id %} active{% endif %}"{% if topic.topic_id == topic_id %} aria-current="page"{% endif %}>{{ topic.name }}</a>
+    <a href="{{ topic.href }}"{% if topic.topic_id == topic_id %} aria-current="page"{% endif %}>{{ topic.name }}</a>
   {% endfor %}
 </nav>

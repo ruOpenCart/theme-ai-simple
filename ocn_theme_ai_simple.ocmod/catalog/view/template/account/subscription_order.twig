@@ -1,32 +1,28 @@
-<div class="table-responsive">
-  <table class="table table-bordered table-hover">
+{% if orders %}
+  <table class="table ocn-record-table">
     <thead>
       <tr>
-        <th class="text-end">{{ column_order_id }}</th>
-        <th>{{ column_status }}</th>
-        <th class="text-end">{{ column_total }}</th>
-        <th>{{ column_date_added }}</th>
+        <th scope="col" class="text-end">{{ column_order_id }}</th>
+        <th scope="col">{{ column_status }}</th>
+        <th scope="col" class="text-end">{{ column_total }}</th>
+        <th scope="col">{{ column_date_added }}</th>
       </tr>
     </thead>
     <tbody>
-      {% if orders %}
-        {% for order in orders %}
-          <tr>
-            <td class="text-end"><a href="{{ order.view }}" target="_blank">{{ order.order_id }}</a></td>
-            <td>{{ order.status }}</td>
-            <td class="text-end" data-ocn-price>{{ order.total }}</td>
-            <td>{{ order.date_added }}</td>
-          </tr>
-        {% endfor %}
-      {% else %}
+      {% for order in orders %}
         <tr>
-          <td class="text-center" colspan="4">{{ text_no_results }}</td>
+          <td class="text-end" data-label="{{ column_order_id }}"><a href="{{ order.view }}" target="_blank">{{ order.order_id }}</a></td>
+          <td data-label="{{ column_status }}">{{ order.status }}</td>
+          <td class="text-end" data-ocn-price data-label="{{ column_total }}">{{ order.total }}</td>
+          <td data-label="{{ column_date_added }}">{{ order.date_added }}</td>
         </tr>
-      {% endif %}
+      {% endfor %}
     </tbody>
   </table>
-</div>
-<div class="row">
-  <div class="sm:col-6 text-start">{{ pagination }}</div>
-  <div class="sm:col-6 text-end">{{ results }}</div>
-</div>
+  <div class="ocn-record-pages">
+    {{ pagination }}
+    <span>{{ results }}</span>
+  </div>
+{% else %}
+  <p class="ocn-account-panel ocn-record-empty">{{ text_no_results }}</p>
+{% endif %}

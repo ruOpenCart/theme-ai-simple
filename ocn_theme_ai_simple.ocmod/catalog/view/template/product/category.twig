@@ -1,5 +1,5 @@
 {{ header }}
-<div id="product-category" class="container">
+<div id="product-category" class="container ocn-catalogue">
   <ul class="breadcrumb mb-3">
     {% for breadcrumb in breadcrumbs %}
       <li class="breadcrumb-item align-items-center">
@@ -10,102 +10,29 @@
   </ul>
   <div class="row">{{ column_left }}
     <div id="content" class="col">{{ content_top }}
-      <h1 data-ocn-field="heading_title">{{ heading_title }}</h1>
-      {% if image or description %}
-        <div class="row">
-          {% if image %}
-            <div class="col-3"><img src="{{ image }}" alt="{{ heading_title }}" title="{{ heading_title }}" data-ocn-alt="heading_title" class="img-thumbnail"/></div>
-          {% endif %}
-          {% if description %}
-            <div class="col-9" data-ocn-field-html="description">{{ description }}</div>
-          {% endif %}
-        </div>
-        <hr/>
-      {% endif %}
-
-      {% if categories %}
-        <h3 data-ocn-i18n="product/category.text_refine">{{ text_refine }}</h3>
-        {% if categories|length <= 5 %}
-          <div class="row">
-            <div class="sm:col-3">
-              <ul>
-                {% for category in categories %}
-                  <li><a href="{{ category.href }}" data-ocn-refine="{{ loop.index0 }}">{{ category.name }}</a></li>
-                {% endfor %}
-              </ul>
-            </div>
-          </div>
-        {% else %}
-          <div class="row sm:row-cols-2 lg:row-cols-4">
-            {% set total = category.children|length %}
-            {% if total > 20 %}
-              {% set batch = (total / 4)|round(0, 'ceil') %}
-            {% else %}
-              {% set batch = 5 %}
-            {% endif %}
-            {% for category in categories|batch(batch) %}
-              <div class="col">
-                <ul>
-                  {% for child in category %}
-                    <li><a href="{{ child.href }}" data-ocn-refine="{{ loop.parent.loop.index0 * batch + loop.index0 }}">{{ child.name }}</a></li>
-                  {% endfor %}
-                </ul>
-              </div>
-            {% endfor %}
-          </div>
-          <br/>
+      <div class="ocn-category-intro">
+        {% if image %}
+          <img src="{{ image }}" alt="" data-ocn-alt="heading_title"/>
         {% endif %}
-      {% endif %}
-
-      {% if products %}
-        <div id="display-control" class="ocn-product-controls">
-          <div>
-            <a href="{{ compare }}" id="compare-total" data-ocn-href="compare" class="btn btn-solid theme-primary"><i class="fa-solid fa-arrow-right-arrow-left"></i> <span data-ocn-i18n="product/category.text_compare">{{ text_compare }}</span></a>
-          </div>
-          <div class="ocn-product-view">
-            <div class="btn-group">
-              <button type="button" id="button-list" class="btn btn-subtle theme-secondary" aria-label="{{ button_list }}" title="{{ button_list }}" aria-controls="product-list" data-ocn-i18n-title="product/category.button_list"><i class="fa-solid fa-table-list"></i></button>
-              <button type="button" id="button-grid" class="btn btn-subtle theme-secondary" aria-label="{{ button_grid }}" title="{{ button_grid }}" aria-controls="product-list" data-ocn-i18n-title="product/category.button_grid"><i class="fa-solid fa-table-cells"></i></button>
-            </div>
-          </div>
-          <div>
-            <div class="ocn-product-select">
-              <label for="input-sort" class="form-label" data-ocn-i18n="product/category.text_sort">{{ text_sort }}</label>
-              <select id="input-sort" class="form-control" onchange="location = this.value;">
-                {% for sorts in sorts %}
-                  <option value="{{ sorts.href }}" data-ocn-sort="{{ sorts.value }}"{% if sorts.value == '%s-%s'|format(sort, order) %} selected{% endif %}>{{ sorts.text }}</option>
-                {% endfor %}
-              </select>
-            </div>
-          </div>
-          <div>
-            <div class="ocn-product-select">
-              <label for="input-limit" class="form-label" data-ocn-i18n="product/category.text_limit">{{ text_limit }}</label>
-              <select id="input-limit" class="form-control" onchange="location = this.value;">
-                {% for limits in limits %}
-                  <option value="{{ limits.href }}" data-ocn-limit="{{ limits.value }}"{% if limits.value == limit %} selected{% endif %}>{{ limits.text }}</option>
-                {% endfor %}
-              </select>
-            </div>
-          </div>
+        <div>
+          <h1 data-ocn-field="heading_title">{{ heading_title }}</h1>
+          {% if description %}
+            <div class="ocn-category-description" data-ocn-field-html="description">{{ description }}</div>
+          {% endif %}
         </div>
-
-        <div id="product-list" class="row row-cols-1 sm:row-cols-2 md:row-cols-2 lg:row-cols-4">
-          {% for product in products %}
-            <div class="col mb-3">{{ product }}</div>
+      </div>
+      {% if categories %}
+        <nav class="ocn-subcategories" aria-label="{{ text_ocn_children }}">
+          {% for category in categories %}
+            <a href="{{ category.href }}" data-ocn-refine="{{ loop.index0 }}">{{ category.name }} <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
           {% endfor %}
-        </div>
+        </nav>
+      {% endif %}
 
-        <div class="row">
-          <div class="sm:col-6 text-start">{{ pagination }}</div>
-          <div class="sm:col-6 text-end" data-ocn-field="results">{{ results }}</div>
-        </div>
-      {% endif %}
-      {% if not categories and not products %}
-        <p data-ocn-i18n="product/category.text_no_results">{{ text_no_results }}</p>
-        <div class="text-end"><a href="{{ continue }}" data-ocn-href="continue" class="btn btn-solid theme-primary" data-ocn-i18n="product/category.button_continue">{{ button_continue }}</a></div>
-      {% endif %}
-      {{ content_bottom }}</div>
-    {{ column_right }}</div>
+      {% include 'extension/ocn_theme_ai_simple/catalog/view/template/product/catalogue.twig' with {listing: 'product/category'} %}
+      {{ content_bottom }}
+    </div>
+    {{ column_right }}
+  </div>
 </div>
 {{ footer }}

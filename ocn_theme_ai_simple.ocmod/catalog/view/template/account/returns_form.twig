@@ -1,5 +1,5 @@
 {{ header }}
-<div id="account-return" class="container">
+<div id="account-return" class="container ocn-account">
   <ul class="breadcrumb mb-3">
     {% for breadcrumb in breadcrumbs %}
       <li class="breadcrumb-item align-items-center">
@@ -12,20 +12,20 @@
     <div id="content" class="col">{{ content_top }}
       <h1>{{ heading_title }}</h1>
       <p>{{ text_description }}</p>
-      <form id="form-return" action="{{ save }}" method="post">
+      <form data-bs-validate class="ocn-account-panel ocn-account-form ocn-service-form" id="form-return" action="{{ save }}" method="post">
         <fieldset>
           <legend>{{ text_order }}</legend>
           <div class="row mb-3 required">
             <label for="input-order-id" class="sm:col-2 col-form-label">{{ entry_order_id }}</label>
             <div class="sm:col-10">
-              <input type="text" name="order_id" value="{{ order_id }}" placeholder="{{ entry_order_id }}" id="input-order-id" class="form-control"/>
+              <input type="text" name="order_id" required aria-describedby="error-order-id" value="{{ order_id }}" placeholder="{{ entry_order_id }}" id="input-order-id" class="form-control"/>
               <div id="error-order-id" class="invalid-feedback"></div>
             </div>
           </div>
           <div class="row mb-3">
             <label for="input-date-ordered" class="sm:col-2 col-form-label">{{ entry_date_ordered }}</label>
             <div class="sm:col-10 md:col-4">
-              <input type="date" name="date_ordered" value="{{ date_ordered }}" placeholder="{{ entry_date_ordered }}" id="input-date-ordered" class="form-control"/>
+              {% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/date.twig' with {id: 'input-date-ordered', name: 'date_ordered', value: date_ordered, placeholder: entry_date_ordered, group: false, feedback: false} only %}
             </div>
           </div>
         </fieldset>
@@ -34,21 +34,21 @@
           <div class="row mb-3 required">
             <label for="input-firstname" class="sm:col-2 col-form-label">{{ entry_firstname }}</label>
             <div class="sm:col-10">
-              <input type="text" name="firstname" value="{{ firstname }}" placeholder="{{ entry_firstname }}" id="input-firstname" class="form-control"/>
+              <input type="text" name="firstname" required aria-describedby="error-firstname" value="{{ firstname }}" placeholder="{{ entry_firstname }}" id="input-firstname" class="form-control"/>
               <div id="error-firstname" class="invalid-feedback"></div>
             </div>
           </div>
           <div class="row mb-3 required">
             <label for="input-lastname" class="sm:col-2 col-form-label">{{ entry_lastname }}</label>
             <div class="sm:col-10">
-              <input type="text" name="lastname" value="{{ lastname }}" placeholder="{{ entry_lastname }}" id="input-lastname" class="form-control"/>
+              <input type="text" name="lastname" required aria-describedby="error-lastname" value="{{ lastname }}" placeholder="{{ entry_lastname }}" id="input-lastname" class="form-control"/>
               <div id="error-lastname" class="invalid-feedback"></div>
             </div>
           </div>
           <div class="row mb-3 required">
             <label for="input-email" class="sm:col-2 col-form-label">{{ entry_email }}</label>
             <div class="sm:col-10">
-              <input type="text" name="email" value="{{ email }}" placeholder="{{ entry_email }}" id="input-email" class="form-control"/>
+              <input type="email" name="email" required aria-describedby="error-email" value="{{ email }}" placeholder="{{ entry_email }}" id="input-email" class="form-control"/>
               <div id="error-email" class="invalid-feedback"></div>
             </div>
           </div>
@@ -56,7 +56,7 @@
           <div class="row mb-3{% if config_telephone_required %} required{% endif %}">
             <label for="input-telephone" class="sm:col-2 col-form-label">{{ entry_telephone }}</label>
             <div class="sm:col-10">
-              <input type="text" name="telephone" value="{{ telephone }}" placeholder="{{ entry_telephone }}" id="input-telephone" class="form-control"/>
+              <input type="tel" name="telephone"{% if config_telephone_required %} required{% endif %} aria-describedby="error-telephone" value="{{ telephone }}" placeholder="{{ entry_telephone }}" id="input-telephone" class="form-control"/>
               <div id="error-telephone" class="invalid-feedback"></div>
             </div>
           </div>
@@ -68,14 +68,14 @@
             <label for="input-product" class="sm:col-2 col-form-label">{{ entry_product }}</label>
             <div class="sm:col-10">
               <input type="hidden" name="product_id" value="{{ product_id }}"/>
-              <input type="text" name="product" value="{{ product }}" placeholder="{{ entry_product }}" id="input-product" class="form-control"/>
+              <input type="text" name="product" required aria-describedby="error-product" value="{{ product }}" placeholder="{{ entry_product }}" id="input-product" class="form-control"/>
               <div id="error-product" class="invalid-feedback"></div>
             </div>
           </div>
           <div class="row mb-3 required">
             <label for="input-model" class="sm:col-2 col-form-label">{{ entry_model }}</label>
             <div class="sm:col-10">
-              <input type="text" name="model" value="{{ model }}" placeholder="{{ entry_model }}" id="input-model" class="form-control"/>
+              <input type="text" name="model" required aria-describedby="error-model" value="{{ model }}" placeholder="{{ entry_model }}" id="input-model" class="form-control"/>
               <div id="error-model" class="invalid-feedback"></div>
             </div>
           </div>
@@ -86,21 +86,21 @@
             </div>
           </div>
           <div class="row mb-3 required">
-            <label class="sm:col-2 col-form-label">{{ entry_reason }}</label>
+            <span class="sm:col-2 col-form-label" id="label-reason">{{ entry_reason }}</span>
             <div class="sm:col-10">
-              <div id="input-reason">
+              <div id="input-reason" role="radiogroup" aria-labelledby="label-reason" aria-describedby="error-reason">
                 {% for return_reason in return_reasons %}
                   <div class="d-flex align-items-center gap-2">
-                    <input type="radio" name="return_reason_id" value="{{ return_reason.return_reason_id }}" id="input-return-reason-{{ return_reason.return_reason_id }}" class="radio"/> <label for="input-return-reason-{{ return_reason.return_reason_id }}" class="form-label mb-0">{{ return_reason.name }}</label>
+                    <input type="radio" name="return_reason_id" required aria-describedby="error-reason" value="{{ return_reason.return_reason_id }}" id="input-return-reason-{{ return_reason.return_reason_id }}" class="radio"/> <label for="input-return-reason-{{ return_reason.return_reason_id }}" class="form-label mb-0">{{ return_reason.name }}</label>
                   </div>
                 {% endfor %}
               </div>
               <div id="error-reason" class="invalid-feedback"></div>
             </div>
           </div>
-          <div class="row mb-3 required">
-            <label class="sm:col-2 col-form-label">{{ entry_opened }}</label>
-            <div class="sm:col-10">
+          <div class="row mb-3">
+            <span class="sm:col-2 col-form-label" id="label-opened">{{ entry_opened }}</span>
+            <div class="sm:col-10" id="input-opened" role="radiogroup" aria-labelledby="label-opened" aria-describedby="error-opened">
               <div class="d-inline-flex align-items-center gap-2">
                 <input type="radio" name="opened" value="1" id="input-opened-yes" class="radio" checked/>
                 <label for="input-opened-yes" class="form-label mb-0">{{ text_yes }}</label>
@@ -109,6 +109,7 @@
                 <input type="radio" name="opened" value="0" id="input-opened-no" class="radio"/>
                 <label for="input-opened-no" class="form-label mb-0">{{ text_no }}</label>
               </div>
+              <div id="error-opened" class="invalid-feedback"></div>
             </div>
           </div>
           <div class="row mb-3">
@@ -119,17 +120,19 @@
           </div>
           {{ captcha }}
         </fieldset>
-        <div class="row">
-          <div class="col-auto"><a href="{{ back }}" class="btn btn-subtle theme-secondary">{{ button_back }}</a></div>
+        <!-- ocn-consent -->
+        <div class="ocn-account-actions">
+          <div class="col-auto"><a href="{{ back }}" class="btn btn-subtle theme-secondary"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ button_back }}</a></div>
           <div class="col text-end">
             {% if text_agree %}
               <div class="d-inline-flex align-items-center gap-2">
                 <label for="input-agree" class="form-label mb-0">{{ text_agree }}</label>
                 <input type="hidden" name="agree" value="0"/>
-                <input type="checkbox" name="agree" value="1" id="input-agree" class="check"/>
+                <input type="checkbox" name="agree" value="1" id="input-agree" class="check" required aria-describedby="error-agree"/>
               </div>
+              <div id="error-agree" class="invalid-feedback" role="alert"></div>
             {% endif %}
-            <button type="submit" class="btn btn-solid theme-primary">{{ button_submit }}</button>
+            <button type="submit" class="btn btn-solid theme-primary"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> {{ button_submit }}</button>
           </div>
         </div>
       </form>

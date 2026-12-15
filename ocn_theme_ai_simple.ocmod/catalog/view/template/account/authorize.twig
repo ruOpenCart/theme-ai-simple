@@ -8,13 +8,13 @@
         <div class="card">
           <div class="card-header"><i class="fa-solid fa-lock"></i> {{ heading_title }}</div>
           <div class="card-body">
-            <form id="form-authorize" action="{{ action }}" method="post">
+            <form data-bs-validate id="form-authorize" action="{{ action }}" method="post">
               <p>{{ text_security }}</p>
               <p>{{ text_code }}</p>
               <div class="mb-3">
                 <label for="input-code" class="form-label">{{ entry_code }}</label>
-                <div class="input-group">
-                  <input type="text" name="code" value="" placeholder="{{ entry_code }}" id="input-code" class="form-control"/>
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                  {% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/otp.twig' with {id: 'input-code', name: 'code', placeholder: entry_code, length: 6, required: true, feedback: false, describedby: 'error-code', group: false} only %}
                   <button type="button" id="button-send" class="btn btn-solid theme-danger"><i class="fa-solid fa-mail-bulk"></i> {{ button_send }}</button>
                 </div>
                 <div id="error-code" class="invalid-feedback"></div>

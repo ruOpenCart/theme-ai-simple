@@ -1,4 +1,4 @@
-name: Build AI Simple
+name: Build [OCN] AI Simple
 
 on:
   push:
@@ -57,11 +57,15 @@ jobs:
       - name: Check PHP syntax
         run: |
           php -l build.php
-          find ocn_theme_ai_simple.ocmod -type f -name '*.php' -print0 | xargs -0 -n 1 php -l
+          find ocn_theme_ai_simple.ocmod modules -type f -name '*.php' -print0 | xargs -0 -n 1 php -l
       - run: npm ci
       - run: npm run build:combined
       - name: Package and verify extension
-        run: php build.php
+        run: |
+          php build.php
+          find build/staging -type f -name '*.php' -print0 | xargs -0 -n 1 php -l
+          php .github/check-privacy.php
+          php .github/check-releases.php
       - uses: actions/upload-artifact@v7
         with:
           path: dist/ocn_theme_ai_simple.ocmod.zip
@@ -92,7 +96,7 @@ jobs:
           file=ocn_theme_ai_simple.ocmod.zip
           test -s "$file"
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)" = "$COMMIT"
-          title="AI Simple ${TAG#v}"
+          title="[OCN] AI Simple ${TAG#v}"
           flags=()
           if [[ "$BETA" == true ]]; then
             title+=" Beta"

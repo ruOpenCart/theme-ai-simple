@@ -2,7 +2,7 @@
   <legend><i class="fa-solid fa-truck" aria-hidden="true"></i>{{ heading_title }}</legend>
   <div class="ocn-checkout-picker">
     <textarea rows="1" readonly name="shipping_method" aria-label="{{ heading_title }}" aria-describedby="error-shipping-method" placeholder="{{ entry_shipping_method }}" id="input-shipping-method" class="form-control" data-ocn-price>{{ shipping_method }}</textarea>
-    <button type="button" id="button-shipping-methods" class="btn btn-subtle theme-primary" aria-haspopup="dialog" data-title="{{ text_shipping_method }}" data-text="{{ text_shipping }}" data-continue="{{ button_continue }}">{{ button_choose }}</button>
+    <button type="button" id="button-shipping-methods" class="btn btn-subtle theme-primary" aria-haspopup="dialog" data-title="{{ text_shipping_method }}" data-text="{{ text_shipping }}" data-continue="{{ button_continue }}"><i class="fa-solid fa-truck" aria-hidden="true"></i> {{ button_choose }}</button>
   </div>
   <input type="hidden" name="code" value="{{ code }}" id="input-shipping-code"/>
   <div id="error-shipping-method" class="invalid-feedback" role="alert"></div>

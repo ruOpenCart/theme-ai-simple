@@ -1,21 +1,23 @@
-<div class="card">
-  <div class="card-header"><i class="fa-solid fa-filter"></i> {{ heading_title }}</div>
-  <div class="list-group list-group-flush">
-    {% for filter_group in filter_groups %}
-      <a class="list-group-item">{{ filter_group.name }}</a>
-      <div class="list-group-item">
-        <div id="filter-group-{{ filter_group.filter_group_id }}">
-          {% for filter in filter_group.filter %}
-            <div class="d-flex align-items-center gap-2">
-              <input type="checkbox" name="filter[]" value="{{ filter.filter_id }}" id="input-filter-{{ filter.filter_id }}" class="check"{% if filter.filter_id in filter_category %} checked{% endif %}/>
-              <label for="input-filter-{{ filter.filter_id }}" class="form-label mb-0">{{ filter.name }}</label>
-            </div>
-          {% endfor %}
-        </div>
-      </div>
-    {% endfor %}
+<details class="ocn-filters" id="ocn-filters">
+  <summary>
+    <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+    {{ text_ocn_filters|default(heading_title) }}
+    <span class="ocn-filter-count" aria-live="polite"{% if not filter_category %} hidden{% endif %}>{{ filter_category|length }}</span>
+    <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+  </summary>
+  {% for filter_group in filter_groups %}
+    <fieldset id="filter-group-{{ filter_group.filter_group_id }}">
+      <legend>{{ filter_group.name }}</legend>
+      {% for filter in filter_group.filter %}
+        <label for="input-filter-{{ filter.filter_id }}">
+          <input type="checkbox" name="filter[]" value="{{ filter.filter_id }}" id="input-filter-{{ filter.filter_id }}" class="check"{% if filter.filter_id in filter_category %} checked{% endif %}/>
+          {{ filter.name }}
+        </label>
+      {% endfor %}
+    </fieldset>
+  {% endfor %}
+  <div class="ocn-filter-actions">
+    <button type="button" id="button-filter" class="btn btn-solid theme-primary" data-filter-action="{{ action }}"><i class="fa-solid fa-filter" aria-hidden="true"></i> {{ button_filter }}</button>
+    <a href="{{ action }}" class="ocn-filter-reset"{% if not filter_category %} hidden{% endif %}>{{ text_ocn_reset }}</a>
   </div>
-  <div class="card-footer text-end">
-    <button type="button" id="button-filter" class="btn btn-solid theme-primary" data-filter-action="{{ action }}"><i class="fa-solid fa-filter"></i> {{ button_filter }}</button>
-  </div>
-</div>
+</details>

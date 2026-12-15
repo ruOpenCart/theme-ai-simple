@@ -1,6 +1,12 @@
 <?php
 namespace Opencart\Catalog\Controller\Extension\OcnThemeAiSimple\Startup;
+use Opencart\System\Library\Extension\OcnThemeAiSimple\StyleSettings;
+
+require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/style_settings.php';
 class Plain extends \Opencart\System\Engine\Controller {
+	// The model and view events share the same controller for the current request.
+	private array $subscriptionStatuses = [];
+
 	public function index(): void {
 		if ($this->config->get('config_theme') == 'ai_simple' && $this->config->get('theme_ai_simple_status')) {
 			$ocn_loader_file = DIR_EXTENSION . 'ocmod/system/engine/loader.php';
@@ -16,12 +22,100 @@ class Plain extends \Opencart\System\Engine\Controller {
 			}
 
 
+			$route = $this->request->get['route'] ?? '';
+			if (is_string($route) && strcasecmp($route, 'account/forgotten.confirm') === 0) {
+				$this->event->register('controller/' . $route . '/before', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/event/security.before'));
+			}
+
+			if ($route === 'account/subscription.info') {
+				$this->event->register('model/account/subscription.getSubscription/after', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.subscriptionAfter'));
+			}
+
+			if (in_array($route, ['account/wishlist.add', 'account/wishlist.remove', 'product/compare.add'], true)) {
+				$this->event->register('controller/' . $route . '/after', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.listsAfter'));
+			}
+
 			$this->event->register('view/*/before', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.event'));
 			$this->event->register('controller/common/currency/save/before', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.currencySaveBefore'));
 			$this->event->register('controller/common/currency/save/after', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.currencySaveAfter'));
 			$this->event->register('controller/common/language/save/before', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.currencySaveBefore'));
 			$this->event->register('controller/common/language/save/after', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.currencySaveAfter'));
 		}
+	}
+
+	private function productLists(): array {
+		$wishlist = [];
+
+		if ($this->customer->isLogged()) {
+			$this->load->model('account/wishlist');
+			$wishlist = array_column($this->model_account_wishlist->getWishlist($this->customer->getId()), 'product_id');
+		}
+
+		// Compare keeps the four most recent products and can have gaps after removal.
+		$compare = array_slice($this->session->data['compare'] ?? [], -4);
+
+		return [
+			'wishlist' => array_map('intval', $wishlist),
+			'compare'  => array_map('intval', $compare)
+		];
+	}
+
+	private function compareCategories(array $products): array {
+		$ids = array_unique(array_map('intval', array_column($products, 'product_id')));
+
+		if (!$ids) {
+			return [];
+		}
+
+		$store_id = (int)$this->config->get('config_store_id');
+		$language_id = (int)$this->config->get('config_language_id');
+
+		// category_path includes both the assigned category and its ancestors.
+		$query = $this->db->query("SELECT p2c.product_id, c.category_id, cd.name
+			FROM `" . DB_PREFIX . "product_to_category` p2c
+			JOIN `" . DB_PREFIX . "category` assigned ON assigned.category_id = p2c.category_id AND assigned.status = 1
+			JOIN `" . DB_PREFIX . "category_to_store` source_store ON source_store.category_id = assigned.category_id AND source_store.store_id = " . $store_id . "
+			JOIN `" . DB_PREFIX . "category_path` cp ON cp.category_id = assigned.category_id
+			JOIN `" . DB_PREFIX . "category` c ON c.category_id = cp.path_id AND c.status = 1
+			JOIN `" . DB_PREFIX . "category_to_store` c2s ON c2s.category_id = c.category_id AND c2s.store_id = " . $store_id . "
+			JOIN `" . DB_PREFIX . "category_description` cd ON cd.category_id = c.category_id AND cd.language_id = " . $language_id . "
+			WHERE p2c.product_id IN (" . implode(',', $ids) . ")
+			ORDER BY cp.level, c.sort_order, cd.name, c.category_id");
+
+		$categories = [];
+
+		foreach ($query->rows as $row) {
+			$id = (int)$row['category_id'];
+			$categories[$id]['category_id'] = $id;
+			$categories[$id]['name'] = $row['name'];
+			$categories[$id]['product_ids'][] = (int)$row['product_id'];
+		}
+
+		// Preserve the order of the comparison and count each product only once per tab.
+		foreach ($categories as $id => $category) {
+			$categories[$id]['product_ids'] = array_values(array_intersect($ids, $category['product_ids']));
+		}
+
+		return array_values($categories);
+	}
+
+	public function listsAfter(string &$route, array &$args, mixed &$output): void {
+		$json = json_decode($this->response->getOutput(), true);
+
+		if (!is_array($json) || isset($json['redirect'])) {
+			return;
+		}
+
+		// Core also saves logged-in additions in the session and replays them on login.
+		if ($route === 'account/wishlist.remove' && isset($json['success']) && $this->customer->isLogged() && !empty($this->session->data['wishlist'])) {
+			$product_id = (int)($this->request->get['product_id'] ?? 0);
+			$this->session->data['wishlist'] = $product_id
+				? array_values(array_diff($this->session->data['wishlist'], [$product_id]))
+				: [];
+		}
+
+		$json['ocn_lists'] = $this->productLists();
+		$this->response->setOutput(json_encode($json));
 	}
 
 	public function currencySaveBefore(string &$route, array &$args): void {
@@ -50,17 +144,187 @@ class Plain extends \Opencart\System\Engine\Controller {
 		$this->response->redirect($json['redirect']);
 	}
 
+	public function subscriptionAfter(string &$route, array &$args, mixed &$output): void {
+		if ($output && $this->customer->isLogged() && (int)$output['customer_id'] === (int)$this->customer->getId() && (int)$output['store_id'] === (int)$this->config->get('config_store_id')) {
+			$this->subscriptionStatuses[(int)$output['subscription_id']] = (int)$output['subscription_status_id'];
+		}
+	}
+
+	// The core sidebar loads children only for the active branch. Fetch the
+	// remaining branches together, including counts only when enabled.
+	private function categoryBranches(array &$args): void {
+		$parents = [];
+		foreach ($args['categories'] as $index => $category) {
+			if (empty($category['children']) && $category['category_id'] != $args['category_id']) {
+				$parents[(int)$category['category_id']] = $index;
+			}
+		}
+		if (!$parents) {
+			return;
+		}
+
+		$store = (int)$this->config->get('config_store_id');
+		$lang = (int)$this->config->get('config_language_id');
+		$count = $this->config->get('config_product_count');
+		$sql = "SELECT c.parent_id, c.category_id, cd.name";
+		if ($count) {
+			$sql .= ", (SELECT COUNT(DISTINCT p.product_id)
+				FROM `" . DB_PREFIX . "category_path` cp
+				JOIN `" . DB_PREFIX . "category_to_store` cs ON cs.category_id = cp.category_id AND cs.store_id = " . $store . "
+				JOIN `" . DB_PREFIX . "product_to_category` pc ON pc.category_id = cp.category_id
+				JOIN `" . DB_PREFIX . "product_to_store` ps ON ps.product_id = pc.product_id AND ps.store_id = " . $store . "
+				JOIN `" . DB_PREFIX . "product` p ON p.product_id = ps.product_id AND p.status = 1 AND p.date_available <= NOW()
+				JOIN `" . DB_PREFIX . "product_description` pd ON pd.product_id = p.product_id AND pd.language_id = " . $lang . "
+				WHERE cp.path_id = c.category_id) AS total";
+		}
+		$sql .= " FROM `" . DB_PREFIX . "category` c
+			JOIN `" . DB_PREFIX . "category_description` cd ON cd.category_id = c.category_id AND cd.language_id = " . $lang . "
+			JOIN `" . DB_PREFIX . "category_to_store` s ON s.category_id = c.category_id AND s.store_id = " . $store . "
+			WHERE c.status = 1 AND c.parent_id IN (" . implode(',', array_keys($parents)) . ")
+			ORDER BY c.sort_order, LCASE(cd.name)";
+
+		foreach ($this->db->query($sql)->rows as $child) {
+			$path = $child['parent_id'] . '_' . $child['category_id'];
+			$args['categories'][$parents[$child['parent_id']]]['children'][] = [
+				'category_id' => $child['category_id'],
+				'name' => $child['name'] . ($count ? ' (' . $child['total'] . ')' : ''),
+				'href' => $this->url->link('product/category', 'language=' . $this->config->get('config_language') . '&path=' . $path)
+			];
+		}
+	}
+
 	public function event(string &$route, array &$args, mixed &$output): void {
-		if ($route === 'common/header' || $route === 'extension/ocn_theme_ai_simple/common/header' || $route === 'common/menu' || $route === 'extension/ocn_theme_ai_simple/common/menu') {
-			$this->applyPhoneText($args);
+		if (in_array($route, ['extension/ocn_privacy/other/consent', 'extension/ocn_theme_ai_simple/other/consent'], true)) {
+			$route = 'extension/ocn_theme_ai_simple/component/consent';
+			return;
+		}
+		if (in_array($route, ['extension/opencart/module/category', 'extension/ocn_theme_ai_simple/module/category'], true)) {
+			$this->categoryBranches($args);
+		}
+		if (in_array($route, ['common/header', 'common/currency', 'common/language', 'extension/ocn_theme_ai_simple/common/header', 'extension/ocn_theme_ai_simple/common/currency', 'extension/ocn_theme_ai_simple/common/language'], true)) {
+			$args['ocn_top_nav'] = StyleSettings::topNav($this->config->get('theme_ai_simple_top_nav'));
+		}
+
+		if (in_array($route, ['common/cookie', 'extension/ocn_theme_ai_simple/common/cookie'], true) && !$this->config->get('other_privacy_status')) {
+			$this->load->language('extension/ocn_theme_ai_simple/theme/phone');
+			$policy = $this->url->link('information/information.info', 'language=' . $this->config->get('config_language') . '&information_id=' . (int)$this->config->get('config_cookie_id'));
+			$args['text_cookie'] = sprintf($this->language->get('text_ocn_cookie_notice'), $policy);
+			$args['button_agree'] = $this->language->get('button_ocn_cookie_all');
+			$args['button_disagree'] = $this->language->get('button_ocn_cookie_required');
+		}
+
+		if (in_array($route, ['common/footer', 'extension/ocn_theme_ai_simple/common/footer'], true) && $this->config->get('config_cookie_id')) {
+			$this->load->language('extension/ocn_theme_ai_simple/theme/phone');
+			$args['text_ocn_cookie_reset'] = $this->language->get('text_ocn_cookie_reset');
+			$args['ocn_cookie_reset'] = $this->url->link('extension/ocn_theme_ai_simple/common/cookie.reset', 'language=' . $this->config->get('config_language'));
+			$args['ocn_cookie_chosen'] = isset($this->request->cookie['policy']);
+		}
+
+		if (in_array($route, ['information/sitemap', 'extension/ocn_theme_ai_simple/information/sitemap'], true)) {
+			$args['ocn_logged'] = $this->customer->isLogged();
+			$this->load->model('cms/article');
+			if ($this->model_cms_article->getTotalArticles()) {
+				$args['ocn_blog'] = $this->url->link('cms/blog', 'language=' . $this->config->get('config_language'));
+				$args['ocn_blog_title'] = $this->load->language('cms/blog', 'ocn_blog')['ocn_blog_heading_title'] ?? '';
+			}
+		}
+
+		if (in_array($route, ['extension/opencart/module/information', 'extension/ocn_theme_ai_simple/module/information'], true) && isset($this->request->get['information_id'])) {
+			$args['ocn_current_information'] = $this->url->link('information/information', 'language=' . $this->config->get('config_language') . '&information_id=' . (int)$this->request->get['information_id']);
+		}
+
+		if ($route === 'account/subscription_info' || $route === 'extension/ocn_theme_ai_simple/account/subscription_info') {
+			$status_id = $this->subscriptionStatuses[(int)($args['subscription_id'] ?? 0)] ?? 0;
+
+			if ($status_id) {
+				$this->load->model('localisation/subscription_status');
+				$status = $this->model_localisation_subscription_status->getSubscriptionStatus($status_id);
+				$args['ocn_subscription_status'] = $status['name'] ?? '';
+			}
+
+			$active = $status_id && $status_id === (int)$this->config->get('config_subscription_active_status_id');
+			$args['ocn_subscription_next'] = $active && (empty($args['duration']) || !empty($args['remaining']));
+			$args['ocn_subscription_cancel'] = $args['ocn_subscription_next'] && empty($args['remaining']);
+		}
+
+		if ($route === 'extension/opencart/module/account' || $route === 'extension/ocn_theme_ai_simple/module/account') {
+			$this->applyThemeText($args);
+			$args['ocn_show_reward'] = (bool)$this->config->get('total_reward_status');
+		}
+
+		if (in_array($route, [
+			'common/header', 'extension/ocn_theme_ai_simple/common/header',
+			'information/information', 'extension/ocn_theme_ai_simple/information/information',
+			'information/information_info', 'extension/ocn_theme_ai_simple/information/information_info',
+			'information/sitemap', 'extension/ocn_theme_ai_simple/information/sitemap',
+			'product/review', 'extension/ocn_theme_ai_simple/product/review',
+			'common/menu', 'extension/ocn_theme_ai_simple/common/menu',
+			'extension/opencart/module/banner', 'extension/ocn_theme_ai_simple/module/banner',
+			'extension/opencart/module/filter', 'extension/ocn_theme_ai_simple/module/filter',
+			'product/category', 'extension/ocn_theme_ai_simple/product/category',
+			'product/compare', 'extension/ocn_theme_ai_simple/product/compare',
+			'product/search', 'extension/ocn_theme_ai_simple/product/search',
+			'product/special', 'extension/ocn_theme_ai_simple/product/special',
+			'product/manufacturer_info', 'extension/ocn_theme_ai_simple/product/manufacturer_info'
+		], true)) {
+			$this->applyThemeText($args);
+		}
+
+		if ($route === 'product/compare' || $route === 'extension/ocn_theme_ai_simple/product/compare') {
+			$args['ocn_compare_categories'] = $this->compareCategories($args['products'] ?? []);
+		}
+
+		if ($route === 'product/category' || $route === 'extension/ocn_theme_ai_simple/product/category') {
+			$query = $this->request->get;
+			$args['ocn_filtered'] = !empty($query['filter']);
+
+			if ($args['ocn_filtered'] || (int)($query['page'] ?? 1) > 1) {
+				$params = ['language' => $this->config->get('config_language')];
+				$params += array_intersect_key($query, array_flip(['path', 'sort', 'order', 'limit']));
+				$args['ocn_category_url'] = $this->url->link('product/category', http_build_query($params));
+			}
 		}
 
 		if ($route === 'common/menu' || $route === 'extension/ocn_theme_ai_simple/common/menu') {
 			$this->applyMenuBar($args);
 		}
 
+		if ($route === 'extension/opencart/module/banner' || $route === 'extension/ocn_theme_ai_simple/module/banner') {
+			$args['ocn_home'] = ($this->request->get['route'] ?? 'common/home') === 'common/home';
+		}
+
 		if ($this->isStoreFrame($route)) {
 			if ($route === 'common/header' || $route === 'extension/ocn_theme_ai_simple/common/header') {
+				$lists = $this->productLists();
+				$params = ['language' => $this->config->get('config_language')];
+				$args['ocn_wishlist_ids'] = $lists['wishlist'];
+				$args['ocn_compare_ids'] = $lists['compare'];
+				$args['ocn_compare_href'] = $this->url->link('product/compare', $params);
+				$args['ocn_wishlist_remove'] = '';
+
+				if ($this->customer->isLogged() && isset($this->session->data['customer_token'])) {
+					$params['customer_token'] = $this->session->data['customer_token'];
+					$args['ocn_wishlist_remove'] = $this->url->link('account/wishlist.remove', $params);
+				}
+
+				$this->applyStyle($args);
+				$args['ocn_show_preferences'] = $this->menuFlag('theme_ai_simple_show_preferences', true);
+				$allowed = $args['ocn_user_settings'];
+				$this->applyPalette($args, in_array('palette', $allowed, true));
+				$args['ocn_store_id'] = (int)$this->config->get('config_store_id');
+				if (!empty($args['menu']) && in_array('menu_full_width', $allowed, true)) {
+					$args['ocn_preferences']['menu_full_width'] = [
+						'label' => $this->language->get('text_ocn_menu_full_width'),
+						'default' => $this->menuFlag('theme_ai_simple_menu_full_width', false)
+					];
+				}
+				if (!empty($args['menu']) && in_array('menu_sticky', $allowed, true)) {
+					$args['ocn_preferences']['menu_sticky'] = [
+						'label' => $args['text_ocn_sticky'],
+						'default' => $this->menuFlag('theme_ai_simple_menu_sticky', true)
+					];
+				}
+
 				if (isset($args['home']) && is_string($args['home'])) {
 					$args['home'] = $this->languageHome($args['home']);
 				}
@@ -337,7 +601,7 @@ class Plain extends \Opencart\System\Engine\Controller {
 		return (string)$value === '1';
 	}
 
-	private function applyPhoneText(array &$args): void {
+	private function applyThemeText(array &$args): void {
 		$this->load->language('extension/ocn_theme_ai_simple/theme/phone');
 
 		$lang = isset($args['lang']) && is_string($args['lang']) ? $args['lang'] : '';
@@ -351,11 +615,42 @@ class Plain extends \Opencart\System\Engine\Controller {
 
 		$fallback = [
 			'text_bar_catalog'  => $ru ? 'Каталог' : 'Catalog',
+			'text_ocn_home' => $ru ? 'На главную' : 'Home',
+			'text_ocn_review_send' => $ru ? 'Отправить отзыв' : 'Submit review',
+			'text_ocn_review_hint' => $ru ? 'От 25 до 1000 символов, без HTML.' : 'Use 25 to 1,000 characters, without HTML.',
 			'text_bar_search'   => $ru ? 'Поиск' : 'Search',
 			'text_bar_wishlist' => $ru ? 'Избранное' : 'Wishlist',
 			'text_bar_cart'     => $ru ? 'Корзина' : 'Cart',
 			'text_bar_account'  => $ru ? 'Кабинет' : 'Account',
 			'text_bar_nav'      => $ru ? 'Навигация' : 'Navigation',
+			'text_banner_view'  => $ru ? 'Подробнее' : 'View details',
+			'text_banner_prev'  => $ru ? 'Предыдущий слайд' : 'Previous slide',
+			'text_banner_next'  => $ru ? 'Следующий слайд' : 'Next slide',
+			'text_ocn_category' => $ru ? 'Категория' : 'Category',
+			'text_ocn_compare'  => $ru ? 'Сравнение' : 'Compare',
+			'text_ocn_compare_all' => $ru ? 'Все' : 'All',
+			'text_ocn_compare_categories' => $ru ? 'Категории товаров' : 'Product categories',
+			'text_ocn_remove_compare' => $ru ? 'Убрать из сравнения' : 'Remove from comparison',
+			'text_ocn_move_left' => $ru ? 'Переместить влево' : 'Move left',
+			'text_ocn_move_right' => $ru ? 'Переместить вправо' : 'Move right',
+			'text_ocn_profile'  => $ru ? 'Профиль' : 'Profile',
+			'text_ocn_differences' => $ru ? 'Только различия' : 'Differences only',
+			'text_ocn_diff_count' => $ru ? 'Различий' : 'Differences',
+			'text_ocn_no_differences' => $ru ? 'Все характеристики совпадают.' : 'All specifications match.',
+			'text_ocn_prev' => $ru ? 'Предыдущий товар' : 'Previous product',
+			'text_ocn_next' => $ru ? 'Следующий товар' : 'Next product',
+			'text_ocn_preferences' => $ru ? 'Настройки' : 'Settings',
+			'text_ocn_sticky' => $ru ? 'Закреплять меню при прокрутке' : 'Keep the menu visible when scrolling',
+			'text_ocn_restore' => $ru ? 'Сбросить настройки' : 'Reset settings',
+			'ocn_text_palette' => $ru ? 'Цвет оформления' : 'Accent color',
+			'text_ocn_purchases' => $ru ? 'Покупки' : 'Purchases',
+			'text_ocn_extras'   => $ru ? 'Дополнительно' : 'More',
+			'text_ocn_children' => $ru ? 'Подкатегории' : 'Subcategories',
+			'text_ocn_filters'  => $ru ? 'Фильтры' : 'Filters',
+			'text_ocn_reset'    => $ru ? 'Сбросить фильтры' : 'Clear filters',
+			'text_ocn_all'      => $ru ? 'Все товары категории' : 'All products in this category',
+			'text_ocn_empty'    => $ru ? 'По выбранным фильтрам товаров нет.' : 'No products match the selected filters.',
+			'text_ocn_pages'    => $ru ? 'Страницы товаров' : 'Product pages',
 			'text_close'        => $ru ? 'Закрыть' : 'Close'
 		];
 
@@ -367,6 +662,150 @@ class Plain extends \Opencart\System\Engine\Controller {
 			$loaded = $this->language->get($key);
 			$args[$key] = ($loaded !== '' && $loaded !== $key) ? $loaded : $value;
 		}
+	}
+
+	private function applyStyle(array &$args): void {
+		$settings = [];
+		foreach (['style', 'style_allowed', 'style_values', 'user_settings'] as $key) {
+			$name = 'theme_ai_simple_' . $key;
+			$value = $this->config->get($name);
+			if ($value !== null && $value !== '') {
+				$settings[$name] = $value;
+			}
+		}
+
+		$args += StyleSettings::read($settings);
+		$args['ocn_appearance_version'] = filemtime(DIR_EXTENSION . 'ocn_theme_ai_simple/catalog/view/javascript/appearance.js');
+		$args['ocn_preferences'] = [];
+		if (!in_array('style', $args['ocn_user_settings'], true)) {
+			$args['ocn_style_options'] = [];
+		}
+		if ($args['ocn_style_options']) {
+			$args['ocn_preferences']['style'] = ['default' => $args['ocn_style']];
+		}
+		foreach (['mode', 'density', 'font'] as $key) {
+			if (in_array($key, $args['ocn_user_settings'], true)) {
+				$args['ocn_preferences'][$key] = ['default' => $args['ocn_style_values'][$key]];
+			}
+		}
+		foreach (StyleSettings::PRESETS as $id => $preset) {
+			$args['text_ocn_style_labels'][$id] = $this->language->get('text_ocn_style_' . $id);
+		}
+		foreach (['style', 'density', 'font', 'mode', 'auto', 'default', 'compact', 'normal', 'airy', 'small', 'large'] as $label) {
+			$key = 'text_ocn_' . $label;
+			$args[$key] = $this->language->get($key);
+		}
+	}
+
+	private function applyPalette(array &$args, bool $enabled): void {
+		$settings = (array)$this->config->get('theme_ai_simple_palette');
+		$custom = [];
+
+		// The storefront can read settings from imports as well as the admin form.
+		foreach (['accent', 'light_bg', 'light_surface', 'light_text', 'dark_bg', 'dark_surface', 'dark_text'] as $key) {
+			$value = $settings[$key] ?? null;
+
+			if (is_string($value) && preg_match('/\A#[0-9a-fA-F]{6}\z/', $value)) {
+				$custom[$key] = strtolower($value);
+			}
+		}
+
+		$default = $this->config->get('theme_ai_simple_palette_default');
+		$allowed = $enabled ? $this->config->get('theme_ai_simple_palette_allowed') : [];
+		$presets = [];
+
+		if ($allowed || ($default && $default !== 'custom')) {
+			$colors = $this->readJson('palettes.json');
+
+			foreach (['blue', 'indigo', 'violet', 'pink', 'red', 'orange', 'amber', 'green', 'teal', 'cyan'] as $id) {
+				$value = $colors[$id] ?? null;
+
+				if (is_string($value) && preg_match('/\A#[0-9a-fA-F]{6}\z/', $value)) {
+					$presets[$id] = strtolower($value);
+				}
+			}
+		}
+
+		// A store may use a default that it does not offer in the visitor's picker.
+		$default = is_string($default) && isset($presets[$default]) ? $default : 'custom';
+		$args['ocn_palette_id'] = $default;
+		$args['ocn_palette'] = $this->palette($default === 'custom' ? $custom : ['accent' => $presets[$default]] + $custom);
+		$args['ocn_palette_options'] = [];
+
+		if (!is_array($allowed) || !$allowed) {
+			return;
+		}
+
+		$presets['custom'] = $custom['accent'] ?? '#1059c9';
+
+		foreach ($presets as $id => $accent) {
+			if (!in_array($id, $allowed, true)) {
+				continue;
+			}
+
+			$key = 'text_ocn_palette_' . $id;
+			$name = $this->language->get($key);
+			$option = $this->palette(['accent' => $accent] + $custom);
+			$option['name'] = ($name !== $key && $name !== '') ? $name : ucfirst($id);
+			$args['ocn_palette_options'][$id] = $option;
+		}
+	}
+
+	private function palette(array $palette): array {
+		if (isset($palette['accent'])) {
+			$accent_luminance = $this->luminance($palette['accent']);
+			$palette['contrast'] = $accent_luminance > 0.179 ? '#000000' : '#ffffff';
+			// Avoid a hover color identical to the fill at either end of the scale.
+			$palette['hover_mix'] = ($accent_luminance < 0.04 || ($accent_luminance > 0.179 && $accent_luminance < 0.65)) ? '#ffffff' : '#000000';
+
+			foreach (['light' => ['#ffffff', '#ffffff'], 'dark' => ['#080a0c', '#1e2a3c']] as $mode => [$bg, $surface]) {
+				$palette[$mode . '_link'] = $this->linkColor(
+					$palette['accent'],
+					$palette[$mode . '_bg'] ?? $bg,
+					$palette[$mode . '_surface'] ?? $surface
+				);
+			}
+		}
+
+		return $palette;
+	}
+
+	private function luminance(string $hex): float {
+		$channels = array_map(static function (string $channel): float {
+			$v = hexdec($channel) / 255;
+
+			return $v <= 0.04045 ? $v / 12.92 : (($v + 0.055) / 1.055) ** 2.4;
+		}, str_split(substr($hex, 1), 2));
+
+		return 0.2126 * $channels[0] + 0.7152 * $channels[1] + 0.0722 * $channels[2];
+	}
+
+	// Tint only the link color. Leave the selected button and menu fill unchanged.
+	private function linkColor(string $accent, string $bg, string $surface): string {
+		$backgrounds = [$this->luminance($bg), $this->luminance($surface)];
+		$channels = array_map('hexdec', str_split(substr($accent, 1), 2));
+		$best = $accent;
+		$best_ratio = 0;
+
+		for ($step = 0; $step <= 20; $step++) {
+			foreach ([0, 255] as $target) {
+				$rgb = array_map(static fn(int $v): int => (int)round($v + ($target - $v) * $step / 20), $channels);
+				$candidate = sprintf('#%02x%02x%02x', ...$rgb);
+				$lum = $this->luminance($candidate);
+				$ratio = min(array_map(static fn(float $base): float => (max($lum, $base) + 0.05) / (min($lum, $base) + 0.05), $backgrounds));
+
+				if ($ratio >= 4.5) {
+					return $candidate;
+				}
+
+				if ($ratio > $best_ratio) {
+					$best = $candidate;
+					$best_ratio = $ratio;
+				}
+			}
+		}
+
+		return $best;
 	}
 
 	private function readJson(string $name): array {

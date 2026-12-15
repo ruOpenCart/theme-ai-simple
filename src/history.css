@@ -1,0 +1,171 @@
+.ocn-record-empty {
+  padding-block: 2rem;
+  color: var(--ocn-muted);
+  text-align: center;
+}
+
+.ocn-record-pages,
+.ocn-record-balance,
+.ocn-record-totals > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1rem;
+  flex-wrap: wrap;
+}
+
+.ocn-record-pages {
+  margin-block: 1rem;
+  color: var(--ocn-muted);
+  font-size: .9rem;
+}
+
+.ocn-record-pages .pagination {
+  flex-wrap: wrap;
+  margin-bottom: 0;
+}
+
+.ocn-record-balance {
+  margin-bottom: 1rem;
+  background: var(--ocn-tint);
+}
+
+.ocn-record-balance strong {
+  font-size: clamp(1.25rem, 4cqi, 1.65rem);
+  font-variant-numeric: tabular-nums;
+}
+
+.ocn-record-meta {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(14rem, 40%)), 1fr));
+}
+
+.ocn-record-meta dt,
+.ocn-record-totals dt {
+  color: var(--ocn-muted);
+  font-weight: 450;
+}
+
+.ocn-record-meta dt {
+  font-size: .875rem;
+  margin-bottom: .25rem;
+}
+
+.ocn-record-meta dd,
+.ocn-record-totals dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.ocn-record-totals {
+  max-width: 25rem;
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.ocn-record-totals > div {
+  padding-block: .4rem;
+}
+
+.ocn-record-totals > div:last-child {
+  border-top: 1px solid var(--ocn-edge);
+  margin-top: .5rem;
+  padding-block: .85rem;
+  font-size: 1.15rem;
+}
+
+.ocn-record-history {
+  margin-bottom: 1rem;
+}
+
+.ocn-record-history > li + li {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--ocn-edge);
+}
+
+.ocn-record-table {
+  font-variant-numeric: tabular-nums;
+}
+
+.ocn-record-table small {
+  color: var(--ocn-muted);
+}
+
+.ocn-record-buttons {
+  width: 10rem;
+}
+
+.ocn-service-form #autocomplete-generator {
+  inset-inline: 0;
+  width: 100%;
+  max-height: 16rem;
+  overflow-y: auto;
+  z-index: 2;
+}
+
+.ocn-service-form #autocomplete-generator .menu-item {
+  white-space: normal;
+}
+
+@container account (width < 44rem) {
+  .ocn-record-table,
+  .ocn-record-table tbody,
+  .ocn-record-table tr,
+  .ocn-record-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .ocn-record-table thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  .ocn-record-table tr {
+    background: var(--ocn-panel);
+    border: 1px solid var(--ocn-edge);
+    border-radius: 1rem;
+    padding: .75rem 1rem;
+  }
+
+  .ocn-record-table tr + tr {
+    margin-top: .875rem;
+  }
+
+  .ocn-record-table td {
+    background: transparent;
+    border: 0;
+    padding: .4rem 0;
+  }
+
+  .ocn-record-table td[data-label] {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: .75rem;
+    text-align: end;
+  }
+
+  .ocn-record-table td[data-label]::before {
+    content: attr(data-label);
+    text-align: start;
+    color: var(--ocn-muted);
+    font-size: .9rem;
+    font-weight: 450;
+  }
+
+  .ocn-record-buttons > div {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    gap: .5rem;
+  }
+
+  .ocn-service-form .row > :is(.col-form-label, .sm\:col-10, .md\:col-10) {
+    width: 100%;
+    max-width: 100%;
+    flex: 0 0 100%;
+  }
+}

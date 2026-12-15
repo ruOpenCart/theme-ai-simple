@@ -1,0 +1,50 @@
+{% if products %}
+  <div id="display-control" class="ocn-product-controls">
+    <a href="{{ compare }}" id="compare-total" data-ocn-href="compare" class="btn btn-subtle theme-primary"><i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i> <span data-ocn-i18n="{{ listing }}.text_compare">{{ text_compare }}</span></a>
+    <div class="ocn-product-view">
+      <div class="btn-group">
+        <button type="button" id="button-grid" class="btn btn-subtle theme-secondary" aria-label="{{ button_grid }}" title="{{ button_grid }}" aria-controls="product-list" data-ocn-i18n-title="{{ listing }}.button_grid"><i class="fa-solid fa-table-cells" aria-hidden="true"></i></button>
+        <button type="button" id="button-list" class="btn btn-subtle theme-secondary" aria-label="{{ button_list }}" title="{{ button_list }}" aria-controls="product-list" data-ocn-i18n-title="{{ listing }}.button_list"><i class="fa-solid fa-table-list" aria-hidden="true"></i></button>
+      </div>
+    </div>
+    <div class="ocn-product-select">
+      <label for="input-sort" class="form-label" data-ocn-i18n="{{ listing }}.text_sort">{{ text_sort }}</label>
+      <select id="input-sort" class="form-control" data-ocn-navigate>
+        {% for item in sorts %}
+          <option value="{{ item.href }}" data-ocn-sort="{{ item.value }}"{% if item.value == '%s-%s'|format(sort, order) %} selected{% endif %}>{{ item.text }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="ocn-product-select">
+      <label for="input-limit" class="form-label" data-ocn-i18n="{{ listing }}.text_limit">{{ text_limit }}</label>
+      <select id="input-limit" class="form-control" data-ocn-navigate>
+        {% for item in limits %}
+          <option value="{{ item.href }}" data-ocn-limit="{{ item.value }}"{% if item.value == limit %} selected{% endif %}>{{ item.text }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+  <div id="product-list" class="ocn-products">
+    {% for product in products %}
+      <div class="col">{{ product }}</div>
+    {% endfor %}
+  </div>
+
+  <div class="ocn-category-pages">
+    {% if pagination %}<nav aria-label="{{ text_ocn_pages }}">{{ pagination }}</nav>{% endif %}
+    <span data-ocn-field="results">{{ results }}</span>
+  </div>
+{% elseif listing != 'product/category' or not categories or ocn_category_url %}
+  <div class="ocn-category-empty">
+    <i class="fa-solid fa-box-open" aria-hidden="true"></i>
+    {% if ocn_filtered %}
+      <p>{{ text_ocn_empty }}</p>
+      <a href="{{ ocn_category_url }}" class="btn btn-solid theme-primary"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> {{ text_ocn_reset }}</a>
+    {% elseif ocn_category_url %}
+      <a href="{{ ocn_category_url }}" class="btn btn-solid theme-primary"><i class="fa-solid fa-table-cells" aria-hidden="true"></i> {{ text_ocn_all }}</a>
+    {% else %}
+      <p data-ocn-i18n="{{ listing }}.text_no_results">{{ text_no_results }}</p>
+      {% if continue %}<a href="{{ continue }}" data-ocn-href="continue" class="btn btn-solid theme-primary"><span data-ocn-i18n="{{ listing }}.button_continue">{{ button_continue }}</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>{% endif %}
+    {% endif %}
+  </div>
+{% endif %}

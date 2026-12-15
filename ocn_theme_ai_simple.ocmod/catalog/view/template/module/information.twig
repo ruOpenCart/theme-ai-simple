@@ -1,7 +1,10 @@
-<nav class="list-group mb-3" aria-label="{{ heading_title }}">
-  {% for information in informations %}
-    <a href="{{ information.href }}" class="list-group-item list-group-item-action">{{ information.title }}</a>
-  {% endfor %}
-  <a href="{{ contact }}" class="list-group-item list-group-item-action">{{ text_contact }}</a>
-  <a href="{{ sitemap }}" class="list-group-item list-group-item-action">{{ text_sitemap }}</a>
-</nav>
+<details class="ocn-account-menu ocn-info-menu" open>
+  <summary><i class="fa-solid fa-circle-info" aria-hidden="true"></i> {{ heading_title }} <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+  <nav aria-label="{{ heading_title }}">
+    {% for information in informations %}
+      <a href="{{ information.href }}"{% if information.href == ocn_current_information %} aria-current="page"{% endif %}><i class="fa-regular fa-file-lines" aria-hidden="true"></i> {{ information.title }}</a>
+    {% endfor %}
+    <a href="{{ contact }}"><i class="fa-solid fa-envelope" aria-hidden="true"></i> {{ text_contact }}</a>
+    <a href="{{ sitemap }}"><i class="fa-solid fa-sitemap" aria-hidden="true"></i> {{ text_sitemap }}</a>
+  </nav>
+</details>

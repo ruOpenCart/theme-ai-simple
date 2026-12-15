@@ -1,5 +1,5 @@
 {{ header }}
-<div id="account-order" class="container">
+<div id="account-order" class="container ocn-account">
   <ul class="breadcrumb mb-3">
     {% for breadcrumb in breadcrumbs %}
       <li class="breadcrumb-item align-items-center">
@@ -12,150 +12,105 @@
     {{ column_left }}
     <div id="content" class="col">
       {{ content_top }}
-      <div class="row">
-        <div class="col mb-3">
-          <div class="form-control" style="min-height: 64px;">
-            <strong class="fs-lg">{{ text_invoice_no }}</strong>
-            <br/>
-            {% if invoice_no %}{{ invoice_no }}{% else %}{{ text_tbc }}{% endif %}
-          </div>
-        </div>
-        <div class="col mb-3">
-          <div class="form-control" style="min-height: 64px;">
-            <strong class="fs-lg">{{ text_order_id }}</strong>
-            <br/>
-            {{ order_id }}
-          </div>
-        </div>
-      </div>
-      {% if payment_address or shipping_address %}
-        <div class="row">
-          {% if payment_address %}
-            <div class="col mb-3">
-              <div class="form-control" style="min-height: 128px;">
-                <strong class="fs-lg">{{ text_payment_address }}</strong>
-                <br/>
-                {{ payment_address }}
-              </div>
-            </div>
-          {% endif %}
-          {% if shipping_address %}
-            <div class="col mb-3">
-              <div class="form-control" style="min-height: 128px;">
-                <strong class="fs-lg">{{ text_shipping_address }}</strong>
-                <br/>
-                {{ shipping_address }}
-              </div>
-            </div>
-          {% endif %}
-        </div>
-      {% endif %}
-      <div class="row">
-        {% if shipping_method %}
-          <div class="col mb-3">
-            <div class="form-control" style="min-height: 64px;">
-              <strong class="fs-lg">{{ text_shipping_method }}</strong>
-              <br/>
-              {{ shipping_method }}
-            </div>
-          </div>
+      <h1>{{ (breadcrumbs|last).text|default(heading_title) }}</h1>
+      <dl class="ocn-account-panel ocn-record-meta">
+        <div><dt>{{ text_invoice_no }}</dt><dd>{% if invoice_no %}{{ invoice_no }}{% else %}{{ text_tbc }}{% endif %}</dd></div>
+        <div><dt>{{ text_order_id }}</dt><dd>{{ order_id }}</dd></div>
+        {% if payment_address %}
+          <div><dt>{{ text_payment_address }}</dt><dd>{{ payment_address }}</dd></div>
         {% endif %}
-        <div class="col mb-3">
-          <div class="form-control" style="min-height: 64px;">
-            <strong class="fs-lg">{{ text_payment_method }}</strong>
-            <br/>
-            {{ payment_method }}
-          </div>
-        </div>
-      </div>
-      <div class="table-responsive">
-        <table class="table table-bordered table-hover">
-          <thead>
-            <tr>
-              <th>{{ column_product }}</th>
-              <th class="text-end">{{ column_quantity }}</th>
-              <th class="text-end">{{ column_price }}</th>
-              <th class="text-end">{{ column_total }}</th>
-              <th class="text-end">{{ column_action }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% set product_row = 0 %}
-            {% for product in products %}
-              <tr id="product-row-{{ product_row }}">
-                <td><a href="{{ product.view }}">{{ product.name }}</a>
-                  <div id="error-{{ product_row }}-product" class="invalid-feedback mt-0"></div>
-                  <ul class="list-unstyled mb-0">
+        {% if shipping_address %}
+          <div><dt>{{ text_shipping_address }}</dt><dd>{{ shipping_address }}</dd></div>
+        {% endif %}
+        {% if shipping_method %}
+          <div><dt>{{ text_shipping_method }}</dt><dd>{{ shipping_method }}</dd></div>
+        {% endif %}
+        <div><dt>{{ text_payment_method }}</dt><dd>{{ payment_method }}</dd></div>
+      </dl>
+      <table class="table ocn-record-table">
+        <thead>
+          <tr>
+            <th scope="col">{{ column_product }}</th>
+            <th scope="col" class="text-end">{{ column_quantity }}</th>
+            <th scope="col" class="text-end">{{ column_price }}</th>
+            <th scope="col" class="text-end">{{ column_total }}</th>
+            <th scope="col" class="text-end">{{ column_action }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% set product_row = 0 %}
+          {% for product in products %}
+            <tr id="product-row-{{ product_row }}">
+              <td><a href="{{ product.view }}">{{ product.name }}</a>
+                <div id="error-{{ product_row }}-product" class="invalid-feedback mt-0"></div>
+                <ul class="list-unstyled mb-0">
+                  <li>
+                    <small> - {{ text_model }}: {{ product.model }}</small>
+                  </li>
+                  {% for option in product.option %}
                     <li>
-                      <small> - {{ text_model }}: {{ product.model }}</small>
+                      <small> - {{ option.name }}: {{ option.value }}</small>
+                      <div id="error-{{ product_row }}-option-{{ option.product_option_id }}" class="invalid-feedback mt-0"></div>
                     </li>
-                    {% for option in product.option %}
-                      <li>
-                        <small> - {{ option.name }}: {{ option.value }}</small>
-                        <div id="error-{{ product_row }}-option-{{ option.product_option_id }}" class="invalid-feedback mt-0"></div>
-                      </li>
-                    {% endfor %}
-                    {% if product.subscription %}
-                      <li>
-                        <small> - {{ text_subscription }}: {% if product.subscription %}<a href="{{ product.subscription }}" target="_blank">{{ product.subscription_plan }}</a>{% else %}{{ product.subscription_plan }}{% endif %}</small>
-                        <div id="error-{{ product_row }}-subscription" class="invalid-feedback mt-0"></div>
-                      </li>
+                  {% endfor %}
+                  {% if product.subscription %}
+                    <li>
+                      <small> - {{ text_subscription }}: {% if product.subscription %}<a href="{{ product.subscription }}" target="_blank">{{ product.subscription_plan }}</a>{% else %}{{ product.subscription_plan }}{% endif %}</small>
+                      <div id="error-{{ product_row }}-subscription" class="invalid-feedback mt-0"></div>
+                    </li>
+                  {% endif %}
+                  {% if product.reward %}
+                    <li>
+                      <small> - {{ text_points }}: {{ product.reward }}</small>
+                    </li>
+                  {% endif %}
+                </ul>
+                <form data-bs-validate id="form-product-{{ product_row }}">
+                  <input type="hidden" name="product_id" value="{{ product.product_id }}"/> <input type="hidden" name="quantity" value="{{ product.quantity }}"/>
+                  {% for option in product.option %}
+                    {% if option.type == 'select' or option.type == 'radio' %}
+                      <input type="hidden" name="option[{{ option.product_option_id }}]" value="{{ option.product_option_value_id }}"/>
                     {% endif %}
-                    {% if product.reward %}
-                      <li>
-                        <small> - {{ text_points }}: {{ product.reward }}</small>
-                      </li>
+                    {% if option.type == 'checkbox' %}
+                      <input type="hidden" name="option[{{ option.product_option_id }}][]" value="{{ option.product_option_value_id }}"/>
                     {% endif %}
-                  </ul>
-                  <form id="form-product-{{ product_row }}">
-                    <input type="hidden" name="product_id" value="{{ product.product_id }}"/> <input type="hidden" name="quantity" value="{{ product.quantity }}"/>
-                    {% for option in product.option %}
-                      {% if option.type == 'select' or option.type == 'radio' %}
-                        <input type="hidden" name="option[{{ option.product_option_id }}]" value="{{ option.product_option_value_id }}"/>
-                      {% endif %}
-                      {% if option.type == 'checkbox' %}
-                        <input type="hidden" name="option[{{ option.product_option_id }}][]" value="{{ option.product_option_value_id }}"/>
-                      {% endif %}
-                      {% if option.type == 'text' or option.type == 'textarea' or option.type == 'file' or option.type == 'date' or option.type == 'datetime' or option.type == 'time' %}
-                        <input type="hidden" name="option[{{ option.product_option_id }}]" value="{{ option.value }}"/>
-                      {% endif %}
-                    {% endfor %}
-                    <input type="hidden" name="subscription_plan_id" value="{{ product.subscription_plan_id }}"/>
-                  </form>
-                </td>
-                <td class="text-end">{{ product.quantity }}</td>
-                <td class="text-end" data-ocn-price>{{ product.price }}</td>
-                <td class="text-end" data-ocn-price>{{ product.total }}</td>
-                <td class="text-end text-nowrap" style="width: 1px;">
-                  <div class="d-grid">
-                    <button type="submit" form="form-product-{{ product_row }}" class="btn btn-solid theme-primary mb-1">{{ button_reorder }}</button>
-                    <a href="{{ product.return }}" class="btn btn-solid theme-danger">{{ button_return }}</a>
-                  </div>
-                </td>
-              </tr>
-              {% set product_row = product_row + 1 %}
-            {% endfor %}
-            {% for total in totals %}
-              <tr>
-                <td colspan="2"></td>
-                <td class="text-end"><strong>{{ total.title }}</strong></td>
-                <td class="text-end" data-ocn-price>{{ total.text }}</td>
-                <td></td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
+                    {% if option.type == 'text' or option.type == 'textarea' or option.type == 'file' or option.type == 'date' or option.type == 'datetime' or option.type == 'time' %}
+                      <input type="hidden" name="option[{{ option.product_option_id }}]" value="{{ option.value }}"/>
+                    {% endif %}
+                  {% endfor %}
+                  <input type="hidden" name="subscription_plan_id" value="{{ product.subscription_plan_id }}"/>
+                </form>
+              </td>
+              <td class="text-end" data-label="{{ column_quantity }}">{{ product.quantity }}</td>
+              <td class="text-end" data-ocn-price data-label="{{ column_price }}">{{ product.price }}</td>
+              <td class="text-end" data-ocn-price data-label="{{ column_total }}">{{ product.total }}</td>
+              <td class="ocn-record-buttons">
+                <div class="d-grid gap-2">
+                  <button type="submit" form="form-product-{{ product_row }}" class="btn btn-solid theme-primary"><i class="fa-solid fa-cart-plus" aria-hidden="true"></i> {{ button_reorder }}</button>
+                  <a href="{{ product.return }}" class="btn btn-subtle theme-danger"><i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i> {{ button_return }}</a>
+                </div>
+              </td>
+            </tr>
+            {% set product_row = product_row + 1 %}
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if totals %}
+        <dl class="ocn-record-totals">
+          {% for total in totals %}
+            <div><dt>{{ total.title }}</dt><dd data-ocn-price>{{ total.text }}</dd></div>
+          {% endfor %}
+        </dl>
+      {% endif %}
       {% if comment %}
-        <div class="form-control mb-3" style="min-height: 64px;">
-          <strong class="fs-lg">{{ text_comment }}</strong>
-          <br/>
+        <div class="ocn-account-panel mb-3">
+          <h2 class="ocn-account-title">{{ text_comment }}</h2>
           {{ comment }}
         </div>
       {% endif %}
-      <h2>{{ text_history }}</h2>
+      <h2 class="ocn-account-title mt-4">{{ text_history }}</h2>
       <div id="history">{{ history }}</div>
-      <div class="text-end mt-3"><a href="{{ continue }}" class="btn btn-solid theme-primary">{{ button_continue }}</a></div>
+      <div class="ocn-account-actions justify-content-end"><a href="{{ continue }}" class="btn btn-solid theme-primary">{{ button_continue }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
       {{ content_bottom }}
     </div>
     {{ column_right }}

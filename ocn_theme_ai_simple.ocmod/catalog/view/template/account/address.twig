@@ -1,5 +1,5 @@
 {{ header }}
-<div id="account-address" class="container">
+<div id="account-address" class="container ocn-account">
   <ul class="breadcrumb mb-3">
     {% for breadcrumb in breadcrumbs %}
       <li class="breadcrumb-item align-items-center">
@@ -15,15 +15,13 @@
     <div id="content" class="col">{{ content_top }}
       <h1>{{ text_address_book }}</h1>
       <div id="address">{{ list }}</div>
-      <div class="row">
-        <div class="col">
-          <a href="{{ back }}" class="btn btn-subtle theme-secondary">{{ button_back }}</a>
-        </div>
-        <div class="col text-end">
-          <a href="{{ add }}" class="btn btn-solid theme-primary">{{ button_new_address }}</a>
-        </div>
+      <div class="ocn-account-actions">
+        <a href="{{ back }}" class="btn btn-subtle theme-secondary"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ button_back }}</a>
+        <a href="{{ add }}" class="btn btn-solid theme-primary"><i class="fa-solid fa-plus" aria-hidden="true"></i> {{ button_new_address }}</a>
       </div>
-      {{ content_bottom }}</div>
-    {{ column_right }}</div>
+      {{ content_bottom }}
+    </div>
+    {{ column_right }}
+  </div>
 </div>
 {{ footer }}

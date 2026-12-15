@@ -1,5 +1,5 @@
 {{ header }}
-<div id="product-manufacturer" class="container">
+<div id="product-manufacturer" class="container ocn-catalogue">
   <ul class="breadcrumb mb-3">
     {% for breadcrumb in breadcrumbs %}
       <li class="breadcrumb-item align-items-center">
@@ -10,47 +10,11 @@
   </ul>
   <div class="row">{{ column_left }}
     <div id="content" class="col">{{ content_top }}
-      <h1>{{ heading_title }}</h1>
-      {% if products %}
-        <div id="display-control" class="ocn-product-controls">
-          <div>
-            <a href="{{ compare }}" id="compare-total" class="btn btn-solid theme-primary"><i class="fa-solid fa-arrow-right-arrow-left"></i> <span>{{ text_compare }}</span></a>
-          </div>
-          <div>
-            <div class="ocn-product-select">
-              <label for="input-sort" class="form-label">{{ text_sort }}</label>
-              <select id="input-sort" class="form-control" onchange="location = this.value;">
-                {% for sorts in sorts %}
-                  <option value="{{ sorts.href }}"{% if sorts.value == '%s-%s'|format(sort, order) %} selected{% endif %}>{{ sorts.text }}</option>
-                {% endfor %}
-              </select>
-            </div>
-          </div>
-          <div>
-            <div class="ocn-product-select">
-              <label for="input-limit" class="form-label">{{ text_limit }}</label>
-              <select id="input-limit" class="form-control" onchange="location = this.value;">
-                {% for limits in limits %}
-                  <option value="{{ limits.href }}"{% if limits.value == limit %} selected{% endif %}>{{ limits.text }}</option>
-                {% endfor %}
-              </select>
-            </div>
-          </div>
-        </div>
-        <div id="product-list" class="row row-cols-1 sm:row-cols-2 md:row-cols-2 lg:row-cols-4">
-          {% for product in products %}
-            <div class="col mb-3">{{ product }}</div>
-          {% endfor %}
-        </div>
-        <div class="row">
-          <div class="sm:col-6 text-start">{{ pagination }}</div>
-          <div class="sm:col-6 text-end">{{ results }}</div>
-        </div>
-      {% else %}
-        <p>{{ text_no_results }}</p>
-        <div class="text-end"><a href="{{ continue }}" class="btn btn-solid theme-primary">{{ button_continue }}</a></div>
-      {% endif %}
-      {{ content_bottom }}</div>
-    {{ column_right }}</div>
+      <div class="ocn-category-intro"><h1>{{ heading_title }}</h1></div>
+      {% include 'extension/ocn_theme_ai_simple/catalog/view/template/product/catalogue.twig' with {listing: 'product/manufacturer'} %}
+      {{ content_bottom }}
+    </div>
+    {{ column_right }}
+  </div>
 </div>
 {{ footer }}

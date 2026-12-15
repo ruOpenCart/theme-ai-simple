@@ -1,0 +1,38 @@
+<div class="table-responsive">
+  <table class="table table-bordered table-hover">
+    <thead>
+      <tr>
+        <td class="text-start">{{ column_date_added }}</td>
+        <td class="text-start">{{ column_form }}</td>
+        <td class="text-start">{{ column_name }}</td>
+        <td class="text-start">{{ column_email }}</td>
+        <td class="text-start">{{ column_telephone }}</td>
+        <td class="text-start">{{ column_ip }}</td>
+        <td class="text-start">{{ column_text }}</td>
+      </tr>
+    </thead>
+    <tbody>
+      {% if consents %}
+        {% for consent in consents %}
+          <tr>
+            <td class="text-start text-nowrap">{{ consent.date_added }}</td>
+            <td class="text-start">{{ consent.form }}</td>
+            <td class="text-start">{% if consent.customer %}<a href="{{ consent.customer }}" target="_blank">{{ consent.name }}</a>{% else %}{{ consent.name }}{% endif %}</td>
+            <td class="text-start">{{ consent.email }}</td>
+            <td class="text-start">{{ consent.telephone }}</td>
+            <td class="text-start"><span title="{{ consent.user_agent }}">{{ consent.ip }}</span></td>
+            <td class="text-start"><a href="{{ consent.text }}" target="_blank">{{ consent.title }}</a></td>
+          </tr>
+        {% endfor %}
+      {% else %}
+        <tr>
+          <td class="text-center" colspan="7">{{ text_no_results }}</td>
+        </tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+<div class="row">
+  <div class="col-sm-6 text-start">{{ pagination }}</div>
+  <div class="col-sm-6 text-end">{{ results }}</div>
+</div>

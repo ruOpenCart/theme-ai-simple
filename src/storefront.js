@@ -44,7 +44,9 @@ function formFields(doc) {
     const owner = node.form
     const row = owner?.elements.namedItem('key')?.value || owner?.elements.namedItem('product_id')?.value || ''
     const choice = ['radio', 'checkbox'].includes(node.type) ? node.value : ''
-    const key = JSON.stringify([owner?.id, row, node.id, node.name, node.type, choice])
+    // A revealed password becomes text temporarily. Restore it masked on the new page.
+    const type = node.closest('.ocn-password') ? 'password' : node.type
+    const key = JSON.stringify([owner?.id, row, node.id, node.name, type, choice])
     if (!fields.has(key)) fields.set(key, [])
     fields.get(key).push(node)
   }

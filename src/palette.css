@@ -1,0 +1,223 @@
+/* Only override Bootstrap's primary palette when a store has chosen an accent. */
+:root[data-ocn-accent] {
+  --ocn-accent-link: var(--ocn-focus);
+  --ocn-accent-tint: color-mix(in srgb, var(--ocn-blue) 8%, var(--ocn-surface, var(--bs-bg-body)));
+  --bs-primary-base: var(--ocn-blue);
+  --bs-primary-bg: var(--ocn-blue);
+  --bs-primary-contrast: var(--ocn-on-accent);
+  --bs-primary-fg: var(--ocn-focus);
+  --bs-primary-fg-emphasis: var(--ocn-focus);
+  --bs-primary-bg-subtle: var(--ocn-accent-tint);
+  --bs-primary-bg-muted: color-mix(in srgb, var(--ocn-blue) 16%, var(--bs-bg-body));
+  --bs-primary-border: var(--ocn-focus);
+  --bs-primary-focus-ring: color-mix(in srgb, var(--ocn-focus) 45%, transparent);
+  --bs-link-color: var(--ocn-focus);
+  --bs-link-hover-color: color-mix(in srgb, var(--ocn-focus) 75%, var(--bs-fg-body));
+}
+
+:root[data-ocn-accent] .theme-primary:is(.btn-solid, .btn-outline) {
+  --bs-btn-hover-bg: var(--ocn-accent-hover);
+  --bs-btn-hover-border-color: var(--ocn-accent-hover);
+  --bs-btn-hover-color: var(--ocn-on-accent);
+  --bs-btn-active-bg: var(--ocn-accent-hover);
+  --bs-btn-active-border-color: var(--ocn-accent-hover);
+  --bs-btn-active-color: var(--ocn-on-accent);
+}
+
+:root[data-ocn-accent] .theme-primary.btn-subtle {
+  --bs-btn-hover-bg: var(--bs-primary-bg-muted);
+  --bs-btn-hover-color: var(--ocn-focus);
+}
+
+[data-ocn-mode][aria-pressed="false"] .fa-check { visibility: hidden; }
+@media (width < 390px) {
+  #top:has([data-ocn-mode-menu]) #logo img { max-width: 100%; }
+}
+#ocn-preferences {
+  --bs-drawer-width: 27rem;
+  --bs-drawer-padding-x: clamp(.875rem, 4vw, 1.375rem);
+  --bs-drawer-padding-y: 1rem;
+  --bs-drawer-bg: var(--ocn-surface, var(--bs-bg-body));
+  --bs-drawer-border-radius: 1.25rem;
+  --setting-line: color-mix(in srgb, currentColor 14%, transparent);
+  --setting-tint: color-mix(in srgb, var(--ocn-blue) 9%, var(--bs-drawer-bg));
+  --bs-drawer-inset: clamp(.5rem, 2vw, 1rem);
+  overflow-wrap: anywhere;
+}
+#ocn-preferences .drawer-header { border-bottom: 1px solid var(--setting-line); }
+#ocn-preferences .drawer-title { font-size: 1.25rem; font-weight: 700; }
+#ocn-preferences .drawer-body { overscroll-behavior: contain; }
+#ocn-preferences .drawer-footer {
+  border-top: 1px solid var(--setting-line);
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+#ocn-preferences .drawer-footer button { min-height: 44px; border-radius: .75rem; }
+#ocn-preferences fieldset {
+  margin: 0 0 1.25rem;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+#ocn-preferences fieldset:last-child { margin-bottom: 0; }
+#ocn-preferences legend {
+  float: none;
+  width: 100%;
+  font-size: .9375rem;
+  font-weight: 650;
+  margin-bottom: .625rem;
+}
+.ocn-setting-options, .ocn-style-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .375rem;
+}
+.ocn-style-options { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .5rem; }
+:is(.ocn-setting-options, .ocn-style-options) label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .375rem;
+  position: relative;
+  margin: 0;
+  padding: .375rem .125rem;
+  min-height: 44px;
+  border: 1px solid var(--setting-line);
+  border-radius: .75rem;
+  font-size: .875rem;
+  font-weight: 500;
+  text-align: center;
+  cursor: pointer;
+}
+:is(.ocn-setting-options, .ocn-style-options) input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+:is(.ocn-setting-options, .ocn-style-options) label:has(:checked) {
+  color: var(--ocn-focus);
+  border-color: currentColor;
+  background: var(--setting-tint);
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+:is(.ocn-setting-options, .ocn-style-options) label:has(:focus-visible) {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.ocn-style-options label {
+  grid-column: span 2;
+  padding: .375rem;
+  flex-direction: column;
+  font-size: .8125rem;
+}
+.ocn-style-options label:nth-child(-n+2) { grid-column: span 3; }
+.ocn-style-options label:only-child { grid-column: 1 / -1; }
+@media (width < 370px) {
+  #ocn-preferences .ocn-style-options label { grid-column: span 3; }
+  #ocn-preferences .ocn-style-options label:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
+}
+.ocn-style-options label > i {
+  position: absolute;
+  top: .25rem;
+  right: .25rem;
+  background: var(--bs-drawer-bg);
+  border-radius: 50%;
+  font-size: 1rem;
+  pointer-events: none;
+}
+.ocn-style-options label:not(:has(:checked)) > i { visibility: hidden; }
+.ocn-style-thumb {
+  display: flex;
+  width: 100%;
+  gap: .2rem;
+  height: 2.75rem;
+  padding: .25rem;
+  background: color-mix(in srgb, var(--bs-fg-body) 6%, transparent);
+  border-radius: .4rem;
+}
+.ocn-style-thumb i {
+  flex: 1;
+  border-radius: .25rem;
+  background:
+    linear-gradient(var(--ocn-blue) 0 0) center 87% / 65% 14%,
+    linear-gradient(#8794a6 0 0) center 64% / 65% 6%,
+    linear-gradient(#bbc9dc 0 0) center 20% / 65% 38%,
+    var(--bs-drawer-bg);
+  background-repeat: no-repeat;
+}
+.ocn-style-options [data-sample="compact"] .ocn-style-thumb { flex-direction: column; gap: .1rem; }
+.ocn-style-options [data-sample="compact"] .ocn-style-thumb i {
+  background-size: 18% 52%, 38% 20%, 12% 68%;
+  background-position: 92% center, 38% center, 5% center;
+  border-radius: .125rem;
+}
+.ocn-style-options [data-sample="minimal"] .ocn-style-thumb i { border-radius: 0; }
+.ocn-style-options [data-sample="soft"] .ocn-style-thumb i { border-radius: .625rem; box-shadow: 0 2px 4px #10244038; }
+.ocn-style-options [data-sample="showcase"] .ocn-style-thumb i:first-child { flex: 2; }
+.ocn-style-options [data-sample="showcase"] .ocn-style-thumb i:last-child { display: none; }
+@media (width < 400px) {
+  .ocn-setting-options label { font-size: .8125rem; flex-direction: column; }
+  .ocn-style-options label { font-size: .75rem; }
+}
+
+.ocn-swatches-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: .25rem;
+}
+
+.ocn-swatches-grid label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  gap: .625rem;
+  cursor: pointer;
+}
+
+.ocn-swatches-grid label:has([value="custom"]) {
+  grid-column: 1 / -1;
+  justify-content: start;
+  padding-inline: .5rem;
+  border-radius: .75rem;
+  background: var(--bs-bg-subtle, color-mix(in srgb, currentColor 6%, transparent));
+}
+
+.ocn-swatches-grid input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ocn-swatches-grid span {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--swatch);
+  color: var(--swatch-text);
+  box-shadow: inset 0 0 0 1px #80808040;
+}
+
+.ocn-swatches-grid input:not(:checked) + span i { visibility: hidden; }
+.ocn-swatches-grid input:is(:hover, :checked) + span {
+  outline: 2px solid var(--swatch);
+  outline-offset: 2px;
+}
+.ocn-swatches-grid input:focus-visible + span {
+  outline: 2px solid var(--bs-fg-body);
+  outline-offset: 3px;
+}
+@media (width < 1024px) {
+  #ocn-preferences .ocn-preference { display: none; }
+}

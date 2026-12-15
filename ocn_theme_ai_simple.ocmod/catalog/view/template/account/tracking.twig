@@ -1,5 +1,5 @@
 {{ header }}
-<div id="account-tracking" class="container">
+<div id="account-tracking" class="container ocn-account">
   <ul class="breadcrumb mb-3">
     {% for breadcrumb in breadcrumbs %}
       <li class="breadcrumb-item align-items-center">
@@ -12,7 +12,7 @@
     <div id="content" class="col">{{ content_top }}
       <h1>{{ heading_title }}</h1>
       <p>{{ text_description }}</p>
-      <form>
+      <form data-bs-validate class="ocn-account-panel ocn-account-form ocn-service-form">
         <div class="row mb-3">
           <label for="input-code" class="md:col-2 col-form-label">{{ entry_code }}</label>
           <div class="md:col-10">
@@ -21,10 +21,10 @@
         </div>
         <div class="row mb-3">
           <label for="input-generator" class="md:col-2 col-form-label">{{ entry_generator }}</label>
-          <div class="md:col-10">
-            <input type="text" name="product" value="" placeholder="{{ entry_generator }}" id="input-generator" data-oc-target="autocomplete-generator" class="form-control" autocomplete="off"/>
+          <div class="md:col-10 position-relative">
+            <input type="text" name="product" value="" placeholder="{{ entry_generator }}" id="input-generator" aria-controls="autocomplete-generator" aria-describedby="help-generator" data-oc-target="autocomplete-generator" class="form-control" autocomplete="off"/>
             <ul id="autocomplete-generator" class="menu"></ul>
-            <div class="fg-2">{{ help_generator }}</div>
+            <div class="fg-2 mt-2" id="help-generator">{{ help_generator }}</div>
           </div>
         </div>
         <div class="row mb-3">
@@ -34,7 +34,7 @@
           </div>
         </div>
       </form>
-      <div class="text-end"><a href="{{ continue }}" class="btn btn-solid theme-primary">{{ button_continue }}</a></div>
+      <div class="ocn-account-actions justify-content-end"><a href="{{ continue }}" class="btn btn-solid theme-primary">{{ button_continue }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
       {{ content_bottom }}</div>
     {{ column_right }}</div>
 </div>

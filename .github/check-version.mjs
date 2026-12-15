@@ -12,4 +12,4 @@ assert.equal(xml.match(/<version>([^<]+)<\/version>/)?.[1], version, 'Update the
 if (process.env.GITHUB_REF_TYPE === 'tag') {
   assert.equal(process.env.GITHUB_REF_NAME, 'v' + version, 'Tag must match install.json')
 }
-console.log('AI Simple ' + version)
+console.log('[OCN] AI Simple ' + version)

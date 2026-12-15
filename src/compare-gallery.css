@@ -1,0 +1,26 @@
+[data-compare-gallery] {
+  position: relative;
+  cursor: zoom-in;
+}
+
+[data-compare-gallery] > .fa-solid {
+  position: absolute;
+  inset: auto .25rem .25rem auto;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: #f2f6fbed;
+  color: #485d7b;
+  font-size: .875rem;
+}
+
+[data-compare-gallery]:is(:hover, :focus-visible, [aria-busy]) > .fa-solid {
+  color: var(--ocn-on-accent, #fff);
+  background: var(--ocn-blue, #1059c9);
+}
+
+[data-compare-gallery][aria-busy] {
+  cursor: progress;
+}

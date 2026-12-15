@@ -1,17 +1,17 @@
 <details class="accordion-item" name="accordion" id="collapse-coupon">
   <summary class="accordion-header">{{ heading_title }}<span class="accordion-icon" aria-hidden="true"></span></summary>
   <div class="accordion-body">
-    <form id="form-coupon" action="{{ save }}" method="post" data-oc-toggle="ajax" data-oc-load="{{ list }}" data-oc-target="#shopping-cart">
+    <form data-bs-validate id="form-coupon" action="{{ save }}" method="post" data-oc-toggle="ajax" data-oc-load="{{ list }}" data-oc-target="#shopping-cart">
       <div class="row mb-3">
         <label for="input-coupon" class="md:col-4 col-form-label">{{ entry_coupon }}</label>
         <div class="md:col-8">
-          <input type="text" name="coupon" value="{{ coupon }}" placeholder="{{ entry_coupon }}" id="input-coupon" class="form-control" aria-describedby="error-coupon"/>
+          <input type="text" name="coupon" required value="{{ coupon }}" placeholder="{{ entry_coupon }}" id="input-coupon" class="form-control" aria-describedby="error-coupon"/>
           <div id="error-coupon" class="invalid-feedback" role="alert"></div>
         </div>
       </div>
       <div class="d-flex flex-wrap justify-content-end gap-2">
-        <button type="submit" formaction="{{ save }}" class="btn btn-solid theme-primary">{{ button_coupon }}</button>
-        <button type="submit" formaction="{{ remove }}" class="btn btn-outline theme-danger">{{ button_remove }}</button>
+        <button type="submit" formaction="{{ save }}" class="btn btn-solid theme-primary"><i class="fa-solid fa-tag" aria-hidden="true"></i> {{ button_coupon }}</button>
+        <button type="submit" formaction="{{ remove }}" formnovalidate class="btn btn-outline theme-danger"><i class="fa-solid fa-trash-can" aria-hidden="true"></i> {{ button_remove }}</button>
       </div>
     </form>
   </div>

@@ -1,5 +1,5 @@
 {{ header }}
-<div id="account-reward" class="container">
+<div id="account-reward" class="container ocn-account">
   <ul class="breadcrumb mb-3">
     {% for breadcrumb in breadcrumbs %}
       <li class="breadcrumb-item align-items-center">
@@ -11,40 +11,37 @@
   <div class="row">{{ column_left }}
     <div id="content" class="col">{{ content_top }}
       <h1>{{ heading_title }}</h1>
-      <p>{{ text_total }} <b>{{ total }}</b>.</p>
-      <div class="table-responsive">
-        <table class="table table-bordered table-hover">
+      <div class="ocn-account-panel ocn-record-balance">
+        <span>{{ text_total }}</span>
+        <strong>{{ total }}</strong>
+      </div>
+      {% if rewards %}
+        <table class="table ocn-record-table">
           <thead>
             <tr>
-              <th>{{ column_date_added }}</th>
-              <th>{{ column_description }}</th>
-              <th class="text-end">{{ column_points }}</th>
+              <th scope="col">{{ column_date_added }}</th>
+              <th scope="col">{{ column_description }}</th>
+              <th scope="col" class="text-end">{{ column_points }}</th>
             </tr>
           </thead>
           <tbody>
-            {% if rewards %}
-              {% for reward in rewards %}
-                <tr>
-                  <td>{{ reward.date_added }}</td>
-                  <td>{% if reward.order_id %} <a href="{{ reward.href }}">{{ reward.description }}</a> {% else %}
-                      {{ reward.description }}
-                    {% endif %}</td>
-                  <td class="text-end">{{ reward.points }}</td>
-                </tr>
-              {% endfor %}
-            {% else %}
+            {% for reward in rewards %}
               <tr>
-                <td class="text-center" colspan="3">{{ text_no_results }}</td>
+                <td data-label="{{ column_date_added }}">{{ reward.date_added }}</td>
+                <td data-label="{{ column_description }}">{% if reward.order_id %}<a href="{{ reward.href }}">{{ reward.description }}</a>{% else %}{{ reward.description }}{% endif %}</td>
+                <td class="text-end fw-semibold" data-label="{{ column_points }}">{{ reward.points }}</td>
               </tr>
-            {% endif %}
+            {% endfor %}
           </tbody>
         </table>
-      </div>
-      <div class="row mb-3">
-        <div class="sm:col-6 text-start">{{ pagination }}</div>
-        <div class="sm:col-6 text-end">{{ results }}</div>
-      </div>
-      <div class="text-end"><a href="{{ continue }}" class="btn btn-solid theme-primary">{{ button_continue }}</a></div>
+        <div class="ocn-record-pages">
+          {{ pagination }}
+          <span>{{ results }}</span>
+        </div>
+      {% else %}
+        <p class="ocn-account-panel ocn-record-empty">{{ text_no_results }}</p>
+      {% endif %}
+      <div class="ocn-account-actions justify-content-end"><a href="{{ continue }}" class="btn btn-solid theme-primary">{{ button_continue }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
       {{ content_bottom }}</div>
     {{ column_right }}</div>
 </div>

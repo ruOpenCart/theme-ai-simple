@@ -1,7 +1,7 @@
 <dialog id="modal-information" class="dialog dialog-lg" aria-labelledby="dialog-information-title">
   <div class="dialog-header">
     <h4 class="dialog-title" id="dialog-information-title">{{ title }}</h4>
-    <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
+    <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="{{ text_close|default(button_close) }}"></button>
   </div>
-  <div class="dialog-body">{{ description }}</div>
+  <div class="dialog-body ocn-info-text">{{ description }}</div>
 </dialog>

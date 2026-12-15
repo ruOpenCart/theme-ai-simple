@@ -1,0 +1,8 @@
+{
+  "name": "[OCN] Приватность",
+  "description": "Связь админки с opencart.com только с разрешения владельца: по умолчанию маркетплейс, рекламные блоки в списках расширений и проверка обновлений не обращаются к opencart.com.",
+  "code": "ocn_privacy",
+  "version": "1.0.0",
+  "author": "OCN",
+  "link": "https://github.com/ruOpenCart/opencart"
+}

@@ -1,19 +1,13 @@
 <!DOCTYPE html>
-<html dir="{{ direction }}" lang="{{ lang }}">
+<html dir="{{ direction }}" lang="{{ lang }}"{% if ocn_palette.accent %} data-ocn-accent{% endif %}>
 <head>
   <meta charset="UTF-8"/>
-  <script>
-    (function () {
-      try {
-        var stored = localStorage.getItem('ocn-theme');
-        document.documentElement.setAttribute('data-bs-theme', stored === 'dark' ? 'dark' : 'light');
-      } catch (ignore) {}
-    })();
-  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <title>{{ title|default(name) }}</title>
   <base href="{{ base }}"/>
+  {% set appearance = {store:ocn_store_id, presets:ocn_styles, style:ocn_style, styles:ocn_style_options, defaults:ocn_style_values, permissions:ocn_preferences|keys, colors:ocn_palette_options|keys, palette:ocn_palette_id, accent:ocn_palette.accent ? true : false, full:ocn_preferences.menu_full_width.default ? true : false, sticky:ocn_preferences.menu_sticky.default ? true : false} %}
+  <script id="ocn-appearance" src="extension/ocn_theme_ai_simple/catalog/view/javascript/appearance.js?v={{ ocn_appearance_version }}" data-config="{{ appearance|json_encode|e('html_attr') }}"></script>
   {% if description %}
     <meta name="description" content="{{ description }}"/>
   {% endif %}
@@ -29,6 +23,40 @@
     <link href="{{ css_theme }}" type="text/css" rel="stylesheet" media="screen" data-plain-theme/>
   {% endif %}
   <link href="{{ css_photoswipe }}" type="text/css" rel="stylesheet" media="screen"/>
+  {% if ocn_palette or ocn_palette_options %}
+    <style id="ocn-palette">
+      {% if ocn_palette.accent %}
+        :root {
+          --ocn-blue: {{ ocn_palette.accent }};
+          --ocn-on-accent: {{ ocn_palette.contrast }};
+          --ocn-accent-hover: color-mix(in srgb, var(--ocn-blue) 85%, {{ ocn_palette.hover_mix }});
+        }
+      {% endif %}
+      {% for mode in ['light', 'dark'] %}
+        {% if ocn_palette[mode ~ '_bg'] or ocn_palette[mode ~ '_surface'] or ocn_palette[mode ~ '_text'] or ocn_palette.accent %}
+          :root{{ mode == 'dark' ? '[data-bs-theme="dark"]' : ':not([data-bs-theme="dark"])' }} {
+            {% if ocn_palette[mode ~ '_bg'] %}--bs-bg-body: {{ ocn_palette[mode ~ '_bg'] }};{% endif %}
+            {% if ocn_palette[mode ~ '_surface'] %}--ocn-surface: {{ ocn_palette[mode ~ '_surface'] }};{% endif %}
+            {% if ocn_palette[mode ~ '_text'] %}
+              --bs-fg-body: {{ ocn_palette[mode ~ '_text'] }};
+              --bs-heading-color: var(--bs-fg-body);
+              --ocn-text: var(--bs-fg-body);
+            {% endif %}
+            {% if ocn_palette.accent %}--ocn-focus: {{ ocn_palette[mode ~ '_link'] }};{% endif %}
+          }
+        {% endif %}
+      {% endfor %}
+      {% for id, option in ocn_palette_options %}
+        :root[data-ocn-accent="{{ id }}"] {
+          --ocn-blue: {{ option.accent }};
+          --ocn-on-accent: {{ option.contrast }};
+          --ocn-accent-hover: color-mix(in srgb, var(--ocn-blue) 85%, {{ option.hover_mix }});
+          --ocn-focus: {{ option.light_link }};
+        }
+        :root[data-ocn-accent="{{ id }}"][data-bs-theme="dark"] { --ocn-focus: {{ option.dark_link }}; }
+      {% endfor %}
+    </style>
+  {% endif %}
   {% if icon %}
     <link rel="icon" href="{{ icon }}" type="image/png">
   {% endif %}
@@ -48,23 +76,43 @@
 <body>
 <div id="container">
   <div id="alert"></div>
-  <nav id="top" class="navbar navbar-expand bg-1 border-bottom py-0">
+  <div id="ocn-notices" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+  {% if ocn_show_preferences and (ocn_preferences or ocn_palette_options) %}
+    {% include 'extension/ocn_theme_ai_simple/catalog/view/template/common/preferences.twig' %}
+  {% endif %}
+  <nav id="top" class="navbar navbar-expand bg-1 border-bottom py-0" data-ocn-compare-ids="{{ ocn_compare_ids|join(',') }}" data-ocn-wishlist-ids="{{ ocn_wishlist_ids|join(',') }}"{% if ocn_wishlist_remove %} data-ocn-wishlist-remove="{{ ocn_wishlist_remove }}"{% endif %}>
     <div class="container">
       <ul class="navbar-nav flex-nowrap me-auto">
         {{ currency }}
         {{ language }}
-        <li class="nav-item">
-          <button type="button" class="nav-link dropdown-toggle d-inline-flex align-items-center gap-1 lh-1 text-nowrap" data-bs-toggle="menu" aria-expanded="false" aria-label="{{ text_theme_light }}"><i class="fa-solid fa-sun" data-theme-icon></i> <span class="d-none sm:d-inline" data-theme-label>{{ text_theme_light }}</span></button>
-          <ul class="menu">
-            <li><button type="button" class="menu-item" data-theme-value="light" data-ocn-i18n="common/header.text_theme_light">{{ text_theme_light }}</button></li>
-            <li><button type="button" class="menu-item" data-theme-value="dark" data-ocn-i18n="common/header.text_theme_dark">{{ text_theme_dark }}</button></li>
-          </ul>
-        </li>
+        {% if ocn_preferences.mode %}
+          <li data-top-desktop="{{ ocn_top_nav.mode.desktop }}" data-top-mobile="{{ ocn_top_nav.mode.mobile }}" class="nav-item" data-ocn-mode-menu>
+            <button type="button" class="nav-link dropdown-toggle d-inline-flex align-items-center gap-1 lh-1" data-bs-toggle="menu" aria-expanded="false" aria-label="{{ text_ocn_mode }}">
+              <i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i>
+              <span class="text-nowrap" data-ocn-mode-label>{{ text_ocn_auto }}</span>
+            </button>
+            <ul class="menu">
+              {% for key, label in {auto:text_ocn_auto, light:text_theme_light, dark:text_theme_dark} %}
+                <li><button type="button" class="menu-item d-flex align-items-center gap-2" data-ocn-mode="{{ key }}" aria-pressed="false">
+                  <i class="fa-solid fa-{{ {auto:'circle-half-stroke', light:'sun', dark:'moon'}[key] }}" aria-hidden="true"></i>
+                  <span>{{ label }}</span><i class="fa-solid fa-check ms-auto" aria-hidden="true"></i>
+                </button></li>
+              {% endfor %}
+            </ul>
+          </li>
+        {% endif %}
+        {% if ocn_show_preferences and (ocn_preferences or ocn_palette_options) %}
+          <li data-top-desktop="{{ ocn_top_nav.settings.desktop }}" data-top-mobile="{{ ocn_top_nav.settings.mobile }}" class="nav-item{% if not ocn_preferences.mode and not ocn_preferences.style and not ocn_preferences.density and not ocn_preferences.font and not ocn_palette_options %} d-none lg:d-block{% endif %}">
+            <button type="button" class="nav-link d-inline-flex align-items-center gap-1 lh-1 text-nowrap" data-bs-toggle="drawer" data-bs-target="#ocn-preferences" title="{{ text_ocn_preferences }}" aria-controls="ocn-preferences" aria-label="{{ text_ocn_preferences }}">
+              <i class="fa-solid fa-sliders" aria-hidden="true"></i> <span>{{ text_ocn_preferences }}</span>
+            </button>
+          </li>
+        {% endif %}
       </ul>
       <ul class="navbar-nav flex-nowrap">
-        <li class="nav-item"><a href="{{ contact }}" data-ocn-href="contact" aria-label="{{ telephone }}" class="nav-link d-inline-flex align-items-center gap-1 lh-1 text-nowrap"><i class="fa-solid fa-phone"></i> <span>{{ telephone }}</span></a></li>
-        <li class="nav-item d-none lg:d-block">
-          <button type="button" class="nav-link dropdown-toggle d-inline-flex align-items-center gap-1 lh-1 text-nowrap" data-bs-toggle="menu" aria-expanded="false"><i class="fa-solid fa-user"></i> <span data-ocn-i18n="common/header.text_account">{{ text_account }}</span></button>
+        <li data-top-desktop="{{ ocn_top_nav.contact.desktop }}" data-top-mobile="{{ ocn_top_nav.contact.mobile }}" class="nav-item"><a href="{{ contact }}" data-ocn-href="contact" aria-label="{{ telephone }}" title="{{ telephone }}" class="nav-link d-inline-flex align-items-center gap-1 lh-1 text-nowrap"><i class="fa-solid fa-phone"></i> <span>{{ telephone }}</span></a></li>
+        <li data-top-desktop="{{ ocn_top_nav.account.desktop }}" class="nav-item d-none lg:d-block">
+          <button title="{{ text_account }}" type="button" class="nav-link dropdown-toggle d-inline-flex align-items-center gap-1 lh-1 text-nowrap" data-bs-toggle="menu" aria-expanded="false"><i class="fa-solid fa-user"></i> <span data-ocn-i18n="common/header.text_account">{{ text_account }}</span></button>
           <ul class="menu">
             {% if not logged %}
               <li><a href="{{ register }}" data-ocn-href="register" class="menu-item" data-ocn-i18n="common/header.text_register">{{ text_register }}</a></li>
@@ -78,8 +126,19 @@
             {% endif %}
           </ul>
         </li>
-        <li class="nav-item d-none lg:d-block"><a href="{{ wishlist }}" data-ocn-href="wishlist" id="wishlist-total" class="nav-link d-inline-flex align-items-center gap-1 lh-1 text-nowrap" title="{{ text_wishlist }}" data-ocn-i18n-title="common/header.text_wishlist"><i class="fa-solid fa-heart"></i> <span data-ocn-i18n="common/header.text_wishlist">{{ text_wishlist }}</span></a></li>
-        <li class="nav-item d-none lg:d-block"><a href="{{ checkout }}" data-ocn-href="checkout" class="nav-link d-inline-flex align-items-center gap-1 lh-1 text-nowrap" title="{{ text_checkout }}" data-ocn-i18n-title="common/header.text_checkout"><i class="fa-solid fa-share"></i> <span data-ocn-i18n="common/header.text_checkout">{{ text_checkout }}</span></a></li>
+        <li data-top-desktop="{{ ocn_top_nav.wishlist.desktop }}" class="nav-item ocn-wishlist-nav"{% if not ocn_wishlist_ids %} hidden{% endif %}>
+          <a href="{{ wishlist }}" data-ocn-href="wishlist" id="wishlist-total" class="nav-link d-inline-flex align-items-center gap-1 lh-1 text-nowrap" title="{{ text_wishlist }}" data-ocn-i18n-title="common/header.text_wishlist">
+            <i class="fa-solid fa-heart" aria-hidden="true"></i>
+            <span data-ocn-i18n="common/header.text_wishlist">{{ text_wishlist }}</span>
+          </a>
+        </li>
+        <li data-top-desktop="{{ ocn_top_nav.compare.desktop }}" class="nav-item ocn-compare-nav"{% if not ocn_compare_ids %} hidden{% endif %}>
+          <a href="{{ ocn_compare_href }}" data-ocn-compare-link title="{{ text_ocn_compare }}" class="nav-link d-inline-flex align-items-center gap-1 lh-1 text-nowrap">
+            <i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i>
+            <span>{{ text_ocn_compare }} (<span data-ocn-compare-count>{{ ocn_compare_ids|length }}</span>)</span>
+          </a>
+        </li>
+        <li data-top-desktop="{{ ocn_top_nav.checkout.desktop }}" class="nav-item d-none lg:d-block"><a href="{{ checkout }}" data-ocn-href="checkout" class="nav-link d-inline-flex align-items-center gap-1 lh-1 text-nowrap" title="{{ text_checkout }}" data-ocn-i18n-title="common/header.text_checkout"><i class="fa-solid fa-share"></i> <span data-ocn-i18n="common/header.text_checkout">{{ text_checkout }}</span></a></li>
       </ul>
     </div>
   </nav>
@@ -113,9 +172,13 @@
       <i class="fa-solid fa-magnifying-glass"></i>
       <span data-ocn-i18n="common/header.text_bar_search">{{ text_bar_search }}</span>
     </button>
-    <a href="{{ wishlist }}" data-ocn-href="wishlist" class="ocn-tabbar__item">
-      <i class="fa-solid fa-heart"></i>
+    <a href="{{ wishlist }}" data-ocn-href="wishlist" class="ocn-tabbar__item ocn-wishlist-nav"{% if not ocn_wishlist_ids %} hidden{% endif %}>
+      <i class="fa-solid fa-heart" aria-hidden="true"></i>
       <span data-ocn-i18n="common/header.text_bar_wishlist">{{ text_bar_wishlist }}</span>
+    </a>
+    <a href="{{ ocn_compare_href }}" class="ocn-tabbar__item ocn-compare-nav"{% if not ocn_compare_ids %} hidden{% endif %}>
+      <i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i>
+      <span>{{ text_ocn_compare }}</span>
     </a>
     <button type="button" class="ocn-tabbar__item" data-bs-toggle="drawer" data-bs-target="#cart-offcanvas" aria-controls="cart-offcanvas">
       <i class="fa-solid fa-cart-shopping"></i>

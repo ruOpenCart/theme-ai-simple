@@ -1,5 +1,5 @@
 {{ header }}
-<div id="information-sitemap" class="container">
+<div id="information-sitemap" class="container ocn-account">
   <ul class="breadcrumb mb-3">
     {% for breadcrumb in breadcrumbs %}
       <li class="breadcrumb-item align-items-center">
@@ -8,60 +8,84 @@
       </li>
     {% endfor %}
   </ul>
-  <div class="row">{{ column_left }}
-    <div id="content" class="col">{{ content_top }}
+  <div class="row">
+    {{ column_left }}
+    <div id="content" class="col">
+      {{ content_top }}
       <h1>{{ heading_title }}</h1>
-      <div class="row">
-        <div class="sm:col-6">
-          <ul>
-            {% for category_1 in categories %}
-              <li><a href="{{ category_1.href }}">{{ category_1.name }}</a>
-                {% if category_1.children %}
-                  <ul>
-                    {% for category_2 in category_1.children %}
-                      <li><a href="{{ category_2.href }}">{{ category_2.name }}</a>
-                        {% if category_2.children %}
-                          <ul>
-                            {% for category_3 in category_2.children %}
-                              <li><a href="{{ category_3.href }}">{{ category_3.name }}</a></li>
-                            {% endfor %}
-                          </ul>
-                        {% endif %}
-                      </li>
-                    {% endfor %}
-                  </ul>
-                {% endif %}
-              </li>
-            {% endfor %}
-          </ul>
-        </div>
-        <div class="sm:col-6">
-          <ul>
-            <li><a href="{{ special }}">{{ text_special }}</a></li>
-            <li><a href="{{ account }}">{{ text_account }}</a>
-              <ul>
-                <li><a href="{{ edit }}">{{ text_edit }}</a></li>
-                <li><a href="{{ password }}">{{ text_password }}</a></li>
-                <li><a href="{{ address }}">{{ text_address }}</a></li>
-                <li><a href="{{ history }}">{{ text_history }}</a></li>
-                <li><a href="{{ download }}">{{ text_download }}</a></li>
+      <nav class="ocn-sitemap" aria-label="{{ heading_title }}">
+        {% if categories %}
+          <section class="ocn-sitemap-catalog">
+            <h2 class="ocn-account-title"><i class="fa-solid fa-layer-group" aria-hidden="true"></i>{{ text_bar_catalog }}</h2>
+            <ul class="ocn-sitemap-tree list-unstyled mb-0">
+              {% for category in categories %}
+                <li>
+                  <a href="{{ category.href }}">{{ category.name }} <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
+                  {% if category.children %}
+                    <ul class="list-unstyled mb-0">
+                      {% for child in category.children %}
+                        <li>
+                          <a href="{{ child.href }}">{{ child.name }}</a>
+                          {% if child.children %}
+                            <ul class="list-unstyled mb-0">
+                              {% for subcategory in child.children %}
+                                <li><a href="{{ subcategory.href }}">{{ subcategory.name }}</a></li>
+                              {% endfor %}
+                            </ul>
+                          {% endif %}
+                        </li>
+                      {% endfor %}
+                    </ul>
+                  {% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          </section>
+        {% endif %}
+        <div class="ocn-sitemap-sections">
+          <section>
+            <h2 class="ocn-account-title">{{ text_ocn_purchases }}</h2>
+            <ul class="list-unstyled mb-0">
+              {{ _self.item(search, text_search, 'magnifying-glass') }}
+              {{ _self.item(special, text_special, 'tags') }}
+              {{ _self.item(cart, text_cart, 'cart-shopping') }}
+              {{ _self.item(checkout, text_checkout, 'credit-card') }}
+              {% if not ocn_logged %}{{ _self.item(account, text_account, 'user') }}{% endif %}
+            </ul>
+          </section>
+          {% if ocn_logged %}
+            <section>
+              <h2 class="ocn-account-title"><a href="{{ account }}">{{ text_account }} <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a></h2>
+              <ul class="list-unstyled mb-0">
+                {{ _self.item(edit, text_edit, 'user-pen') }}
+                {{ _self.item(password, text_password, 'key') }}
+                {{ _self.item(address, text_address, 'location-dot') }}
+                {{ _self.item(history, text_history, 'box') }}
+                {{ _self.item(download, text_download, 'download') }}
               </ul>
-            </li>
-            <li><a href="{{ cart }}">{{ text_cart }}</a></li>
-            <li><a href="{{ checkout }}">{{ text_checkout }}</a></li>
-            <li><a href="{{ search }}">{{ text_search }}</a></li>
-            <li>{{ text_information }}
-              <ul>
-                {% for information in informations %}
-                  <li><a href="{{ information.href }}">{{ information.title }}</a></li>
-                {% endfor %}
-                <li><a href="{{ contact }}">{{ text_contact }}</a></li>
-              </ul>
-            </li>
-          </ul>
+            </section>
+          {% endif %}
+          <section>
+            <h2 class="ocn-account-title">{{ text_information }}</h2>
+            <ul class="list-unstyled mb-0">
+              {% for information in informations %}
+                {{ _self.item(information.href, information.title, 'file-lines') }}
+              {% endfor %}
+              {% if ocn_blog and ocn_blog_title %}{{ _self.item(ocn_blog, ocn_blog_title, 'newspaper') }}{% endif %}
+              {{ _self.item(contact, text_contact, 'phone') }}
+            </ul>
+          </section>
         </div>
-      </div>
-      {{ content_bottom }}</div>
-    {{ column_right }}</div>
+      </nav>
+      {{ content_bottom }}
+    </div>
+    {{ column_right }}
+  </div>
 </div>
 {{ footer }}
+
+{% macro item(href, title, icon) %}
+  <li>
+    <a href="{{ href }}"><span class="ocn-account-icon"><i class="fa-solid fa-{{ icon }}" aria-hidden="true"></i></span>{{ title }}</a>
+  </li>
+{% endmacro %}

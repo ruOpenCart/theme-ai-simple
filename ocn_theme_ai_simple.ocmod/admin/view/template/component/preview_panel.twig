@@ -1,0 +1,13 @@
+<div class="ocn-preview-header">
+  <h2 id="ocn-preview-title">{{ preview_title }}</h2>
+  <button type="button" class="btn btn-light" data-preview-pin data-pin="{{ text_preview_pin }}" data-unpin="{{ text_preview_unpin }}" aria-pressed="false" title="{{ text_preview_pin }}" aria-label="{{ text_preview_pin }}">
+    <i class="fa-solid fa-thumbtack" aria-hidden="true"></i>
+  </button>
+  <button type="button" class="btn btn-light" data-preview-close title="{{ text_preview_close }}" aria-label="{{ text_preview_close }}">
+    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+  </button>
+  <div class="btn-group" role="group" aria-label="{{ text_preview_mode }}">
+    <button type="button" class="btn btn-outline-primary" data-preview-mode="light" aria-pressed="true"><i class="fa-solid fa-sun" aria-hidden="true"></i> {{ text_preview_light }}</button>
+    <button type="button" class="btn btn-outline-primary" data-preview-mode="dark" aria-pressed="false"><i class="fa-solid fa-moon" aria-hidden="true"></i> {{ text_preview_dark }}</button>
+  </div>
+</div>

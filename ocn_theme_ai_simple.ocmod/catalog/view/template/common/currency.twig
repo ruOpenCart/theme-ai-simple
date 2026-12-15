@@ -1,7 +1,7 @@
 {% if currencies|length > 1 %}
-  <li class="nav-item">
+  <li data-top-desktop="{{ ocn_top_nav.currency.desktop }}" data-top-mobile="{{ ocn_top_nav.currency.mobile }}" class="nav-item">
     <form id="form-currency" action="{{ action }}" method="post">
-      <button type="button" class="nav-link dropdown-toggle d-inline-flex align-items-center gap-1 lh-1 text-nowrap" data-bs-toggle="menu" data-ocn-currency aria-expanded="false" aria-label="{{ text_currency }}" data-ocn-i18n-aria="common/currency.text_currency">{% if symbol_left %}<span class="fw-semibold" data-ocn-currency-symbol>{{ symbol_left }}</span>{% elseif symbol_right %}<span class="fw-semibold" data-ocn-currency-symbol>{{ symbol_right }}</span>{% endif %} <span class="d-none sm:d-inline" data-ocn-i18n="common/currency.text_currency">{{ text_currency }}</span></button>
+      <button type="button" class="nav-link dropdown-toggle d-inline-flex align-items-center gap-1 lh-1 text-nowrap" data-bs-toggle="menu" data-ocn-currency aria-expanded="false" aria-label="{{ text_currency }}" data-ocn-i18n-aria="common/currency.text_currency">{% if symbol_left %}<span class="fw-semibold" data-ocn-currency-symbol>{{ symbol_left }}</span>{% elseif symbol_right %}<span class="fw-semibold" data-ocn-currency-symbol>{{ symbol_right }}</span>{% else %}<span data-ocn-currency-symbol>{{ code }}</span>{% endif %} <span data-ocn-i18n="common/currency.text_currency">{{ text_currency }}</span></button>
       <ul class="menu">
         {% for currency in currencies %}
           <li><button type="button" class="menu-item" data-code="{{ currency.code }}">{% if currency.symbol_left %}{{ currency.symbol_left }}{% else %}{{ currency.symbol_right }}{% endif %} <span data-ocn-currency-title="{{ currency.code }}">{{ currency.title }}</span></button></li>

@@ -1,0 +1,36 @@
+.ocn-cart-product-actions {
+  display: flex;
+  flex: 1 1 9rem;
+  gap: .5rem;
+  min-width: 0;
+}
+
+.ocn-cart-product-actions:has(.ocn-cart-product-remove:not([hidden])) {
+  flex-basis: 14rem;
+}
+
+.ocn-cart-product-remove:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  min-height: 48px;
+  padding-inline: .75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@container purchase (width < 32rem) {
+  .ocn-cart-product-label {
+    display: none;
+  }
+}
+
+@container purchase (width < 25rem) {
+  .ocn-item-buy:has(.ocn-cart-product-remove:not([hidden])) .ocn-cart-stepper {
+    width: 100%;
+  }
+
+  .ocn-item-buy:has(.ocn-cart-product-remove:not([hidden])) .ocn-cart-stepper input {
+    flex: 1;
+  }
+}

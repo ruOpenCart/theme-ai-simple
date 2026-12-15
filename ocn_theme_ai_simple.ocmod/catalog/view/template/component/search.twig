@@ -1,0 +1,14 @@
+{% if submit %}
+  <form action="{{ action }}" method="post" class="form-control form-adorn flex-grow-1" role="search" data-ocn-action="search">
+{% else %}
+  <label for="{{ id }}" class="form-label">{{ label }}</label>
+  <div class="form-control form-adorn">
+    <span class="form-adorn-icon" aria-hidden="true"><i class="fa-solid fa-magnifying-glass"></i></span>
+{% endif %}
+  <input type="search" name="{{ name|default('search') }}"{% if id %} id="{{ id }}"{% endif %} value="{{ value }}" placeholder="{{ placeholder }}" class="form-ghost"{% if submit %} aria-label="{{ submit }}"{% endif %}{% if i18n %} data-ocn-i18n-aria="{{ i18n }}" data-ocn-i18n-placeholder="{{ i18n }}"{% endif %}/>
+{% if submit %}
+    <button type="submit" class="btn btn-solid theme-primary btn-lg" title="{{ submit }}" aria-label="{{ submit }}"{% if i18n %} data-ocn-i18n-title="{{ i18n }}" data-ocn-i18n-aria="{{ i18n }}"{% endif %}><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
+  </form>
+{% else %}
+  </div>
+{% endif %}

@@ -1,7 +1,7 @@
 {% if languages|length > 1 %}
-  <li class="nav-item">
+  <li data-top-desktop="{{ ocn_top_nav.language.desktop }}" data-top-mobile="{{ ocn_top_nav.language.mobile }}" class="nav-item">
     <form id="form-language" action="{{ action }}" method="post" data-ocn-action="language">
-      <button type="button" class="nav-link dropdown-toggle d-inline-flex align-items-center gap-1 lh-1 text-nowrap" data-bs-toggle="menu" data-ocn-language aria-expanded="false" aria-label="{{ text_language }}" data-ocn-i18n-aria="common/language.text_language"><img src="{{ image }}" alt="{{ name }}" title="{{ name }}" data-ocn-language-image/> <span class="d-none sm:d-inline" data-ocn-i18n="common/language.text_language">{{ text_language }}</span></button>
+      <button type="button" class="nav-link dropdown-toggle d-inline-flex align-items-center gap-1 lh-1 text-nowrap" data-bs-toggle="menu" data-ocn-language aria-expanded="false" aria-label="{{ text_language }}" data-ocn-i18n-aria="common/language.text_language"><img src="{{ image }}" alt="{{ name }}" title="{{ name }}" data-ocn-language-image/> <span data-ocn-i18n="common/language.text_language">{{ text_language }}</span></button>
       <ul class="menu">
         {% for language in languages %}
           <li><button type="button" class="menu-item d-flex align-items-center gap-2" data-code="{{ language.code }}"><img src="{{ language.image }}" alt="{{ language.name }}" title="{{ language.name }}"/> <span>{{ language.name }}</span></button></li>

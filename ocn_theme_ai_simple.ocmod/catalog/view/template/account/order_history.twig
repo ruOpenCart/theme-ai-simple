@@ -1,30 +1,21 @@
-<div class="table-responsive">
-  <table class="table table-bordered">
-    <thead>
-      <tr>
-        <th>{{ column_date_added }}</th>
-        <th>{{ column_comment }}</th>
-        <th>{{ column_status }}</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% if histories %}
-        {% for history in histories %}
-          <tr>
-            <td>{{ history.date_added }}</td>
-            <td>{{ history.comment }}</td>
-            <td>{{ history.status }}</td>
-          </tr>
-        {% endfor %}
-      {% else %}
-        <tr>
-          <td class="text-center" colspan="3">{{ text_no_results }}</td>
-        </tr>
-      {% endif %}
-    </tbody>
-  </table>
-</div>
-<div class="row">
-  <div class="sm:col-6 text-start">{{ pagination }}</div>
-  <div class="sm:col-6 text-end">{{ results }}</div>
-</div>
+{% if histories %}
+  <ol class="ocn-account-panel ocn-record-history list-unstyled">
+    {% for history in histories %}
+      <li>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <span class="ocn-profile-status"><span class="visually-hidden">{{ column_status }} </span>{{ history.status }}</span>
+          <span class="fg-2"><span class="visually-hidden">{{ column_date_added }} </span>{{ history.date_added }}</span>
+        </div>
+        {% if history.comment %}
+          <div class="mt-2"><span class="visually-hidden">{{ column_comment }} </span>{{ history.comment }}</div>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+  <div class="ocn-record-pages">
+    {{ pagination }}
+    <span>{{ results }}</span>
+  </div>
+{% else %}
+  <p class="ocn-account-panel ocn-record-empty">{{ text_no_results }}</p>
+{% endif %}

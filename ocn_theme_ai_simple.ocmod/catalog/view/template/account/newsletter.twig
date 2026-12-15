@@ -1,5 +1,5 @@
 {{ header }}
-<div id="account-newsletter" class="container">
+<div id="account-newsletter" class="container ocn-account">
   <ul class="breadcrumb mb-3">
     {% for breadcrumb in breadcrumbs %}
       <li class="breadcrumb-item align-items-center">
@@ -11,25 +11,12 @@
   <div class="row">{{ column_left }}
     <div id="content" class="col">{{ content_top }}
       <h1>{{ heading_title }}</h1>
-      <form id="form-newsletter" action="{{ save }}" method="post">
-        <fieldset>
-          <div class="row mb-3 mb-0">
-            <label for="input-newsletter" class="md:col-3 col-form-label">{{ entry_newsletter }}</label>
-            <div class="md:col-9">
-              <div class="d-flex align-items-center gap-2">
-                <input type="hidden" name="newsletter" value="0"/>
-                <span class="switch switch-lg"><input type="checkbox" name="newsletter" value="1" id="input-newsletter" role="switch"{% if newsletter %} checked{% endif %}/></span>
-              </div>
-            </div>
-          </div>
-        </fieldset>
-        <div class="row">
-          <div class="col">
-            <a href="{{ back }}" class="btn btn-subtle theme-secondary">{{ button_back }}</a>
-          </div>
-          <div class="col text-end">
-            <button type="submit" class="btn btn-solid theme-primary">{{ button_continue }}</button>
-          </div>
+      <form data-bs-validate id="form-newsletter" action="{{ save }}" method="post" class="ocn-account-panel ocn-account-form">
+        <input type="hidden" name="newsletter" value="0"/>
+        {% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/switch.twig' with {id: 'input-newsletter', name: 'newsletter', label: entry_newsletter, checked: newsletter, feedback: false} only %}
+        <div class="ocn-account-actions">
+          <a href="{{ back }}" class="btn btn-subtle theme-secondary"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ button_back }}</a>
+          <button type="submit" class="btn btn-solid theme-primary"><i class="fa-solid fa-check" aria-hidden="true"></i> {{ button_save|default(code starts with 'ru' ? 'Сохранить' : 'Save') }}</button>
         </div>
       </form>
       {{ content_bottom }}

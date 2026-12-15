@@ -10,8 +10,14 @@
   </ul>
   <div class="row">{{ column_left }}
     <div id="content" class="col">{{ content_top }}
-      <h1>{{ heading_title }}</h1>
-      {{ description }}{{ content_bottom }}</div>
+      <article class="ocn-article ocn-info-page">
+        <h1>{{ heading_title }}</h1>
+        <div class="ocn-article-body ocn-info-text">{{ description }}</div>
+      </article>
+      {% if continue %}
+        <a class="btn btn-subtle theme-secondary mt-3" href="{{ continue }}"><i class="fa-solid fa-house" aria-hidden="true"></i> {{ text_ocn_home }}</a>
+      {% endif %}
+      {{ content_bottom }}</div>
     {{ column_right }}</div>
 </div>
 {{ footer }}

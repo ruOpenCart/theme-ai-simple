@@ -1,0 +1,121 @@
+.ocn-contact-layout,
+.ocn-contact-locations {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1rem, 2.5cqi, 1.5rem);
+  align-items: start;
+}
+
+.ocn-contact-layout {
+  margin-bottom: 1.5rem;
+}
+
+.ocn-contact-photo {
+  display: block;
+  max-width: 100%;
+  max-height: 13rem;
+  height: auto;
+  border-radius: .875rem;
+  margin-bottom: 1rem;
+}
+
+.ocn-contact-info {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.ocn-contact-info > div + div {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--ocn-edge);
+}
+
+.ocn-contact-info dt {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  color: var(--ocn-muted);
+  font-size: .9rem;
+  font-weight: 600;
+  margin-bottom: .25rem;
+}
+
+.ocn-contact-info dt i {
+  width: 1rem;
+  text-align: center;
+  color: var(--ocn-focus);
+}
+
+.ocn-contact-info address {
+  margin: 0;
+  font-style: normal;
+}
+
+.ocn-contact-info dd {
+  margin: 0;
+  padding-inline-start: 1.625rem;
+}
+
+.ocn-contact-map {
+  margin-top: .75rem;
+  background: var(--ocn-tint);
+  color: var(--ocn-focus);
+}
+
+.ocn-contact-map:is(:hover, :focus-visible) {
+  color: var(--ocn-on-accent, #fff);
+  background: var(--ocn-blue);
+}
+
+.ocn-contact-phone {
+  color: var(--ocn-focus);
+  font-weight: 650;
+  font-size: 1.125rem;
+  text-decoration: none;
+}
+
+.ocn-contact-phone:hover {
+  text-decoration: underline;
+}
+
+.ocn-contact-locations .accordion-item {
+  background: transparent;
+  color: inherit;
+  border-color: var(--ocn-edge);
+}
+
+.ocn-contact-locations :is(.accordion-header, .accordion-body) {
+  padding: .875rem;
+}
+
+.ocn-contact-locations .accordion-header {
+  font-weight: 600;
+  gap: .75rem;
+}
+
+#form-contact textarea {
+  resize: vertical;
+  min-height: 8rem;
+}
+
+.ocn-contact-actions {
+  display: flex;
+  justify-content: end;
+  margin-top: 1.25rem;
+}
+
+.ocn-contact-actions .btn {
+  padding-inline: 1.5rem;
+}
+
+@container account (width >= 48rem) {
+  .ocn-contact-layout {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}
+
+@container account (width < 30rem) {
+  .ocn-contact-actions .btn {
+    width: 100%;
+  }
+}

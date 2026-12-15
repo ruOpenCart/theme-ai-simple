@@ -1,39 +1,70 @@
-  <button type="button" class="btn btn-lg btn-solid theme-inverse text-nowrap" data-bs-toggle="drawer" data-bs-target="#cart-offcanvas" aria-controls="cart-offcanvas" data-ocn-cart-count="{{ products|reduce((count, product) => count + product.quantity, 0) }}"><i class="fa-solid fa-cart-shopping"></i> <span data-ocn-price data-ocn-cart="items">{{ text_items }}</span></button>
+{% set quantity = products|reduce((count, product) => count + product.quantity, 0) %}
+{% set ru = code starts with 'ru' %}
+  <button type="button" class="btn btn-lg btn-solid theme-inverse text-nowrap" data-bs-toggle="drawer" data-bs-target="#cart-offcanvas" aria-controls="cart-offcanvas" data-ocn-cart-count="{{ quantity }}"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> <span data-ocn-price data-ocn-cart="items">{{ text_items }}</span></button>
   <dialog class="drawer drawer-end" id="cart-offcanvas" aria-labelledby="cart-offcanvas-title">
     <div class="drawer-header">
-      <h2 class="drawer-title h5" id="cart-offcanvas-title" data-ocn-i18n="common/cart.text_cart">{{ text_cart }}</h2>
-      <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="{{ text_cart }}" data-ocn-i18n-aria="common/cart.text_cart"></button>
+      <h2 class="drawer-title" id="cart-offcanvas-title">{{ ru ? 'Корзина' : (code starts with 'en' ? 'Shopping cart' : text_cart) }}</h2>
+      {% if quantity %}<span class="ocn-mini-count">{{ quantity }}</span>{% endif %}
+      <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="{{ text_close|default(ru ? 'Закрыть' : 'Close') }}"></button>
     </div>
     <div class="drawer-body">
       {% if products %}
-        <ul class="list-unstyled">
+        <ul class="ocn-mini-items list-unstyled">
           {% for product in products %}
-            <li class="d-flex gap-3 mb-3">
+            <li class="ocn-mini-item">
               {% if product.thumb %}
-                <a href="{{ product.href }}" data-ocn-line="{{ product.cart_id }}" class="flex-shrink-0"><img src="{{ product.thumb }}" alt="{{ product.name }}" title="{{ product.name }}" data-ocn-line-alt="{{ product.cart_id }}" class="img-thumbnail"/></a>
+                <a href="{{ product.href }}" data-ocn-line="{{ product.cart_id }}" class="ocn-mini-photo" tabindex="-1" aria-hidden="true">
+                  <img src="{{ product.thumb }}" alt="{{ product.name }}" data-ocn-line-alt="{{ product.cart_id }}"/>
+                </a>
+              {% else %}
+                <span class="ocn-mini-photo" aria-hidden="true"><i class="fa-regular fa-image"></i></span>
               {% endif %}
-              <div class="flex-grow-1">
-                <a href="{{ product.href }}" data-ocn-line="{{ product.cart_id }}" data-ocn-line-name="{{ product.cart_id }}">{{ product.name }}</a>
-                <div class="small fg-2">x {{ product.quantity }} · <span data-ocn-price data-ocn-cart-id="{{ product.cart_id }}" data-ocn-kind="total">{{ product.total }}</span></div>
+              <div class="ocn-mini-info">
+                <a href="{{ product.href }}" data-ocn-line="{{ product.cart_id }}" data-ocn-line-name="{{ product.cart_id }}" class="ocn-mini-name">{{ product.name }}</a>
+                {% if product.option %}
+                  <ul class="ocn-mini-options list-unstyled">
+                    {% for option in product.option %}
+                      <li>{{ option.name }}: {{ option.value }}</li>
+                    {% endfor %}
+                  </ul>
+                {% endif %}
+                {% if product.subscription %}
+                  <small data-ocn-price data-ocn-cart-id="{{ product.cart_id }}" data-ocn-kind="subscription">{{ product.subscription }}</small>
+                {% endif %}
               </div>
-              <form action="{{ remove }}" method="post">
+              <form action="{{ remove }}" method="post" data-ocn-cart-product="{{ product.product_id }}" data-ocn-cart-quantity="{{ product.quantity }}">
                 <input type="hidden" name="key" value="{{ product.cart_id }}"/>
-                <button type="submit" class="btn btn-outline theme-danger" title="{{ button_remove }}" data-ocn-i18n-title="common/cart.button_remove"><i class="fa-solid fa-circle-xmark"></i></button>
+                <button type="submit" class="btn btn-subtle theme-danger ocn-mini-remove" title="{{ button_remove }}" aria-label="{{ button_remove }} — {{ product.name }}" data-ocn-i18n-title="common/cart.button_remove"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
               </form>
+              <div class="ocn-mini-cost">
+                <span>{{ product.quantity }}{% if product.price %} × <span data-ocn-price data-ocn-cart-id="{{ product.cart_id }}" data-ocn-kind="price">{{ product.price }}</span>{% else %} {{ ru ? 'шт.' : 'pcs' }}{% endif %}</span>
+                <strong data-ocn-price data-ocn-cart-id="{{ product.cart_id }}" data-ocn-kind="total">{{ product.total }}</strong>
+              </div>
             </li>
           {% endfor %}
         </ul>
-        <ul class="list-group mb-3">
-          {% for total in totals %}
-            <li class="list-group-item d-flex justify-content-between"><span data-ocn-total-title="{{ total.code }}">{{ total.title }}</span><span data-ocn-price data-ocn-total="{{ total.code }}">{{ total.text }}</span></li>
-          {% endfor %}
-        </ul>
-        <div class="d-grid gap-2">
-          <a href="{{ cart }}" data-ocn-href="cart" class="btn btn-outline theme-secondary"><i class="fa-solid fa-cart-shopping"></i> <span data-ocn-i18n="common/cart.text_cart">{{ text_cart }}</span></a>
-          <a href="{{ checkout }}" data-ocn-href="checkout" class="btn btn-solid theme-primary"><i class="fa-solid fa-share"></i> <span data-ocn-i18n="common/cart.text_checkout">{{ text_checkout }}</span></a>
-        </div>
+        {% if totals %}
+          <dl class="ocn-mini-totals">
+            {% for total in totals %}
+              <div{% if total.code == 'total' %} class="ocn-mini-grand"{% endif %}>
+                <dt data-ocn-total-title="{{ total.code }}">{{ total.title }}</dt>
+                <dd data-ocn-price data-ocn-total="{{ total.code }}">{{ total.text }}</dd>
+              </div>
+            {% endfor %}
+          </dl>
+        {% endif %}
       {% else %}
-        <p class="text-center fg-2 mb-0" data-ocn-i18n="common/cart.text_no_results">{{ text_no_results }}</p>
+        <div class="ocn-mini-empty">
+          <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+          <p data-ocn-i18n="common/cart.text_no_results">{{ text_no_results }}</p>
+          <button type="button" class="btn btn-subtle theme-primary" data-bs-dismiss="drawer"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ button_shopping }}</button>
+        </div>
       {% endif %}
     </div>
+    {% if products %}
+      <div class="drawer-footer">
+        <a href="{{ cart }}" data-ocn-href="cart" class="btn btn-subtle theme-secondary"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> <span data-ocn-i18n="common/cart.text_cart">{{ text_cart }}</span></a>
+        <a href="{{ checkout }}" data-ocn-href="checkout" class="btn btn-solid theme-primary"><span data-ocn-i18n="common/cart.text_checkout">{{ text_checkout }}</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      </div>
+    {% endif %}
   </dialog>

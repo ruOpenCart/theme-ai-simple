@@ -1,0 +1,223 @@
+{% macro titles(languages, values, field, label, help) %}
+  <fieldset class="popular-titles">
+    <legend>{{ label }}</legend>
+    {% for language in languages %}
+      <label class="input-group">
+        <span class="input-group-text"><img src="{{ language.image }}" width="16" height="16" alt="" data-ocn-flag/> {{ language.name }}</span>
+        <input type="text" class="form-control" name="{{ field }}[{{ language.language_id }}]" data-title="{{ language.language_id }}" value="{{ values[language.language_id]|default('') }}" maxlength="255" aria-label="{{ label }} — {{ language.name }}"/>
+      </label>
+    {% endfor %}
+    <div class="form-text">{{ help }}</div>
+  </fieldset>
+{% endmacro %}
+
+{% macro block(index, block, ui) %}
+  {% set prefix = 'blocks[' ~ index ~ ']' %}
+  <article class="popular-block" data-block="{{ index }}">
+    <header class="popular-block-head">
+      <span class="popular-grip" draggable="true" title="{{ ui.text_drag }}" aria-hidden="true"><i class="fa-solid fa-grip-vertical"></i></span>
+      <button type="button" class="popular-toggle" aria-expanded="false" aria-controls="popular-panel-{{ index }}" data-action="toggle">
+        <span class="popular-number"></span>
+        <span data-caption>{{ block.category_name|default(ui.text_new_block) }}</span>
+        <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+      </button>
+      <div class="popular-tools">
+        <label class="form-check form-switch" title="{{ ui.entry_block_status }}">
+          <input type="hidden" name="{{ prefix }}[status]" value="0"/>
+          <input type="checkbox" name="{{ prefix }}[status]" class="form-check-input" data-active value="1" role="switch" aria-label="{{ ui.entry_block_status }}"{% if block.status ?? true %} checked{% endif %}/>
+        </label>
+        {% for action, info in {up: [ui.button_move_up, 'arrow-up'], down: [ui.button_move_down, 'arrow-down'], copy: [ui.button_copy_block, 'copy'], remove: [ui.button_remove_block, 'trash-can']} %}
+          <button type="button" class="btn btn-light" data-action="{{ action }}" title="{{ info[0] }}" aria-label="{{ info[0] }}"><i class="fa-solid fa-{{ info[1] }}" aria-hidden="true"></i></button>
+        {% endfor %}
+      </div>
+    </header>
+    <div class="popular-panel" id="popular-panel-{{ index }}" hidden>
+      <input type="hidden" name="{{ prefix }}[sort_order]" value="{{ index }}" data-order/>
+      <div class="popular-category">
+        <label class="form-label" for="popular-category-{{ index }}">{{ ui.entry_category }}</label>
+        <input type="search" class="form-control" data-category-search placeholder="{{ ui.text_search_category }}" aria-label="{{ ui.text_search_category }}" autocomplete="off"/>
+        <select name="{{ prefix }}[category_id]" id="popular-category-{{ index }}" class="form-select block-category" required>
+          <option value="">{{ ui.text_pick_first }}</option>
+          {% for category in ui.categories %}
+            <option value="{{ category.category_id }}" data-thumb="{{ category.thumb }}"{% if category.category_id == block.category_id %} selected{% endif %}>{{ category.name }}</option>
+          {% endfor %}
+        </select>
+        <span class="form-text" data-no-category hidden>{{ ui.text_no_matches }}</span>
+      </div>
+      {{ _self.titles(ui.languages, block.titles|default({}), prefix ~ '[title]', ui.entry_block_title, ui.help_block_title) }}
+      <fieldset>
+        <legend>{{ ui.entry_image }}</legend>
+        <div class="popular-image">
+          <img src="{{ block.thumb|default(ui.placeholder) }}" data-oc-placeholder="{{ ui.placeholder }}" id="popular-thumb-{{ index }}" alt=""/>
+          <input type="hidden" name="{{ prefix }}[image]" id="popular-image-{{ index }}" value="{{ block.image|default('') }}" data-image/>
+          <div>
+            <button type="button" class="btn btn-outline-primary" data-oc-toggle="image" data-oc-target="#popular-image-{{ index }}" data-oc-thumb="#popular-thumb-{{ index }}"><i class="fa-regular fa-image" aria-hidden="true"></i> {{ ui.button_image }}</button>
+            <button type="button" class="btn btn-light" data-oc-toggle="clear" data-oc-target="#popular-image-{{ index }}" data-oc-thumb="#popular-thumb-{{ index }}" aria-label="{{ ui.button_reset_image }}" title="{{ ui.button_reset_image }}"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button>
+            <div class="form-text">{{ ui.help_image }}</div>
+          </div>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>{{ ui.entry_subcategories }}</legend>
+        <div class="popular-child-tools"{% if not block.children %} hidden{% endif %}>
+          <input type="search" class="form-control" data-child-search placeholder="{{ ui.text_search_children }}" aria-label="{{ ui.text_search_children }}" autocomplete="off"/>
+          <button type="button" class="btn btn-link" data-action="all">{{ ui.button_all_children }}</button>
+          <button type="button" class="btn btn-link" data-action="none">{{ ui.button_no_children }}</button>
+        </div>
+        <div class="block-subs">
+          {% for child in block.children %}
+            <label><input type="checkbox" class="form-check-input" name="{{ prefix }}[subcategories][]" value="{{ child.category_id }}"{% if child.category_id in block.subcategories %} checked{% endif %}/> <span>{{ child.name }}</span></label>
+          {% endfor %}
+        </div>
+        <div class="form-text" role="status" data-child-message>{% if not block.category_id %}{{ ui.text_pick_first }}{% elseif not block.children %}{{ ui.text_no_sub }}{% endif %}</div>
+        <button type="button" class="btn btn-light" data-action="retry" hidden>{{ ui.button_retry }}</button>
+      </fieldset>
+    </div>
+  </article>
+{% endmacro %}
+
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div id="popular-editor" class="container-fluid">
+    <div class="popular-actions">
+      <span data-unsaved hidden><i class="fa-solid fa-circle" aria-hidden="true"></i> {{ text_unsaved }}</span>
+      <button class="btn btn-outline-primary" type="button" data-preview-open aria-controls="ocn-preview" aria-expanded="false"><i class="fa-solid fa-eye" aria-hidden="true"></i> {{ text_preview }}</button>
+      <a class="btn btn-light" data-cancel href="{{ back }}">{{ button_cancel }}</a>
+      <button type="submit" form="form-module" class="btn btn-outline-primary"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> {{ button_save }}</button>
+      <button type="submit" form="form-module" class="btn btn-primary" name="close" value="1"><i class="fa-solid fa-check" aria-hidden="true"></i> {{ button_save_close }}</button>
+    </div>
+    <div class="alert" role="status" tabindex="-1" data-message hidden></div>
+    <div class="popular-layout">
+      <form id="form-module" class="card" action="{{ save }}" method="post" novalidate
+            data-subcategories-url="{{ subcategories_url|e('html_attr') }}" data-placeholder="{{ placeholder }}"
+            data-text-pick-first="{{ text_pick_first }}" data-text-no-sub="{{ text_no_sub }}" data-text-loading="{{ text_loading }}"
+            data-text-new="{{ text_new_block }}" data-text-no-matches="{{ text_no_matches }}" data-text-all="{{ text_all_products }}"
+            data-text-discard="{{ text_discard }}" data-text-delete="{{ text_delete }}" data-text-saving="{{ text_saving }}"
+            data-error-name="{{ error_name }}" data-error-range="{{ error_range }}"
+            data-error-load="{{ error_load }}" data-error-save="{{ error_save }}" data-error-blocks="{{ error_blocks }}">
+        <input type="hidden" name="module_id" value="{{ module_id }}" id="input-module-id"/>
+        <div class="popular-tabs" role="tablist" aria-label="{{ text_edit }}">
+          {% for id, caption in {general: tab_general, content: tab_content, appearance: tab_appearance, responsive: tab_responsive, version: tab_version} %}
+            <button type="button" id="popular-tab-{{ id }}" role="tab" aria-controls="popular-{{ id }}" aria-selected="{{ loop.first ? 'true' : 'false' }}"{% if not loop.first %} tabindex="-1"{% endif %}>{{ caption }}</button>
+          {% endfor %}
+        </div>
+        <section role="tabpanel" id="popular-general" aria-labelledby="popular-tab-general">
+          <div>
+            <label class="form-label" for="input-name">{{ entry_name }}</label>
+            <input type="text" class="form-control" name="name" id="input-name" value="{{ name }}" minlength="3" maxlength="64" required/>
+          </div>
+          {{ _self.titles(languages, titles, 'title', entry_title, help_title) }}
+          <label class="form-check form-switch">
+            <input type="hidden" name="status" value="0"/>
+            <input type="checkbox" class="form-check-input" name="status" id="input-status" value="1" role="switch"{% if status %} checked{% endif %}/>
+            {{ entry_status }}
+          </label>
+        </section>
+        <section role="tabpanel" id="popular-content" aria-labelledby="popular-tab-content" hidden>
+          <div class="popular-block-bar">
+            <h2>{{ text_blocks }}</h2>
+            <button type="button" class="btn btn-primary" id="button-add-block"><i class="fa-solid fa-plus" aria-hidden="true"></i> {{ button_add_block }}</button>
+          </div>
+          <div id="block-panels">
+            {% for block in blocks %}{{ _self.block(loop.index0, block, _context) }}{% endfor %}
+          </div>
+          <p data-empty class="popular-empty"{% if blocks %} hidden{% endif %}>{{ text_no_blocks }}</p>
+          <div>
+            <label for="input-child-limit" class="form-label">{{ entry_child_limit }}</label>
+            <input id="input-child-limit" class="form-control" type="number" name="child_limit" value="{{ child_limit }}" min="0" max="100" required/>
+            <div class="form-text">{{ help_child_limit }}</div>
+          </div>
+          <div>
+            <label class="form-check form-switch">
+              <input type="hidden" name="hide_empty" value="0"/>
+              <input id="input-hide-empty" class="form-check-input" type="checkbox" role="switch" name="hide_empty" value="1"{% if hide_empty %} checked{% endif %}/>
+              {{ entry_hide_empty }}
+            </label>
+            <div class="form-text">{{ help_hide_empty }}</div>
+          </div>
+        </section>
+        <section role="tabpanel" id="popular-appearance" aria-labelledby="popular-tab-appearance" hidden>
+          <fieldset>
+            <legend>{{ entry_layout }}</legend>
+            <div class="popular-pair">
+              {% for mode, caption in {bottom: option_layout_bottom, right: option_layout_right} %}
+                <label class="popular-mode">
+                  <input type="radio" name="layout" class="form-check-input" value="{{ mode }}"{% if mode == layout %} checked{% endif %}/>
+                  <span class="popular-sample popular-sample-{{ mode }}" aria-hidden="true"><i class="fa-regular fa-image"></i><span></span></span>
+                  {{ caption }}
+                </label>
+              {% endfor %}
+            </div>
+          </fieldset>
+          <fieldset>
+            <div class="popular-pair">
+              <label class="form-label">{{ entry_width }}<input type="number" name="width" value="{{ width }}" id="input-width" class="form-control" min="1" max="4000" required/></label>
+              <label class="form-label">{{ entry_height }}<input type="number" name="height" value="{{ height }}" id="input-height" class="form-control" min="1" max="4000" required/></label>
+            </div>
+            <div class="form-text">{{ help_size }}</div>
+          </fieldset>
+        </section>
+        <section role="tabpanel" id="popular-responsive" aria-labelledby="popular-tab-responsive" hidden>
+          <fieldset>
+            <legend>{{ entry_columns }}</legend>
+            <p class="form-text">{{ help_columns }}</p>
+            {% for size, range in {sm: '0–767', md: '768–1023', lg: '1024–1279', xl: '1280–1535', xxl: '≥ 1536'} %}
+              <label class="popular-breakpoint">
+                <span>{{ attribute(_context, 'entry_columns_' ~ size) }} <small>{{ range }} px</small></span>
+                <select name="columns_{{ size }}" class="form-select" data-size="{{ size }}">
+                  {% for i in 1..6 %}
+                    <option value="{{ i }}"{% if attribute(_context, 'columns_' ~ size) == i %} selected{% endif %}>{{ i }}</option>
+                  {% endfor %}
+                </select>
+              </label>
+            {% endfor %}
+          </fieldset>
+        </section>
+        <section role="tabpanel" id="popular-version" aria-labelledby="popular-tab-version" tabindex="0" hidden>
+          <h2>{{ text_package_version }}</h2>
+          <p class="fs-4 fw-semibold mt-2 mb-0">{{ theme_package_version|default(text_version_unknown) }}</p>
+        </section>
+      </form>
+      <dialog class="card popular-preview" id="ocn-preview" data-preview-panel="popular" aria-labelledby="ocn-preview-title">
+        {% include 'extension/ocn_popular/admin/view/template/component/preview_panel.twig' with {preview_title: text_preview} %}
+        <div class="ocn-preview-body">
+          <div class="popular-preview-head">
+            <div class="btn-group">
+              <button type="button" class="btn btn-outline-primary" data-device="xl" aria-pressed="true"><i class="fa-solid fa-desktop" aria-hidden="true"></i> {{ text_desktop }}</button>
+              <button type="button" class="btn btn-outline-primary" data-device="sm" aria-pressed="false"><i class="fa-solid fa-mobile-screen" aria-hidden="true"></i> {{ text_mobile }}</button>
+            </div>
+          </div>
+          <div class="popular-preview-options">
+            <select class="form-select" aria-label="{{ text_preview_language }}" data-preview-language>
+              {% for language in languages %}
+                <option value="{{ language.language_id }}"{% if language.code == lang or language.code|split('-')|first == lang %} selected{% endif %}>{{ language.name }}</option>
+              {% endfor %}
+            </select>
+            <span data-preview-size></span>
+          </div>
+          <div class="popular-preview-screen">
+            <h3 data-preview-title></h3>
+            <div data-preview-grid></div>
+            <div class="popular-empty" data-preview-empty>{{ text_preview_empty }}</div>
+          </div>
+          <div class="form-text">{{ text_preview_note }} <span data-preview-filter hidden>{{ text_preview_filter }}</span></div>
+          <div class="alert alert-warning mb-0" data-preview-disabled hidden>{{ text_preview_disabled }}</div>
+        </div>
+      </dialog>
+    </div>
+    <template id="template-block">{{ _self.block('__IDX__', {status: 1, category_id: 0, children: [], titles: {}}, _context) }}</template>
+  </div>
+</div>
+<script src="../extension/ocn_popular/admin/view/javascript/popular.js?v={{ editor_version }}" defer></script>
+<script src="../extension/ocn_popular/admin/view/javascript/preview-panel.js?v={{ preview_version }}" defer></script>
+{{ footer }}

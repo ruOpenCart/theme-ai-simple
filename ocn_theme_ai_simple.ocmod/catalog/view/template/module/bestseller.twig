@@ -1,5 +1,5 @@
-<h3 data-ocn-i18n="extension/opencart/module/bestseller.heading_title">{{ heading_title }}</h3>
-<div class="row{% if axis == 'horizontal' %} row-cols-1 sm:row-cols-2 md:row-cols-3 xl:row-cols-4{% endif %}">
+<h2 class="ocn-products-title" data-ocn-i18n="extension/opencart/module/bestseller.heading_title">{{ heading_title }}</h2>
+<div class="row{% if axis == 'horizontal' %} ocn-products row-cols-1 sm:row-cols-2 md:row-cols-3 xl:row-cols-4{% endif %}">
   {% for product in products %}
     <div class="col mb-3">{{ product }}</div>
   {% endfor %}

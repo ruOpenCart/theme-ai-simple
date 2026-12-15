@@ -1,5 +1,5 @@
 {{ header }}
-<div id="account-register" class="container">
+<div id="account-register" class="container ocn-account">
   <ul class="breadcrumb mb-3">
     {% for breadcrumb in breadcrumbs %}
       <li class="breadcrumb-item align-items-center">
@@ -13,60 +13,35 @@
     <div id="content" class="col">{{ content_top }}
       <h1>{{ heading_title }}</h1>
       <p>{{ text_account_already }}</p>
-      <form id="form-register" action="{{ register }}" method="post">
+      <form data-bs-validate id="form-register" action="{{ register }}" method="post" class="ocn-account-panel ocn-account-form">
         <fieldset id="account">
           <legend>{{ text_your_details }}</legend>
           {% if customer_groups|length > 1 %}
-            <div class="row mb-3 required">
-              <label class="sm:col-2 col-form-label">{{ entry_customer_group }}</label>
-              <div class="sm:col-10">
-                <select name="customer_group_id" id="input-customer-group" class="form-control">
-                  {% for customer_group in customer_groups %}
-                    <option value="{{ customer_group.customer_group_id }}"{% if customer_group.customer_group_id == customer_group_id %} selected{% endif %}>{{ customer_group.name }}</option>
-                  {% endfor %}
-                </select>
-              </div>
+            <div class="mb-3 required">
+              <label for="input-customer-group" class="form-label">{{ entry_customer_group }}</label>
+              <select name="customer_group_id" id="input-customer-group" class="form-control" required aria-describedby="error-customer-group">
+                {% for customer_group in customer_groups %}
+                  <option value="{{ customer_group.customer_group_id }}"{% if customer_group.customer_group_id == customer_group_id %} selected{% endif %}>{{ customer_group.name }}</option>
+                {% endfor %}
+              </select>
+              <div id="error-customer-group" class="invalid-feedback"></div>
             </div>
           {% endif %}
-          <div class="row mb-3 required">
-            <label for="input-firstname" class="sm:col-2 col-form-label">{{ entry_firstname }}</label>
-            <div class="sm:col-10">
-              <input type="text" name="firstname" value="" placeholder="{{ entry_firstname }}" id="input-firstname" class="form-control"/>
-              <div id="error-firstname" class="invalid-feedback"></div>
-            </div>
+          <div class="ocn-account-grid">
+            {% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/input.twig' with {id: 'input-firstname', name: 'firstname', label: entry_firstname, placeholder: entry_firstname, autocomplete: 'given-name', required: true} only %}
+            {% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/input.twig' with {id: 'input-lastname', name: 'lastname', label: entry_lastname, placeholder: entry_lastname, autocomplete: 'family-name', required: true} only %}
+            {% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/input.twig' with {id: 'input-email', name: 'email', type: 'email', autocomplete: 'email', required: true, maxlength: 96, label: entry_email, placeholder: entry_email} only %}
+            {% if config_telephone_display %}
+              {% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/input.twig' with {id: 'input-telephone', name: 'telephone', type: 'tel', label: entry_telephone, placeholder: entry_telephone, autocomplete: 'tel', required: config_telephone_required} only %}
+            {% endif %}
           </div>
-          <div class="row mb-3 required">
-            <label for="input-lastname" class="sm:col-2 col-form-label">{{ entry_lastname }}</label>
-            <div class="sm:col-10">
-              <input type="text" name="lastname" value="" placeholder="{{ entry_lastname }}" id="input-lastname" class="form-control"/>
-              <div id="error-lastname" class="invalid-feedback"></div>
-            </div>
-          </div>
-          <div class="row mb-3 required">
-            <label for="input-email" class="sm:col-2 col-form-label">{{ entry_email }}</label>
-            <div class="sm:col-10">
-              <input type="email" name="email" value="" placeholder="{{ entry_email }}" id="input-email" class="form-control"/>
-              <div id="error-email" class="invalid-feedback"></div>
-            </div>
-          </div>
-
-          {% if config_telephone_display %}
-            <div class="row mb-3{% if config_telephone_required %} required{% endif %}">
-              <label for="input-telephone" class="sm:col-2 col-form-label">{{ entry_telephone }}</label>
-              <div class="sm:col-10">
-                <input type="tel" name="telephone" value="" placeholder="{{ entry_telephone }}" id="input-telephone" class="form-control"/>
-                <div id="error-telephone" class="invalid-feedback"></div>
-              </div>
-            </div>
-          {% endif %}
-
           {% for custom_field in custom_fields %}
 
             {% if custom_field.type == 'select' %}
-              <div class="row mb-3 custom-field custom-field-{{ custom_field.custom_field_id }}">
-                <label for="input-custom-field-{{ custom_field.custom_field_id }}" class="sm:col-2 col-form-label">{{ custom_field.name }}</label>
-                <div class="sm:col-10">
-                  <select name="custom_field[{{ custom_field.custom_field_id }}]" id="input-custom-field-{{ custom_field.custom_field_id }}" class="form-control">
+              <div class="mb-3 custom-field custom-field-{{ custom_field.custom_field_id }}">
+                <label for="input-custom-field-{{ custom_field.custom_field_id }}" class="form-label">{{ custom_field.name }}</label>
+                <div>
+                  <select aria-describedby="error-custom-field-{{ custom_field.custom_field_id }}"{% if custom_field.required %} required{% endif %} name="custom_field[{{ custom_field.custom_field_id }}]" id="input-custom-field-{{ custom_field.custom_field_id }}" class="form-control">
                     <option value="">{{ text_select }}</option>
                     {% for custom_field_value in custom_field.custom_field_value %}
                       <option value="{{ custom_field_value.custom_field_value_id }}">{{ custom_field_value.name }}</option>
@@ -78,13 +53,13 @@
             {% endif %}
 
             {% if custom_field.type == 'radio' %}
-              <div class="row mb-3 custom-field custom-field-{{ custom_field.custom_field_id }}">
-                <label class="sm:col-2 col-form-label">{{ custom_field.name }}</label>
-                <div class="sm:col-10">
-                  <div id="input-custom-field-{{ custom_field.custom_field_id }}">
+              <div class="mb-3 custom-field custom-field-{{ custom_field.custom_field_id }}">
+                <span id="label-custom-field-{{ custom_field.custom_field_id }}" class="form-label">{{ custom_field.name }}</span>
+                <div>
+                  <div id="input-custom-field-{{ custom_field.custom_field_id }}" role="radiogroup" aria-labelledby="label-custom-field-{{ custom_field.custom_field_id }}" aria-describedby="error-custom-field-{{ custom_field.custom_field_id }}">
                     {% for custom_field_value in custom_field.custom_field_value %}
                       <div class="d-flex align-items-center gap-2">
-                        <input type="radio" name="custom_field[{{ custom_field.custom_field_id }}]" value="{{ custom_field_value.custom_field_value_id }}" id="input-custom-value-{{ custom_field_value.custom_field_value_id }}" class="radio"/> <label for="input-custom-value-{{ custom_field_value.custom_field_value_id }}" class="form-label mb-0">{{ custom_field_value.name }}</label>
+                        <input type="radio" aria-describedby="error-custom-field-{{ custom_field.custom_field_id }}"{% if custom_field.required %} required{% endif %} name="custom_field[{{ custom_field.custom_field_id }}]" value="{{ custom_field_value.custom_field_value_id }}" id="input-custom-value-{{ custom_field_value.custom_field_value_id }}" class="radio"/> <label for="input-custom-value-{{ custom_field_value.custom_field_value_id }}" class="form-label mb-0">{{ custom_field_value.name }}</label>
                       </div>
                     {% endfor %}
                   </div>
@@ -94,13 +69,13 @@
             {% endif %}
 
             {% if custom_field.type == 'checkbox' %}
-              <div class="row mb-3 custom-field custom-field-{{ custom_field.custom_field_id }}">
-                <label class="sm:col-2 col-form-label">{{ custom_field.name }}</label>
-                <div class="sm:col-10">
-                  <div id="input-custom-field-{{ custom_field.custom_field_id }}">
+              <div class="mb-3 custom-field custom-field-{{ custom_field.custom_field_id }}">
+                <span id="label-custom-field-{{ custom_field.custom_field_id }}" class="form-label">{{ custom_field.name }}</span>
+                <div>
+                  <div id="input-custom-field-{{ custom_field.custom_field_id }}" role="group" aria-labelledby="label-custom-field-{{ custom_field.custom_field_id }}" aria-describedby="error-custom-field-{{ custom_field.custom_field_id }}"{% if custom_field.required %} data-ocn-required-group{% endif %}>
                     {% for custom_field_value in custom_field.custom_field_value %}
                       <div class="d-flex align-items-center gap-2">
-                        <input type="checkbox" name="custom_field[{{ custom_field.custom_field_id }}][]" value="{{ custom_field_value.custom_field_value_id }}" id="input-custom-value-{{ custom_field_value.custom_field_value_id }}" class="check"/> <label for="input-custom-value-{{ custom_field_value.custom_field_value_id }}" class="form-label mb-0">{{ custom_field_value.name }}</label>
+                        <input type="checkbox" aria-describedby="error-custom-field-{{ custom_field.custom_field_id }}" name="custom_field[{{ custom_field.custom_field_id }}][]" value="{{ custom_field_value.custom_field_value_id }}" id="input-custom-value-{{ custom_field_value.custom_field_value_id }}" class="check"/> <label for="input-custom-value-{{ custom_field_value.custom_field_value_id }}" class="form-label mb-0">{{ custom_field_value.name }}</label>
                       </div>
                     {% endfor %}
                   </div>
@@ -110,32 +85,32 @@
             {% endif %}
 
             {% if custom_field.type == 'text' %}
-              <div class="row mb-3 custom-field custom-field-{{ custom_field.custom_field_id }}">
-                <label for="input-custom-field-{{ custom_field.custom_field_id }}" class="sm:col-2 col-form-label">{{ custom_field.name }}</label>
-                <div class="sm:col-10">
-                  <input type="text" name="custom_field[{{ custom_field.custom_field_id }}]" value="{{ custom_field.value }}" placeholder="{{ custom_field.name }}" id="input-custom-field-{{ custom_field.custom_field_id }}" class="form-control"/>
+              <div class="mb-3 custom-field custom-field-{{ custom_field.custom_field_id }}">
+                <label for="input-custom-field-{{ custom_field.custom_field_id }}" class="form-label">{{ custom_field.name }}</label>
+                <div>
+                  <input type="text" aria-describedby="error-custom-field-{{ custom_field.custom_field_id }}"{% if custom_field.required %} required{% endif %} name="custom_field[{{ custom_field.custom_field_id }}]" value="{{ custom_field.value }}" placeholder="{{ custom_field.name }}" id="input-custom-field-{{ custom_field.custom_field_id }}" class="form-control"/>
                   <div id="error-custom-field-{{ custom_field.custom_field_id }}" class="invalid-feedback"></div>
                 </div>
               </div>
             {% endif %}
 
             {% if custom_field.type == 'textarea' %}
-              <div class="row mb-3 custom-field custom-field-{{ custom_field.custom_field_id }}">
-                <label for="input-custom-field-{{ custom_field.custom_field_id }}" class="sm:col-2 col-form-label">{{ custom_field.name }}</label>
-                <div class="sm:col-10">
-                  <textarea name="custom_field[{{ custom_field.custom_field_id }}]" rows="5" placeholder="{{ custom_field.name }}" id="input-custom-field-{{ custom_field.custom_field_id }}" class="form-control">{{ custom_field.value }}</textarea>
+              <div class="mb-3 custom-field custom-field-{{ custom_field.custom_field_id }}">
+                <label for="input-custom-field-{{ custom_field.custom_field_id }}" class="form-label">{{ custom_field.name }}</label>
+                <div>
+                  <textarea aria-describedby="error-custom-field-{{ custom_field.custom_field_id }}"{% if custom_field.required %} required{% endif %} name="custom_field[{{ custom_field.custom_field_id }}]" rows="5" placeholder="{{ custom_field.name }}" id="input-custom-field-{{ custom_field.custom_field_id }}" class="form-control">{{ custom_field.value }}</textarea>
                   <div id="error-custom-field-{{ custom_field.custom_field_id }}" class="invalid-feedback"></div>
                 </div>
               </div>
             {% endif %}
 
             {% if custom_field.type == 'file' %}
-              <div class="row mb-3 custom-field custom-field-{{ custom_field.custom_field_id }}">
-                <label class="sm:col-2 col-form-label">{{ custom_field.name }}</label>
-                <div class="sm:col-10">
+              <div class="mb-3 custom-field custom-field-{{ custom_field.custom_field_id }}">
+                <label class="form-label">{{ custom_field.name }}</label>
+                <div>
                   <div>
                     <button type="button" data-oc-toggle="upload" data-oc-url="{{ upload }}" data-oc-size-max="{{ config_file_max_size }}" data-oc-size-error="{{ error_upload_size }}" data-oc-target="#input-custom-field-{{ custom_field.custom_field_id }}" class="btn btn-subtle theme-secondary"><i class="fa-solid fa-upload"></i> {{ button_upload }}</button>
-                    <input type="hidden" name="custom_field[{{ custom_field.custom_field_id }}]" value="" id="input-custom-field-{{ custom_field.custom_field_id }}"/>
+                    <input type="hidden" aria-describedby="error-custom-field-{{ custom_field.custom_field_id }}"{% if custom_field.required %} data-ocn-required-upload{% endif %} name="custom_field[{{ custom_field.custom_field_id }}]" value="" id="input-custom-field-{{ custom_field.custom_field_id }}"/>
                   </div>
                   <div id="error-custom-field-{{ custom_field.custom_field_id }}" class="invalid-feedback"></div>
                 </div>
@@ -143,30 +118,30 @@
             {% endif %}
 
             {% if custom_field.type == 'date' %}
-              <div class="row mb-3 custom-field custom-field-{{ custom_field.custom_field_id }}">
-                <label for="input-custom-field-{{ custom_field.custom_field_id }}" class="sm:col-2 col-form-label">{{ custom_field.name }}</label>
-                <div class="sm:col-10">
-                  <input type="date" name="custom_field[{{ custom_field.custom_field_id }}]" value="{{ custom_field.value }}" placeholder="{{ custom_field.name }}" id="input-custom-field-{{ custom_field.custom_field_id }}" class="form-control"/>
+              <div class="mb-3 custom-field custom-field-{{ custom_field.custom_field_id }}">
+                <label for="input-custom-field-{{ custom_field.custom_field_id }}" class="form-label">{{ custom_field.name }}</label>
+                <div>
+                  <input type="date"{% if custom_field.required %} required{% endif %} name="custom_field[{{ custom_field.custom_field_id }}]" value="{{ custom_field.value }}" placeholder="{{ custom_field.name }}" id="input-custom-field-{{ custom_field.custom_field_id }}" class="form-control" data-ocn-date aria-describedby="error-custom-field-{{ custom_field.custom_field_id }}"/>
                   <div id="error-custom-field-{{ custom_field.custom_field_id }}" class="invalid-feedback"></div>
                 </div>
               </div>
             {% endif %}
 
             {% if custom_field.type == 'time' %}
-              <div class="row mb-3 custom-field custom-field-{{ custom_field.custom_field_id }}">
-                <label for="input-custom-field-{{ custom_field.custom_field_id }}" class="sm:col-2 col-form-label">{{ custom_field.name }}</label>
-                <div class="sm:col-10">
-                  <input type="time" name="custom_field[{{ custom_field.custom_field_id }}]" value="{{ custom_field.value }}" placeholder="{{ custom_field.name }}" id="input-custom-field-{{ custom_field.custom_field_id }}" class="form-control"/>
+              <div class="mb-3 custom-field custom-field-{{ custom_field.custom_field_id }}">
+                <label for="input-custom-field-{{ custom_field.custom_field_id }}" class="form-label">{{ custom_field.name }}</label>
+                <div>
+                  <input type="time" aria-describedby="error-custom-field-{{ custom_field.custom_field_id }}"{% if custom_field.required %} required{% endif %} name="custom_field[{{ custom_field.custom_field_id }}]" value="{{ custom_field.value }}" placeholder="{{ custom_field.name }}" id="input-custom-field-{{ custom_field.custom_field_id }}" class="form-control"/>
                   <div id="error-custom-field-{{ custom_field.custom_field_id }}" class="invalid-feedback"></div>
                 </div>
               </div>
             {% endif %}
 
             {% if custom_field.type == 'datetime' %}
-              <div class="row mb-3 custom-field custom-field-{{ custom_field.custom_field_id }}">
-                <label for="input-custom-field-{{ custom_field.custom_field_id }}" class="sm:col-2 col-form-label">{{ custom_field.name }}</label>
-                <div class="sm:col-10">
-                  <input type="datetime-local" name="custom_field[{{ custom_field.custom_field_id }}]" value="{{ custom_field.value }}" placeholder="{{ custom_field.name }}" id="input-custom-field-{{ custom_field.custom_field_id }}" class="form-control"/>
+              <div class="mb-3 custom-field custom-field-{{ custom_field.custom_field_id }}">
+                <label for="input-custom-field-{{ custom_field.custom_field_id }}" class="form-label">{{ custom_field.name }}</label>
+                <div>
+                  <input type="datetime-local" aria-describedby="error-custom-field-{{ custom_field.custom_field_id }}"{% if custom_field.required %} required{% endif %} name="custom_field[{{ custom_field.custom_field_id }}]" value="{{ custom_field.value }}" placeholder="{{ custom_field.name }}" id="input-custom-field-{{ custom_field.custom_field_id }}" class="form-control"/>
                   <div id="error-custom-field-{{ custom_field.custom_field_id }}" class="invalid-feedback"></div>
                 </div>
               </div>
@@ -177,35 +152,23 @@
 
         <fieldset>
           <legend>{{ text_your_password }}</legend>
-          <div class="row mb-3 required">
-            <label for="input-password" class="sm:col-2 col-form-label">{{ entry_password }}</label>
-            <div class="sm:col-10">
-              <input type="password" name="password" value="" placeholder="{{ entry_password }}" id="input-password" class="form-control"/>
-              <div id="error-password" class="invalid-feedback"></div>
-            </div>
-          </div>
+          {% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/password.twig' with {id: 'input-password', name: 'password', label: entry_password, placeholder: entry_password, strength: true, required: true} only %}
         </fieldset>
-
         <fieldset>
           <legend>{{ text_newsletter }}</legend>
-          <div class="row mb-3">
-            <label for="input-newsletter" class="sm:col-2 col-form-label">{{ entry_newsletter }}</label>
-            <div class="sm:col-10">
-              <div class="d-flex align-items-center gap-2">
-                <input type="hidden" name="newsletter" value="0"/>
-                <span class="switch switch-lg"><input type="checkbox" name="newsletter" value="1" id="input-newsletter" role="switch"/></span>
-              </div>
-            </div>
-          </div>
+          <input type="hidden" name="newsletter" value="0"/>
+          {% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/switch.twig' with {id: 'input-newsletter', name: 'newsletter', label: entry_newsletter, feedback: false, group: false} only %}
         </fieldset>
         {{ captcha }}
-        <div class="text-end">
+        <!-- ocn-consent -->
+        <div class="ocn-account-actions">
           {% if text_agree %}
-            <div class="d-inline-flex align-items-center gap-2">
-              <label for="input-agree" class="form-label mb-0">{{ text_agree }}</label> <input type="checkbox" name="agree" value="1" id="input-agree" class="check"/>
+            <div class="form-field ocn-register-agreement">
+              {% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/checkbox.twig' with {id: 'input-agree', name: 'agree', label: text_agree, required: true, describedby: 'error-agree', feedback: false, group: false} only %}
+              <div id="error-agree" class="invalid-feedback" role="alert"></div>
             </div>
           {% endif %}
-          <button type="submit" class="btn btn-solid theme-primary">{{ button_continue }}</button>
+          <button type="submit" class="btn btn-solid theme-primary">{{ button_continue }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
         </div>
       </form>
       {{ content_bottom }}

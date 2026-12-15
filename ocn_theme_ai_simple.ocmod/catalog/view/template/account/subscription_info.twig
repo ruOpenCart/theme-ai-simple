@@ -1,5 +1,5 @@
 {{ header }}
-<div id="account-subscription" class="container">
+<div id="account-subscription" class="container ocn-account">
   <ul class="breadcrumb mb-3">
     {% for breadcrumb in breadcrumbs %}
       <li class="breadcrumb-item align-items-center">
@@ -12,78 +12,42 @@
     {{ column_left }}
     <div id="content" class="col">
       {{ content_top }}
-      <div class="row">
-        <div class="col mb-3">
-          <div class="form-control" style="min-height: 64px;">
-            <strong class="fs-lg">{{ text_subscription_id }}</strong>
-            <br/>
-            #{{ subscription_id }}
-          </div>
-        </div>
+      <h1>{{ (breadcrumbs|last).text|default(heading_title) }}</h1>
+      <dl class="ocn-account-panel ocn-record-meta">
+        <div><dt>{{ text_subscription_id }}</dt><dd>#{{ subscription_id }}</dd></div>
+        {% if ocn_subscription_status %}
+          <div><dt>{{ column_status }}</dt><dd><span class="ocn-profile-status">{{ ocn_subscription_status }}</span></dd></div>
+        {% endif %}
         {% if order_id %}
-          <div class="col mb-3">
-            <div class="form-control" style="min-height: 64px;">
-              <strong class="fs-lg">{{ text_order_id }}</strong>
-              <br/>
-              <a href="{{ order_link }}" target="_blank">{{ order_id }}</a>
-            </div>
-          </div>
+          <div><dt>{{ text_order_id }}</dt><dd><a href="{{ order_link }}" target="_blank">{{ order_id }}</a></dd></div>
         {% endif %}
-      </div>
-      {% if payment_address or shipping_address %}
-        <div class="row">
-          {% if payment_address %}
-            <div class="col mb-3">
-              <div class="form-control" style="min-height: 128px;">
-                <strong class="fs-lg">{{ text_payment_address }}</strong>
-                <br/>
-                {{ payment_address }}
-              </div>
-            </div>
-          {% endif %}
-          {% if shipping_address %}
-            <div class="col mb-3">
-              <div class="form-control" style="min-height: 128px;">
-                <strong class="fs-lg">{{ text_shipping_address }}</strong>
-                <br/>
-                {{ shipping_address }}
-              </div>
-            </div>
-          {% endif %}
-        </div>
-      {% endif %}
-      <div class="row">
+        {% if payment_address %}
+          <div><dt>{{ text_payment_address }}</dt><dd>{{ payment_address }}</dd></div>
+        {% endif %}
+        {% if shipping_address %}
+          <div><dt>{{ text_shipping_address }}</dt><dd>{{ shipping_address }}</dd></div>
+        {% endif %}
         {% if shipping_method %}
-          <div class="col mb-3">
-            <div class="form-control" style="min-height: 64px;">
-              <strong class="fs-lg">{{ text_shipping_method }}</strong>
-              <br/>
-              {{ shipping_method }}
-            </div>
-          </div>
+          <div><dt>{{ text_shipping_method }}</dt><dd>{{ shipping_method }}</dd></div>
         {% endif %}
-        <div class="col mb-3">
-          <div class="form-control" style="min-height: 64px;">
-            <strong class="fs-lg">{{ text_payment_method }}</strong>
-            <br/>
-            {{ payment_method }}
-          </div>
-        </div>
-      </div>
-      <table class="table table-bordered">
+        {% if payment_method %}
+          <div><dt>{{ text_payment_method }}</dt><dd>{{ payment_method }}</dd></div>
+        {% endif %}
+      </dl>
+      <table class="table ocn-record-table">
         <thead>
           <tr>
-            <th>{{ column_product }}</th>
-            <th class="text-end">{{ column_quantity }}</th>
-            <th class="text-end">{{ column_trial_price }}</th>
-            <th class="text-end">{{ column_price }}</th>
+            <th scope="col">{{ column_product }}</th>
+            <th scope="col" class="text-end">{{ column_quantity }}</th>
+            <th scope="col" class="text-end">{{ column_trial_price }}</th>
+            <th scope="col" class="text-end">{{ column_price }}</th>
           </tr>
         </thead>
         <tbody>
           {% if products %}
             {% for product in products %}
               <tr>
-                <td><a href="{{ product.product_edit }}" target="_blank">{{ product.name }}</a>
+                <td><a href="{{ product.view }}" target="_blank">{{ product.name }}</a>
                   <ul class="list-unstyled mb-0">
                     <li>
                       <small> - {{ text_model }}: {{ product.model }}</small>
@@ -95,9 +59,9 @@
                     {% endfor %}
                   </ul>
                 </td>
-                <td class="text-end">{{ product.quantity }}</td>
-                <td class="text-end" data-ocn-price>{{ product.trial_price }}</td>
-                <td class="text-end" data-ocn-price>{{ product.price }}</td>
+                <td class="text-end" data-label="{{ column_quantity }}">{{ product.quantity }}</td>
+                <td class="text-end" data-ocn-price data-label="{{ column_trial_price }}">{{ product.trial_price }}</td>
+                <td class="text-end" data-ocn-price data-label="{{ column_price }}">{{ product.price }}</td>
               </tr>
             {% endfor %}
           {% else %}
@@ -107,37 +71,25 @@
           {% endif %}
         </tbody>
       </table>
-      <div class="form-control mb-3" style="min-height: 64px;">
-        <strong class="fs-lg">{{ text_subscription_plan }}</strong>
-        <br/>
-        {{ description }}
-      </div>
-      <div class="row mb-3">
-        <div class="col">
-          <div class="form-control">
-            <strong class="fs-lg">{{ text_date_next }}</strong>
-            <br/>
-            {{ date_next }}
-          </div>
-        </div>
-        {% if duration %}
-        <div class="col">
-          <div class="form-control">
-            <strong class="fs-lg">{{ text_remaining }}</strong>
-            <br/>
-            {{ remaining }}
-          </div>
-        </div>
+      <dl class="ocn-account-panel ocn-record-meta">
+        <div><dt>{{ text_subscription_plan }}</dt><dd>{{ description }}</dd></div>
+        {% if ocn_subscription_next and date_next %}
+          <div><dt>{{ text_date_next }}</dt><dd>{{ date_next }}</dd></div>
         {% endif %}
-      </div>
-      <div class="text-end mb-3">
-        <button type="button" id="button-cancel" class="btn btn-solid theme-danger" data-url="index.php?route=account/subscription.cancel&amp;language={{ language }}&amp;customer_token={{ customer_token }}&amp;subscription_id={{ subscription_id }}" data-history="index.php?route=account/subscription.history&amp;language={{ language }}&amp;customer_token={{ customer_token }}&amp;subscription_id={{ subscription_id }}">{{ button_cancel }}</button>
-      </div>
-      <h2>{{ text_history }}</h2>
+        {% if duration %}
+          <div><dt>{{ text_remaining }}</dt><dd>{{ remaining }}</dd></div>
+        {% endif %}
+      </dl>
+      {% if ocn_subscription_cancel %}
+        <div class="text-end mb-3">
+          <button type="button" id="button-cancel" class="btn btn-solid theme-danger" data-url="index.php?route=account/subscription.cancel&amp;language={{ language }}&amp;customer_token={{ customer_token }}&amp;subscription_id={{ subscription_id }}" data-history="index.php?route=account/subscription.history&amp;language={{ language }}&amp;customer_token={{ customer_token }}&amp;subscription_id={{ subscription_id }}"><i class="fa-solid fa-ban" aria-hidden="true"></i> {{ button_cancel }}</button>
+        </div>
+      {% endif %}
+      <h2 class="ocn-account-title mt-4">{{ text_history }}</h2>
       <div id="history">{{ history }}</div>
-      <h2>{{ text_order }}</h2>
+      <h2 class="ocn-account-title mt-4">{{ text_order }}</h2>
       <div id="order">{{ order }}</div>
-      <div class="text-end mt-3"><a href="{{ continue }}" class="btn btn-solid theme-primary">{{ button_continue }}</a></div>
+      <div class="ocn-account-actions justify-content-end"><a href="{{ continue }}" class="btn btn-solid theme-primary">{{ button_continue }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
       {{ content_bottom }}
     </div>
     {{ column_right }}

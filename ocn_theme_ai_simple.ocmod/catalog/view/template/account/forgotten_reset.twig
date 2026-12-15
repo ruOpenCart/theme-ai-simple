@@ -1,5 +1,5 @@
 {{ header }}
-<div id="account-reset" class="container">
+<div id="account-reset" class="container ocn-account">
   <ul class="breadcrumb mb-3">
     {% for breadcrumb in breadcrumbs %}
       <li class="breadcrumb-item align-items-center">
@@ -11,34 +11,17 @@
   <div class="row">{{ column_left }}
     <div id="content" class="col">{{ content_top }}
       <h1>{{ heading_title }}</h1>
-      <form id="form-reset" action="{{ save }}" method="post">
-        <fieldset>
-          <legend>{{ text_password }}</legend>
-          <div class="row mb-3">
-            <label for="input-password" class="sm:col-2 col-form-label">{{ entry_password }}</label>
-            <div class="sm:col-10">
-              <input type="password" name="password" value="" id="input-password" class="form-control"/>
-              <div id="error-password" class="invalid-feedback"></div>
-            </div>
-          </div>
-          <div class="row mb-3">
-            <label for="input-confirm" class="sm:col-2 col-form-label">{{ entry_confirm }}</label>
-            <div class="sm:col-10">
-              <input type="password" name="confirm" value="" id="input-confirm" class="form-control"/>
-              <div id="error-confirm" class="invalid-feedback"></div>
-            </div>
-          </div>
-        </fieldset>
-        <div class="row">
-          <div class="col">
-            <a href="{{ back }}" class="btn btn-subtle theme-secondary">{{ button_back }}</a>
-          </div>
-          <div class="col text-end">
-            <button type="submit" class="btn btn-solid theme-primary">{{ button_continue }}</button>
-          </div>
+      <form data-bs-validate id="form-reset" action="{{ save }}" method="post" class="ocn-account-panel ocn-account-form ocn-account-narrow">
+        {% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/password.twig' with {id: 'input-password', name: 'password', label: entry_password, placeholder: entry_password, strength: true, required: true} only %}
+        {% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/password.twig' with {id: 'input-confirm', name: 'confirm', label: entry_confirm, placeholder: entry_confirm, autocomplete: 'new-password', required: true} only %}
+        <div class="ocn-account-actions">
+          <a href="{{ back }}" class="btn btn-subtle theme-secondary"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ button_back }}</a>
+          <button type="submit" class="btn btn-solid theme-primary">{{ button_continue }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
         </div>
       </form>
-      {{ content_bottom }}</div>
-    {{ column_right }}</div>
+      {{ content_bottom }}
+    </div>
+    {{ column_right }}
+  </div>
 </div>
 {{ footer }}

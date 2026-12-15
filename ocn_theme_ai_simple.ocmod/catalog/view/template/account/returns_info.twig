@@ -1,5 +1,5 @@
 {{ header }}
-<div id="account-return" class="container">
+<div id="account-return" class="container ocn-account">
   <ul class="breadcrumb mb-3">
     {% for breadcrumb in breadcrumbs %}
       <li class="breadcrumb-item align-items-center">
@@ -11,89 +11,43 @@
   <div class="row">{{ column_left }}
     <div id="content" class="col">
       {{ content_top }}
-      <div class="row">
-        <div class="col mb-3">
-          <div class="form-control" style="min-height: 64px;">
-            <strong class="fs-lg">{{ text_return_id }}</strong>
-            <br/>
-            {{ return_id }}
-          </div>
-        </div>
-        <div class="col mb-3">
-          <div class="form-control" style="min-height: 64px;">
-            <strong class="fs-lg">{{ text_date_added }}</strong>
-            <br/>
-            {{ date_added }}
-          </div>
-        </div>
-      </div>
-      <div class="row">
-        <div class="col mb-3">
-          <div class="form-control" style="min-height: 64px;">
-            <strong class="fs-lg">{{ text_order_id }}</strong>
-            <br/>
-            {{ order_id }}
-          </div>
-        </div>
-        <div class="col mb-3">
-          <div class="form-control" style="min-height: 64px;">
-            <strong class="fs-lg">{{ text_date_ordered }}</strong>
-            <br/>
-            {{ date_ordered }}
-          </div>
-        </div>
-      </div>
-      <div class="table-responsive">
-        <table class="table table-bordered table-hover">
-          <thead>
-            <tr>
-              <th>{{ column_product }}</th>
-              <th>{{ column_model }}</th>
-              <th class="text-end">{{ column_quantity }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>{{ product }}</td>
-              <td>{{ model }}</td>
-              <td class="text-end">{{ quantity }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="row">
-        <div class="col mb-3">
-          <div class="form-control" style="min-height: 64px;">
-            <strong class="fs-lg">{{ text_reason }}</strong>
-            <br/>
-            {{ reason }}
-          </div>
-        </div>
-        <div class="col mb-3">
-          <div class="form-control" style="min-height: 64px;">
-            <strong class="fs-lg">{{ text_opened }}</strong>
-            <br/>
-            {{ opened }}
-          </div>
-        </div>
-        <div class="col mb-3">
-          <div class="form-control" style="min-height: 64px;">
-            <strong class="fs-lg">{{ text_action }}</strong>
-            <br/>
-            {% if action %}{{ action }}{% else %}{{ text_tbc }}{% endif %}
-          </div>
-        </div>
-      </div>
+      <h1>{{ (breadcrumbs|last).text|default(heading_title) }}</h1>
+      <dl class="ocn-account-panel ocn-record-meta">
+        <div><dt>{{ text_return_id }}</dt><dd>{{ return_id }}</dd></div>
+        <div><dt>{{ text_date_added }}</dt><dd>{{ date_added }}</dd></div>
+        <div><dt>{{ text_order_id }}</dt><dd>{{ order_id }}</dd></div>
+        <div><dt>{{ text_date_ordered }}</dt><dd>{{ date_ordered }}</dd></div>
+      </dl>
+      <table class="table ocn-record-table">
+        <thead>
+          <tr>
+            <th scope="col">{{ column_product }}</th>
+            <th scope="col">{{ column_model }}</th>
+            <th scope="col" class="text-end">{{ column_quantity }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-label="{{ column_product }}">{{ product }}</td>
+            <td data-label="{{ column_model }}">{{ model }}</td>
+            <td class="text-end" data-label="{{ column_quantity }}">{{ quantity }}</td>
+          </tr>
+        </tbody>
+      </table>
+      <dl class="ocn-account-panel ocn-record-meta">
+        <div><dt>{{ text_reason }}</dt><dd>{{ reason }}</dd></div>
+        <div><dt>{{ text_opened }}</dt><dd>{{ opened }}</dd></div>
+        <div><dt>{{ text_action }}</dt><dd>{{ action ?: text_tbc }}</dd></div>
+      </dl>
       {% if comment %}
-        <div class="form-control mb-3" style="min-height: 64px;">
-          <strong class="fs-lg">{{ text_comment }}</strong>
-          <br/>
+        <div class="ocn-account-panel mb-3">
+          <h2 class="ocn-account-title">{{ text_comment }}</h2>
           {{ comment }}
         </div>
       {% endif %}
-      <h2>{{ text_history }}</h2>
+      <h2 class="ocn-account-title mt-4">{{ text_history }}</h2>
       <div id="history">{{ history }}</div>
-      <div class="text-end mt-3"><a href="{{ continue }}" class="btn btn-solid theme-primary">{{ button_continue }}</a></div>
+      <div class="ocn-account-actions justify-content-end"><a href="{{ continue }}" class="btn btn-solid theme-primary">{{ button_continue }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
       {{ content_bottom }}
     </div>
     {{ column_right }}

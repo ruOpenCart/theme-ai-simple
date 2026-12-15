@@ -1,0 +1,93 @@
+#ocn-notices {
+  position: fixed;
+  inset-inline-end: max(1.5rem, env(safe-area-inset-right));
+  bottom: 1.5rem;
+  width: min(24rem, 100% - 1.5rem);
+}
+
+.ocn-notice.toast {
+  --bs-toast-max-width: 100%;
+  --bs-toast-bg: #087054;
+  --bs-toast-color: #fff;
+  --bs-toast-border-color: #ffffff40;
+  --bs-toast-border-radius: 1rem;
+  --bs-toast-box-shadow: 0 .6rem 2rem light-dark(#07193230, #0009);
+  flex-direction: row;
+  align-items: flex-start;
+  padding: .875rem .625rem .875rem 1rem;
+  gap: .75rem;
+  line-height: 1.45;
+}
+
+.ocn-notice.ocn-notice-danger {
+  --bs-toast-bg: #c02137;
+}
+
+.ocn-notice > i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  font-size: 1.05rem;
+  background: #ffffff26;
+  color: #fff;
+}
+
+.ocn-notice-body {
+  flex: 1;
+  align-self: center;
+  overflow-wrap: anywhere;
+}
+
+.ocn-notice-body a {
+  color: #fff;
+  text-underline-offset: .15em;
+}
+
+.ocn-notice-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .25rem 1rem;
+  margin-top: .5rem;
+  font-weight: 600;
+}
+
+.ocn-notice-actions a:first-child {
+  padding: .45rem .875rem;
+  background: #fff;
+  border-radius: .625rem;
+  color: #a3132b;
+  text-decoration: none;
+}
+
+.ocn-notice .btn-close {
+  --bs-btn-close-color: #fff;
+  --bs-btn-close-opacity: .9;
+  --bs-btn-close-hover-opacity: 1;
+  box-sizing: border-box;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  mask-size: 1.25rem;
+}
+
+@media (width < 1024px) {
+  #ocn-notices {
+    inset-inline-end: .75rem;
+    bottom: calc(var(--ocn-tabbar-height, 4rem) + .75rem);
+  }
+}
+
+@media (width < 360px) {
+  .ocn-notice.toast {
+    gap: .5rem;
+    padding-inline: .75rem .375rem;
+  }
+
+  .ocn-notice-actions {
+    gap: .25rem .625rem;
+  }
+}

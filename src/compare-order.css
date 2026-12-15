@@ -1,0 +1,62 @@
+[data-compare-product]:has([data-compare-reorder]:not([hidden])) {
+  padding-block-start: 3.25rem;
+}
+
+[data-compare-reorder] {
+  position: absolute;
+  inset-block-start: .375rem;
+  inset-inline: 0;
+  margin-inline: auto;
+  width: min(100% - .75rem, 10rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--compare-muted);
+}
+
+[data-compare-move] {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: none;
+  border-radius: .75rem;
+  background: var(--compare-tint);
+  color: var(--ocn-focus);
+  cursor: pointer;
+}
+
+[data-compare-move]:disabled {
+  color: var(--compare-muted);
+  opacity: .4;
+  cursor: default;
+}
+
+[data-compare-move]:enabled:is(:hover, :focus-visible) {
+  background: var(--ocn-blue);
+  color: var(--ocn-on-accent, #fff);
+}
+
+[data-compare-drag] {
+  display: none;
+  height: 2.5rem;
+  flex: 1;
+  place-items: center;
+  cursor: grab;
+  user-select: none;
+}
+
+@media (any-pointer: fine) {
+  [data-compare-drag] {
+    display: grid;
+  }
+}
+
+[data-compare-product].is-dragging {
+  opacity: .55;
+}
+
+[data-compare-product].is-drop-target {
+  background: var(--compare-tint);
+  box-shadow: inset 0 0 0 2px var(--ocn-blue);
+}

@@ -1,5 +1,5 @@
 {{ header }}
-<div id="account-subscription" class="container">
+<div id="account-subscription" class="container ocn-account">
   <ul class="breadcrumb mb-3">
     {% for breadcrumb in breadcrumbs %}
       <li class="breadcrumb-item align-items-center">
@@ -14,40 +14,32 @@
       {{ content_top }}
       <h1>{{ heading_title }}</h1>
       {% if subscriptions %}
-        <div class="table-responsive">
-          <table class="table table-bordered table-hover">
-            <thead>
-              <tr>
-                <th class="text-end">{{ column_subscription_id }}</th>
-                <th class="text-end">{{ column_product_total }}</th>
-                <th>{{ column_description }}</th>
-                <th>{{ column_status }}</th>
-                <th>{{ column_date_added }}</th>
-                <th class="text-end"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for subscription in subscriptions %}
-                <tr>
-                  <td class="text-end">#{{ subscription.subscription_id }}</td>
-                  <td class="text-end">{{ subscription.product_total }}</td>
-                  <td>{{ subscription.description }}</td>
-                  <td>{{ subscription.status }}</td>
-                  <td>{{ subscription.date_added }}</td>
-                  <td class="text-end"><a href="{{ subscription.view }}" data-bs-toggle="tooltip" title="{{ button_view }}" class="btn btn-solid theme-info"><i class="fa-solid fa-eye"></i></a></td>
-                </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-        <div class="row mb-3">
-          <div class="sm:col-6 text-start">{{ pagination }}</div>
-          <div class="sm:col-6 text-end">{{ results }}</div>
+        <ol class="ocn-order-list list-unstyled">
+          {% for subscription in subscriptions %}
+            <li class="ocn-account-panel ocn-order-card">
+              <div class="d-flex align-items-center flex-wrap gap-2 justify-content-between">
+                <h2 class="ocn-account-title mb-0">{{ column_subscription_id }} #{{ subscription.subscription_id }}</h2>
+                <span class="ocn-profile-status">{{ subscription.status }}</span>
+              </div>
+              <div class="ocn-order-details">
+                <dl class="mb-0">
+                  <div><dt>{{ column_date_added }}</dt><dd>{{ subscription.date_added }}</dd></div>
+                  <div><dt>{{ column_product_total }}</dt><dd>{{ subscription.product_total }}</dd></div>
+                  <div><dt>{{ column_description }}</dt><dd>{{ subscription.description }}</dd></div>
+                </dl>
+                <a href="{{ subscription.view }}" class="btn btn-subtle theme-primary">{{ button_view }} <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
+              </div>
+            </li>
+          {% endfor %}
+        </ol>
+        <div class="ocn-record-pages">
+          {{ pagination }}
+          <span>{{ results }}</span>
         </div>
       {% else %}
-        <p>{{ text_no_subscription }}</p>
+        <p class="ocn-account-panel ocn-record-empty">{{ text_no_subscription }}</p>
       {% endif %}
-      <div class="text-end"><a href="{{ continue }}" class="btn btn-solid theme-primary">{{ button_continue }}</a></div>
+      <div class="ocn-account-actions justify-content-end"><a href="{{ continue }}" class="btn btn-solid theme-primary">{{ button_continue }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
       {{ content_bottom }}
     </div>
     {{ column_right }}

@@ -1,0 +1,41 @@
+{% set check = kind in ['checkbox', 'switch'] %}
+{% set id = id|default('input-' ~ name|replace({'_': '-'})) %}
+{% set feedback_id = error_id|default(id starts with 'input-' ? 'error-' ~ id|slice(6) : 'error-' ~ id) %}
+{% set hint = describedby|default((feedback ?? true) ? feedback_id : '') %}
+{% set classes = (check ? (kind == 'checkbox' ? 'check' : '') : 'form-control') ~ (error ? ' is-invalid' : '') ~ (class ? ' ' ~ class : '') %}
+{% set attrs %}id="{{ id }}" name="{{ name }}" class="{{ classes|trim }}"{% if hint %} aria-describedby="{{ hint }}"{% endif %}{% if error %} aria-invalid="true"{% endif %}{% if required %} required{% endif %}{% if disabled %} disabled{% endif %}{% if autocomplete %} autocomplete="{{ autocomplete }}"{% endif %}{% endset %}
+{% if group ?? true %}<div class="mb-3{% if required %} required{% endif %}">{% endif %}
+{% if label and not check %}<label for="{{ id }}" class="form-label">{{ label }}</label>{% endif %}
+{% if check %}
+  {% if label %}<div class="d-flex align-items-center gap-2">{% endif %}
+  {% if kind == 'switch' %}<span class="switch switch-lg">{% endif %}
+  <input type="checkbox" {{ attrs }} value="{{ value ?? 1 }}"{% if kind == 'switch' %} role="switch"{% endif %}{% if checked %} checked{% endif %}/>
+  {% if kind == 'switch' %}</span>{% endif %}
+  {% if label %}<label for="{{ id }}" class="form-label mb-0">{{ label }}</label></div>{% endif %}
+{% elseif kind == 'combobox' %}
+  <select {{ attrs }} data-ocn-combobox>
+    {% if placeholder %}<option value="">{{ placeholder }}</option>{% endif %}
+    {% for item in options %}
+      <option value="{{ item.value }}"{% if item.value is same as(value) or (value is not null and (item.value ~ '') == (value ~ '')) %} selected{% endif %}{% if item.disabled %} disabled{% endif %}>{{ item.text }}</option>
+    {% endfor %}
+  </select>
+{% elseif kind == 'password' %}
+  <div class="ocn-password">
+    <div class="ocn-password-field">
+      <input type="password" {{ attrs }} value="{{ value }}" placeholder="{{ placeholder }}"{% if not autocomplete %} autocomplete="{{ strength ? 'new-password' : 'current-password' }}"{% endif %}/>
+      <button type="button" class="ocn-reveal" aria-controls="{{ id }}" hidden><i class="fa-regular fa-eye" aria-hidden="true"></i></button>
+    </div>
+    {% if strength %}
+      <div class="strength" hidden aria-hidden="true">{% for n in 1..4 %}<span class="strength-segment"></span>{% endfor %}</div>
+      <small class="strength-text" role="status"></small>
+    {% endif %}
+  </div>
+{% elseif kind == 'otp' %}
+  <div class="otp ocn-otp" data-ocn-otp="{{ numeric ? 'numeric' : 'alphanumeric' }}">
+    <input type="text" {{ attrs }} maxlength="{{ length|default(6) }}" minlength="{{ length|default(6) }}" value="{{ value }}" placeholder="{{ placeholder }}" autocapitalize="none" spellcheck="false"{% if not autocomplete %} autocomplete="one-time-code"{% endif %}/>
+  </div>
+{% else %}
+  <input type="{{ kind == 'date' ? 'date' : type|default('text') }}" {{ attrs }} value="{{ value }}" placeholder="{{ placeholder }}"{% if kind == 'date' %} data-ocn-date{% elseif type == 'email' %} pattern=".+@.+[.].+"{% endif %}{% if min is defined %} min="{{ min }}"{% endif %}{% if max is defined %} max="{{ max }}"{% endif %}{% if maxlength %} maxlength="{{ maxlength }}"{% endif %}/>
+{% endif %}
+{% if feedback ?? true %}<div id="{{ feedback_id }}" class="invalid-feedback{% if error %} d-block{% endif %}">{{ error }}</div>{% endif %}
+{% if group ?? true %}</div>{% endif %}

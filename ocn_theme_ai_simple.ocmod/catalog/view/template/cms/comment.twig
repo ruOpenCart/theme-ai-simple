@@ -1,12 +1,12 @@
 <div class="text-center">
   {% if logged %}
-    <button type="button" value="{{ like }}" data-bs-toggle="tooltip" title="{{ button_like }}" data-oc-toggle="rate" class="btn btn-solid theme-secondary"><i class="fa fa-thumbs-up"></i></button>
-    <button type="button" value="{{ dislike }}" data-bs-toggle="tooltip" title="{{ button_dislike }}" data-oc-toggle="rate" class="btn btn-solid theme-secondary"><i class="fa fa-thumbs-down"></i></button>
-    <button type="button" value="{{ comment_add }}" data-oc-toggle="comment" data-oc-target="#comment-0" data-oc-trigger="#button-refresh" class="btn btn-solid theme-secondary">{{ button_comment }}</button>
+    <button type="button" value="{{ like }}" data-bs-toggle="tooltip" title="{{ button_like }}" data-oc-toggle="rate" class="btn btn-solid theme-secondary" aria-label="{{ button_like }}"><i class="fa-solid fa-thumbs-up" aria-hidden="true"></i></button>
+    <button type="button" value="{{ dislike }}" data-bs-toggle="tooltip" title="{{ button_dislike }}" data-oc-toggle="rate" class="btn btn-solid theme-secondary" aria-label="{{ button_dislike }}"><i class="fa-solid fa-thumbs-down" aria-hidden="true"></i></button>
+    <button type="button" value="{{ comment_add }}" data-oc-toggle="comment" data-oc-target="#comment-0" data-oc-trigger="#button-refresh" class="btn btn-solid theme-secondary"><i class="fa-solid fa-comment" aria-hidden="true"></i> {{ button_comment }}</button>
   {% else %}
-    <a href="{{ login }}" class="btn btn-solid theme-secondary"><i class="fa fa-thumbs-up"></i></a>
-    <a href="{{ login }}" class="btn btn-solid theme-secondary"><i class="fa fa-thumbs-down"></i></a>
-    <a href="{{ login }}" class="btn btn-solid theme-secondary">{{ button_login }}</a>
+    <a href="{{ login }}" class="btn btn-solid theme-secondary" aria-label="{{ button_like }}"><i class="fa-solid fa-thumbs-up" aria-hidden="true"></i></a>
+    <a href="{{ login }}" class="btn btn-solid theme-secondary" aria-label="{{ button_dislike }}"><i class="fa-solid fa-thumbs-down" aria-hidden="true"></i></a>
+    <a href="{{ login }}" class="btn btn-solid theme-secondary"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> {{ button_login }}</a>
   {% endif %}
 </div>
 <hr/>
@@ -32,21 +32,21 @@
     <button type="button" class="btn-close" data-bs-dismiss="dialog"></button>
   </div>
   <div class="dialog-body">
-    <form id="form-comment" action="" data-oc-target="" data-oc-trigger="">
+    <form data-bs-validate id="form-comment" action="" data-oc-target="" data-oc-trigger="">
       <div class="mb-3 required">
         <label for="input-author" class="form-label">{{ entry_author }}</label>
-        <input type="text" name="author" value="{{ author }}" placeholder="{{ entry_author }}" id="input-author" class="form-control"/>
+        <input type="text" required aria-describedby="error-author" minlength="3" maxlength="25" name="author" value="{{ author }}" placeholder="{{ entry_author }}" id="input-author" class="form-control"/>
         <div id="error-author" class="invalid-feedback"></div>
       </div>
       <div class="mb-3 required">
         <label for="input-comment" class="form-label">{{ entry_comment }}</label>
-        <textarea name="comment" rows="5" placeholder="{{ entry_comment }}" id="input-comment" class="form-control">{{ comment }}</textarea>
+        <textarea required aria-describedby="error-comment" minlength="2" maxlength="1000" name="comment" rows="5" placeholder="{{ entry_comment }}" id="input-comment" class="form-control">{{ comment }}</textarea>
         <div id="error-comment" class="invalid-feedback"></div>
       </div>
       {{ captcha }}
     </form>
   </div>
   <div class="dialog-footer">
-    <button type="submit" id="button-comment" form="form-comment" class="btn btn-solid theme-primary">{{ button_comment }}</button>
+    <button type="submit" id="button-comment" form="form-comment" class="btn btn-solid theme-primary"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> {{ button_comment }}</button>
   </div>
 </dialog>

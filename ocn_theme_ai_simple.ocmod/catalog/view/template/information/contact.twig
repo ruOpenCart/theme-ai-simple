@@ -1,5 +1,51 @@
+{% macro location(place, labels) %}
+  {% if place.image %}
+    <img class="ocn-contact-photo" src="{{ place.image }}" alt="{{ place.store|default(place.name) }}" loading="lazy"/>
+  {% endif %}
+  <dl class="ocn-contact-info">
+    {% if place.address or place.store is defined or place.geocode %}
+      <div>
+        <dt><i class="fa-solid fa-location-dot" aria-hidden="true"></i> {{ labels.text_address }}</dt>
+        <dd>
+          {% if place.store is defined %}<strong>{{ place.store }}</strong>{% endif %}
+          {% if place.address %}<address>{{ place.address }}</address>{% endif %}
+          {% if place.geocode %}
+            <a href="https://maps.google.com/maps?q={{ place.geocode|url_encode }}&amp;hl={{ labels.geocode_hl|url_encode }}&amp;t=m&amp;z=15" target="_blank" rel="noopener noreferrer" class="btn btn-subtle theme-primary ocn-contact-map">
+              {{ labels.button_map }} <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+            </a>
+          {% endif %}
+        </dd>
+      </div>
+    {% endif %}
+    {% if place.telephone %}
+      <div>
+        <dt><i class="fa-solid fa-phone" aria-hidden="true"></i> {{ labels.text_telephone }}</dt>
+        <dd>
+          {% set number = place.telephone|replace({' ': '', '(': '', ')': '', '-': '', '.': ''}) %}
+          {% if number matches '/^[+]?[0-9]+$/' %}
+            <a href="tel:{{ number }}" class="ocn-contact-phone" dir="ltr">{{ place.telephone }}</a>
+          {% else %}
+            {{ place.telephone }}
+          {% endif %}
+        </dd>
+      </div>
+    {% endif %}
+    {% if place.open %}
+      <div>
+        <dt><i class="fa-regular fa-clock" aria-hidden="true"></i> {{ labels.text_open }}</dt>
+        <dd>{{ place.open }}</dd>
+      </div>
+    {% endif %}
+    {% if place.comment %}
+      <div>
+        <dt><i class="fa-regular fa-comment" aria-hidden="true"></i> {{ labels.text_comment }}</dt>
+        <dd>{{ place.comment }}</dd>
+      </div>
+    {% endif %}
+  </dl>
+{% endmacro %}
 {{ header }}
-<div id="information-contact" class="container">
+<div id="information-contact" class="container ocn-account">
   <ul class="breadcrumb mb-3">
     {% for breadcrumb in breadcrumbs %}
       <li class="breadcrumb-item align-items-center">
@@ -11,124 +57,51 @@
   <div class="row">{{ column_left }}
     <div id="content" class="col">{{ content_top }}
       <h1>{{ heading_title }}</h1>
-      <h3>{{ text_location }}</h3>
-      <div class="card mb-3">
-        <div class="card-body">
-          <div class="row">
-            {% if image %}
-              <div class="sm:col-3"><img src="{{ image }}" alt="{{ store }}" title="{{ store }}" class="img-thumbnail"/></div>
-            {% endif %}
-            <div class="sm:col-3"><strong>{{ store }}</strong>
-              <br/>
-              <address>
-                {{ address }}
-              </address>
-              {% if geocode %}
-                <a href="https://maps.google.com/maps?q={{ geocode|url_encode }}&hl={{ geocode_hl }}&t=m&z=15" target="_blank" class="btn btn-solid theme-info"><i class="fa-solid fa-location-dot"></i> {{ button_map }}</a>
-              {% endif %}
-            </div>
-            {% if telephone %}
-              <div class="sm:col-3"><strong>{{ text_telephone }}</strong>
-                <br/>
-                {{ telephone }}
-                <br/>
-                <br/>
+      <div class="ocn-contact-layout">
+        <div class="ocn-contact-locations">
+          <section class="ocn-account-panel">
+            <h2 class="ocn-account-title">{{ text_location }}</h2>
+            {{ _self.location(_context, _context) }}
+          </section>
+          {% if locations %}
+            <section class="ocn-account-panel">
+              <h2 class="ocn-account-title">{{ text_store }}</h2>
+              <div id="accordion" class="accordion">
+                {% for location in locations %}
+                  <details class="accordion-item" name="accordion" id="collapse-location-{{ location.location_id }}">
+                    <summary class="accordion-header">{{ location.name }}<span class="accordion-icon" aria-hidden="true"></span></summary>
+                    <div class="accordion-body">{{ _self.location(location, _context) }}</div>
+                  </details>
+                {% endfor %}
               </div>
-            {% endif %}
-            <div class="sm:col-3">
-              {% if open %}
-                <strong>{{ text_open }}</strong>
-                <br/>
-                {{ open }}
-                <br/>
-                <br/>
-              {% endif %}
-              {% if comment %}
-                <strong>{{ text_comment }}</strong>
-                <br/>
-                {{ comment }}
-              {% endif %}
-            </div>
-          </div>
+            </section>
+          {% endif %}
         </div>
-      </div>
-      {% if locations %}
-        <h3>{{ text_store }}</h3>
-        <div id="accordion" class="accordion mb-3">
-
-          {% for location in locations %}
-
-            <details class="accordion-item" name="accordion" id="collapse-location-{{ location.location_id }}">
-              <summary class="accordion-header">{{ location.name }}<span class="accordion-icon" aria-hidden="true"></span></summary>
-
-              <div class="accordion-body">
-                <div class="row">
-                  {% if location.image %}
-                    <div class="sm:col-3"><img src="{{ location.image }}" alt="{{ location.name }}" title="{{ location.name }}" class="img-thumbnail"/></div>
-                  {% endif %}
-                  <div class="sm:col-3"><strong>{{ location.name }}</strong>
-                    <br/>
-                    <address>
-                      {{ location.address }}
-                    </address>
-                    {% if location.geocode %}
-                      <a href="https://maps.google.com/maps?q={{ location.geocode|url_encode }}&hl={{ geocode_hl }}&t=m&z=15" target="_blank" class="btn btn-outline theme-secondary"><i class="fa-solid fa-location-dot"></i> {{ button_map }}</a>
-                    {% endif %}
-                  </div>
-                  <div class="sm:col-3"><strong>{{ text_telephone }}</strong>
-                    <br/>
-                    {{ location.telephone }}
-                    <br/>
-                    <br/>
-                  </div>
-                  <div class="sm:col-3">
-                    {% if location.open %}
-                      <strong>{{ text_open }}</strong>
-                      <br/>
-                      {{ location.open }}
-                      <br/>
-                    {% endif %}
-                    {% if location.comment %}
-                      {{ location.comment }}
-                    {% endif %}
-                  </div>
-                </div>
-              </div>
-            </details>
-          {% endfor %}
-        </div>
-      {% endif %}
-      <form id="form-contact" action="{{ send }}" method="post">
-        <fieldset>
-          <legend>{{ text_contact }}</legend>
-          <div class="row mb-3 required">
-            <label for="input-name" class="sm:col-2 col-form-label">{{ entry_name }}</label>
-            <div class="sm:col-10">
-              <input type="text" name="name" value="{{ name }}" id="input-name" class="form-control"/>
+        <form data-bs-validate id="form-contact" action="{{ send }}" method="post" class="ocn-account-panel ocn-account-form">
+          <fieldset>
+            <legend>{{ text_contact }}</legend>
+            <div class="mb-3 required">
+              <label for="input-name" class="form-label">{{ entry_name }}</label>
+              <input type="text" required aria-describedby="error-name" minlength="3" maxlength="32" name="name" autocomplete="name" value="{{ name }}" id="input-name" class="form-control"/>
               <div id="error-name" class="invalid-feedback"></div>
             </div>
-          </div>
-          <div class="row mb-3 required">
-            <label for="input-email" class="sm:col-2 col-form-label">{{ entry_email }}</label>
-            <div class="sm:col-10">
-              <input type="text" name="email" value="{{ email }}" id="input-email" class="form-control"/>
-              <div id="error-email" class="invalid-feedback"></div>
-            </div>
-          </div>
-          <div class="row mb-3 required">
-            <label for="input-enquiry" class="sm:col-2 col-form-label">{{ entry_enquiry }}</label>
-            <div class="sm:col-10">
-              <textarea name="enquiry" rows="10" id="input-enquiry" class="form-control"></textarea>
+            {% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/input.twig' with {id: 'input-email', name: 'email', type: 'email', required: true, autocomplete: 'email', value: email, label: entry_email} only %}
+            <div class="mb-3 required">
+              <label for="input-enquiry" class="form-label">{{ entry_enquiry }}</label>
+              <textarea required aria-describedby="error-enquiry" minlength="10" maxlength="3000" name="enquiry" rows="6" id="input-enquiry" class="form-control"></textarea>
               <div id="error-enquiry" class="invalid-feedback"></div>
             </div>
-          </div>
+          </fieldset>
           {{ captcha }}
-        </fieldset>
-        <div class="text-end">
-          <button type="submit" class="btn btn-solid theme-primary">{{ button_submit }}</button>
-        </div>
-      </form>
-      {{ content_bottom }}</div>
-    {{ column_right }}</div>
+          <!-- ocn-consent -->
+          <div class="ocn-contact-actions">
+            <button type="submit" class="btn btn-solid theme-primary"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> {{ button_submit }}</button>
+          </div>
+        </form>
+      </div>
+      {{ content_bottom }}
+    </div>
+    {{ column_right }}
+  </div>
 </div>
 {{ footer }}

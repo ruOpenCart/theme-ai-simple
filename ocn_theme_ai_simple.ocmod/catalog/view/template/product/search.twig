@@ -1,5 +1,5 @@
 {{ header }}
-<div id="product-search" class="container">
+<div id="product-search" class="container ocn-catalogue">
   <ul class="breadcrumb mb-3">
     {% for breadcrumb in breadcrumbs %}
       <li class="breadcrumb-item align-items-center">
@@ -12,23 +12,20 @@
     {{ column_left }}
     <div id="content" class="col">
       {{ content_top }}
-      <h1>{{ heading_title }}</h1>
-      <form method="get" action="index.php">
+      <div class="ocn-category-intro"><h1>{{ heading_title }}</h1></div>
+      <form method="get" action="index.php" id="form-search" class="ocn-search-options">
         <input type="hidden" name="route" value="product/search"/>
         <input type="hidden" name="language" value="{{ language }}"/>
-      <div class="row">
-        <div class="col"><label for="input-search" class="col-form-label">{{ entry_search }}</label></div>
-      </div>
-      <div class="row row-cols-1 md:row-cols-2">
-        <div class="col mb-3">
-          <input type="text" name="search" value="{{ search }}" placeholder="{{ text_keyword }}" id="input-search" class="form-control mb-1"/>
-          <div class="d-flex align-items-center gap-2">
+        <div>
+          {% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/search.twig' with {id: 'input-search', value: search, label: entry_search, placeholder: text_keyword} only %}
+          <label for="input-description" class="ocn-search-check">
             <input type="checkbox" name="description" value="1" id="input-description" class="check"{% if description %} checked{% endif %}/>
-            <label for="input-description" class="form-label mb-0">{{ entry_description }}</label>
-          </div>
+            {{ entry_description }}
+          </label>
         </div>
-        <div class="col mb-3">
-          <select name="category_id" id="input-category" class="form-control mb-1">
+        <div>
+          <label for="input-category" class="form-label">{{ text_ocn_category }}</label>
+          <select name="category_id" id="input-category" class="form-control">
             <option value="0">{{ text_category }}</option>
             {% for category_1 in categories %}
               <option value="{{ category_1.category_id }}"{% if category_1.category_id == category_id %} selected{% endif %}>{{ category_1.name }}</option>
@@ -40,58 +37,15 @@
               {% endfor %}
             {% endfor %}
           </select>
-          <div class="d-flex align-items-center gap-2">
+          <label for="input-sub-category" class="ocn-search-check">
             <input type="checkbox" name="sub_category" value="1" id="input-sub-category" class="check"{% if sub_category %} checked{% endif %}/>
-            <label for="input-sub-category" class="form-label mb-0">{{ text_sub_category }}</label>
-          </div>
+            {{ text_sub_category }}
+          </label>
         </div>
-      </div>
-      <div class="row">
-        <div class="col text-end">
-          <button type="submit" id="button-search" class="btn btn-solid theme-primary">{{ button_search }}</button>
-        </div>
-      </div>
+        <button type="submit" id="button-search" class="btn btn-solid theme-primary"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> {{ button_search }}</button>
       </form>
-      <hr/>
-      <h2>{{ text_search }}</h2>
-      {% if products %}
-        <div id="display-control" class="ocn-product-controls">
-          <div>
-            <a href="{{ compare }}" id="compare-total" class="btn btn-solid theme-primary"><i class="fa-solid fa-arrow-right-arrow-left"></i> <span>{{ text_compare }}</span></a>
-          </div>
-          <div>
-            <div class="ocn-product-select">
-              <label for="input-sort" class="form-label">{{ text_sort }}</label>
-              <select id="input-sort" class="form-control" onchange="location = this.value;">
-                {% for sorts in sorts %}
-                  <option value="{{ sorts.href }}"{% if sorts.value == '%s-%s'|format(sort, order) %} selected{% endif %}>{{ sorts.text }}</option>
-                {% endfor %}
-              </select>
-            </div>
-          </div>
-          <div>
-            <div class="ocn-product-select">
-              <label for="input-limit" class="form-label">{{ text_limit }}</label>
-              <select id="input-limit" class="form-control" onchange="location = this.value;">
-                {% for limits in limits %}
-                  <option value="{{ limits.href }}"{% if limits.value == limit %} selected{% endif %}>{{ limits.text }}</option>
-                {% endfor %}
-              </select>
-            </div>
-          </div>
-        </div>
-        <div id="product-list" class="row row-cols-1 sm:row-cols-2 md:row-cols-2 lg:row-cols-4">
-          {% for product in products %}
-            <div class="col mb-3">{{ product }}</div>
-          {% endfor %}
-        </div>
-        <div class="row">
-          <div class="sm:col-6 text-start">{{ pagination }}</div>
-          <div class="sm:col-6 text-end">{{ results }}</div>
-        </div>
-      {% else %}
-        <p>{{ text_no_results }}</p>
-      {% endif %}
+      <h2 class="ocn-search-results">{{ text_search }}</h2>
+      {% include 'extension/ocn_theme_ai_simple/catalog/view/template/product/catalogue.twig' with {listing: 'product/search'} %}
       {{ content_bottom }}
     </div>
     {{ column_right }}

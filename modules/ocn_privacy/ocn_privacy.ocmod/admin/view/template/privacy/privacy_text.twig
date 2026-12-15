@@ -1,0 +1,35 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="float-end">
+        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a></div>
+      <h1>{{ text_consent_text }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if title %}
+      <div class="card">
+        <div class="card-header"><i class="fa-solid fa-file-signature"></i> {{ title }}</div>
+        <div class="card-body">
+          <dl class="row">
+            <dt class="col-sm-3">{{ text_consent_label }}</dt>
+            <dd class="col-sm-9">{{ label }}</dd>
+            <dt class="col-sm-3">{{ text_consent_date }}</dt>
+            <dd class="col-sm-9">{{ date_added }}</dd>
+          </dl>
+          <hr/>
+          {{ description }}
+        </div>
+      </div>
+    {% else %}
+      <div class="alert alert-warning"><i class="fa-solid fa-circle-exclamation"></i> {{ text_no_text }}</div>
+    {% endif %}
+  </div>
+</div>
+{{ footer }}

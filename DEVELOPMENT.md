@@ -1,4 +1,4 @@
-# Тема AI Simple — устройство пакета
+# Тема [OCN] AI Simple — устройство пакета
 
 Запуск витрины (`npm run dev`, http://localhost:5173/) описан в [README.md](README.md). Здесь только устройство пакета и окмоды.
 
@@ -9,11 +9,13 @@
 - PHP-классы темы: `Opencart\Catalog\Controller\Extension\OcnThemeAiSimple\...` и `Opencart\Admin\Controller\Extension\OcnThemeAiSimple\...`.
 - Свои шаблоны витрины — файлами в `ocn_theme_ai_simple.ocmod/catalog/view/template/`. Это не окмод и не правка ядра.
 - Свой слайдер живёт в `ocn/slider` (пакет `ocn_slider`). Модуль баннера OpenCart на карусели Bootstrap остаётся слайдером по умолчанию.
-- Стена категорий — `ocn/theme/ocn_wall` (пакет `ocn_wall`): отдельный модуль, сетка карточек категорий верхнего уровня. Выгружается `php ocn/theme/ocn_wall/build.php`.
-- Популярные категории — `ocn/theme/ocn_popular` (пакет `ocn_popular`): отдельный модуль, стена блоков категорий (категория, заголовок блока, отмеченные чекбоксами подкатегории, порядок сортировки). Админка: вкладки блоков, выбор категории, подкатегории по AJAX, заголовок на витрине по языкам, вид (под изображением/справа), колонок по брейкпоинтам. Своя админ-модель `admin/model/category.php`. Выгружается `php ocn/theme/ocn_popular/build.php`.
+- Стена категорий и популярные категории хранятся в [modules](modules/README.md) и собираются вместе с темой.
+- Поля форм хранятся в `catalog/view/template/component/`. Обработчики `src/forms.js` запускаются при первичной загрузке и после замены HTML. Для локальной проверки есть [демо](demo/README.md).
 
 ## Стили и скрипты
 
+- Обработчики событий витрины размещайте в `src/main.js` или профильном модуле. Не добавляйте в Twig атрибуты `onclick`, `onchange` и другие `on*`. Для перехода по URL выбранного варианта ставьте `data-ocn-navigate` на `<select>`. Делегированный обработчик `change` работает и после замены HTML. Сортировка комментариев остаётся без этого атрибута и обновляет только `#comment` через AJAX.
+- Исключение для встроенного JavaScript в Twig — ранний выбор светлой или тёмной темы в `common/header.twig`. Скрипт задаёт `data-bs-theme` до загрузки стилей, чтобы страница не мигала при открытии.
 - В разработке Vite отдаёт стили из `src/main.css` и скрипты из `src/main.js`, `src/navigation.js`, `src/bootstrap.js` и `src/storefront.js`.
 - Bootstrap, Font Awesome и PhotoSwipe подключаются отдельными ссылками, не импортом из `src/main.css`.
 - jQuery, `common.js` и `stylesheet.css` ядра тема не подключает. Не возвращайте их.

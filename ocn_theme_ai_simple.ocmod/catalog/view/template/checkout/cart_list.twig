@@ -51,18 +51,16 @@
               </ul>
             </td>
             <td class="ocn-cart-qty">
-              <form action="{{ edit }}" method="post" aria-labelledby="cart-name-{{ product.cart_id }}">
+              <form data-bs-validate action="{{ edit }}" method="post" aria-labelledby="cart-name-{{ product.cart_id }}">
                 <input type="hidden" name="key" value="{{ product.cart_id }}"/>
                 <div class="ocn-cart-stepper">
-                  <button type="button" data-ocn-cart-step="-1" class="btn btn-subtle theme-secondary" aria-label="{{ column_quantity }} −1">−</button>
-                  <input type="number" name="quantity" value="{{ product.quantity }}" min="1" step="1" required inputmode="numeric" aria-label="{{ column_quantity }}" aria-describedby="cart-name-{{ product.cart_id }}{% if product.minimum %} cart-error-{{ product.cart_id }}{% endif %}" class="form-control{% if product.minimum %} is-invalid{% endif %}"{% if product.minimum %} aria-invalid="true"{% endif %}/>
-                  <button type="button" data-ocn-cart-step="1" class="btn btn-subtle theme-secondary" aria-label="{{ column_quantity }} +1">+</button>
+                  <button type="button" data-ocn-cart-step="-1" class="btn btn-subtle theme-secondary" aria-label="{{ column_quantity }} −1"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+                  <input type="number" name="quantity" id="input-quantity-{{ product.cart_id }}" value="{{ product.quantity }}" min="1" step="1" required inputmode="numeric" aria-label="{{ column_quantity }}" aria-describedby="cart-name-{{ product.cart_id }} error-quantity-{{ product.cart_id }}" class="form-control{% if product.minimum %} is-invalid{% endif %}"{% if product.minimum %} aria-invalid="true"{% endif %}/>
+                  <button type="button" data-ocn-cart-step="1" class="btn btn-subtle theme-secondary" aria-label="{{ column_quantity }} +1"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
                 </div>
                 <button type="submit" formaction="{{ edit }}" class="btn btn-subtle theme-primary" aria-label="{{ button_update }}" title="{{ button_update }}"><i class="fa-solid fa-rotate" aria-hidden="true"></i><span>{{ button_update }}</span></button>
               </form>
-              {% if product.minimum %}
-                <small id="cart-error-{{ product.cart_id }}" class="invalid-feedback d-block">{{ product.minimum }}</small>
-              {% endif %}</td>
+              <div id="error-quantity-{{ product.cart_id }}" class="invalid-feedback{% if product.minimum %} d-block{% endif %}" role="alert">{{ product.minimum }}</div></td>
             <td class="ocn-cart-unit"><small aria-hidden="true">{{ column_price }}</small><span data-ocn-price>{{ product.price }}</span></td>
             <td class="ocn-cart-line"><small aria-hidden="true">{{ column_total }}</small><strong data-ocn-price>{{ product.total }}</strong></td>
             <td class="ocn-cart-remove"><a href="{{ product.remove }}" class="btn btn-subtle theme-danger" aria-label="{{ button_remove }}" aria-describedby="cart-name-{{ product.cart_id }}" title="{{ button_remove }}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></a></td>
@@ -91,11 +89,11 @@
   {% endif %}
 
   <div class="ocn-cart-actions">
-    <a href="{{ continue }}" class="btn btn-subtle theme-secondary">{{ button_shopping }}</a>
-    <a href="{{ checkout }}" class="btn btn-solid theme-primary">{{ button_checkout }}</a>
+    <a href="{{ continue }}" class="btn btn-subtle theme-secondary"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ button_shopping }}</a>
+    <a href="{{ checkout }}" class="btn btn-solid theme-primary">{{ button_checkout }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
   </div>
 {% else %}
   <h1>{{ heading_title }}</h1>
   <p>{{ text_no_results }}</p>
-  <div class="text-end"><a href="{{ continue }}" class="btn btn-solid theme-primary">{{ button_continue }}</a></div>
+  <div class="text-end"><a href="{{ continue }}" class="btn btn-solid theme-primary">{{ button_continue }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
 {% endif %}

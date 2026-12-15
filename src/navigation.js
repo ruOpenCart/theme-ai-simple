@@ -2,6 +2,65 @@ const phone = window.matchMedia('(width < 1024px)')
 let currentBody
 let cleanup
 
+function initPreferences(body, signal) {
+  const script = document.getElementById('ocn-appearance')
+  if (!script || !window.ocnAppearance) return
+  const config = JSON.parse(script.dataset.config)
+  const prefs = window.ocnAppearance(config)
+  const panel = body.querySelector('[data-ocn-preferences]')
+  const menu = body.querySelector('.ocn-menu-sticky')
+  const reset = panel?.querySelector('[data-ocn-restore]')
+  const fields = panel?.querySelectorAll('[data-ocn-setting]') || []
+  const modes = body.querySelector('[data-ocn-mode-menu]')
+  const trigger = modes?.querySelector('[data-bs-toggle]')
+  const modeLabel = trigger?.getAttribute('aria-label')
+  function refresh() {
+    const { value, modified } = prefs.apply()
+    if (menu && config.permissions.includes('menu_sticky')) menu.dataset.ocnMenuSticky = value.menu_sticky
+    if (menu && config.permissions.includes('menu_full_width')) menu.dataset.ocnMenuFull = value.menu_full_width
+    for (const option of modes?.querySelectorAll('[data-ocn-mode]') || []) {
+      const selected = option.dataset.ocnMode === value.mode
+      option.setAttribute('aria-pressed', String(selected))
+      if (selected) {
+        trigger.firstElementChild.className = option.firstElementChild.className
+        const label = option.textContent.trim()
+        trigger.querySelector('[data-ocn-mode-label]').textContent = label
+        trigger.title = modeLabel + ' — ' + label
+        trigger.setAttribute('aria-label', trigger.title)
+      }
+    }
+    for (const field of fields) {
+      const key = field.dataset.ocnSetting
+      if (field.type === 'checkbox') {
+        field.checked = value[key] === '1'
+      } else field.checked = value[key] === field.value
+    }
+    if (reset) reset.disabled = !modified
+  }
+  modes?.addEventListener('click', event => {
+    const option = event.target.closest('[data-ocn-mode]')
+    if (!option) return
+    prefs.select('mode', option.dataset.ocnMode)
+    refresh()
+  }, { signal })
+  panel?.addEventListener('change', event => {
+    const input = event.target
+    if (!input.matches('[data-ocn-setting]')) return
+    prefs.select(input.dataset.ocnSetting, input.type === 'checkbox' ? (input.checked ? '1' : '0') : input.value)
+    refresh()
+  }, { signal })
+  reset?.addEventListener('click', () => {
+    prefs.reset()
+    refresh()
+  }, { signal })
+  window.addEventListener('storage', event => {
+    if (event.key === null || event.key.startsWith(prefs.prefix)) refresh()
+  }, { signal })
+  prefs.system.addEventListener('change', refresh, { signal })
+  window.addEventListener('pageshow', refresh, { signal })
+  refresh()
+}
+
 export function initNavigation(bs) {
   // A page swap replaces the body. Retire observers and Bootstrap instances
   // belonging to the previous page before wiring up its replacement.
@@ -11,6 +70,7 @@ export function initNavigation(bs) {
   const body = currentBody
   const events = new AbortController()
   const { signal } = events
+  initPreferences(body, signal)
   const top = body.querySelector('#top > .container')
   const logo = body.querySelector('#logo')
   const desktopBrand = body.querySelector('[data-ocn-brand]')
@@ -22,6 +82,17 @@ export function initNavigation(bs) {
   const search = body.querySelector('#ocn-search-offcanvas')
   const parents = body.querySelectorAll('[data-ocn-menu-parent]')
   const buttons = body.querySelectorAll('.ocn-submenu-toggle')
+
+  const compactAccount = window.matchMedia('(width < 768px)')
+  for (const panel of body.querySelectorAll('.ocn-account-menu')) {
+    const section = panel.closest('[id^="account-"]')?.id
+    for (const link of panel.querySelectorAll('[data-account-section]')) {
+      if ('account-' + link.dataset.accountSection === section) link.setAttribute('aria-current', 'page')
+    }
+    const syncPanel = () => { panel.open = !compactAccount.matches }
+    syncPanel()
+    compactAccount.addEventListener('change', syncPanel, { signal })
+  }
 
   function syncCartCount() {
     if (!count) return
@@ -90,7 +161,7 @@ export function initNavigation(bs) {
     events.abort()
     cartObserver.disconnect()
     tabObserver.disconnect()
-    for (const dialog of [catalog, search, cart?.querySelector('dialog')]) {
+    for (const dialog of [catalog, search, cart?.querySelector('dialog'), body.querySelector('#ocn-preferences')]) {
       if (dialog) bs.Drawer.getInstance(dialog)?.dispose()
     }
     for (const trigger of body.querySelectorAll('#top [data-bs-toggle="menu"], [data-ocn-menu-parent]')) {

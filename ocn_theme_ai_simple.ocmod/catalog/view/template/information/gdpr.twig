@@ -15,13 +15,13 @@
     <div id="content" class="col">{{ content_top }}
       <h1>{{ heading_title }}</h1>
       <p>{{ text_gdpr|format(store, gdpr, title) }}</p>
-      <form id="form-gdpr" action="{{ action }}" method="post" data-plain-ajax>
+      <form data-bs-validate id="form-gdpr" action="{{ action }}" method="post" data-plain-ajax>
         <fieldset>
           <legend id="account">{{ text_verification }}</legend>
           <div class="mb-3">
             <p><label for="input-email" class="form-label mb-0">{{ text_email }}</label></p>
             <div class="input-group">
-              <input type="text" name="email" value="{{ email }}" placeholder="{{ entry_email }}" id="input-email" class="form-control"/>
+              <input type="email" pattern=".+@.+[.].+" autocomplete="email" required aria-describedby="error-email" name="email" value="{{ email }}" placeholder="{{ entry_email }}" id="input-email" class="form-control"/>
               <div class="input-group-text"><i class="fa-solid fa-envelope"></i></div>
             </div>
             <div id="error-email" class="invalid-feedback"></div>
@@ -50,10 +50,10 @@
         </fieldset>
         <div class="row">
           <div class="col">
-            <a href="{{ cancel }}" class="btn btn-subtle theme-secondary">{{ button_cancel }}</a>
+            <a href="{{ cancel }}" class="btn btn-subtle theme-secondary"><i class="fa-solid fa-xmark" aria-hidden="true"></i> {{ button_cancel }}</a>
           </div>
           <div class="col text-end">
-            <button type="submit" class="btn btn-solid theme-primary">{{ button_continue }}</button>
+            <button type="submit" class="btn btn-solid theme-primary"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> {{ button_continue }}</button>
           </div>
         </div>
       </form>

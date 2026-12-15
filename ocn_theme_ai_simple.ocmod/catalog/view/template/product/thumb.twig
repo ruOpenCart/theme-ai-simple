@@ -1,10 +1,10 @@
-<div class="card h-100">
+<div class="card h-100 ocn-product-card">
   <a href="{{ href }}" data-ocn-product-href="{{ product_id }}"><img src="{{ thumb }}" alt="{{ name }}" title="{{ name }}" data-ocn-product-alt="{{ product_id }}" class="card-img-top"/></a>
   <div class="card-body">
     <h3 class="h5 mb-2"><a href="{{ href }}" data-ocn-product-href="{{ product_id }}" data-ocn-product-name="{{ product_id }}" class="text-decoration-none">{{ name }}</a></h3>
     <p class="ocn-thumb-desc" data-ocn-product-desc="{{ product_id }}">{{ description }}</p>
     {% if price %}
-      <p class="mb-1">
+      <p class="mb-1 ocn-card-price">
         {% if not special %}
           <span data-ocn-price data-ocn-product="{{ product_id }}" data-ocn-kind="price">{{ price }}</span>
         {% else %}
@@ -12,11 +12,11 @@
         {% endif %}
       </p>
       {% if tax %}
-        <p class="mb-0"><small class="fg-2"><span data-ocn-i18n="product/thumb.text_tax">{{ text_tax }}</span> <span data-ocn-price data-ocn-product="{{ product_id }}" data-ocn-kind="tax">{{ tax }}</span></small></p>
+        <p class="mb-0 ocn-card-tax"><small class="fg-2"><span data-ocn-i18n="product/thumb.text_tax">{{ text_tax }}</span> <span data-ocn-price data-ocn-product="{{ product_id }}" data-ocn-kind="tax">{{ tax }}</span></small></p>
       {% endif %}
     {% endif %}
     {% if review_status and rating %}
-      <p class="mb-0">
+      <p class="mb-0 ocn-card-rating">
         {% for i in 1..5 %}
           {% if rating < i %}
             <i class="fa-regular fa-star"></i>
@@ -30,9 +30,9 @@
   <div class="card-footer bg-transparent">
     <form method="post">
       <div class="btn-group w-100">
-        <button type="submit" formaction="{{ cart_add }}" class="btn btn-outline theme-primary" title="{{ button_cart }}" data-ocn-i18n-title="product/thumb.button_cart"><i class="fa-solid fa-shopping-cart"></i></button>
-        <button type="submit" formaction="{{ wishlist_add }}" class="btn btn-outline theme-secondary" title="{{ button_wishlist }}" data-ocn-i18n-title="product/thumb.button_wishlist"><i class="fa-solid fa-heart"></i></button>
-        <button type="submit" formaction="{{ compare_add }}" class="btn btn-outline theme-secondary" title="{{ button_compare }}" data-ocn-i18n-title="product/thumb.button_compare"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
+        <button type="submit" formaction="{{ cart_add }}" class="btn btn-outline theme-primary" title="{{ button_cart }}" aria-label="{{ button_cart }}" data-ocn-i18n-title="product/thumb.button_cart"><i class="fa-solid fa-shopping-cart" aria-hidden="true"></i><span class="ocn-card-buy" data-ocn-i18n="product/thumb.button_cart">{{ button_cart }}</span></button>
+        <button type="submit" formaction="{{ wishlist_add }}" data-ocn-list="wishlist" aria-pressed="false" class="btn btn-outline theme-secondary" title="{{ button_wishlist }}" aria-label="{{ button_wishlist }}" data-ocn-i18n-title="product/thumb.button_wishlist"><i class="fa-regular fa-heart" aria-hidden="true"></i></button>
+        <button type="submit" formaction="{{ compare_add }}" data-ocn-list="compare" aria-pressed="false" class="btn btn-outline theme-secondary" title="{{ button_compare }}" aria-label="{{ button_compare }}" data-ocn-i18n-title="product/thumb.button_compare"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
       </div>
       <input type="hidden" name="product_id" value="{{ product_id }}"/>
       <input type="hidden" name="quantity" value="{{ minimum }}"/>

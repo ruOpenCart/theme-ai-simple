@@ -22,6 +22,9 @@ const mainJs = path.join(themeRoot, 'src', 'main.js')
 
 const splitFiles = [
   'assets.json',
+  'palettes.json',
+  'admin/view/javascript/palette.js',
+  'catalog/view/javascript/appearance.js',
   'catalog/view/stylesheet/bootstrap.min.css',
   'catalog/view/stylesheet/fontawesome.min.css',
   'catalog/view/stylesheet/photoswipe.css',
@@ -166,7 +169,6 @@ function publishPackages() {
     path.join(modules, 'photoswipe/dist/umd/photoswipe-lightbox.umd.min.js'),
     path.join(packageRoot, 'catalog/view/javascript/photoswipe-lightbox.umd.min.js'),
   )
-  fs.copyFileSync(mainCss, path.join(packageRoot, 'catalog/view/stylesheet/theme.css'))
   copyTree(
     path.join(modules, '@fortawesome/fontawesome-free/webfonts'),
     path.join(packageRoot, 'catalog/view/webfonts'),
@@ -242,7 +244,7 @@ function themeCssHmr(publish) {
         return
       }
 
-      if (file !== path.normalize(mainCss)) {
+      if (path.dirname(file) !== path.dirname(mainCss) || !file.endsWith('.css')) {
         return
       }
 
@@ -250,7 +252,7 @@ function themeCssHmr(publish) {
       ctx.server.ws.send({
         type: 'custom',
         event: 'plain:theme-css',
-        data: { v: stamp(mainCss) },
+        data: { v: stamp(file) },
       })
 
       return []
@@ -532,6 +534,34 @@ function decodeBody(body, headers) {
   return body
 }
 
+// Dev stores mount the source package instead of installing the assembled ZIP.
+function securityFiles(vanilla) {
+  const root = path.join(themeRoot, 'modules/ocn_security/ocn_security.ocmod')
+  const files = ['controller', 'language/ru-ru', 'language/en-gb']
+    .map(dir => path.join('catalog', dir, 'event/security.php'))
+  function sync(file) {
+    const target = path.join(packageRoot, file)
+    const code = fs.readFileSync(path.join(root, file), 'utf8')
+      .replaceAll('Extension\\OcnSecurity', 'Extension\\OcnThemeAiSimple')
+      .replaceAll('extension/ocn_security/', 'extension/ocn_theme_ai_simple/')
+    fs.mkdirSync(path.dirname(target), { recursive: true })
+    if (!fs.existsSync(target) || fs.readFileSync(target, 'utf8') !== code) {
+      fs.writeFileSync(target, code)
+    }
+    if (!vanilla) ensureHardlink(target, path.join(uploadRoot, file))
+  }
+  return {
+    name: 'ocn-security-dev',
+    configureServer(server) {
+      files.forEach(sync)
+      server.watcher.on('change', source => {
+        const file = path.relative(root, source)
+        if (files.includes(file)) sync(file)
+      })
+    },
+  }
+}
+
 export default defineConfig(({ mode, command }) => {
   const combined = mode === 'combined'
   const vanilla = command === 'serve' && mode === 'vanilla'
@@ -542,6 +572,7 @@ export default defineConfig(({ mode, command }) => {
     publicDir: false,
     define: { __OCN_STORE_ORIGIN__: JSON.stringify(new URL(upstream).origin) },
     plugins: [
+      securityFiles(vanilla),
       cssCharset(),
       liveReload([
         'ocn_theme_ai_simple.ocmod/**/*.twig',
@@ -578,13 +609,14 @@ export default defineConfig(({ mode, command }) => {
       outDir: path.join(packageRoot, 'catalog/view'),
       emptyOutDir: false,
       cssCodeSplit: false,
+      cssMinify: combined,
       assetsInlineLimit: 0,
       sourcemap: false,
       rollupOptions: {
         external: combined ? [] : [bootstrapModule],
         input: combined
           ? path.join(themeRoot, 'src/combined.js')
-          : path.join(themeRoot, 'src/main.js'),
+          : path.join(themeRoot, 'src/split.js'),
         output: {
           paths: { [bootstrapModule]: './bootstrap.bundle.min.js?v=' + readPackageVersions().bootstrap },
           entryFileNames: combined ? 'javascript/combined.js' : 'javascript/theme.js',

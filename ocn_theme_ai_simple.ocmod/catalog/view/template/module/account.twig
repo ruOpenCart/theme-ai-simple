@@ -1,25 +1,49 @@
-<nav class="list-group mb-3" aria-label="{{ heading_title }}">
-  {% if not logged %}
-    <a href="{{ login }}" class="list-group-item list-group-item-action">{{ text_login }}</a>
-    <a href="{{ register }}" class="list-group-item list-group-item-action">{{ text_register }}</a>
-    <a href="{{ forgotten }}" class="list-group-item list-group-item-action">{{ text_forgotten }}</a>
-  {% endif %}
-  <a href="{{ account }}" class="list-group-item list-group-item-action">{{ text_account }}</a>
-  {% if logged %}
-    <a href="{{ edit }}" class="list-group-item list-group-item-action">{{ text_edit }}</a>
-    <a href="{{ password }}" class="list-group-item list-group-item-action">{{ text_password }}</a>
-  {% endif %}
-  <a href="{{ payment_method }}" class="list-group-item list-group-item-action">{{ text_payment_method }}</a>
-  <a href="{{ address }}" class="list-group-item list-group-item-action">{{ text_address }}</a>
-  <a href="{{ wishlist }}" class="list-group-item list-group-item-action">{{ text_wishlist }}</a>
-  <a href="{{ order }}" class="list-group-item list-group-item-action">{{ text_order }}</a>
-  <a href="{{ download }}" class="list-group-item list-group-item-action">{{ text_download }}</a>
-  <a href="{{ subscription }}" class="list-group-item list-group-item-action">{{ text_subscription }}</a>
-  <a href="{{ reward }}" class="list-group-item list-group-item-action">{{ text_reward }}</a>
-  <a href="{{ return }}" class="list-group-item list-group-item-action">{{ text_return }}</a>
-  <a href="{{ transaction }}" class="list-group-item list-group-item-action">{{ text_transaction }}</a>
-  <a href="{{ newsletter }}" class="list-group-item list-group-item-action">{{ text_newsletter }}</a>
-  {% if logged %}
-    <a href="{{ logout }}" class="list-group-item list-group-item-action">{{ text_logout }}</a>
-  {% endif %}
-</nav>
+<details class="ocn-account-menu" open>
+  <summary><i class="fa-solid fa-circle-user" aria-hidden="true"></i> {{ heading_title }} <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+  <nav aria-label="{{ heading_title }}">
+    {% if logged %}
+      {% set groups = [
+        {title: text_ocn_profile, links: [
+          {id: 'account', href: account, label: text_account, icon: 'user'},
+          {id: 'edit', href: edit, label: text_edit, icon: 'user-pen'},
+          {id: 'password', href: password, label: text_password, icon: 'key'},
+          {id: 'address', href: address, label: text_address, icon: 'location-dot'},
+          {id: 'payment-method', href: payment_method, label: text_payment_method, icon: 'credit-card'}
+        ]},
+        {title: text_ocn_purchases, links: [
+          {id: 'order', href: order, label: text_order, icon: 'box'},
+          {id: 'wishlist', href: wishlist, label: text_wishlist, icon: 'heart'},
+          {id: 'download', href: download, label: text_download, icon: 'download'},
+          {id: 'return', href: return, label: text_return, icon: 'arrow-rotate-left'}
+        ]},
+        {title: text_ocn_extras, links: [
+          {id: 'subscription', href: subscription, label: text_subscription, icon: 'calendar-check'},
+          {id: 'reward', href: reward, label: text_reward, icon: 'gift', show: ocn_show_reward is not defined or ocn_show_reward},
+          {id: 'transaction', href: transaction, label: text_transaction, icon: 'receipt'},
+          {id: 'newsletter', href: newsletter, label: text_newsletter, icon: 'envelope'}
+        ]}
+      ] %}
+    {% else %}
+      {% set groups = [{links: [
+        {id: 'login', href: login, label: text_login, icon: 'right-to-bracket'},
+        {id: 'register', href: register, label: text_register, icon: 'user-plus'},
+        {id: 'forgotten', href: forgotten, label: text_forgotten, icon: 'unlock-keyhole'}
+      ]}] %}
+    {% endif %}
+    {% for group in groups %}
+      <div class="ocn-account-group">
+        {% if group.title %}<h2>{{ group.title }}</h2>{% endif %}
+        {% for entry in group.links %}
+          {% if entry.href and (entry.show is not defined or entry.show) %}
+            <a href="{{ entry.href }}" data-account-section="{{ entry.id }}"><i class="fa-solid fa-{{ entry.icon }}" aria-hidden="true"></i> {{ entry.label }}</a>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% endfor %}
+    {% if logged and logout %}
+      <div class="ocn-account-group">
+        <a href="{{ logout }}" data-account-section="logout"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> {{ text_logout }}</a>
+      </div>
+    {% endif %}
+  </nav>
+</details>

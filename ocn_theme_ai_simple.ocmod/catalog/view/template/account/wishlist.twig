@@ -1,5 +1,5 @@
 {{ header }}
-<div id="account-wishlist" class="container">
+<div id="account-wishlist" class="container ocn-account">
   <ul class="breadcrumb mb-3">
     {% for breadcrumb in breadcrumbs %}
       <li class="breadcrumb-item align-items-center">
@@ -11,8 +11,8 @@
   <div class="row">{{ column_left }}
     <div id="content" class="col">{{ content_top }}
       <h1>{{ heading_title }}</h1>
-      <div id="wishlist">{{ list }}</div>
-      <div class="text-end"><a href="{{ continue }}" class="btn btn-solid theme-primary">{{ button_continue }}</a></div>
+      <div id="wishlist" aria-live="polite" class="ocn-profile-wishlist">{{ list }}</div>
+      <div class="ocn-account-actions justify-content-end"><a href="{{ continue }}" class="btn btn-solid theme-primary">{{ button_continue }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
       {{ content_bottom }}</div>
     {{ column_right }}</div>
 </div>

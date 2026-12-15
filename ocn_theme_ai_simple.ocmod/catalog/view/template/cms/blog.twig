@@ -19,9 +19,7 @@
       {% if description %}
         <div class="mb-3">{{ description }}</div>
       {% endif %}
-      <hr/>
-      <h3>{{ text_refine }}</h3>
-      <form method="get" action="index.php" class="ocn-blog-search mb-3">
+      <form method="get" action="index.php" class="ocn-blog-search mb-3" aria-label="{{ text_refine }}">
         <input type="hidden" name="route" value="cms/blog"/>
         <input type="hidden" name="language" value="{{ language }}"/>
         <input type="text" name="search" value="{{ search }}" placeholder="{{ entry_search }}" aria-label="{{ entry_search }}" id="input-search" class="form-control"/>
@@ -33,34 +31,31 @@
             {% endfor %}
           </select>
         {% endif %}
-        <button type="submit" id="button-search" class="btn btn-solid theme-primary">{{ button_search }}</button>
+        <button type="submit" id="button-search" class="btn btn-solid theme-primary"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> {{ button_search }}</button>
       </form>
-      <div class="row mb-3">
-        <div class="lg:col lg:offset-8">
-          <div class="input-group">
-            <label for="input-sort" class="input-group-text">{{ text_sort }}</label> <select id="input-sort" class="form-control" onchange="location = this.value;">
+      <div class="ocn-story-sort">
+            <label for="input-sort">{{ text_sort }}</label> <select id="input-sort" class="form-control" data-ocn-navigate>
               {% for sorts in sorts %}
                 <option value="{{ sorts.href }}"{% if sorts.value == '%s-%s'|format(sort, order) %} selected{% endif %}>{{ sorts.text }}</option>
               {% endfor %}
             </select>
-          </div>
-        </div>
       </div>
       {% if articles %}
         {% for article in articles %}
-          <div class="mb-3">
-            <h2><a href="{{ article.href }}">{{ article.name }}</a></h2>
+          <article class="ocn-story ocn-story-row">
             {% if article.image %}
-              <div><a href="{{ article.href }}"><img src="{{ article.image }}" title="{{ article.name }}" alt="{{ article.name }}" class="img-thumbnail mb-1"/></a></div>
+              <img src="{{ article.image }}" alt="" loading="lazy"/>
             {% endif %}
-            <ul class="list-inline">
-              <li class="list-inline-item">{{ text_by }} <a href="{{ article.filter_author }}">{{ article.author }}</a></li>
-              <li class="list-inline-item">{{ article.date_added }}</li>
-              <li class="list-inline-item">{{ article.comment_total }} {{ text_comment }}</li>
-            </ul>
-            <p class="mb-3">{{ article.description }}</p>
-            <div class="text-end"><a href="{{ article.href }}" class="btn btn-solid theme-primary">{{ button_continue }}</a></div>
-          </div>
+            <div>
+              <h2><a href="{{ article.href }}" class="ocn-story-link">{{ article.name }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></h2>
+              <div class="ocn-story-meta">
+                {% if article.author %}<a href="{{ article.filter_author }}"><i class="fa-solid fa-user" aria-hidden="true"></i> {{ article.author }}</a>{% endif %}
+                <span><i class="fa-regular fa-calendar" aria-hidden="true"></i> {{ article.date_added }}</span>
+                {% if article.comment_total %}<span title="{{ text_comment }}"><i class="fa-regular fa-comments" aria-hidden="true"></i> {{ article.comment_total }}</span>{% endif %}
+              </div>
+              <p>{{ article.description }}</p>
+            </div>
+          </article>
         {% endfor %}
         <div class="row">
           <div class="sm:col-6 text-start">{{ pagination }}</div>

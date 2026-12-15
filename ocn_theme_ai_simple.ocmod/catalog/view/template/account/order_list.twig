@@ -1,5 +1,5 @@
 {{ header }}
-<div id="account-order" class="container">
+<div id="account-order" class="container ocn-account">
   <ul class="breadcrumb mb-3">
     {% for breadcrumb in breadcrumbs %}
       <li class="breadcrumb-item align-items-center">
@@ -12,41 +12,32 @@
     <div id="content" class="col">{{ content_top }}
       <h1>{{ heading_title }}</h1>
       {% if orders %}
-        <div class="table-responsive">
-          <table class="table table-bordered table-hover">
-            <thead>
-              <tr>
-                <th class="text-end">{{ column_order_id }}</th>
-
-                <th class="text-end">{{ column_product_total }}</th>
-                <th>{{ column_status }}</th>
-                <th class="text-end">{{ column_total }}</th>
-                <th>{{ column_date_added }}</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for order in orders %}
-                <tr>
-                  <td class="text-end">#{{ order.order_id }}</td>
-                  <td class="text-end">{{ order.product_total }}</td>
-                  <td>{{ order.status }}</td>
-                  <td class="text-end" data-ocn-price>{{ order.total }}</td>
-                  <td>{{ order.date_added }}</td>
-                  <td class="text-end"><a href="{{ order.view }}" data-bs-toggle="tooltip" title="{{ button_view }}" class="btn btn-solid theme-info"><i class="fa-solid fa-eye"></i></a></td>
-                </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
+        <ol class="ocn-order-list list-unstyled">
+          {% for order in orders %}
+            <li class="ocn-account-panel ocn-order-card">
+              <div class="d-flex align-items-center flex-wrap gap-2 justify-content-between">
+                <h2 class="ocn-account-title mb-0">{{ column_order_id }} #{{ order.order_id }}</h2>
+                <span class="ocn-profile-status">{{ order.status }}</span>
+              </div>
+              <div class="ocn-order-details">
+                <dl class="mb-0">
+                  <div><dt>{{ column_date_added }}</dt><dd>{{ order.date_added }}</dd></div>
+                  <div><dt>{{ column_product_total }}</dt><dd>{{ order.product_total }}</dd></div>
+                  <div><dt>{{ column_total }}</dt><dd data-ocn-price>{{ order.total }}</dd></div>
+                </dl>
+                <a href="{{ order.view }}" class="btn btn-subtle theme-primary">{{ button_view }} <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
+              </div>
+            </li>
+          {% endfor %}
+        </ol>
         <div class="row mb-3">
           <div class="sm:col-6 text-start">{{ pagination }}</div>
           <div class="sm:col-6 text-end">{{ results }}</div>
         </div>
       {% else %}
-        <p>{{ text_no_results }}</p>
+        <p class="ocn-account-panel">{{ text_no_results }}</p>
       {% endif %}
-      <div class="text-end"><a href="{{ continue }}" class="btn btn-solid theme-primary">{{ button_continue }}</a></div>
+      <div class="ocn-account-actions justify-content-end"><a href="{{ continue }}" class="btn btn-solid theme-primary">{{ button_continue }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
       {{ content_bottom }}</div>
     {{ column_right }}</div>
 </div>

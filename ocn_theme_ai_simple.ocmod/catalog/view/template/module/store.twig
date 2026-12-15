@@ -1,9 +1,9 @@
-<nav class="card mb-3" aria-label="{{ heading_title }}">
-  <h3 class="card-header h5">{{ heading_title }}</h3>
-  <p class="card-body mb-0">{{ text_store }}</p>
-  <div class="list-group list-group-flush">
+<details class="ocn-account-menu ocn-info-menu" open>
+  <summary><i class="fa-solid fa-store" aria-hidden="true"></i> {{ heading_title }} <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+  <nav aria-label="{{ heading_title }}">
+    {% if stores|length > 1 %}<p>{{ text_store }}</p>{% endif %}
     {% for store in stores %}
-      <a href="{{ store.url }}" class="list-group-item list-group-item-action{% if store.store_id == store_id %} active{% endif %}"{% if store.store_id == store_id %} aria-current="true"{% endif %}>{{ store.name }}</a>
+      <a href="{{ store.url }}"{% if store.store_id == store_id %} aria-current="true"{% endif %}><i class="fa-solid fa-location-dot" aria-hidden="true"></i> {{ store.name }}</a>
     {% endfor %}
-  </div>
-</nav>
+  </nav>
+</details>

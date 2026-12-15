@@ -1,5 +1,5 @@
 {{ header }}
-<div id="product-compare" class="container">
+<div id="product-compare" data-ocn-compare class="container">
   <ul class="breadcrumb mb-3">
     {% for breadcrumb in breadcrumbs %}
       <li class="breadcrumb-item align-items-center">
@@ -9,134 +9,135 @@
     {% endfor %}
   </ul>
   {% if success %}
-    <div class="alert theme-success"><i class="fa-solid fa-circle-check"></i> {{ success }}
-      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    <div class="alert theme-success"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> {{ success }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ text_close|default(code starts with 'ru' ? 'Закрыть' : 'Close') }}"></button>
     </div>
   {% endif %}
   <div class="row">{{ column_left }}
     <div id="content" class="col">{{ content_top }}
-      <h1>{{ heading_title }}</h1>
-      {% if products %}
-        <div class="ocn-compare-table" tabindex="0" role="region" aria-label="{{ heading_title }}">
-        <table class="table table-bordered">
-          <thead>
-            <tr>
-              <td colspan="{{ products|length + 1 }}"><strong>{{ text_product }}</strong></td>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>{{ text_name }}</td>
-              {% for product in products %}
-                <td><a href="{{ product.href }}"><strong>{{ product.name }}</strong></a></td>
+      <div data-compare-panel>
+        <div class="ocn-compare-heading">
+          <h1 data-compare-title>{{ heading_title }}</h1>
+          {% if products|length > 1 %}
+            <div data-compare-controls hidden>
+              <button type="button" class="btn btn-subtle theme-primary ocn-compare-prev" data-compare-prev aria-controls="compare-scroll" aria-label="{{ text_ocn_prev }}" title="{{ text_ocn_prev }}"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+              <button type="button" class="btn btn-subtle theme-primary ocn-compare-next" data-compare-next aria-controls="compare-scroll" aria-label="{{ text_ocn_next }}" title="{{ text_ocn_next }}"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+            </div>
+          {% endif %}
+        </div>
+        {% if products %}
+          {% set categories = ocn_compare_categories|default([])|filter(category => category.product_ids|length < products|length) %}
+          {% if categories %}
+            <div data-compare-categories role="group" aria-label="{{ text_ocn_compare_categories }}" hidden>
+              <button type="button" data-compare-category="all" aria-pressed="true" aria-controls="compare-scroll">{{ text_ocn_compare_all }} <span>{{ products|length }}</span></button>
+              {% for category in categories %}
+                <button type="button" data-compare-category="{{ category.category_id }}" data-products="{{ category.product_ids|join(',') }}" aria-pressed="false" aria-controls="compare-scroll">{{ category.name }} <span>{{ category.product_ids|length }}</span></button>
               {% endfor %}
-            </tr>
-            <tr>
-              <td>{{ text_image }}</td>
-              {% for product in products %}
-                <td class="text-center">{% if product.thumb %} <img src="{{ product.thumb }}" alt="{{ product.name }}" title="{{ product.name }}" class="img-thumbnail"/> {% endif %}</td>
-              {% endfor %}
-            </tr>
-            <tr>
-              <td>{{ text_price }}</td>
-              {% for product in products %}
-                <td data-ocn-price>{% if not product.special %}
-                    {{ product.price }}
-                  {% else %}
-                    <span class="price-new">{{ product.special }}</span> <span class="price-old">{{ product.price }}</span>
-                  {% endif %}</td>
-              {% endfor %}
-            </tr>
-            <tr>
-              <td>{{ text_model }}</td>
-              {% for product in products %}
-                <td>{{ product.model }}</td>
-              {% endfor %}
-            </tr>
-            <tr>
-              <td>{{ text_manufacturer }}</td>
-              {% for product in products %}
-                <td>{{ product.manufacturer }}</td>
-              {% endfor %}
-            </tr>
-            <tr>
-              <td>{{ text_availability }}</td>
-              {% for product in products %}
-                <td>{{ product.availability }}</td>
-              {% endfor %}
-            </tr>
-            {% if review_status %}
-              <tr>
-                <td>{{ text_rating }}</td>
-                {% for product in products %}
-                  <td class="rating">
-                    {% for i in 1..5 %}
-                      {% if product.rating < i %}
-                        <span class="fa-stack"><i class="fa-regular fa-star fa-stack-1x"></i></span>
-                      {% else %}
-                        <span class="fa-stack"><i class="fa-solid fa-star fa-stack-1x"></i><i class="fa-regular fa-star fa-stack-1x"></i></span>
-                      {% endif %}
-                    {% endfor %}
-                    <br/>
-                    {{ product.reviews }}
-                  </td>
-                {% endfor %}
-              </tr>
-            {% endif %}
-            <tr>
-              <td>{{ text_summary }}</td>
-              {% for product in products %}
-                <td class="description">{{ product.description }}</td>
-              {% endfor %}
-            </tr>
-            <tr>
-              <td>{{ text_weight }}</td>
-              {% for product in products %}
-                <td>{{ product.weight }}</td>
-              {% endfor %}
-            </tr>
-            <tr>
-              <td>{{ text_dimension }}</td>
-              {% for product in products %}
-                <td>{{ product.length }} x {{ product.width }} x {{ product.height }}</td>
-              {% endfor %} </tr>
-          </tbody>
-          {% for attribute_group in attribute_groups %}
-            <thead>
-              <tr>
-                <td colspan="{{ products|length + 1 }}"><strong>{{ attribute_group.name }}</strong></td>
-              </tr>
-            </thead>
-            {% for key, attribute in attribute_group.attribute %}
-              <tbody>
+            </div>
+          {% endif %}
+          <div id="compare-scroll" class="ocn-compare-scroll" data-compare-scroll tabindex="0" role="region" aria-label="{{ heading_title }}">
+            <table class="ocn-compare-grid" style="--ocn-compare-n: {{ products|length }}" aria-label="{{ heading_title }}">
+              <thead>
                 <tr>
-                  <td>{{ attribute.name }}</td>
+                  <th class="ocn-compare-settings" scope="col">
+                    <label for="input-compare-differences">
+                      <span class="switch"><input id="input-compare-differences" type="checkbox" role="switch" data-compare-differences{% if products|length < 2 %} disabled{% endif %}/></span>
+                      {{ text_ocn_differences }}
+                    </label>
+                    <span class="ocn-diff-total" aria-live="polite">{{ text_ocn_diff_count }} <strong data-compare-count>0</strong></span>
+                  </th>
                   {% for product in products %}
-                    <td>{% if product.attribute[key] %}{{ product.attribute[key] }}{% endif %}</td>
+                    <th scope="col" data-compare-product="{{ product.product_id }}">
+                      {% if products|length > 1 %}
+                        <div data-compare-reorder hidden>
+                          <button type="button" data-compare-move="-1" title="{{ text_ocn_move_left }}" aria-label="{{ text_ocn_move_left }} — {{ product.name }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+                          <span data-compare-drag draggable="true" aria-hidden="true"><i class="fa-solid fa-grip"></i></span>
+                          <button type="button" data-compare-move="1" title="{{ text_ocn_move_right }}" aria-label="{{ text_ocn_move_right }} — {{ product.name }}"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+                        </div>
+                      {% endif %}
+                      {% if product.thumb %}
+                        <a href="{{ product.href }}" class="ocn-compare-photo" data-compare-gallery aria-haspopup="dialog" aria-label="{{ text_image }} — {{ product.name }}">
+                          <img src="{{ product.thumb }}" alt="{{ product.name }}"/>
+                          <i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i>
+                        </a>
+                      {% else %}
+                        <span class="ocn-compare-photo" aria-hidden="true"><i class="fa-regular fa-image"></i></span>
+                      {% endif %}
+                      <a href="{{ product.href }}" class="ocn-compare-name">{{ product.name }}</a>
+                      <div class="ocn-compare-price" data-ocn-price data-ocn-product="{{ product.product_id }}">
+                        {% if product.price %}
+                          {% if product.special %}{{ product.special }} <s>{{ product.price }}</s>{% else %}{{ product.price }}{% endif %}
+                        {% endif %}
+                      </div>
+                      <form action="{{ cart_add }}" method="post">
+                        <input type="hidden" name="product_id" value="{{ product.product_id }}"/>
+                        <input type="hidden" name="quantity" value="{{ product.minimum }}"/>
+                        <div class="btn-group w-100" role="group" aria-label="{{ product.name }}">
+                          <button type="submit" class="btn btn-solid theme-primary" aria-label="{{ button_cart }} — {{ product.name }}"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> {{ button_cart }}</button>
+                          <a href="{{ product.remove }}" class="btn btn-subtle theme-secondary ocn-compare-remove" data-compare-remove title="{{ text_ocn_remove_compare }} — {{ product.name }}" aria-label="{{ text_ocn_remove_compare }} — {{ product.name }}"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></a>
+                        </div>
+                      </form>
+                    </th>
                   {% endfor %}
                 </tr>
+              </thead>
+              <tbody>
+                <tr data-compare-group><th scope="rowgroup" colspan="{{ products|length + 1 }}"><span>{{ text_product }}</span></th></tr>
+                {% for key, label in {model: text_model, manufacturer: text_manufacturer, availability: text_availability} %}
+                  <tr data-compare-row>
+                    <th scope="row">{{ label }}</th>
+                    {% for product in products %}<td data-compare-value>{{ product[key] is same as('') ? '—' : product[key] }}</td>{% endfor %}
+                  </tr>
+                {% endfor %}
+                {% if review_status %}
+                  <tr data-compare-row>
+                    <th scope="row">{{ text_rating }}</th>
+                    {% for product in products %}
+                      <td data-compare-value="{{ product.rating }}">
+                        <span class="ocn-compare-stars" role="img" aria-label="{{ product.rating }}/5">{% for i in 1..5 %}<i class="{{ product.rating >= i ? 'fa-solid' : 'fa-regular' }} fa-star" aria-hidden="true"></i>{% endfor %}</span>
+                        <small>{{ product.reviews }}</small>
+                      </td>
+                    {% endfor %}
+                  </tr>
+                {% endif %}
+                <tr data-compare-row>
+                  <th scope="row">{{ text_summary }}</th>
+                  {% for product in products %}<td data-compare-value>{{ product.description|default('—') }}</td>{% endfor %}
+                </tr>
+                <tr data-compare-row>
+                  <th scope="row">{{ text_weight }}</th>
+                  {% for product in products %}<td data-compare-value>{{ product.weight }}</td>{% endfor %}
+                </tr>
+                <tr data-compare-row>
+                  <th scope="row">{{ text_dimension }}</th>
+                  {% for product in products %}<td data-compare-value>{{ product.length }} × {{ product.width }} × {{ product.height }}</td>{% endfor %}
+                </tr>
               </tbody>
-            {% endfor %}
-          {% endfor %}
-          <tr>
-            <td></td>
-            {% for product in products %}
-              <td class="text-center">
-                <form action="{{ cart_add }}" method="post">
-                  <button type="submit" class="btn btn-solid theme-primary">{{ button_cart }}</button>
-                  <input type="hidden" name="product_id" value="{{ product.product_id }}"/> <input type="hidden" name="quantity" value="{{ product.minimum }}"/>
-                  <a href="{{ product.remove }}" class="btn btn-solid theme-danger">{{ button_remove }}</a>
-                </form>
-              </td>
-            {% endfor %}
-          </tr>
-        </table>
-        </div>
-      {% else %}
-        <p>{{ text_no_results }}</p>
-        <div class="text-end"><a href="{{ continue }}" class="btn btn-solid theme-primary">{{ button_continue }}</a></div>
-      {% endif %}
-      {{ content_bottom }}</div>
-    {{ column_right }}</div>
+              {% for attribute_group in attribute_groups %}
+                <tbody>
+                  <tr data-compare-group><th scope="rowgroup" colspan="{{ products|length + 1 }}"><span>{{ attribute_group.name }}</span></th></tr>
+                  {% for key, attribute in attribute_group.attribute %}
+                    <tr data-compare-row>
+                      <th scope="row">{{ attribute.name }}</th>
+                      {% for product in products %}<td data-compare-value>{{ product.attribute[key]|default('—') }}</td>{% endfor %}
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              {% endfor %}
+            </table>
+          </div>
+          <p class="ocn-compare-note" data-compare-empty hidden role="status">{{ text_ocn_no_differences }}</p>
+        {% else %}
+          <div class="ocn-category-empty">
+            <i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i>
+            <p>{{ text_no_results }}</p>
+            <a href="{{ continue }}" class="btn btn-solid theme-primary">{{ button_continue }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+          </div>
+        {% endif %}
+      </div>
+      {{ content_bottom }}
+    </div>
+    {{ column_right }}
+  </div>
 </div>
-{{ footer }} 
+{{ footer }}

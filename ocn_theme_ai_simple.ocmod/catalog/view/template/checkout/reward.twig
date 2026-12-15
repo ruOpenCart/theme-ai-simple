@@ -1,16 +1,16 @@
 <details class="accordion-item" name="accordion" id="collapse-reward">
   <summary class="accordion-header">{{ heading_title }}<span class="accordion-icon" aria-hidden="true"></span></summary>
   <div class="accordion-body">
-    <form id="form-reward" action="{{ save }}" method="post" data-oc-toggle="ajax" data-oc-load="{{ list }}" data-oc-target="#shopping-cart">
+    <form data-bs-validate id="form-reward" action="{{ save }}" method="post" data-oc-toggle="ajax" data-oc-load="{{ list }}" data-oc-target="#shopping-cart">
       <div class="row mb-3">
         <label for="input-reward" class="md:col-4 col-form-label">{{ entry_reward }}</label>
         <div class="md:col-8">
-          <input type="text" inputmode="numeric" name="reward" value="{{ reward }}" placeholder="{{ entry_reward }}" id="input-reward" class="form-control" aria-describedby="error-reward"/>
+          <input type="text" inputmode="numeric" pattern="[0-9]+" name="reward" value="{{ reward }}" placeholder="{{ entry_reward }}" id="input-reward" class="form-control" aria-describedby="error-reward"/>
           <div id="error-reward" class="invalid-feedback" role="alert"></div>
         </div>
       </div>
       <div class="text-end">
-        <button type="submit" formaction="{{ save }}" class="btn btn-solid theme-primary">{{ button_reward }}</button>
+        <button type="submit" formaction="{{ save }}" class="btn btn-solid theme-primary"><i class="fa-solid fa-coins" aria-hidden="true"></i> {{ button_reward }}</button>
       </div>
     </form>
   </div>

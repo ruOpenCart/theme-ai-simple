@@ -1,14 +1,43 @@
 <?php
 namespace Opencart\Admin\Controller\Extension\OcnThemeAiSimple\Theme;
+use Opencart\System\Library\Extension\OcnThemeAiSimple\StyleSettings;
+use Opencart\System\Library\Extension\OcnThemeAiSimple\ThemeRelease;
+use Opencart\System\Library\Extension\OcnThemeAiSimple\ThemeVersion;
+
+require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/style_settings.php';
+require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/theme_version.php';
 class AiSimple extends \Opencart\System\Engine\Controller {
 	private const THEME_CODE = 'ai_simple';
 
 	private const CORE_THEME = 'basic';
+	private const MENU_EVENT = 'ocn_ai_simple_admin_menu';
+	private const ROUTE = 'extension/ocn_theme_ai_simple/theme/ai_simple';
+
+	private const PALETTE = [
+		'accent'        => '#1059c9',
+		'light_bg'      => '#ffffff',
+		'light_surface' => '#ffffff',
+		'light_text'    => '#13243f',
+		'dark_bg'       => '#080a0c',
+		'dark_surface'  => '#1e2a3c',
+		'dark_text'     => '#eff5ff'
+	];
 
 	public function index(): void {
 		$this->load->language('extension/ocn_theme_ai_simple/theme/ai_simple');
 
 		$this->document->setTitle($this->language->get('heading_title'));
+		$view = DIR_EXTENSION . 'ocn_theme_ai_simple/admin/view/';
+		$this->document->addStyle('../extension/ocn_theme_ai_simple/admin/view/stylesheet/ai_simple.css?v=' . filemtime($view . 'stylesheet/ai_simple.css'));
+		$this->load->language('extension/ocn_theme_ai_simple/component/preview_panel');
+		$preview = dirname(__DIR__, 2) . '/view/';
+		$this->document->addStyle('../extension/ocn_theme_ai_simple/admin/view/stylesheet/preview-panel.css?v=' . filemtime($preview . 'stylesheet/preview-panel.css'));
+		$data['preview_version'] = filemtime($preview . 'javascript/preview-panel.js');
+		$data['palette_version'] = filemtime($view . 'javascript/palette.js');
+		$data['theme_version'] = ThemeVersion::get();
+		$query = 'user_token=' . $this->session->data['user_token'];
+		$data['check_update'] = $this->url->link(self::ROUTE . '.checkUpdate', $query);
+		$data['apply_update'] = $this->url->link(self::ROUTE . '.applyUpdate', $query);
 
 		if (isset($this->request->get['store_id'])) {
 			$store_id = (int)$this->request->get['store_id'];
@@ -49,16 +78,127 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$data['theme_ai_simple_default'] = $this->model_setting_setting->getValue('config_theme', $store_id) === self::THEME_CODE;
 
 		$sticky = $setting_info['theme_ai_simple_menu_sticky'] ?? null;
+		$data['theme_ai_simple_show_preferences'] = (string)($setting_info['theme_ai_simple_show_preferences'] ?? '1') === '1';
 		$data['theme_ai_simple_menu_sticky'] = ($sticky === null || $sticky === '' || (string)$sticky === '1') ? '1' : '0';
+
+		$data += StyleSettings::read($setting_info);
+		$data['ocn_top_nav'] = StyleSettings::topNav($setting_info['theme_ai_simple_top_nav'] ?? []);
+		$data['theme_ai_simple_user_settings'] = $data['ocn_user_settings'];
 
 		$full_width = $setting_info['theme_ai_simple_menu_full_width'] ?? null;
 		$data['theme_ai_simple_menu_full_width'] = ((string)$full_width === '1') ? '1' : '0';
+
+		$data['palette_defaults'] = self::PALETTE;
+		$data['palette'] = $this->paletteOverrides($setting_info['theme_ai_simple_palette'] ?? []) + self::PALETTE;
+
+		$presets = $this->palettePresets();
+		$choices = $presets + ['custom' => $data['palette']['accent']];
+		$data['palette_choices'] = [];
+
+		foreach ($choices as $id => $color) {
+			$data['palette_choices'][] = [
+				'id'    => $id,
+				'name'  => $this->language->get('text_palette_' . $id),
+				'color' => $color
+			];
+		}
+
+		$data['palette_default'] = $this->paletteDefault($setting_info['theme_ai_simple_palette_default'] ?? '', $choices);
+		$data['palette_allowed'] = $this->allowedValues($setting_info['theme_ai_simple_palette_allowed'] ?? array_keys($presets), array_keys($choices));
 
 		$data['header'] = $this->load->controller('common/header');
 		$data['column_left'] = $this->load->controller('common/column_left');
 		$data['footer'] = $this->load->controller('common/footer');
 
 		$this->response->setOutput($this->load->view('extension/ocn_theme_ai_simple/theme/ai_simple', $data));
+	}
+
+	public function checkUpdate(): void {
+		$this->release(false);
+	}
+
+	public function applyUpdate(): void {
+		$this->release(true);
+	}
+
+	private function release(bool $install): void {
+		$this->load->language(self::ROUTE);
+		$json = ['error' => $this->language->get('error_release_request')];
+
+		if ($this->request->server['REQUEST_METHOD'] === 'POST' && $this->user->hasPermission('access', self::ROUTE) && (!$install || $this->user->hasPermission('modify', self::ROUTE))) {
+			try {
+				$json = $this->releaseResult($install);
+			} catch (\Throwable $error) {
+				$this->log->write('AI Simple update: ' . $error->getMessage());
+				$json = ['error' => $this->language->get($install ? 'error_release_install' : 'error_release_check')];
+			}
+		}
+
+		$this->response->addHeader('Content-Type: application/json');
+		$this->response->setOutput(json_encode($json));
+	}
+
+	private function releaseResult(bool $install): array {
+		require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/theme_release.php';
+		$current = ThemeVersion::get();
+		if (!$current) {
+			throw new \RuntimeException('Missing theme version');
+		}
+
+		$catalog = ThemeRelease::catalog();
+		$modify = $this->user->hasPermission('modify', self::ROUTE);
+		$writable = false;
+		if ($modify && !$catalog['limited']) {
+			$this->load->model('extension/ocn_theme_ai_simple/theme/update');
+			$writable = $this->model_extension_ocn_theme_ai_simple_theme_update->canUpdate();
+		}
+
+		$pending = $this->session->data['ocn_pending_releases'] ?? [];
+		unset($this->session->data['ocn_pending_releases']);
+		$rows = [];
+		$allowed = [];
+		foreach ($catalog['releases'] as $version => $item) {
+			$reason = ThemeRelease::reason($item, $current, $catalog['limited'], $modify, $writable);
+			if ($reason === '') {
+				$allowed[$version] = [$current, $item['digest'], $item['beta']];
+			}
+
+			$rows[] = [
+				'version' => $version,
+				'url' => $item['url'],
+				'beta' => $item['beta'],
+				'downgrade' => version_compare($version, $current, '<'),
+				'can_update' => $reason === '',
+				'reason' => $reason
+			];
+		}
+
+		if (!$install) {
+			$this->session->data['ocn_pending_releases'] = $allowed;
+
+			return ['releases' => $rows, 'limited' => $catalog['limited']];
+		}
+
+		$version = $this->request->post['version'] ?? '';
+		if (!is_string($version) || !isset($allowed[$version]) || ($pending[$version] ?? null) !== $allowed[$version]) {
+			return ['error' => $this->language->get('error_release_stale')];
+		}
+
+		$downgrade = version_compare($version, $current, '<');
+		if ($downgrade && ($this->request->post['downgrade'] ?? '') !== '1') {
+			return ['error' => $this->language->get('error_release_request')];
+		}
+
+		$release = $catalog['releases'][$version];
+
+		$file = ThemeRelease::download($release);
+		try {
+			$this->model_extension_ocn_theme_ai_simple_theme_update->apply($file, $version, $downgrade, $current);
+		} finally {
+			unlink($file);
+		}
+
+		return ['version' => $release['version'], 'success' => $this->language->get('text_release_installed')];
 	}
 
 	public function save(): void {
@@ -76,33 +216,127 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 			$json['error'] = $this->language->get('error_permission');
 		}
 
+		if (!$json && array_key_exists('theme_ai_simple_palette', $this->request->post)) {
+			$palette = $this->request->post['theme_ai_simple_palette'];
+
+			if (!is_array($palette) || array_diff_key($palette, self::PALETTE)) {
+				$json['error'] = $this->language->get('error_palette');
+			} else {
+				foreach ($palette as $key => $value) {
+					if (!$this->validColor($value)) {
+						$json['error']['warning'] = $this->language->get('error_palette');
+						$json['error']['palette_' . $key] = $this->language->get('error_color');
+					}
+				}
+			}
+		}
+
 		if (!$json) {
 			$this->load->model('setting/setting');
 
 			$post = $this->request->post;
-			// The form doesn't include combine, and editSetting replaces the whole group.
-			$combine = $this->model_setting_setting->getValue('theme_ai_simple_combine', $store_id);
-			$post['theme_ai_simple_combine'] = $combine === '1' ? '1' : '0';
-			$default = (int)($post['theme_default'] ?? 0) === 1;
+			// editSetting replaces the whole group. Only update fields exposed in this form.
+			$settings = $this->model_setting_setting->getSetting('theme_ai_simple', $store_id);
 
-			if ($default) {
-				$post['theme_ai_simple_status'] = '1';
-				$this->writeConfigTheme($store_id, self::THEME_CODE);
-			} else {
-				$current = (string)$this->model_setting_setting->getValue('config_theme', $store_id);
-
-				if ($current === '' || $current === self::THEME_CODE) {
-					$this->writeConfigTheme($store_id, self::CORE_THEME);
+			foreach (['theme_ai_simple_status', 'theme_ai_simple_menu_sticky', 'theme_ai_simple_menu_full_width', 'theme_ai_simple_show_preferences'] as $key) {
+				if (isset($post[$key])) {
+					$settings[$key] = in_array($post[$key], ['1', 1], true) ? '1' : '0';
 				}
 			}
 
-			$this->model_setting_setting->editSetting('theme_ai_simple', $post, $store_id);
+			$style = StyleSettings::read($post + $settings);
+			if (isset($post['theme_ai_simple_top_nav'])) {
+				$settings['theme_ai_simple_top_nav'] = StyleSettings::topNav($post['theme_ai_simple_top_nav']);
+			}
+			$settings['theme_ai_simple_user_settings'] = $style['ocn_user_settings'];
+			$settings['theme_ai_simple_style'] = $style['ocn_style'];
+			$settings['theme_ai_simple_style_values'] = $style['ocn_style_values'];
+			$settings['theme_ai_simple_style_allowed'] = $style['ocn_style_options'];
+
+			if (isset($palette)) {
+				// Preserve unsubmitted colors and let the stylesheet supply factory defaults.
+				$current = $settings['theme_ai_simple_palette'] ?? [];
+				$settings['theme_ai_simple_palette'] = $this->paletteOverrides($palette + (is_array($current) ? $current : []));
+			}
+
+			$choices = $this->palettePresets() + ['custom' => self::PALETTE['accent']];
+
+			if (isset($post['theme_ai_simple_palette_default'])) {
+				$settings['theme_ai_simple_palette_default'] = $this->paletteDefault($post['theme_ai_simple_palette_default'], $choices);
+			}
+
+			if (isset($post['theme_ai_simple_palette_allowed'])) {
+				$settings['theme_ai_simple_palette_allowed'] = $this->allowedValues($post['theme_ai_simple_palette_allowed'], array_keys($choices));
+			}
+
+			if (isset($post['theme_default'])) {
+				if (in_array($post['theme_default'], ['1', 1], true)) {
+					$settings['theme_ai_simple_status'] = '1';
+					$this->writeConfigTheme($store_id, self::THEME_CODE);
+				} else {
+					$current = (string)$this->model_setting_setting->getValue('config_theme', $store_id);
+
+					if ($current === '' || $current === self::THEME_CODE) {
+						$this->writeConfigTheme($store_id, self::CORE_THEME);
+					}
+				}
+			}
+
+			$this->model_setting_setting->editSetting('theme_ai_simple', $settings, $store_id);
+
+			// Upgrade existing installations without reinstalling the theme.
+			if ($this->user->hasPermission('modify', 'extension/theme')) {
+				$this->registerMenu();
+				if (!$store_id) {
+					$this->registerPrivacy();
+				}
+			}
 
 			$json['success'] = $this->language->get('text_success');
 		}
 
 		$this->response->addHeader('Content-Type: application/json');
 		$this->response->setOutput(json_encode($json));
+	}
+
+	private function palettePresets(): array {
+		$file = DIR_EXTENSION . 'ocn_theme_ai_simple/palettes.json';
+		$colors = is_file($file) ? json_decode((string)file_get_contents($file), true) : [];
+		$presets = [];
+
+		foreach (['blue', 'indigo', 'violet', 'pink', 'red', 'orange', 'amber', 'green', 'teal', 'cyan'] as $id) {
+			if ($this->validColor($colors[$id] ?? null)) {
+				$presets[$id] = strtolower($colors[$id]);
+			}
+		}
+
+		return $presets;
+	}
+
+	private function paletteDefault(mixed $value, array $choices): string {
+		return is_string($value) && isset($choices[$value]) ? $value : 'custom';
+	}
+
+	private function allowedValues(mixed $selection, array $allowed): array {
+		return is_array($selection) ? array_values(array_filter($allowed, static fn(string $id): bool => in_array($id, $selection, true))) : [];
+	}
+
+	private function validColor(mixed $value): bool {
+		return is_string($value) && preg_match('/^#[a-fA-F0-9]{6}$/D', $value);
+	}
+
+	private function paletteOverrides(mixed $palette): array {
+		$overrides = [];
+
+		foreach (self::PALETTE as $key => $default) {
+			$value = $palette[$key] ?? null;
+
+			if ($this->validColor($value) && strtolower($value) !== $default) {
+				$overrides[$key] = strtolower($value);
+			}
+		}
+
+		return $overrides;
 	}
 
 	private function writeConfigTheme(int $store_id, string $theme): void {
@@ -117,11 +351,80 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$this->db->query("INSERT INTO `" . DB_PREFIX . "setting` SET `store_id` = '" . (int)$store_id . "', `code` = 'config', `key` = 'config_theme', `value` = '" . $this->db->escape($theme) . "', `serialized` = '0'");
 	}
 
+	private function registerMenu(): void {
+		$this->load->model('setting/event');
+
+		if (!$this->model_setting_event->getEventByCode(self::MENU_EVENT)) {
+			$this->model_setting_event->addEvent([
+				'code'        => self::MENU_EVENT,
+				'description' => '[OCN] AI Simple admin menu',
+				'trigger'     => 'admin/view/common/column_left/before',
+				'action'      => self::ROUTE . '.menu',
+				'status'      => 1,
+				'sort_order'  => 0
+			]);
+		}
+	}
+
+	private function privacyRoute(): string {
+		$this->load->model('setting/extension');
+		$owner = $this->model_setting_extension->getExtensionByCode('other', 'privacy');
+		if ($owner) {
+			return $owner['extension'] === 'ocn_privacy' ? 'extension/ocn_privacy/other/privacy' : '';
+		}
+
+		return 'extension/ocn_theme_ai_simple/privacy/privacy';
+	}
+
+	private function registerPrivacy(): void {
+		if (!$this->user->hasPermission('modify', 'extension/other') || $this->privacyRoute() !== 'extension/ocn_theme_ai_simple/privacy/privacy') {
+			return;
+		}
+
+		$this->load->model('extension/ocn_theme_ai_simple/privacy/setup');
+		$this->model_extension_ocn_theme_ai_simple_privacy_setup->install();
+	}
+
+	public function menu(string &$route, array &$data): void {
+		$children = [];
+		$query = 'user_token=' . $this->session->data['user_token'];
+		if ($this->user->hasPermission('access', self::ROUTE)) {
+			$children[] = [
+				'name' => 'AI Simple <i class="fa-solid fa-palette float-end lh-base" aria-hidden="true"></i>',
+				'href' => $this->url->link(self::ROUTE, $query . '&store_id=0'),
+				'children' => []
+			];
+		}
+
+		$privacy = $this->privacyRoute();
+		if ($privacy && $this->user->hasPermission('access', $privacy)) {
+			$this->load->language(self::ROUTE, 'ocn_theme');
+			$children[] = [
+				'name' => $this->language->get('ocn_theme_text_privacy_menu') . ' <i class="fa-solid fa-shield-halved float-end lh-base" aria-hidden="true"></i>',
+				'href' => $this->url->link($privacy, $query),
+				'children' => []
+			];
+		}
+		if (!$children) {
+			return;
+		}
+
+		$data['menus'][] = [
+			'id'       => 'menu-ocn',
+			'icon'     => 'fa-solid fa-layer-group',
+			'name'     => 'OCN',
+			'href'     => '',
+			'children' => $children
+		];
+	}
+
 	public function install(): void {
 		if ($this->user->hasPermission('modify', 'extension/theme')) {
+			$this->registerMenu();
+			$this->registerPrivacy();
 			$startup_data = [
 				'code'        => 'ocn_theme_ai_simple',
-				'description' => 'AI Simple theme header override',
+				'description' => '[OCN] AI Simple theme header override',
 				'action'      => 'catalog/extension/ocn_theme_ai_simple/startup/plain',
 				'status'      => 1,
 				'sort_order'  => 2
@@ -135,6 +438,11 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 
 	public function uninstall(): void {
 		if ($this->user->hasPermission('modify', 'extension/theme')) {
+			$this->load->model('setting/event');
+			$this->model_setting_event->deleteEventByCode(self::MENU_EVENT);
+			$this->load->model('extension/ocn_theme_ai_simple/privacy/setup');
+			$this->model_extension_ocn_theme_ai_simple_privacy_setup->uninstall();
+
 			$this->load->model('setting/startup');
 
 			$this->model_setting_startup->deleteStartupByCode('ocn_theme_ai_simple');

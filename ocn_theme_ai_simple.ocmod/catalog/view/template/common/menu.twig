@@ -20,7 +20,7 @@
                         <li><a href="{{ child.href }}" class="menu-item" data-ocn-menu="{{ category_index }}.{{ loop.index0 }}">{{ child.name }}</a></li>
                       {% endfor %}
                       <li><hr class="menu-divider"></li>
-                      <li><a href="{{ category.href }}" class="menu-item" data-ocn-menu-all="{{ loop.index0 }}">{{ text_all }} {{ category.name }}</a></li>
+                      <li><a href="{{ category.href }}" class="menu-item" data-ocn-menu-all="{{ loop.index0 }}">{{ category.name }}</a></li>
                     </ul>
                   </li>
                 {% else %}

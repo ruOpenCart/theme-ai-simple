@@ -1,0 +1,74 @@
+/* Keep the selected state above the card's compact and hover rules. */
+#container :is(.ocn-product-card .card-footer, .ocn-item-actions, main) button.btn[data-ocn-list="wishlist"][aria-pressed="true"] {
+  color: light-dark(#c51f43, #ff869d);
+  background: light-dark(#fff0f3, #452531);
+  border-color: light-dark(#ffd1da, #6b3445);
+}
+
+#container :is(.ocn-product-card .card-footer, .ocn-item-actions, main) button.btn[data-ocn-list="compare"][aria-pressed="true"] {
+  color: var(--ocn-on-accent, #fff);
+  background: var(--ocn-blue, #1059c9);
+  border-color: var(--ocn-blue, #1059c9);
+}
+
+#container button.btn[data-ocn-list][aria-pressed="true"]:hover {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+:is(#top, #ocn-tabbar) :is(.ocn-compare-nav, .ocn-wishlist-nav)[hidden] {
+  display: none;
+}
+
+@media (width < 1024px) {
+  #top :is(.ocn-compare-nav, .ocn-wishlist-nav) {
+    display: none;
+  }
+}
+
+/* Distribute the spare space when one or both product lists are visible. */
+@media (width < 440px) {
+  #ocn-tabbar:has(:is(.ocn-compare-nav, .ocn-wishlist-nav):not([hidden])) {
+    .ocn-tabbar__item {
+      padding-inline: 0;
+      font-size: clamp(.625rem, 3.55vw, .73rem);
+      letter-spacing: -.015em;
+      overflow-wrap: anywhere;
+    }
+
+    :is(.ocn-wishlist-nav, .ocn-compare-nav) {
+      flex-grow: 1.25;
+    }
+
+    .ocn-cart-count {
+      left: auto;
+      right: 0;
+      max-width: 100%;
+      letter-spacing: normal;
+    }
+  }
+
+  #ocn-tabbar:has(.ocn-wishlist-nav:not([hidden])):has(.ocn-compare-nav:not([hidden])) .ocn-tabbar__item {
+    font-size: clamp(.625rem, 3.1vw, .73rem);
+  }
+}
+
+@media (width >= 1024px) {
+  #top:has(:is(.ocn-compare-nav, .ocn-wishlist-nav):not([hidden])) {
+    .container {
+      column-gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .navbar-nav {
+      min-width: 0;
+      flex-wrap: wrap;
+      column-gap: clamp(.5rem, .8vw, 1rem);
+      row-gap: 0;
+    }
+
+    .nav-link {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+}

@@ -1,5 +1,5 @@
 {{ header }}
-<div id="product-manufacturer" class="container">
+<div id="product-manufacturer" class="container ocn-catalogue">
   <ul class="breadcrumb mb-3">
     {% for breadcrumb in breadcrumbs %}
       <li class="breadcrumb-item align-items-center">
@@ -10,30 +10,33 @@
   </ul>
   <div class="row">{{ column_left }}
     <div id="content" class="col">{{ content_top }}
-      <h1>{{ heading_title }}</h1>
+      <div class="ocn-category-intro"><h1>{{ heading_title }}</h1></div>
       {% if categories %}
-        <p><strong>{{ text_index }}</strong>
+        <nav class="ocn-subcategories ocn-brand-index" aria-label="{{ text_index }}">
           {% for category in categories %}
-            &nbsp;&nbsp;&nbsp;<a href="{{ category.href }}#{{ category.name }}">{{ category.name }}</a>
+            <a href="{{ category.href }}#brand-{{ category.name|replace({' ': '-'})|url_encode }}">{{ category.name }}</a>
           {% endfor %}
-        </p>
+        </nav>
         {% for category in categories %}
-          <h2 id="{{ category.name }}">{{ category.name }}</h2>
-          {% if category.manufacturer %}
-            {% for manufacturers in category.manufacturer|batch(4) %}
-              <div class="row mb-3">
-                {% for manufacturer in manufacturers %}
-                  <div class="sm:col-3"><a href="{{ manufacturer.href }}">{{ manufacturer.name }}</a></div>
-                {% endfor %}
-              </div>
-            {% endfor %}
-          {% endif %}
+          <section class="ocn-brand-group" id="brand-{{ category.name|replace({' ': '-'}) }}">
+            <h2>{{ category.name }}</h2>
+            <ul>
+              {% for manufacturer in category.manufacturer %}
+                <li><a href="{{ manufacturer.href }}">{{ manufacturer.name }} <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a></li>
+              {% endfor %}
+            </ul>
+          </section>
         {% endfor %}
       {% else %}
-        <p>{{ text_no_results }}</p>
-        <div class="text-end"><a href="{{ continue }}" class="btn btn-solid theme-primary">{{ button_continue }}</a></div>
+        <div class="ocn-category-empty">
+          <i class="fa-solid fa-box-open" aria-hidden="true"></i>
+          <p>{{ text_no_results }}</p>
+          <a href="{{ continue }}" class="btn btn-solid theme-primary">{{ button_continue }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
       {% endif %}
-      {{ content_bottom }}</div>
-    {{ column_right }}</div>
+      {{ content_bottom }}
+    </div>
+    {{ column_right }}
+  </div>
 </div>
 {{ footer }}

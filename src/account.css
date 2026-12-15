@@ -1,0 +1,454 @@
+.ocn-account,
+.ocn-account-menu {
+  --ocn-ink: var(--ocn-text, light-dark(#13243f, #eff5ff));
+  --ocn-muted: light-dark(#536481, #b7c6db);
+  --ocn-panel: var(--ocn-surface, light-dark(#fff, #1e2a3c));
+  --ocn-edge: light-dark(#dde6f1, #364861);
+  --ocn-tint: light-dark(#edf5ff, #213b5f);
+  color: var(--ocn-ink);
+  overflow-wrap: anywhere;
+}
+
+.ocn-account #content {
+  min-width: 0;
+  container: account / inline-size;
+}
+
+.ocn-account #content > h1 {
+  font-size: clamp(1.6rem, 4.5cqi, 2.25rem);
+  font-weight: 720;
+  letter-spacing: -.035em;
+  line-height: 1.16;
+  margin-bottom: 1.25rem;
+}
+
+.ocn-account-panel {
+  min-width: 0;
+  padding: clamp(1rem, 3cqi, 2rem);
+  background: var(--ocn-panel);
+  border: 1px solid var(--ocn-edge);
+  border-radius: 1.125rem;
+}
+
+.ocn-account-title,
+.ocn-account-form legend {
+  margin-block: 0 1rem;
+  font-size: clamp(1.15rem, 3cqi, 1.4rem);
+  font-weight: 680;
+  letter-spacing: -.02em;
+  color: var(--ocn-ink);
+}
+
+.ocn-account-narrow {
+  max-width: 36rem;
+}
+
+.ocn-account-form > fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.ocn-account-form > fieldset > legend {
+  float: none;
+}
+
+.ocn-account-form > fieldset + fieldset {
+  margin-top: 1.25rem;
+}
+
+.ocn-account-form > fieldset + fieldset > legend {
+  border-top: 1px solid var(--ocn-edge);
+  padding-top: 1.25rem;
+  width: 100%;
+}
+
+.ocn-account-grid {
+  display: grid;
+  column-gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@container account (width >= 36rem) {
+  .ocn-account-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.ocn-account-form :is(.form-label, .col-form-label) {
+  margin-bottom: .4rem;
+  color: var(--ocn-ink);
+  font-size: .925rem;
+  font-weight: 550;
+}
+
+.ocn-account-form .required > :is(.form-label, .col-form-label)::after {
+  content: ' *';
+  color: light-dark(#bb293d, #ff909d);
+}
+
+.ocn-account-form .form-control {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  border-radius: .75rem;
+  font-size: 1rem;
+}
+
+.ocn-account-form .form-control:where(:not(.is-invalid, :user-invalid, :focus-visible, :disabled)) {
+  border-color: var(--ocn-edge);
+  color: var(--ocn-ink);
+  background-color: var(--ocn-panel);
+}
+
+.ocn-account-form :is(.radio, .check, .switch) {
+  flex-shrink: 0;
+}
+
+.ocn-account :where(.btn) {
+  min-height: 44px;
+  border-radius: .75rem;
+  font-weight: 600;
+  white-space: normal;
+}
+
+.ocn-account .btn-solid.theme-primary {
+  color: var(--ocn-on-accent, #fff);
+  background: var(--ocn-blue);
+  border-color: var(--ocn-blue);
+}
+
+.ocn-account .btn-solid.theme-primary:hover {
+  background: var(--ocn-accent-hover, #0946a2);
+}
+
+.ocn-account .table {
+  vertical-align: middle;
+  border-color: var(--ocn-edge);
+}
+
+.ocn-account .table th {
+  font-size: .9rem;
+  font-weight: 600;
+  color: var(--ocn-muted);
+}
+
+.ocn-account-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .875rem;
+  margin-top: 1.25rem;
+}
+
+.ocn-account-actions > .btn:last-child {
+  margin-inline-start: auto;
+}
+
+.ocn-account-actions > div:has(.check) {
+  flex: 1 1 17rem;
+}
+
+.ocn-register-agreement:has(.check:is(.is-invalid, :user-invalid)) :is(.form-label, a) {
+  color: var(--bs-danger-fg);
+}
+
+.ocn-register-agreement .check:is(.is-invalid, :user-invalid) {
+  border-color: var(--bs-danger-fg);
+  box-shadow: 0 0 0 .2rem var(--bs-danger-focus-ring);
+}
+
+.ocn-account-form .ocn-account-actions {
+  border-top: 1px solid var(--ocn-edge);
+  padding-top: 1.25rem;
+}
+
+#account-login > .alert {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: .75rem;
+  margin-bottom: 1.5rem;
+  padding: 1.125rem 1.25rem;
+  font-size: 1.125rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+#account-login > .alert > i {
+  line-height: inherit;
+}
+
+#account-login > .alert > div > :last-child {
+  margin-bottom: 0;
+}
+
+#account-login > .alert > .btn-close {
+  width: 44px;
+  height: 44px;
+  margin: calc(.75em - 22px) -.625rem calc(.75em - 22px) 0;
+  font-size: inherit;
+  mask-size: 1.25rem;
+}
+
+@container account (width < 21rem) {
+  .ocn-account-actions:has(.fa-arrow-left) {
+    gap: .5rem;
+  }
+
+  .ocn-account-actions:has(.fa-arrow-left) > .btn {
+    padding-inline: .5rem;
+    gap: .375rem;
+    font-size: .875rem;
+  }
+}
+
+@media (width < 768px) {
+  #account-login > .alert {
+    margin-bottom: 1rem;
+    padding: 1rem;
+    font-size: 1rem;
+    gap: .5rem;
+  }
+}
+
+.ocn-login-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1rem, 2.5cqi, 1.5rem);
+}
+
+.ocn-forgotten-link {
+  display: block;
+  width: fit-content;
+  margin: -.25rem 0 1.125rem auto;
+  font-size: .925rem;
+  font-weight: 550;
+  color: var(--ocn-focus);
+  text-decoration: none;
+}
+
+.ocn-forgotten-link:hover {
+  text-decoration: underline;
+}
+
+.ocn-login-register {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: linear-gradient(135deg, var(--ocn-tint), var(--ocn-panel));
+}
+
+.ocn-login-register p {
+  line-height: 1.6;
+  color: var(--ocn-muted);
+  margin-bottom: 1.25rem;
+}
+
+.ocn-login-register .btn {
+  margin-top: auto;
+  gap: .625rem;
+  width: 100%;
+  color: var(--ocn-focus);
+  border-color: var(--ocn-focus);
+  background: var(--ocn-panel);
+}
+
+.ocn-login-register .btn:hover {
+  background: var(--ocn-tint);
+}
+
+.ocn-account-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.625rem;
+  height: 2.625rem;
+  border-radius: .85rem;
+  color: var(--ocn-focus);
+  background: var(--ocn-tint);
+}
+
+.ocn-login-register .ocn-account-icon {
+  margin-bottom: 1rem;
+  background: var(--ocn-panel);
+  font-size: 1.125rem;
+}
+
+.ocn-account-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: .75rem;
+  margin: 0 0 1.625rem;
+  padding: 0;
+  list-style: none;
+}
+
+.ocn-account-links a {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  gap: .8rem;
+  padding: 1rem;
+  color: var(--ocn-ink);
+  text-decoration: none;
+  font-size: .95rem;
+  font-weight: 600;
+  border: 1px solid var(--ocn-edge);
+  border-radius: 1rem;
+  background: var(--ocn-panel);
+}
+
+.ocn-account-links a:is(:hover, :focus-visible) {
+  color: var(--ocn-focus);
+  border-color: var(--ocn-focus);
+}
+
+.ocn-account-links a > i {
+  font-size: .75rem;
+  color: var(--ocn-muted);
+  margin-inline-start: auto;
+}
+
+.ocn-account-menu {
+  border: 1px solid var(--ocn-edge);
+  border-radius: 1rem;
+  background: var(--ocn-panel);
+  padding: .5rem;
+  margin-bottom: 1rem;
+}
+
+.ocn-account-menu :is(summary, a) {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: .75rem;
+  border-radius: .75rem;
+  padding: .625rem .75rem;
+  line-height: 1.25;
+  color: var(--ocn-ink);
+  text-decoration: none;
+}
+
+.ocn-account-menu summary {
+  font-weight: 680;
+  list-style: none;
+  cursor: pointer;
+}
+
+.ocn-account-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.ocn-account-menu .fa-chevron-down {
+  font-size: .75rem;
+  margin-inline-start: auto;
+}
+
+.ocn-account-menu[open] .fa-chevron-down {
+  transform: rotate(180deg);
+}
+
+.ocn-account-menu nav {
+  border-top: 1px solid var(--ocn-edge);
+  margin-top: .375rem;
+  padding-top: .375rem;
+}
+
+.ocn-account-group + .ocn-account-group {
+  border-top: 1px solid var(--ocn-edge);
+  margin-top: .5rem;
+  padding-top: .5rem;
+}
+
+.ocn-account-group h2 {
+  margin: 0;
+  padding: .5rem .75rem .375rem;
+  font-size: .8125rem;
+  font-weight: 650;
+  color: var(--ocn-muted);
+}
+
+.ocn-account-menu a {
+  font-size: .925rem;
+  font-weight: 500;
+}
+
+.ocn-account-menu i:first-child {
+  width: 1.125rem;
+  flex: none;
+  color: var(--ocn-muted);
+  text-align: center;
+}
+
+.ocn-account-menu :is(summary, a):is(:hover, :focus-visible, [aria-current]) {
+  background: var(--ocn-tint);
+  color: var(--ocn-focus);
+}
+
+.ocn-account-menu [aria-current] {
+  font-weight: 650;
+}
+
+.ocn-account-menu [aria-current] i {
+  color: inherit;
+}
+
+@container account (width >= 41rem) {
+  .ocn-login-layout {
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  }
+
+  .ocn-login-layout #form-login {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ocn-login-layout #form-login .btn {
+    margin-top: auto;
+  }
+}
+
+@container account (width < 36rem) {
+  .ocn-account-links {
+    gap: .5rem;
+  }
+
+  .ocn-account-links a {
+    padding: .625rem;
+  }
+
+  .ocn-account-icon {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  #account-register .ocn-account-actions > .btn {
+    width: 100%;
+  }
+}
+
+@media (width < 768px) {
+  .ocn-account :is(#column-left, #column-right):has(> .ocn-account-menu) {
+    display: block;
+    width: 100%;
+    order: -1;
+  }
+
+  .ocn-account :is(#column-left, #column-right):has(> .ocn-account-menu) > :not(.ocn-account-menu) {
+    display: none;
+  }
+
+  .ocn-account-menu {
+    padding: .25rem;
+  }
+}
+
+@media (768px <= width < 1024px) {
+  .ocn-account-menu :is(summary, a) {
+    font-size: .85rem;
+    gap: .5rem;
+    padding-inline: .4rem;
+  }
+}

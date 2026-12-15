@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ru" data-bs-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Формы витрины · [OCN] AI Simple</title>
+  <script src="/forms.js"></script>
+  <link rel="stylesheet" href="/stylesheet/bootstrap.min.css">
+  <link rel="stylesheet" href="/stylesheet/fontawesome.min.css">
+  <link rel="stylesheet" href="/stylesheet/theme.css">
+  <script type="module" src="/javascript/theme.js"></script>
+</head>
+<body>
+{% set component = 'extension/ocn_theme_ai_simple/catalog/view/template/component/' %}
+<main class="container py-4" data-bs-validate>
+  <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+    <div>
+      <div class="fg-3 fw-semibold mb-1">[OCN] AI Simple · Bootstrap 6</div>
+      <h1 class="mb-0">Формы витрины</h1>
+    </div>
+    <div class="btn-group" role="group" aria-label="Оформление">
+      <button type="button" class="btn btn-outline theme-secondary" data-theme-value="light">Светлая</button>
+      <button type="button" class="btn btn-outline theme-secondary" data-theme-value="dark">Тёмная</button>
+    </div>
+  </div>
+  <p class="fg-2">Данные остаются на этой странице. Используйте вымышленные значения.</p>
+  <div class="row">
+    <section class="md:col-6 mb-3">
+      <div class="card mb-3">
+        <div class="card-body">
+          <h2 class="h4 mb-3">Поиск по каталогу</h2>
+          {% include component ~ 'search.twig' with {action: '/', submit: 'Найти', placeholder: 'Название или артикул'} only %}
+          <output id="search-result" class="form-text" aria-live="polite"></output>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <h2 class="h4 mb-3">Доставка</h2>
+          {% include component ~ 'input.twig' with {id: 'input-name', name: 'name', type: 'text', label: 'Получатель', placeholder: 'Имя и фамилия', required: true} only %}
+          {% include component ~ 'combobox.twig' with {id: 'input-city', name: 'city', label: 'Город', placeholder: 'Выберите город', options: [
+            {value: '1', text: 'Владивосток'}, {value: '2', text: 'Екатеринбург'}, {value: '3', text: 'Казань'},
+            {value: '4', text: 'Москва'}, {value: '5', text: 'Новосибирск'}, {value: '6', text: 'Санкт-Петербург'}
+          ]} only %}
+          {% include component ~ 'date.twig' with {id: 'input-date', name: 'date', label: 'Дата доставки'} only %}
+          {% include component ~ 'checkbox.twig' with {id: 'input-call', name: 'call', value: '1', label: 'Позвонить перед приездом', checked: true} only %}
+        </div>
+      </div>
+    </section>
+    <section class="md:col-6 mb-3">
+      <div class="card mb-3">
+        <div class="card-body">
+          <h2 class="h4 mb-3">Личный кабинет</h2>
+          {% include component ~ 'input.twig' with {id: 'input-email', name: 'email', type: 'email', label: 'Электронная почта', value: 'test@', error: 'Укажите домен после знака @.'} only %}
+          {% include component ~ 'password.twig' with {id: 'input-password', name: 'password', label: 'Новый пароль', strength: true, autocomplete: 'new-password'} only %}
+          {% include component ~ 'switch.twig' with {id: 'input-newsletter', name: 'newsletter', value: '1', label: 'Получать новости магазина'} only %}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <h2 class="h4 mb-3">Подтверждение</h2>
+          {% include component ~ 'otp.twig' with {id: 'input-otp', name: 'otp', label: 'Одноразовый код', length: 6, numeric: true} only %}
+          <p class="form-text mb-0">Введите или вставьте любые шесть цифр.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

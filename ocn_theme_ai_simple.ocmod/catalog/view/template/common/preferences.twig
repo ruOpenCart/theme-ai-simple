@@ -1,0 +1,73 @@
+{% macro setting(key, title, options, icons) %}
+  <fieldset>
+    <legend>{{ title }}</legend>
+    <div class="ocn-setting-options">
+      {% for value, label in options %}
+        <label>
+          <input type="radio" name="ocn-{{ key }}" data-ocn-setting="{{ key }}" value="{{ value }}" autocomplete="off"/>
+          {% if icons[value] %}<i class="fa-solid fa-{{ icons[value] }}" aria-hidden="true"></i>{% endif %}
+          <span>{{ label }}</span>
+        </label>
+      {% endfor %}
+    </div>
+  </fieldset>
+{% endmacro %}
+<dialog class="drawer drawer-end" id="ocn-preferences" data-ocn-preferences="{{ ocn_store_id }}" aria-labelledby="ocn-preferences-title">
+  <div class="drawer-header">
+    <h2 class="drawer-title" id="ocn-preferences-title">{{ text_ocn_preferences }}</h2>
+    <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="{{ text_close }}"></button>
+  </div>
+  <div class="drawer-body">
+    {% if ocn_preferences.mode %}
+      {{ _self.setting('mode', text_ocn_mode, {light:text_theme_light, dark:text_theme_dark, auto:text_ocn_auto}, {light:'sun', dark:'moon', auto:'circle-half-stroke'}) }}
+    {% endif %}
+    {% if ocn_style_options %}
+      <fieldset>
+        <legend>{{ text_ocn_style }}</legend>
+        <div class="ocn-style-options">
+          {% for id in ocn_style_options %}
+            <label data-sample="{{ id }}">
+              <input type="radio" name="ocn-style" data-ocn-setting="style" value="{{ id }}" autocomplete="off"/>
+              <span class="ocn-style-thumb" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span>{{ text_ocn_style_labels[id] }}</span>
+              <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+            </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+    {% endif %}
+    {% if ocn_palette_options %}
+      <fieldset class="ocn-swatches">
+        <legend>{{ ocn_text_palette }}</legend>
+        <div class="ocn-swatches-grid">
+          {% for id, option in ocn_palette_options %}
+            <label title="{{ option.name }}" style="--swatch:{{ option.accent }};--swatch-text:{{ option.contrast }}">
+              <input type="radio" name="ocn-color" value="{{ id }}" aria-label="{{ option.name }}" autocomplete="off" data-ocn-setting="palette"/>
+              <span aria-hidden="true"><i class="fa-solid fa-check"></i></span>
+              {% if id == 'custom' %}{{ option.name }}{% endif %}
+            </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+    {% endif %}
+    {% if ocn_preferences.density %}
+      {{ _self.setting('density', text_ocn_density, {compact:text_ocn_compact, normal:text_ocn_normal, airy:text_ocn_airy}, {}) }}
+    {% endif %}
+    {% if ocn_preferences.font %}
+      {{ _self.setting('font', text_ocn_font, {small:text_ocn_small, normal:text_ocn_normal, large:text_ocn_large}, {}) }}
+    {% endif %}
+    {% for key in ['menu_sticky', 'menu_full_width'] %}
+    {% if ocn_preferences[key] %}
+      <label class="ocn-preference">
+        <span>{{ ocn_preferences[key].label }}</span>
+        <span class="switch switch-lg"><input type="checkbox" role="switch" data-ocn-setting="{{ key }}" data-ocn-preference="{{ key }}" autocomplete="off"{% if ocn_preferences[key].default %} checked{% endif %}/></span>
+      </label>
+    {% endif %}
+    {% endfor %}
+  </div>
+  <div class="drawer-footer">
+    <button type="button" class="btn btn-subtle theme-secondary w-100" data-ocn-restore disabled>
+      <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> {{ text_ocn_restore }}
+    </button>
+  </div>
+</dialog>
