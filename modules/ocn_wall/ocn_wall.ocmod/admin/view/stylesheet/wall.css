@@ -31,6 +31,7 @@
   justify-content: end;
   margin-bottom: 1rem;
   padding-block: .875rem;
+  padding-inline: .625rem;
   background: var(--bs-body-bg, white);
   border-bottom: 1px solid var(--wall-border);
 }
@@ -46,24 +47,7 @@
 }
 
 .wall-layout > .card { border-radius: .875rem; margin: 0; }
-.wall-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .25rem;
-  padding: .625rem;
-  background: var(--wall-tint);
-  border-bottom: 1px solid var(--wall-border);
-  border-radius: .875rem .875rem 0 0;
-}
 
-.wall-tabs button {
-  background: none;
-  border: none;
-  padding: .75rem .875rem;
-  border-radius: .5rem;
-  color: inherit;
-  font-weight: 600;
-}
 
 #form-module:has(#wall-general .is-invalid) #wall-tab-general::after,
 #form-module:has(#wall-content .is-invalid) #wall-tab-content::after,
@@ -77,9 +61,6 @@
   color: white;
   background: var(--bs-danger);
 }
-.wall-tabs button:hover { color: var(--wall-blue); }
-.wall-tabs [aria-selected="true"] { color: white; background: var(--wall-blue); }
-.wall-tabs [aria-selected="true"]:hover { color: white; }
 
 #wall-editor [role="tabpanel"] {
   display: grid;
@@ -249,7 +230,6 @@
   .wall-pair, .wall-modes { grid-template-columns: minmax(0, 1fr); }
   .wall-selection li { flex-wrap: wrap; }
   .wall-tools { width: 100%; justify-content: end; }
-  .wall-tabs button { flex: 1 1 40%; }
   .wall-titles .input-group-text { min-width: auto; }
   .wall-preview { padding: .75rem; }
 }

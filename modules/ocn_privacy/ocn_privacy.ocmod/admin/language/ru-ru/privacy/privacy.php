@@ -1,10 +1,25 @@
 <?php
+$_['preview_form'] = 'Форма';
+$_['preview_language'] = 'Язык витрины';
+$_['preview_off'] = 'Модуль выключен.';
+$_['preview_disabled'] = 'Запрос согласия выключен.';
+$_['preview_missing'] = 'Выберите страницу согласия.';
+$_['preview_excluded'] = 'Эта форма не выбрана в настройках согласия.';
+$_['preview_test'] = 'Проверить без согласия';
+$_['preview_hint'] = 'Пример блока согласия. Изменения видны до сохранения. Проверка ничего не отправляет.';
+$_['preview_links'] = 'Связанные страницы';
 $_['tab_version'] = 'Версия';
-$_['text_package_version'] = 'Версия темы [OCN] AI Simple';
+$_['text_theme_version'] = 'Версия темы';
+$_['text_module_version'] = 'Версия модуля';
 $_['text_version_unknown'] = 'Не удалось определить версию';
+$_['text_preview'] = 'Предпросмотр';
+$_['text_unsaved'] = 'Есть несохранённые изменения';
+$_['text_discard'] = 'Выйти без сохранения изменений?';
+$_['error_save'] = 'Не удалось сохранить настройки. Проверьте соединение и повторите попытку.';
+$_['button_save_close'] = 'Сохранить и закрыть';
 
 // Heading
-$_['heading_title']             = 'Приватность';
+$_['heading_title']             = 'OCN: Приватность';
 
 // Text
 $_['text_extension']            = 'Расширения';
@@ -54,7 +69,7 @@ $_['column_text']               = 'Текст';
 $_['column_consent_text_id']    = 'ID текста';
 
 // Entry
-$_['entry_status']              = 'Статус';
+$_['entry_status']              = 'Модуль включён';
 $_['entry_opencart']            = 'Связь с opencart.com';
 $_['entry_consent_status']      = 'Спрашивать согласие';
 $_['entry_consent_information'] = 'Страница согласия';

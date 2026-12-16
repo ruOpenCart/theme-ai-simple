@@ -1,0 +1,43 @@
+<dialog class="card privacy-preview" id="ocn-preview" data-preview-panel="privacy" aria-labelledby="ocn-preview-title">
+  {% include 'extension/ocn_privacy/admin/view/template/component/preview_panel.twig' with {preview_title: text_preview} %}
+  <div class="ocn-preview-body">
+    <div class="privacy-preview-controls">
+      <label>{{ preview_form }}
+        <select class="form-select mt-1" data-sample-form>
+          {% for code, title in forms %}<option value="{{ code }}">{{ title }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>{{ preview_language }}
+        <select class="form-select mt-1" data-sample-lang>
+          {% for lang in preview_languages %}<option value="{{ lang.code }}"{% if lang.language_id == preview_language_id %} selected{% endif %}>{{ lang.name }}</option>{% endfor %}
+        </select>
+      </label>
+    </div>
+    <div class="privacy-sample" aria-live="polite">
+      <strong data-sample-heading></strong>
+      <div data-sample-state="off">{{ preview_off }}</div>
+      <div data-sample-state="disabled">{{ preview_disabled }}</div>
+      <div data-sample-state="missing">{{ preview_missing }}</div>
+      <div data-sample-state="excluded">{{ preview_excluded }}</div>
+      <div data-sample-state="ready">
+        {% for lang in preview_languages %}
+          <div data-sample-copy="{{ lang.code }}" lang="{{ lang.code|slice(0,2) }}">
+            <label>
+              <input type="checkbox" class="form-check-input" aria-describedby="privacy-example-{{ loop.index }}"/>
+              {% set links = {'<a href="%s" class="modal-link">':'<span class="privacy-link">','</a>':'</span>'} %}
+              <span data-plain>{{ lang.text_ocn_consent|replace(links) }}</span>
+              <span data-policy>{{ lang.text_ocn_consent_policy|replace(links) }}</span>
+            </label>
+            <div id="privacy-example-{{ loop.index }}" role="alert" hidden>{{ lang.error_ocn_consent }}</div>
+          </div>
+        {% endfor %}
+        <button type="button" class="btn btn-primary" data-sample-test>{{ preview_test }}</button>
+      </div>
+    </div>
+    <div data-sample-links>
+      <strong>{{ preview_links }}</strong>
+      <ul class="mb-0 mt-2"></ul>
+    </div>
+    <p class="form-text m-0">{{ preview_hint }}</p>
+  </div>
+</dialog>

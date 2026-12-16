@@ -1,10 +1,25 @@
 <?php
+$_['preview_form'] = 'Form';
+$_['preview_language'] = 'Storefront language';
+$_['preview_off'] = 'The module is disabled.';
+$_['preview_disabled'] = 'Consent requests are disabled.';
+$_['preview_missing'] = 'Choose a consent page.';
+$_['preview_excluded'] = 'This form is not selected in the consent settings.';
+$_['preview_test'] = 'Test without consent';
+$_['preview_hint'] = 'This sample shows unsaved changes. Testing does not submit any data.';
+$_['preview_links'] = 'Linked pages';
 $_['tab_version'] = 'Version';
-$_['text_package_version'] = '[OCN] AI Simple theme version';
+$_['text_theme_version'] = 'Theme version';
+$_['text_module_version'] = 'Module version';
 $_['text_version_unknown'] = 'Could not determine the version';
+$_['text_preview'] = 'Preview';
+$_['text_unsaved'] = 'Unsaved changes';
+$_['text_discard'] = 'Leave without saving your changes?';
+$_['error_save'] = 'Could not save settings. Check your connection and try again.';
+$_['button_save_close'] = 'Save and close';
 
 // Heading
-$_['heading_title']             = 'Privacy';
+$_['heading_title']             = 'OCN: Privacy';
 
 // Text
 $_['text_extension']            = 'Extensions';
@@ -54,7 +69,7 @@ $_['column_text']               = 'Text';
 $_['column_consent_text_id']    = 'Text ID';
 
 // Entry
-$_['entry_status']              = 'Status';
+$_['entry_status']              = 'Module enabled';
 $_['entry_opencart']            = 'Connection to opencart.com';
 $_['entry_consent_status']      = 'Ask for consent';
 $_['entry_consent_information'] = 'Consent page';

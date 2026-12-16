@@ -27,9 +27,10 @@ $zipPath = $distDir . DIRECTORY_SEPARATOR . 'ocn_theme_ai_simple.ocmod.zip';
 assertInside($scriptDir, $buildRoot);
 // Other build subdirectories can contain the local store configuration.
 assertInside($buildRoot, $stagingDir);
-removeTree($stagingDir);
+// Keep the directory itself mounted when Docker serves the combined package.
+clearStagingDirectory($stagingDir);
 
-if (!mkdir($stagingDir, 0777, true) && !is_dir($stagingDir)) {
+if (!is_dir($stagingDir) && !mkdir($stagingDir, 0777, true) && !is_dir($stagingDir)) {
 	fail('Не удалось создать ' . $stagingDir);
 }
 
@@ -244,7 +245,7 @@ function assertInside(string $parent, string $child): void {
 	}
 }
 
-function removeTree(string $dir): void {
+function clearStagingDirectory(string $dir): void {
 	if (!file_exists($dir)) {
 		return;
 	}
@@ -261,8 +262,6 @@ function removeTree(string $dir): void {
 			unlink($item->getPathname());
 		}
 	}
-
-	rmdir($dir);
 }
 
 function copyPackage(string $packageRoot, string $stagingDir, array $bindings = [], array &$moduleFiles = []): int {
@@ -437,6 +436,10 @@ function verifyZip(string $zipPath, string $version, array $moduleFiles): void {
 		'system/config/privacy.php',
 		'admin/model/privacy/setup.php',
 		'admin/view/javascript/privacy.js',
+		'admin/view/javascript/privacy-preview.js',
+		'admin/view/stylesheet/privacy.css',
+		'admin/view/stylesheet/privacy-preview.css',
+		'admin/view/template/privacy/privacy_preview.twig',
 		'catalog/view/template/component/consent.twig',
 		'admin/model/privacy/privacy.php',
 		'admin/view/template/privacy/privacy.twig',

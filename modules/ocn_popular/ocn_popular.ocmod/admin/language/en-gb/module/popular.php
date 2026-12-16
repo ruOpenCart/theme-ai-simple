@@ -1,15 +1,16 @@
 <?php
 $_['tab_version'] = 'Version';
-$_['text_package_version'] = '[OCN] AI Simple theme version';
+$_['text_theme_version'] = 'Theme version';
+$_['text_module_version'] = 'Module version';
 $_['text_version_unknown'] = 'Could not determine the version';
 
 // Heading
-$_['heading_title']     = 'OCN Popular Categories';
+$_['heading_title']     = 'OCN: Popular Categories';
 
 // Text
 $_['text_extension']    = 'Extensions';
 $_['text_success']             = 'Settings saved.';
-$_['text_edit']         = 'Edit OCN Popular Categories';
+$_['text_edit']         = 'Edit OCN: Popular Categories';
 $_['text_home']         = 'Home';
 $_['text_blocks']       = 'Category blocks';
 $_['text_no_blocks']    = 'Add at least one category.';
@@ -50,7 +51,7 @@ $_['button_add_block']         = 'Add block';
 $_['button_remove_block']      = 'Delete block';
 
 // Error
-$_['error_permission']  = 'Warning: You do not have permission to modify the OCN popular categories module!';
+$_['error_permission']  = 'Warning: You do not have permission to modify the OCN: Popular Categories module!';
 $_['error_module']      = 'Warning: Module not found!';
 $_['error_name']        = 'Module Name must be between 3 and 64 characters!';
 $_['error_title']       = 'Storefront Heading must be 255 characters or fewer!';

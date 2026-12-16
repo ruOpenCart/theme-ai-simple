@@ -40,6 +40,7 @@
   })
   status.addEventListener('change', () => {
     if (!status.checked) primary.checked = false
+    changed()
   })
 
   const colors = {}

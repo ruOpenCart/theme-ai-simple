@@ -4,6 +4,7 @@
   const editor = document.getElementById('popular-editor')
   if (!editor) return
   const form = editor.querySelector('#form-module')
+  const status = editor.querySelector('#input-status')
   const list = form.querySelector('#block-panels')
   const text = form.dataset
   const blocks = () => [...list.children]
@@ -87,7 +88,7 @@
     }
     preview.querySelector('[data-preview-size]').textContent = form.elements['columns_' + device].closest('label').querySelector('small').textContent
     preview.querySelector('[data-preview-filter]').hidden = !form.querySelector('#input-hide-empty').checked
-    preview.querySelector('[data-preview-disabled]').hidden = form.querySelector('#input-status').checked
+    preview.querySelector('[data-preview-disabled]').hidden = status.checked
     preview.dataset.size = device
     grid.style.setProperty('--columns', columns)
     grid.style.setProperty('--image-ratio', (Number(form.elements.width.value) || 300) + ' / ' + (Number(form.elements.height.value) || 200))
@@ -367,6 +368,10 @@
     const button = event.target.closest('[data-device]')
     if (!button) return
     device = button.dataset.device
+    render()
+  })
+  status.addEventListener('change', () => {
+    message.hidden = true
     render()
   })
   language.addEventListener('change', render)

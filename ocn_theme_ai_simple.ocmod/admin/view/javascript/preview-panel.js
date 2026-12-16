@@ -7,7 +7,9 @@
   const trigger = document.querySelector('[data-preview-open]')
   const close = panel.querySelector('[data-preview-close]')
   const pin = panel.querySelector('[data-preview-pin]')
-  const desktop = window.matchMedia('(min-width: 1161px)')
+  const drawer = panel.querySelector('[data-preview-drawer]')
+  const placement = panel.querySelector('[data-preview-placement]')
+  let canPin = layout.clientWidth >= 920
   const key = 'ocn.preview.' + panel.dataset.previewPanel
 
   function preference(name, value) {
@@ -58,10 +60,9 @@
     const docked = mode === 'pinned'
     layout.classList.toggle('ocn-preview-pinned', docked)
     trigger.setAttribute('aria-expanded', String(mode !== 'closed'))
-    pin.hidden = !desktop.matches
+    placement.hidden = !canPin
     pin.setAttribute('aria-pressed', String(docked))
-    pin.title = docked ? pin.dataset.unpin : pin.dataset.pin
-    pin.setAttribute('aria-label', pin.title)
+    drawer.setAttribute('aria-pressed', String(!docked))
     if (docked) {
       // Restore a non-modal panel without stealing focus from the editor.
       panel.open = true
@@ -74,13 +75,14 @@
     }
   }
   function dismiss() {
-    if (desktop.matches) {
-      pinned = false
-      preference('pinned', '0')
-    }
+    preference('open', '0')
     display('closed')
   }
-  trigger.addEventListener('click', () => panel.open ? dismiss() : display('drawer'))
+  trigger.addEventListener('click', () => {
+    if (panel.open) return dismiss()
+    preference('open', '1')
+    display(pinned && canPin ? 'pinned' : 'drawer')
+  })
   close.addEventListener('click', dismiss)
   panel.addEventListener('cancel', event => {
     event.preventDefault()
@@ -95,17 +97,22 @@
   panel.addEventListener('click', event => {
     if (event.target === panel && panel.matches(':modal') && event.clientX < panel.getBoundingClientRect().left) dismiss()
   })
-  pin.addEventListener('click', () => {
-    if (!desktop.matches) return
-    pinned = !pinned
+  function choosePosition(dock) {
+    if (!canPin || pinned === dock) return
+    pinned = dock
     preference('pinned', pinned ? '1' : '0')
-    display(pinned ? 'pinned' : 'drawer')
-  })
-  desktop.addEventListener('change', () => {
-    const focused = panel.contains(document.activeElement)
-    if (desktop.matches && pinned) display('pinned', focused)
-    else if (layout.classList.contains('ocn-preview-pinned')) display('closed', focused)
-    else pin.hidden = !desktop.matches
-  })
-  display(desktop.matches && pinned ? 'pinned' : 'closed', false)
+    preference('open', '1')
+    display(pinned ? 'pinned' : 'drawer', false)
+    ;(pinned ? pin : drawer).focus({ preventScroll: true })
+  }
+  pin.addEventListener('click', () => choosePosition(true))
+  drawer.addEventListener('click', () => choosePosition(false))
+  new ResizeObserver(() => {
+    const fits = layout.clientWidth >= 920
+    if (fits === canPin) return
+    canPin = fits
+    placement.hidden = !canPin
+    if (panel.open && pinned) display(canPin ? 'pinned' : 'drawer', panel.contains(document.activeElement))
+  }).observe(layout)
+  display(canPin && pinned && preference('open') !== '0' ? 'pinned' : 'closed', false)
 })()

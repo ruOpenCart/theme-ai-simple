@@ -1,6 +1,7 @@
 <?php
 $_['tab_version'] = 'Версия';
-$_['text_package_version'] = 'Версия темы [OCN] AI Simple';
+$_['text_theme_version'] = 'Версия темы';
+$_['text_module_version'] = 'Версия модуля';
 $_['text_version_unknown'] = 'Не удалось определить версию';
 
 $_['heading_title']             = 'OCN: Стена категорий';

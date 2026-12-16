@@ -4,6 +4,7 @@
   const editor = document.getElementById('wall-editor')
   if (!editor) return
   const form = editor.querySelector('#form-module')
+  const status = editor.querySelector('#input-status')
   const list = form.querySelector('#wall-selection')
   const picker = form.querySelector('#wall-picker')
   const search = form.querySelector('#wall-search')
@@ -99,7 +100,7 @@
       button.setAttribute('aria-pressed', String(button.dataset.device === device))
     }
     preview.querySelector('[data-preview-size]').textContent = form.elements['columns_' + device].closest('label').querySelector('small').textContent
-    preview.querySelector('[data-preview-disabled]').hidden = form.querySelector('#input-status').checked
+    preview.querySelector('[data-preview-disabled]').hidden = status.checked
     preview.dataset.size = device
     grid.style.setProperty('--columns', form.elements['columns_' + device].value)
     grid.dataset.layout = form.elements.layout.value
@@ -328,6 +329,10 @@
     const button = event.target.closest('[data-device]')
     if (!button) return
     device = button.dataset.device
+    render()
+  })
+  status.addEventListener('change', () => {
+    message.hidden = true
     render()
   })
   language.addEventListener('change', render)

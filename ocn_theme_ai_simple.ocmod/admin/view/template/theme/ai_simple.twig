@@ -71,9 +71,16 @@
   </div>
   <div id="ai-editor" class="container-fluid">
     <div class="ai-actions">
-      <span data-unsaved hidden><i class="fa-solid fa-circle" aria-hidden="true"></i> {{ text_unsaved }}</span>
-      <button class="btn btn-outline-primary" type="button" data-preview-open aria-controls="ocn-preview" aria-expanded="false"><i class="fa-solid fa-eye" aria-hidden="true"></i> {{ text_live_preview }}</button>
-      <a class="btn btn-light" data-cancel href="{{ back }}">{{ button_cancel }}</a>
+      <div class="ocn-action-state">
+        <label class="form-check form-switch">
+          <input form="form-theme" type="hidden" name="theme_ai_simple_status" value="0"/>
+          <input form="form-theme" type="checkbox" class="form-check-input" name="theme_ai_simple_status" id="input-status" value="1" role="switch"{% if theme_ai_simple_status %} checked{% endif %}/>
+          {{ text_enable }}
+        </label>
+        <span data-unsaved hidden><i class="fa-solid fa-circle" aria-hidden="true"></i> {{ text_unsaved }}</span>
+      </div>
+      <button class="btn btn-outline-success" type="button" data-preview-open aria-controls="ocn-preview" aria-expanded="false"><i class="fa-solid fa-eye" aria-hidden="true"></i> {{ text_live_preview }}</button>
+      <a class="btn btn-light" data-cancel href="{{ back }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ button_editor_back }}</a>
       <button type="submit" form="form-theme" class="btn btn-outline-primary"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> {{ button_save }}</button>
       <button type="submit" form="form-theme" class="btn btn-primary" name="close" value="1"><i class="fa-solid fa-check" aria-hidden="true"></i> {{ button_save_close }}</button>
     </div>
@@ -88,8 +95,6 @@
           {% endfor %}
         </div>
         <section id="theme-general" role="tabpanel" aria-labelledby="ai-tab-general">
-          <input type="hidden" name="theme_ai_simple_status" value="0"/>
-          {{ _self.toggle('status', 'theme_ai_simple_status', '1', theme_ai_simple_status, text_enable) }}
           <input type="hidden" name="theme_default" value="0"/>
           {{ _self.toggle('default', 'theme_default', '1', theme_ai_simple_default, text_default_theme, help_default) }}
         </section>

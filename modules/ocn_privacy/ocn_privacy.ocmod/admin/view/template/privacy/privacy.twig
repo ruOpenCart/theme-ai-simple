@@ -2,9 +2,6 @@
 <div id="content">
   <div class="page-header">
     <div class="container-fluid">
-      <div class="float-end">
-        <button type="submit" form="form-privacy" data-bs-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa-solid fa-save"></i></button>
-        <a href="{{ back }}" data-bs-toggle="tooltip" title="{{ button_back }}" class="btn btn-light"><i class="fa-solid fa-reply"></i></a></div>
       <h1>{{ heading_title }}</h1>
       <ol class="breadcrumb">
         {% for breadcrumb in breadcrumbs %}
@@ -13,161 +10,150 @@
       </ol>
     </div>
   </div>
-  <div class="container-fluid">
-    <div class="card">
-      <div class="card-header"><i class="fa-solid fa-pencil"></i> {{ text_edit }}</div>
-      <div class="card-body">
-        <ul class="nav nav-tabs">
-          <li class="nav-item"><a href="#tab-general" data-bs-toggle="tab" class="nav-link active">{{ text_general }}</a></li>
-          <li class="nav-item"><a href="#tab-consent" data-bs-toggle="tab" class="nav-link">{{ text_consent }}</a></li>
-          <li class="nav-item"><a href="#tab-log" data-bs-toggle="tab" class="nav-link">{{ text_log }}</a></li>
-          <li class="nav-item"><a href="#tab-counters" data-bs-toggle="tab" class="nav-link">{{ text_counters }}{% if counters %} <span class="badge bg-warning text-dark">{{ counters|length }}</span>{% endif %}</a></li>
-          <li class="nav-item"><a href="#tab-version" id="privacy-tab-version" data-bs-toggle="tab" class="nav-link">{{ tab_version }}</a></li>
-        </ul>
-        <form id="form-privacy" action="{{ save }}" method="post" data-oc-toggle="ajax">
-        <div class="tab-content">
-          <div id="tab-general" class="tab-pane active">
-              <div class="row mb-3">
-                <label for="input-opencart" class="col-sm-2 col-form-label">{{ entry_opencart }}</label>
-                <div class="col-sm-10">
-                  <div class="form-check form-switch form-switch-lg">
-                    <input type="hidden" name="other_privacy_opencart" value="0"/>
-                    <input type="checkbox" name="other_privacy_opencart" value="1" id="input-opencart" class="form-check-input"{% if other_privacy_opencart %} checked{% endif %}/>
-                  </div>
-                  <div class="form-text">{{ help_opencart }}</div>
-                </div>
-              </div>
-              <div class="row mb-3">
-                <label for="input-status" class="col-sm-2 col-form-label">{{ entry_status }}</label>
-                <div class="col-sm-10">
-                  <div class="form-check form-switch form-switch-lg">
-                    <input type="hidden" name="other_privacy_status" value="0"/>
-                    <input type="checkbox" name="other_privacy_status" value="1" id="input-status" class="form-check-input"{% if other_privacy_status %} checked{% endif %}/>
-                  </div>
-                  <div class="form-text">{{ help_status }}</div>
-                </div>
-              </div>
-              <div class="alert alert-info"><i class="fa-solid fa-circle-info"></i> {{ text_opencart }}</div>
-          </div>
-          <div id="tab-consent" class="tab-pane">
-            <div class="row mb-3">
-              <label for="input-consent-status" class="col-sm-2 col-form-label">{{ entry_consent_status }}</label>
-              <div class="col-sm-10">
-                <div class="form-check form-switch form-switch-lg">
-                  <input type="hidden" name="other_privacy_consent_status" value="0"/>
-                  <input type="checkbox" name="other_privacy_consent_status" value="1" id="input-consent-status" class="form-check-input"{% if other_privacy_consent_status %} checked{% endif %}/>
-                </div>
-              </div>
-            </div>
-            <div class="row mb-3">
-              <label for="input-consent-information" class="col-sm-2 col-form-label">{{ entry_consent_information }}</label>
-              <div class="col-sm-10">
-                <select name="other_privacy_consent_information_id" id="input-consent-information" class="form-select">
-                  <option value="0">{{ text_none }}</option>
-                  {% for information in informations %}
-                    <option value="{{ information.information_id }}"{% if information.information_id == other_privacy_consent_information_id %} selected{% endif %}>{{ information.title }}</option>
-                  {% endfor %}
-                </select>
-                <div id="error-consent-information" class="invalid-feedback"></div>
-                <div class="form-text">{{ help_consent_information }}</div>
-              </div>
-            </div>
-            <div class="row mb-3">
-              <label for="input-policy-information" class="col-sm-2 col-form-label">{{ entry_policy_information }}</label>
-              <div class="col-sm-10">
-                <select name="other_privacy_policy_information_id" id="input-policy-information" class="form-select">
-                  <option value="0">{{ text_none }}</option>
-                  {% for information in informations %}
-                    <option value="{{ information.information_id }}"{% if information.information_id == other_privacy_policy_information_id %} selected{% endif %}>{{ information.title }}</option>
-                  {% endfor %}
-                </select>
-                <div class="form-text">{{ help_policy_information }}</div>
-              </div>
-            </div>
-            <div class="row mb-3">
-              <label class="col-sm-2 col-form-label">{{ entry_consent_form }}</label>
-              <div class="col-sm-10">
-                <div class="form-control p-0" style="height: auto;">
-                  {% for code, name in forms %}
-                    <div class="form-check m-2">
-                      <input type="checkbox" name="other_privacy_consent_form[]" value="{{ code }}" id="input-consent-form-{{ code }}" class="form-check-input"{% if code in other_privacy_consent_form %} checked{% endif %}/>
-                      <label for="input-consent-form-{{ code }}" class="form-check-label">{{ name }}</label>
-                    </div>
-                  {% endfor %}
-                </div>
-                <div class="form-text">{{ help_consent_form }}</div>
-              </div>
-            </div>
-            <div class="alert alert-info"><i class="fa-solid fa-circle-info"></i> {{ text_consent_info }}</div>
-            <div class="alert {% if cookie_banner %}alert-info{% else %}alert-warning{% endif %}"><i class="fa-solid fa-cookie-bite"></i> {{ text_cookie_banner }}</div>
-            <div class="alert alert-warning"><i class="fa-solid fa-triangle-exclamation"></i> {{ text_template }}</div>
-          </div>
-          <div id="tab-log" class="tab-pane">
-            <div class="row g-3 mb-3">
-              <div class="col-md-6 col-lg-3">
-                <label for="input-filter-customer" class="form-label">{{ entry_customer }}</label>
-                <input type="text" value="" id="input-filter-customer" class="form-control"/>
-              </div>
-              <div class="col-md-6 col-lg-3">
-                <label for="input-filter-form" class="form-label">{{ entry_form }}</label>
-                <select id="input-filter-form" class="form-select">
-                  <option value="">{{ text_all }}</option>
-                  {% for code, name in forms %}
-                    <option value="{{ code }}">{{ name }}</option>
-                  {% endfor %}
-                </select>
-              </div>
-              <div class="col-md-4 col-lg-2">
-                <label for="input-filter-date-from" class="form-label">{{ entry_date_from }}</label>
-                <input type="date" value="" id="input-filter-date-from" class="form-control"/>
-              </div>
-              <div class="col-md-4 col-lg-2">
-                <label for="input-filter-date-to" class="form-label">{{ entry_date_to }}</label>
-                <input type="date" value="" id="input-filter-date-to" class="form-control"/>
-              </div>
-              <div class="col-md-4 col-lg-2 d-flex align-items-end gap-2 text-nowrap">
-                <button type="button" id="button-filter" class="btn btn-light"><i class="fa-solid fa-filter"></i> {{ button_filter }}</button>
-                <button type="button" id="button-export" data-bs-toggle="tooltip" title="{{ button_export }}" class="btn btn-light"><i class="fa-solid fa-download"></i></button>
-              </div>
-            </div>
-            <div class="alert alert-danger" role="alert" id="privacy-log-error" hidden>{{ error_privacy_log }}</div>
-            <div id="consent-list" data-consent="{{ consent }}" data-export="{{ export }}">{{ consent_list }}</div>
-          </div>
-          <div id="tab-counters" class="tab-pane">
-            <div class="alert alert-info"><i class="fa-solid fa-circle-info"></i> {{ text_counters_info }}</div>
-            {% if counters %}
-              <div class="table-responsive">
-                <table class="table table-bordered table-hover">
-                  <thead>
-                    <tr>
-                      <td class="text-start">{{ column_service }}</td>
-                      <td class="text-start">{{ column_source }}</td>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {% for counter in counters %}
-                      <tr>
-                        <td class="text-start text-nowrap">{{ counter.service }}</td>
-                        <td class="text-start"><code>{{ counter.source|e }}</code></td>
-                      </tr>
-                    {% endfor %}
-                  </tbody>
-                </table>
-              </div>
-            {% else %}
-              <div class="alert alert-success"><i class="fa-solid fa-circle-check"></i> {{ text_counters_none }}</div>
-            {% endif %}
-            <div class="form-text">{{ text_counters_scope }}</div>
-          </div>
-          <section id="tab-version" class="tab-pane" role="tabpanel" aria-labelledby="privacy-tab-version" tabindex="0">
-            <h2 class="fs-5 fw-semibold">{{ text_package_version }}</h2>
-            <p class="fs-4 fw-semibold mt-2 mb-0">{{ theme_package_version|default(text_version_unknown) }}</p>
-          </section>
-        </div>
-        </form>
+  <div id="privacy-editor" class="container-fluid">
+    <div class="privacy-actions">
+      <div class="ocn-action-state">
+        <label class="form-check form-switch">
+          <input form="form-privacy" type="hidden" name="other_privacy_status" value="0"/>
+          <input form="form-privacy" type="checkbox" class="form-check-input" name="other_privacy_status" id="input-status" value="1" role="switch" aria-describedby="privacy-status-help"{% if other_privacy_status %} checked{% endif %}/>
+          {{ entry_status }}
+        </label>
+        <span data-unsaved hidden><i class="fa-solid fa-circle" aria-hidden="true"></i> {{ text_unsaved }}</span>
       </div>
+      <button class="btn btn-outline-success" type="button" data-preview-open aria-controls="ocn-preview" aria-expanded="false"><i class="fa-solid fa-eye" aria-hidden="true"></i> {{ text_preview }}</button>
+      <a class="btn btn-light" data-cancel href="{{ back }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ button_editor_back }}</a>
+      <button type="submit" form="form-privacy" class="btn btn-outline-primary"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> {{ button_save }}</button>
+      <button type="submit" form="form-privacy" class="btn btn-primary" name="close" value="1"><i class="fa-solid fa-check" aria-hidden="true"></i> {{ button_save_close }}</button>
+    </div>
+    <div class="alert" role="status" tabindex="-1" data-message hidden></div>
+    <div class="privacy-layout">
+      <form id="form-privacy" class="card" action="{{ save }}" method="post" novalidate
+            data-text-discard="{{ text_discard|e }}" data-error-save="{{ error_save|e }}" data-error-consent="{{ error_consent_information|e }}">
+        <div class="privacy-tabs" role="tablist" aria-label="{{ text_edit }}">
+          {% for id, caption in {general: text_general, consent: text_consent, log: text_log, counters: text_counters, version: tab_version} %}
+            <button type="button" id="privacy-tab-{{ id }}" role="tab" aria-controls="tab-{{ id }}" aria-selected="{{ loop.first ? 'true' : 'false' }}"{% if not loop.first %} tabindex="-1"{% endif %}>{{ caption }}{% if id == 'counters' and counters %} <span class="badge bg-warning text-dark">{{ counters|length }}</span>{% endif %}</button>
+          {% endfor %}
+        </div>
+        <section id="tab-general" role="tabpanel" aria-labelledby="privacy-tab-general">
+          <p class="form-text" id="privacy-status-help">{{ help_status }}</p>
+          <div>
+            <label class="form-check form-switch">
+              <input type="hidden" name="other_privacy_opencart" value="0"/>
+              <input type="checkbox" role="switch" name="other_privacy_opencart" value="1" id="input-opencart" class="form-check-input" aria-describedby="privacy-opencart-help"{% if other_privacy_opencart %} checked{% endif %}/>
+              {{ entry_opencart }}
+            </label>
+            <div class="form-text" id="privacy-opencart-help">{{ help_opencart }}</div>
+          </div>
+          <div class="alert alert-info"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> {{ text_opencart }}</div>
+        </section>
+        <section id="tab-consent" role="tabpanel" aria-labelledby="privacy-tab-consent" hidden>
+          <label class="form-check form-switch">
+            <input type="hidden" name="other_privacy_consent_status" value="0"/>
+            <input type="checkbox" name="other_privacy_consent_status" value="1" id="input-consent-status" role="switch" class="form-check-input"{% if other_privacy_consent_status %} checked{% endif %}/>
+            {{ entry_consent_status }}
+          </label>
+          <div class="privacy-pair">
+            {% for id, caption in {consent: entry_consent_information, policy: entry_policy_information} %}
+              <div>
+                <label for="input-{{ id }}-information" class="form-label">{{ caption }}</label>
+                <select name="other_privacy_{{ id }}_information_id" id="input-{{ id }}-information" class="form-select" aria-describedby="help-{{ id }}-information{% if id == 'consent' %} error-consent-information{% endif %}">
+                  <option value="0">{{ text_none }}</option>
+                  {% for information in informations %}
+                    <option value="{{ information.information_id }}"{% if information.information_id == _context['other_privacy_' ~ id ~ '_information_id'] %} selected{% endif %}>{{ information.title }}</option>
+                  {% endfor %}
+                </select>
+                {% if id == 'consent' %}<div id="error-consent-information" class="invalid-feedback" role="alert"></div>{% endif %}
+                <div class="form-text" id="help-{{ id }}-information">{{ _context['help_' ~ id ~ '_information'] }}</div>
+              </div>
+            {% endfor %}
+          </div>
+          <fieldset>
+            <legend>{{ entry_consent_form }}</legend>
+            <div class="privacy-forms">
+              {% for code, name in forms %}
+                <label class="form-check">
+                  <input type="checkbox" name="other_privacy_consent_form[]" value="{{ code }}" id="input-consent-form-{{ code }}" class="form-check-input"{% if code in other_privacy_consent_form %} checked{% endif %}/>
+                  {{ name }}
+                </label>
+              {% endfor %}
+            </div>
+            <div class="form-text">{{ help_consent_form }}</div>
+          </fieldset>
+          <div class="alert alert-info"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> {{ text_consent_info }}</div>
+          <div class="alert {% if cookie_banner %}alert-info{% else %}alert-warning{% endif %}"><i class="fa-solid fa-cookie-bite" aria-hidden="true"></i> {{ text_cookie_banner }}</div>
+          <div class="alert alert-warning"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> {{ text_template }}</div>
+        </section>
+        <section id="tab-log" role="tabpanel" aria-labelledby="privacy-tab-log" hidden>
+          <div class="privacy-log-fields">
+            <div class="privacy-log-field">
+              <label for="input-filter-customer" class="form-label">{{ entry_customer }}</label>
+              <input type="text" value="" id="input-filter-customer" class="form-control"/>
+            </div>
+            <div class="privacy-log-field">
+              <label for="input-filter-form" class="form-label">{{ entry_form }}</label>
+              <select id="input-filter-form" class="form-select">
+                <option value="">{{ text_all }}</option>
+                {% for code, name in forms %}
+                  <option value="{{ code }}">{{ name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="privacy-log-field">
+              <label for="input-filter-date-from" class="form-label">{{ entry_date_from }}</label>
+              <input type="date" value="" id="input-filter-date-from" class="form-control"/>
+            </div>
+            <div class="privacy-log-field">
+              <label for="input-filter-date-to" class="form-label">{{ entry_date_to }}</label>
+              <input type="date" value="" id="input-filter-date-to" class="form-control"/>
+            </div>
+            <div class="privacy-log-field d-flex align-items-end gap-2 text-nowrap">
+              <button type="button" id="button-filter" class="btn btn-light"><i class="fa-solid fa-filter"></i> {{ button_filter }}</button>
+              <button type="button" id="button-export" aria-label="{{ button_export }}" title="{{ button_export }}" class="btn btn-light"><i class="fa-solid fa-download"></i></button>
+            </div>
+          </div>
+          <div class="alert alert-danger" role="alert" id="privacy-log-error" hidden>{{ error_privacy_log }}</div>
+          <div id="consent-list" data-consent="{{ consent }}" data-export="{{ export }}">{{ consent_list }}</div>
+        </section>
+        <section id="tab-counters" role="tabpanel" aria-labelledby="privacy-tab-counters" hidden>
+          <div class="alert alert-info"><i class="fa-solid fa-circle-info"></i> {{ text_counters_info }}</div>
+          {% if counters %}
+            <div class="table-responsive">
+              <table class="table table-bordered table-hover">
+                <thead>
+                  <tr>
+                    <td class="text-start">{{ column_service }}</td>
+                    <td class="text-start">{{ column_source }}</td>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for counter in counters %}
+                    <tr>
+                      <td class="text-start text-nowrap">{{ counter.service }}</td>
+                      <td class="text-start"><code>{{ counter.source|e }}</code></td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% else %}
+            <div class="alert alert-success"><i class="fa-solid fa-circle-check"></i> {{ text_counters_none }}</div>
+          {% endif %}
+          <div class="form-text">{{ text_counters_scope }}</div>
+        </section>
+        <section id="tab-version" role="tabpanel" aria-labelledby="privacy-tab-version" tabindex="0" hidden>
+          <table class="table table-bordered align-middle mb-0">
+            <tbody>
+              <tr><th scope="row" class="w-50">{{ text_theme_version }}</th><td class="fw-semibold">{{ theme_package_version|default(text_version_unknown) }}</td></tr>
+              <tr><th scope="row" class="w-50">{{ text_module_version }}</th><td class="fw-semibold">{{ theme_package_version|default(text_version_unknown) }}</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </form>
+      {% include 'extension/ocn_privacy/admin/view/template/privacy/privacy_preview.twig' %}
     </div>
   </div>
 </div>
 <script src="../extension/ocn_privacy/admin/view/javascript/privacy.js?v={{ privacy_version }}" defer></script>
+<script src="../extension/ocn_privacy/admin/view/javascript/privacy-preview.js?v={{ privacy_preview_version }}" defer></script>
+<script src="../extension/ocn_privacy/admin/view/javascript/preview-panel.js?v={{ preview_version }}" defer></script>
 {{ footer }}

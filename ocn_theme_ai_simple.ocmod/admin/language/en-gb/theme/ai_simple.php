@@ -81,7 +81,7 @@ $_['text_style_mode_dark'] = 'Dark';
 $_['text_style_mode_auto'] = 'System';
 
 // Heading
-$_['heading_title']    = '[OCN] AI Simple';
+$_['heading_title']    = 'OCN: AI Simple';
 $_['tab_general'] = 'General';
 $_['tab_menu'] = 'Menu';
 $_['tab_customers'] = 'Customers';
@@ -98,8 +98,8 @@ $_['error_save'] = 'Could not save settings. Try again.';
 
 // Text
 $_['text_extension']   = 'Extensions';
-$_['text_success']     = 'Success: You have modified the [OCN] AI Simple theme!';
-$_['text_edit']        = 'Edit [OCN] AI Simple';
+$_['text_success']     = 'Success: You have modified the OCN: AI Simple theme!';
+$_['text_edit']        = 'Edit OCN: AI Simple';
 
 $_['text_user_settings'] = 'Customer preferences';
 
@@ -115,7 +115,7 @@ $_['help_menu_sticky'] = 'Keep the category menu at the top of the screen while 
 $_['help_menu_full_width'] = 'Extend the category menu across the page.';
 
 // Error
-$_['error_permission'] = 'Warning: You do not have permission to modify the [OCN] AI Simple theme!';
+$_['error_permission'] = 'Warning: You do not have permission to modify the OCN: AI Simple theme!';
 
 // Palette
 $_['text_palette'] = 'Colour palette';
@@ -158,7 +158,7 @@ $_['error_release_install'] = 'Could not update the theme. Check the store error
 $_['text_release_installed'] = 'Theme updated. Reload the page and check your modifications.';
 $_['error_release_stale'] = 'The release details have changed. Check for updates again.';
 $_['tab_version'] = 'Version';
-$_['text_release_version'] = 'Installed AI Simple version';
+$_['text_release_version'] = 'OCN: AI Simple theme version';
 $_['text_php_version'] = 'Server PHP version';
 $_['text_php_minimum'] = 'Storefront minimum';
 $_['text_php_recommended'] = 'Recommended';

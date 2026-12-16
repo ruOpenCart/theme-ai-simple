@@ -26,6 +26,12 @@ class Privacy extends \Opencart\System\Engine\Controller {
 		$this->load->language('extension/ocn_privacy/privacy/privacy');
 
 		$this->document->setTitle($this->language->get('heading_title'));
+		$view = dirname(__DIR__, 2) . '/view/';
+		$this->load->language('extension/ocn_privacy/component/preview_panel');
+		foreach (['privacy', 'privacy-preview', 'preview-panel'] as $name) {
+			$css = 'stylesheet/' . $name . '.css';
+			$this->document->addStyle('../extension/ocn_privacy/admin/view/' . $css . '?v=' . filemtime($view . $css));
+		}
 
 		$data['breadcrumbs'] = [];
 
@@ -78,7 +84,31 @@ class Privacy extends \Opencart\System\Engine\Controller {
 		$data['forms'] = $this->getForms();
 
 		$data['consent_list'] = $this->getConsentList();
-		$data['privacy_version'] = filemtime(dirname(__DIR__, 2) . '/view/javascript/privacy.js');
+		$data['privacy_version'] = filemtime($view . 'javascript/privacy.js');
+		$data['privacy_preview_version'] = filemtime($view . 'javascript/privacy-preview.js');
+		$data['preview_version'] = filemtime($view . 'javascript/preview-panel.js');
+		$data['preview_languages'] = [];
+		$data['preview_language_id'] = (int)$this->config->get('config_language_id');
+		$this->load->model('localisation/language');
+		$dir = dirname(__DIR__, 3) . '/catalog/language/';
+		$_ = [];
+		require $dir . 'en-gb/other/consent.php';
+		$fallback = $_;
+		foreach ($this->model_localisation_language->getLanguages() as $language) {
+			if (empty($language['status'])) {
+				continue;
+			}
+			$_ = $fallback;
+			$file = $dir . $language['code'] . '/other/consent.php';
+			if ($language['code'] !== 'en-gb' && is_file($file)) {
+				require $file;
+			}
+			$data['preview_languages'][] = [
+				'code'        => $language['code'],
+				'language_id' => (int)$language['language_id'],
+				'name'        => $language['name']
+			] + $_;
+		}
 
 		// The settings page always checks anew and refreshes what the dashboard shows.
 		$data['counters'] = $this->getForeignCounters(true);

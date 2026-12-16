@@ -81,7 +81,7 @@ $_['text_style_mode_dark'] = 'Тёмное';
 $_['text_style_mode_auto'] = 'Как в системе';
 
 // Heading
-$_['heading_title']    = '[OCN] AI Simple';
+$_['heading_title']    = 'OCN: AI Simple';
 $_['tab_general'] = 'Основные';
 $_['tab_menu'] = 'Меню';
 $_['tab_customers'] = 'Покупателям';
@@ -98,8 +98,8 @@ $_['error_save'] = 'Не удалось сохранить настройки. �
 
 // Text
 $_['text_extension']   = 'Расширения';
-$_['text_success']     = 'Настройки шаблона [OCN] AI Simple сохранены.';
-$_['text_edit']        = 'Редактирование [OCN] AI Simple';
+$_['text_success']     = 'Настройки шаблона OCN: AI Simple сохранены.';
+$_['text_edit']        = 'Редактирование OCN: AI Simple';
 
 $_['text_user_settings'] = 'Настройки покупателя';
 
@@ -115,7 +115,7 @@ $_['help_menu_sticky'] = 'По умолчанию закреплять меню 
 $_['help_menu_full_width'] = 'Растянуть меню категорий на всю ширину страницы.';
 
 // Error
-$_['error_permission'] = 'Недостаточно прав для изменения шаблона [OCN] AI Simple.';
+$_['error_permission'] = 'Недостаточно прав для изменения шаблона OCN: AI Simple.';
 
 // Palette
 $_['text_palette'] = 'Палитра';
@@ -158,7 +158,7 @@ $_['error_release_install'] = 'Не удалось обновить тему. П
 $_['text_release_installed'] = 'Тема обновлена. Обновите страницу и проверьте модификаторы.';
 $_['error_release_stale'] = 'Сведения об обновлении изменились. Проверьте обновления ещё раз.';
 $_['tab_version'] = 'Версия';
-$_['text_release_version'] = 'Установленная версия AI Simple';
+$_['text_release_version'] = 'Версия темы OCN: AI Simple';
 $_['text_php_version'] = 'PHP на сервере';
 $_['text_php_minimum'] = 'Минимум для витрины';
 $_['text_php_recommended'] = 'Рекомендуется';

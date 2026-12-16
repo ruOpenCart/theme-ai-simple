@@ -20,7 +20,7 @@ final class ThemeRelease {
 			foreach ($feed->entry as $entry) {
 				$tag = basename((string)$entry->id);
 				$title = trim((string)$entry->title);
-				$name = '[OCN] AI Simple ' . substr($tag, 1);
+				$name = 'OCN: AI Simple ' . substr($tag, 1);
 				$list[] = [
 					'draft' => false,
 					'tag_name' => $tag,

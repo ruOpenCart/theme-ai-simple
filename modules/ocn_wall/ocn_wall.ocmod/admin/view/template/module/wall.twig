@@ -25,9 +25,16 @@
   </div>
   <div id="wall-editor" class="container-fluid">
     <div class="wall-actions">
-      <span data-unsaved hidden><i class="fa-solid fa-circle" aria-hidden="true"></i> {{ text_unsaved }}</span>
-      <button class="btn btn-outline-primary" type="button" data-preview-open aria-controls="ocn-preview" aria-expanded="false"><i class="fa-solid fa-eye" aria-hidden="true"></i> {{ text_preview }}</button>
-      <a class="btn btn-light" data-cancel href="{{ back }}">{{ button_cancel }}</a>
+      <div class="ocn-action-state">
+        <label class="form-check form-switch">
+          <input form="form-module" type="hidden" name="status" value="0"/>
+          <input form="form-module" type="checkbox" class="form-check-input" name="status" id="input-status" value="1" role="switch"{% if status %} checked{% endif %}/>
+          {{ entry_status }}
+        </label>
+        <span data-unsaved hidden><i class="fa-solid fa-circle" aria-hidden="true"></i> {{ text_unsaved }}</span>
+      </div>
+      <button class="btn btn-outline-success" type="button" data-preview-open aria-controls="ocn-preview" aria-expanded="false"><i class="fa-solid fa-eye" aria-hidden="true"></i> {{ text_preview }}</button>
+      <a class="btn btn-light" data-cancel href="{{ back }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ button_editor_back }}</a>
       <button type="submit" form="form-module" class="btn btn-outline-primary"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> {{ button_save }}</button>
       <button type="submit" form="form-module" class="btn btn-primary" name="close" value="1"><i class="fa-solid fa-check" aria-hidden="true"></i> {{ button_save_close }}</button>
     </div>
@@ -50,11 +57,6 @@
             <input type="text" class="form-control" name="name" id="input-name" value="{{ name }}" minlength="3" maxlength="64" required/>
           </div>
           {{ _self.titles(languages, titles, 'title', entry_title, help_title) }}
-          <label class="form-check form-switch">
-            <input type="hidden" name="status" value="0"/>
-            <input type="checkbox" class="form-check-input" name="status" id="input-status" value="1" role="switch"{% if status %} checked{% endif %}/>
-            {{ entry_status }}
-          </label>
         </section>
         <section role="tabpanel" id="wall-content" aria-labelledby="wall-tab-content" hidden>
           <div>
@@ -183,8 +185,12 @@
           </fieldset>
         </section>
         <section role="tabpanel" id="wall-version" aria-labelledby="wall-tab-version" tabindex="0" hidden>
-          <h2>{{ text_package_version }}</h2>
-          <p class="fs-4 fw-semibold mt-2 mb-0">{{ theme_package_version|default(text_version_unknown) }}</p>
+          <table class="table table-bordered align-middle mb-0">
+            <tbody>
+              <tr><th scope="row" class="w-50">{{ text_theme_version }}</th><td class="fw-semibold">{{ theme_package_version|default(text_version_unknown) }}</td></tr>
+              <tr><th scope="row" class="w-50">{{ text_module_version }}</th><td class="fw-semibold">{{ theme_package_version|default(text_version_unknown) }}</td></tr>
+            </tbody>
+          </table>
         </section>
       </form>
       <dialog class="card wall-preview" id="ocn-preview" data-preview-panel="wall" aria-labelledby="ocn-preview-title">

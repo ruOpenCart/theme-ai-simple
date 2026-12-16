@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <modification>
-	<name>[OCN] AI Simple page data</name>
+	<name>OCN: AI Simple page data</name>
 	<description>Обновляет цены и тексты на витрине при смене валюты и языка без перезагрузки страницы.</description>
 	<code>ocn_theme_ai_simple</code>
 	<version>4.1.1.0</version>

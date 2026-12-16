@@ -361,7 +361,7 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		if (!$this->model_setting_event->getEventByCode(self::MENU_EVENT)) {
 			$this->model_setting_event->addEvent([
 				'code'        => self::MENU_EVENT,
-				'description' => '[OCN] AI Simple admin menu',
+				'description' => 'OCN: AI Simple admin menu',
 				'trigger'     => 'admin/view/common/column_left/before',
 				'action'      => self::ROUTE . '.menu',
 				'status'      => 1,
@@ -428,7 +428,7 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 			$this->registerPrivacy();
 			$startup_data = [
 				'code'        => 'ocn_theme_ai_simple',
-				'description' => '[OCN] AI Simple theme header override',
+				'description' => 'OCN: AI Simple theme header override',
 				'action'      => 'catalog/extension/ocn_theme_ai_simple/startup/plain',
 				'status'      => 1,
 				'sort_order'  => 2

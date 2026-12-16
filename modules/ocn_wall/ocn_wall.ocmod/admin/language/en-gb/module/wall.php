@@ -1,9 +1,10 @@
 <?php
 $_['tab_version'] = 'Version';
-$_['text_package_version'] = '[OCN] AI Simple theme version';
+$_['text_theme_version'] = 'Theme version';
+$_['text_module_version'] = 'Module version';
 $_['text_version_unknown'] = 'Could not determine the version';
 
-$_['heading_title']             = 'OCN Category Wall';
+$_['heading_title']             = 'OCN: Category Wall';
 $_['text_extension']            = 'Extensions';
 $_['text_home']                 = 'Home';
 $_['text_edit']                 = 'Category wall settings';
