@@ -42,7 +42,10 @@ class Popular extends \Opencart\System\Engine\Controller {
 			$columns[$breakpoint] = in_array($value, [1, 2, 3, 4, 5, 6], true) ? $value : $default;
 		}
 
-		$layout = ($setting['layout'] ?? '') === 'right' ? 'right' : 'bottom';
+		$layout = $setting['layout'] ?? 'bottom';
+		if (!in_array($layout, ['right', 'directory', 'accordion'], true)) {
+			$layout = 'bottom';
+		}
 
 		// Заголовок на витрине берётся по текущему языку; строка — старая совместимость.
 		if (isset($setting['title']) && is_array($setting['title'])) {
@@ -114,10 +117,13 @@ class Popular extends \Opencart\System\Engine\Controller {
 			}
 
 			$query = 'language=' . $language . '&path=' . implode('_', $path);
-			$thumb = $block['image'] ? $this->model_tool_image->resize($block['image'], $width, $height) : '';
-			$image = (string)($category['image'] ?? '');
-			if (!$thumb && $image !== '' && $image !== 'no_image.png') {
-				$thumb = $this->model_tool_image->resize($image, $width, $height);
+			$thumb = '';
+			if ($layout !== 'directory') {
+				$thumb = $block['image'] ? $this->model_tool_image->resize($block['image'], $width, $height) : '';
+				$image = (string)($category['image'] ?? '');
+				if (!$thumb && $image !== '' && $image !== 'no_image.png') {
+					$thumb = $this->model_tool_image->resize($image, $width, $height);
+				}
 			}
 
 			$children = [];
@@ -146,7 +152,7 @@ class Popular extends \Opencart\System\Engine\Controller {
 		}
 
 		if (!self::$assets) {
-			$this->document->addStyle('extension/ocn_popular/catalog/view/stylesheet/popular.css');
+			$this->document->addStyle('extension/ocn_popular/catalog/view/stylesheet/popular.css?v=' . filemtime(dirname(__DIR__, 2) . '/view/stylesheet/popular.css'));
 
 			self::$assets = true;
 		}
@@ -162,6 +168,7 @@ class Popular extends \Opencart\System\Engine\Controller {
 		$data['child_limit'] = max(0, (int)($setting['child_limit'] ?? 0));
 		$data['text_more'] = $this->language->get('text_more');
 		$data['text_less'] = $this->language->get('text_less');
+		$data['text_subcategories'] = $this->language->get('text_subcategories');
 
 		return $this->load->view('extension/ocn_popular/module/popular', $data);
 	}

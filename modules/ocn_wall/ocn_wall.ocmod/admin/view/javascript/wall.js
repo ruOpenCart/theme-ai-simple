@@ -123,7 +123,7 @@
       const photo = document.createElement('div')
       photo.className = 'wall-preview-media'
       const url = mode.value === 'custom' && item.customThumb ? item.customThumb : item.thumb
-      if (mode.value !== 'icon' && url) {
+      if (grid.dataset.layout !== 'chips' && mode.value !== 'icon' && url) {
         const img = new Image()
         img.alt = ''
         img.loading = 'lazy'
@@ -136,7 +136,7 @@
       } else {
         previewText(photo, 'i', '').className = 'fa-solid fa-' + currentIcon(item)
       }
-      card.append(photo)
+      if (grid.dataset.layout !== 'chips') card.append(photo)
       previewText(card, 'strong', item.name)
       if (count) previewText(card, 'span', item.total)
       fragment.append(card)

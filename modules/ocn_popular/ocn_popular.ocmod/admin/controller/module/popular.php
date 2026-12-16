@@ -326,7 +326,7 @@ class Popular extends \Opencart\System\Engine\Controller {
 
 		$layout = (string) ($this->request->post['layout'] ?? 'bottom');
 
-		if (!in_array($layout, ['bottom', 'right'])) {
+		if (!in_array($layout, ['bottom', 'right', 'directory', 'accordion'], true)) {
 			$layout = 'bottom';
 		}
 

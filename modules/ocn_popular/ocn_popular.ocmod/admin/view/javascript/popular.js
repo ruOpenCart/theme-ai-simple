@@ -113,26 +113,44 @@
       card.className = 'popular-preview-card'
       const media = document.createElement('div')
       media.className = 'popular-preview-media'
-      if (image && image !== text.placeholder) {
+      if (grid.dataset.layout !== 'directory' && image && image !== text.placeholder) {
         const img = new Image()
         img.alt = ''
+        img.addEventListener('error', () => {
+          img.remove()
+          previewText(media, 'i', '').className = 'fa-solid fa-layer-group'
+        }, { once: true })
         img.src = image
         media.append(img)
       } else {
         previewText(media, 'i', '').className = 'fa-solid fa-layer-group'
       }
-      card.append(media)
       const body = document.createElement('div')
-      previewText(body, 'strong', block.querySelector('[data-title="' + id + '"]')?.value.trim() || name)
+      const directory = grid.dataset.layout === 'directory'
+      const accordion = grid.dataset.layout === 'accordion'
+      const label = block.querySelector('[data-title="' + id + '"]')?.value.trim() || name
+      const heading = previewText(body, 'strong', label)
+      if (accordion) heading.prepend(media)
+      else if (!directory) card.append(media)
+      if (directory || accordion) previewText(heading, 'i', '').className = 'fa-solid fa-arrow-right'
       const selected = [...block.querySelectorAll('.block-subs :checked')]
       if (selected.length) {
         const chips = document.createElement('div')
         for (const input of selected.slice(0, limit || selected.length)) {
           previewText(chips, 'span', input.closest('label').textContent.trim())
         }
-        body.append(chips)
+        if (accordion) {
+          const details = document.createElement('details')
+          const summary = previewText(details, 'summary', '')
+          summary.setAttribute('aria-label', text.textChildren + ' — ' + label)
+          previewText(summary, 'i', '').className = 'fa-solid fa-chevron-down'
+          details.append(chips)
+          body.append(details)
+        } else {
+          body.append(chips)
+        }
       }
-      previewText(body, 'small', text.textAll + ' →')
+      if (!directory && !accordion) previewText(body, 'small', text.textAll + ' →')
       card.append(body)
       fragment.append(card)
     }

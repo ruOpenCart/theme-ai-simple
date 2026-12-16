@@ -13,13 +13,15 @@
     {% for category in categories %}
       <li>
         <a href="{{ category.href }}" class="ocn-wall__card card h-100 text-decoration-none">
-          <span class="ocn-wall__media" aria-hidden="true">
-            {% if category.image %}
-              <img src="{{ category.image }}" alt="" width="{{ width }}" height="{{ height }}" loading="lazy"/>
-            {% else %}
-              <i class="fa-solid fa-{{ category.icon }}"></i>
-            {% endif %}
-          </span>
+          {% if layout != 'chips' %}
+            <span class="ocn-wall__media" aria-hidden="true">
+              {% if category.image %}
+                <img src="{{ category.image }}" alt="" width="{{ width }}" height="{{ height }}" loading="lazy"/>
+              {% else %}
+                <i class="fa-solid fa-{{ category.icon }}"></i>
+              {% endif %}
+            </span>
+          {% endif %}
           <span class="ocn-wall__name">{{ category.name }}</span>
           {% if show_count %}<span class="ocn-wall__count"><span class="visually-hidden">{{ text_wall_products }} </span>{{ category.count }}</span>{% endif %}
         </a>

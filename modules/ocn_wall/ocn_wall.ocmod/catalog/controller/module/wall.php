@@ -8,7 +8,7 @@ class Wall extends \Opencart\System\Engine\Controller {
 		$source = $setting['source'] ?? 'root';
 		$layout = $setting['layout'] ?? 'tiles';
 		$sort = $setting['sort'] ?? 'default';
-		$mode = $setting['image_mode'] ?? 'category';
+		$mode = $layout === 'chips' ? 'icon' : ($setting['image_mode'] ?? 'category');
 		$ids = array_map('intval', (array)($setting['category_ids'] ?? []));
 		$parent_id = (int)($setting['parent_id'] ?? 0);
 		$limit = max(0, (int)($setting['limit'] ?? 0));
@@ -80,7 +80,7 @@ class Wall extends \Opencart\System\Engine\Controller {
 			];
 		}
 
-		$this->document->addStyle('extension/ocn_wall/catalog/view/stylesheet/wall.css');
+		$this->document->addStyle('extension/ocn_wall/catalog/view/stylesheet/wall.css?v=' . filemtime(dirname(__DIR__, 2) . '/view/stylesheet/wall.css'));
 		if ($layout === 'carousel') {
 			$this->document->addScript('extension/ocn_wall/catalog/view/javascript/wall.js');
 		}
@@ -88,7 +88,7 @@ class Wall extends \Opencart\System\Engine\Controller {
 		$title = $setting['title'] ?? '';
 		$data['title'] = trim(is_array($title) ? ($title[$this->config->get('config_language_id')] ?? '') : $title);
 		$data['module'] = $module++;
-		$data['layout'] = in_array($layout, ['list', 'carousel'], true) ? $layout : 'tiles';
+		$data['layout'] = in_array($layout, ['list', 'carousel', 'circles', 'chips'], true) ? $layout : 'tiles';
 		$data['columns'] = $this->columns($setting);
 		$data['show_count'] = !empty($setting['show_count']);
 		$data['width'] = $width;

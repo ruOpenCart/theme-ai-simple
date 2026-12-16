@@ -121,7 +121,7 @@
           <fieldset>
             <legend>{{ entry_layout }}</legend>
             <div class="wall-modes">
-              {% for key, item in {tiles: [option_tiles, 'border-all'], list: [option_list, 'list'], carousel: [option_carousel, 'arrows-left-right']} %}
+              {% for key, item in {tiles: [option_tiles, 'border-all'], list: [option_list, 'list'], carousel: [option_carousel, 'arrows-left-right'], circles: [option_circles, 'circle-dot'], chips: [option_chips, 'tags']} %}
                 <label class="wall-mode">
                   <input type="radio" name="layout" class="form-check-input" value="{{ key }}"{% if layout == key %} checked{% endif %}/>
                   <i class="fa-solid fa-{{ item[1] }}" aria-hidden="true"></i> {{ item[0] }}

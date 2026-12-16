@@ -109,7 +109,7 @@
       <form id="form-module" class="card" action="{{ save }}" method="post" novalidate
             data-subcategories-url="{{ subcategories_url|e('html_attr') }}" data-placeholder="{{ placeholder }}"
             data-text-pick-first="{{ text_pick_first }}" data-text-no-sub="{{ text_no_sub }}" data-text-loading="{{ text_loading }}"
-            data-text-new="{{ text_new_block }}" data-text-no-matches="{{ text_no_matches }}" data-text-all="{{ text_all_products }}"
+            data-text-new="{{ text_new_block }}" data-text-no-matches="{{ text_no_matches }}" data-text-all="{{ text_all_products }}" data-text-children="{{ entry_subcategories }}"
             data-text-discard="{{ text_discard }}" data-text-delete="{{ text_delete }}" data-text-saving="{{ text_saving }}"
             data-error-name="{{ error_name }}" data-error-range="{{ error_range }}"
             data-error-load="{{ error_load }}" data-error-save="{{ error_save }}" data-error-blocks="{{ error_blocks }}">
@@ -153,10 +153,15 @@
           <fieldset>
             <legend>{{ entry_layout }}</legend>
             <div class="popular-pair">
-              {% for mode, caption in {bottom: option_layout_bottom, right: option_layout_right} %}
+              {% for mode, caption in {bottom: option_layout_bottom, right: option_layout_right, directory: option_layout_directory, accordion: option_layout_accordion} %}
                 <label class="popular-mode">
                   <input type="radio" name="layout" class="form-check-input" value="{{ mode }}"{% if mode == layout %} checked{% endif %}/>
-                  <span class="popular-sample popular-sample-{{ mode }}" aria-hidden="true"><i class="fa-regular fa-image"></i><span></span></span>
+                  <span class="popular-sample popular-sample-{{ mode }}" aria-hidden="true">
+                    {% if mode == 'directory' %}<i class="fa-solid fa-list"></i>
+                    {% elseif mode == 'accordion' %}<i class="fa-solid fa-chevron-down"></i>
+                    {% else %}<i class="fa-regular fa-image"></i>{% endif %}
+                    <span></span>
+                  </span>
                   {{ caption }}
                 </label>
               {% endfor %}

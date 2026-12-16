@@ -10,7 +10,7 @@ class Wall extends \Opencart\System\Engine\Controller {
 	private const OPTIONS = [
 		'source'     => ['root', 'manual', 'children'],
 		'sort'       => ['default', 'name_asc', 'name_desc', 'count_desc'],
-		'layout'     => ['tiles', 'list', 'carousel'],
+		'layout'     => ['tiles', 'list', 'carousel', 'circles', 'chips'],
 		'image_mode' => ['category', 'custom', 'icon']
 	];
 

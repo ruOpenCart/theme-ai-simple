@@ -8,7 +8,26 @@ if (PHP_SAPI !== 'cli') {
 
 define('DIR_IMAGE', __DIR__ . '/');
 define('HTTP_CATALOG', '/');
-require __DIR__ . '/../ocn_popular.ocmod/admin/controller/module/popular.php';
+// Mirror the shared editor assets under their installed paths without a store.
+define('DIR_EXTENSION', sys_get_temp_dir() . '/popular-' . bin2hex(random_bytes(8)) . '/');
+$shared = ['system/library/theme_version.php', 'install.json', 'admin/view/javascript/settings-history.js', 'admin/view/stylesheet/settings-history.css', 'admin/view/javascript/preview-panel.js', 'admin/view/stylesheet/preview-panel.css'];
+$files = [...$shared, 'admin/controller/module/popular.php', 'admin/view/javascript/popular.js', 'admin/view/stylesheet/popular.css'];
+$theme = DIR_EXTENSION . 'ocn_theme_ai_simple/';
+register_shutdown_function(static function () use ($files, $theme) {
+	foreach ($files as $file) {
+		if (is_file($theme . $file)) unlink($theme . $file);
+	}
+	foreach (['system/library', 'system', 'admin/controller/module', 'admin/controller', 'admin/view/javascript', 'admin/view/stylesheet', 'admin/view', 'admin', ''] as $dir) {
+		if (is_dir($theme . $dir)) rmdir($theme . $dir);
+	}
+	if (is_dir(DIR_EXTENSION)) rmdir(DIR_EXTENSION);
+});
+foreach ($files as $file) {
+	if (!is_dir(dirname($theme . $file))) mkdir(dirname($theme . $file), 0700, true);
+	$source = in_array($file, $shared, true) ? dirname(__DIR__, 3) . '/ocn_theme_ai_simple.ocmod/' : __DIR__ . '/../ocn_popular.ocmod/';
+	copy($source . $file, $theme . $file);
+}
+require $theme . 'admin/controller/module/popular.php';
 require __DIR__ . '/../ocn_popular.ocmod/catalog/controller/module/popular.php';
 
 class Controller {
@@ -28,6 +47,8 @@ class Fixture {
 	public function model($route) {}
 	public function setTitle($title) {}
 	public function addStyle($style) {}
+	public function read($kind, $id) { return $this->modules[$id] ?? []; }
+	public function record($kind, $id, $before) {}
 	public function addHeader($header) {}
 	public function controller($route) { return ''; }
 	public function get($key) { return $key === 'config_language_id' ? $this->languageId : $key; }
@@ -68,6 +89,7 @@ $admin->index();
 check($f->view['blocks'][0]['titles'] === [1=>'Legacy',2=>'Legacy']);
 check($f->view['blocks'][0]['status'] === 1 && str_contains($f->view['back'], 'type=module'));
 $catalog->index($f->modules[10]);
+check($f->view['layout'] === 'bottom');
 check(array_column($f->view['categories'], 'name') === ['Legacy','Category 2']);
 $f->get = [];
 $f->post = ['name'=>'Example','width'=>300,'height'=>200,'columns_sm'=>1,'columns_md'=>2,
@@ -92,6 +114,15 @@ check(count($f->modules) === 2 && str_contains(json_decode($f->output, true)['re
 $catalog->index($f->modules[$id]);
 check(count($f->view['categories']) === 2 && $f->view['child_limit'] === 1);
 check(count($f->view['categories'][0]['children']) === 2);
+foreach (['directory', 'accordion', 'right', 'bottom'] as $layout) {
+	$f->post['layout'] = $layout;
+	$admin->save();
+	check($f->modules[$id]['layout'] === $layout);
+	$catalog->index($f->modules[$id]);
+	check($f->view['layout'] === $layout);
+	check(($f->view['categories'][0]['image'] === '') === ($layout === 'directory'));
+	check(count($f->view['categories'][0]['children']) === 2);
+}
 $f->post['child_limit'] = 101;
 $admin->save();
 check(isset(json_decode($f->output, true)['error']['child_limit']) && $f->modules[$id]['child_limit'] === 1);

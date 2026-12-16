@@ -39,6 +39,8 @@ $_['entry_status']             = 'Module enabled';
 // Options
 $_['option_layout_bottom'] = 'Subcategories below the image';
 $_['option_layout_right']  = 'Subcategories to the right of the image';
+$_['option_layout_directory'] = 'Text directory';
+$_['option_layout_accordion'] = 'Expandable categories';
 
 // Help
 $_['help_title']               = 'Leave blank to hide the heading in this language.';

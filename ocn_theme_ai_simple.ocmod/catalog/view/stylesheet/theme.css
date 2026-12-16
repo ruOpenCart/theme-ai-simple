@@ -2412,6 +2412,7 @@ html[data-ocn-font="large"] { font-size: 112.5%; }
 :root[data-ocn-shadow="deep"] {
   --ocn-card-shadow: 0 4px 8px #10274008, 0 12px 28px light-dark(#10274012, #0003);
 }
+.ocn-popular--directory, .ocn-wall--circles { --ocn-card-shadow: none; }
 :root[data-ocn-shadow] #container :is(.ocn-product-card, .ocn-item-panel, .ocn-popular__card, .ocn-wall__card) {
   box-shadow: var(--ocn-card-shadow);
 }

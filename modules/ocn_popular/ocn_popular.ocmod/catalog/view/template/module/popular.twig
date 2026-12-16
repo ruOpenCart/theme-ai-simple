@@ -5,38 +5,64 @@
   <div class="row ocn-popular__grid {{ row_class }}">
     {% for category in categories %}
       <div class="col">
-        <div class="ocn-popular__card card h-100">
-          <div class="ocn-popular__media" aria-hidden="true">
+        {% set media %}
+          <span class="ocn-popular__media" aria-hidden="true">
             {% if category.image %}
               <img src="{{ category.image }}" alt="" width="{{ width }}" height="{{ height }}" loading="lazy"/>
             {% else %}
               <i class="fa-solid fa-layer-group"></i>
             {% endif %}
-          </div>
-          <div class="ocn-popular__body card-body">
-            <h3 class="ocn-popular__name">{{ category.name }}</h3>
-            {% if category.children %}
-              <ul class="ocn-popular__list list-unstyled">
-                {% for child in child_limit ? category.children|slice(0, child_limit) : category.children %}
+          </span>
+        {% endset %}
+        {% set links %}
+          {% if category.children %}
+            <ul class="ocn-popular__list list-unstyled">
+              {% for child in child_limit ? category.children|slice(0, child_limit) : category.children %}
+                <li><a href="{{ child.href }}">{{ child.name }}</a></li>
+              {% endfor %}
+            </ul>
+            {% if child_limit and category.children|length > child_limit %}
+              <details class="ocn-popular__more">
+                <summary><span>{{ text_more }} ({{ category.children|length - child_limit }})</span><span>{{ text_less }}</span></summary>
+                <ul class="ocn-popular__list list-unstyled">
+                  {% for child in category.children|slice(child_limit) %}
                   <li><a href="{{ child.href }}">{{ child.name }}</a></li>
-                {% endfor %}
-              </ul>
-              {% if child_limit and category.children|length > child_limit %}
-                <details class="ocn-popular__more">
-                  <summary><span>{{ text_more }} ({{ category.children|length - child_limit }})</span><span>{{ text_less }}</span></summary>
-                  <ul class="ocn-popular__list list-unstyled">
-                    {% for child in category.children|slice(child_limit) %}
-                      <li><a href="{{ child.href }}">{{ child.name }}</a></li>
-                    {% endfor %}
-                  </ul>
-                </details>
-              {% endif %}
+                  {% endfor %}
+                </ul>
+              </details>
             {% endif %}
-            <a href="{{ category.href }}" class="ocn-popular__all mt-auto" aria-label="{{ text_all_products }} — {{ category.name }}">
-              {{ text_all_products }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-            </a>
+          {% endif %}
+        {% endset %}
+        {% if layout in ['directory', 'accordion'] %}
+          <div class="ocn-popular__card">
+            <h3 class="ocn-popular__name">
+              <a href="{{ category.href }}" class="ocn-popular__all">
+                {% if layout == 'accordion' %}{{ media }}{% endif %}
+                <span>{{ category.name }}</span>
+                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+              </a>
+            </h3>
+            {% if layout == 'accordion' and category.children %}
+              <details class="ocn-popular__fold">
+                <summary aria-label="{{ text_subcategories }} — {{ category.name }}"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                {{ links }}
+              </details>
+            {% else %}
+              {{ links }}
+            {% endif %}
           </div>
-        </div>
+        {% else %}
+          <div class="ocn-popular__card card h-100">
+            {{ media }}
+            <div class="ocn-popular__body card-body">
+              <h3 class="ocn-popular__name">{{ category.name }}</h3>
+              {{ links }}
+              <a href="{{ category.href }}" class="ocn-popular__all mt-auto" aria-label="{{ text_all_products }} — {{ category.name }}">
+                {{ text_all_products }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+              </a>
+            </div>
+          </div>
+        {% endif %}
       </div>
     {% endfor %}
   </div>
