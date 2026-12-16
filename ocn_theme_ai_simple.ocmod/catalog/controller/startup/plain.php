@@ -1,8 +1,10 @@
 <?php
 namespace Opencart\Catalog\Controller\Extension\OcnThemeAiSimple\Startup;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\StyleSettings;
+use Opencart\System\Library\Extension\OcnThemeAiSimple\Notice;
 
 require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/style_settings.php';
+require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/notice.php';
 class Plain extends \Opencart\System\Engine\Controller {
 	// The model and view events share the same controller for the current request.
 	private array $subscriptionStatuses = [];
@@ -209,6 +211,13 @@ class Plain extends \Opencart\System\Engine\Controller {
 	public function event(string &$route, array &$args, mixed &$output): void {
 		if (in_array($route, ['product/product', 'extension/ocn_theme_ai_simple/product/product'], true)) {
 			$args['ocn_product_benefits'] = $this->config->get('ocn_product_benefits');
+			// Only rendered product pages enter the current store's session history.
+			$id = (int)($args['product_id'] ?? 0);
+			if ($id && ($this->request->get['route'] ?? '') === 'product/product') {
+				$store = (int)$this->config->get('config_store_id');
+				$recent = $this->session->data['ocn_viewed'][$store] ?? [];
+				$this->session->data['ocn_viewed'][$store] = array_slice(array_unique([$id, ...array_values($recent)]), 0, 12);
+			}
 		}
 		if (in_array($route, ['common/search', 'extension/ocn_theme_ai_simple/common/search'], true)) {
 			$args['quick'] = !$this->config->has('theme_ai_simple_search_status') || $this->config->get('theme_ai_simple_search_status');
@@ -343,6 +352,7 @@ class Plain extends \Opencart\System\Engine\Controller {
 				$allowed = $args['ocn_user_settings'];
 				$this->applyPalette($args, in_array('palette', $allowed, true));
 				$args['ocn_store_id'] = (int)$this->config->get('config_store_id');
+				$args['ocn_notice'] = $this->storeNotice();
 				if (!empty($args['menu']) && in_array('menu_full_width', $allowed, true)) {
 					$args['ocn_preferences']['menu_full_width'] = [
 						'label' => $this->language->get('text_ocn_menu_full_width'),
@@ -622,6 +632,31 @@ class Plain extends \Opencart\System\Engine\Controller {
 		$args['menu_full_width'] = $this->menuFlag('theme_ai_simple_menu_full_width', false);
 	}
 
+	private function storeNotice(): array {
+		$notice = $this->config->get('theme_ai_simple_notice');
+		if (empty($notice['status'])) return [];
+
+		$notice += Notice::DEFAULTS;
+		$now = date('Y-m-d\TH:i');
+		if (($notice['start'] && $now < $notice['start']) || ($notice['end'] && $now > $notice['end'])) return [];
+
+		$translation = $notice['description'][(int)$this->config->get('config_language_id')] ?? [];
+		$text = trim(html_entity_decode($translation['text'] ?? '', ENT_QUOTES, 'UTF-8'));
+		if ($text === '') return [];
+		$link = html_entity_decode($translation['link'] ?? '', ENT_QUOTES, 'UTF-8');
+		$this->load->language('extension/ocn_theme_ai_simple/theme/phone');
+
+		return [
+			'text' => $text,
+			'link' => Notice::validLink($link) ? $link : '',
+			'background' => $notice['background'],
+			'color' => $notice['color'],
+			'close' => $this->language->get('text_close'),
+			// Share dismissal across translations, but display the next campaign.
+			'key' => !empty($notice['dismissible']) ? substr(hash('sha256', json_encode([$notice['description'], $notice['start'], $notice['end']])), 0, 20) : ''
+		];
+	}
+
 	private function menuFlag(string $key, bool $default): bool {
 		$value = $this->config->get($key);
 
@@ -657,6 +692,10 @@ class Plain extends \Opencart\System\Engine\Controller {
 			'text_banner_view'  => $ru ? 'Подробнее' : 'View details',
 			'text_banner_prev'  => $ru ? 'Предыдущий слайд' : 'Previous slide',
 			'text_banner_next'  => $ru ? 'Следующий слайд' : 'Next slide',
+			'text_banner_group' => $ru ? 'Баннер' : 'Banner',
+			'text_banner_slide' => $ru ? 'Слайд' : 'Slide',
+			'text_banner_pause' => $ru ? 'Остановить автопрокрутку' : 'Pause autoplay',
+			'text_banner_play'  => $ru ? 'Включить автопрокрутку' : 'Start autoplay',
 			'text_ocn_category' => $ru ? 'Категория' : 'Category',
 			'text_ocn_compare'  => $ru ? 'Сравнение' : 'Compare',
 			'text_ocn_compare_all' => $ru ? 'Все' : 'All',

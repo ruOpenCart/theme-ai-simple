@@ -8,17 +8,39 @@
         <button type="button" class="btn btn-light" data-action="{{ key }}" title="{{ button[0] }}" aria-label="{{ button[0] }}"><i class="fa-solid fa-{{ button[1] }}" aria-hidden="true"></i></button>
       {% endfor %}
     </div>
-    <label class="benefits-icon">
-      <span class="form-label">{{ data.entry_icon }}</span>
-      <span class="benefits-choice">
-        <i data-icon aria-hidden="true"></i>
-        <select class="form-select" name="items[{{ index }}][icon]" data-icon-select>
+    <div class="benefits-media">
+      <fieldset>
+        <legend>{{ data.entry_icon }}</legend>
+        <input type="search" class="form-control mb-2" data-icon-search placeholder="{{ data.search_icons }}" aria-label="{{ data.search_icons }}" autocomplete="off"/>
+        <input type="hidden" name="items[{{ index }}][icon]" value="{{ item.icon|default('truck')|escape }}" data-icon-select/>
+        <div class="benefits-choice" role="group" aria-label="{{ data.entry_icon }}">
           {% for key, name in data.icons %}
-            <option value="{{ key }}"{% if item.icon == key %} selected{% endif %}>{{ name }}</option>
+            <button type="button" class="btn btn-light" data-icon-choice="{{ key }}" data-alias="{{ data.aliases[key]|escape }}" title="{{ name }}" aria-label="{{ name }}" aria-pressed="{{ not item.image and item.icon == key ? 'true' : 'false' }}" tabindex="{{ item.icon == key ? '0' : '-1' }}"{% if loop.index > 8 %} hidden{% endif %}>
+              <i class="fa-solid fa-{{ key }}" aria-hidden="true"></i>
+            </button>
           {% endfor %}
-        </select>
-      </span>
-    </label>
+        </div>
+        <div class="form-text" data-icon-empty role="status" hidden>{{ data.no_icons }}</div>
+        <button type="button" class="btn btn-link px-0" data-icon-more aria-expanded="false"><i class="fa-solid fa-icons" aria-hidden="true"></i> <span>{{ data.all_icons }} ({{ data.icons|length }})</span><span hidden>{{ data.less_icons }}</span></button>
+      </fieldset>
+      <fieldset class="benefits-image">
+        <legend>{{ data.entry_image }}</legend>
+        <input type="hidden" name="items[{{ index }}][image]" id="benefits-image-{{ index }}" value="{{ item.image }}" data-image/>
+        <div>
+          <button type="button" class="btn btn-outline-primary" data-oc-toggle="image" data-oc-target="#benefits-image-{{ index }}" data-oc-thumb="#benefits-thumb-{{ index }}"><i class="fa-regular fa-image" aria-hidden="true"></i> {{ data.button_image }}</button>
+          <button type="button" class="btn btn-light" data-image-clear aria-label="{{ data.button_reset_image }}" title="{{ data.button_reset_image }}"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i></button>
+        </div>
+        <div class="form-text">{{ data.help_image }}</div>
+      </fieldset>
+      <fieldset class="benefits-result">
+        <legend>{{ data.entry_result }}</legend>
+        <div>
+          <img src="{{ item.thumb ?: data.placeholder }}" data-oc-placeholder="{{ data.placeholder }}" id="benefits-thumb-{{ index }}" alt="" width="80" height="80" data-thumb{% if not item.image %} hidden{% endif %}/>
+          <i data-result-icon aria-hidden="true"></i>
+        </div>
+        <small data-result-label role="status"></small>
+      </fieldset>
+    </div>
     <div class="benefits-translations">
       {% for language in data.languages %}
         {% set id = language.language_id %}
@@ -66,6 +88,7 @@
         <span data-unsaved hidden><i class="fa-solid fa-circle" aria-hidden="true"></i> {{ text_unsaved }}</span>
       </div>
       <button class="btn btn-outline-success" type="button" data-preview-open aria-controls="ocn-preview" aria-expanded="false"><i class="fa-solid fa-eye" aria-hidden="true"></i> {{ text_preview }}</button>
+      <button type="button" class="btn btn-light" data-settings-reset data-confirm="{{ text_settings_reset|escape('html_attr') }}"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> {{ button_settings_reset }}</button>
       <a class="btn btn-light" data-cancel href="{{ back }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ button_editor_back }}</a>
       <button type="submit" form="form-module" class="btn btn-outline-primary"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> {{ button_save }}</button>
       <button type="submit" form="form-module" class="btn btn-primary" name="close" value="1"><i class="fa-solid fa-check" aria-hidden="true"></i> {{ button_save_close }}</button>
@@ -78,7 +101,7 @@
             data-item-label="{{ text_item }}" data-error-link="{{ error_link }}">
         <input type="hidden" name="module_id" id="input-module-id" value="{{ module_id }}"/>
         <div class="ai-tabs benefits-tabs" role="tablist" aria-label="{{ text_edit }}">
-          {% for id, caption in {general: tab_general, content: tab_content, version: tab_version} %}
+          {% for id, caption in {general: tab_general, content: tab_content, settings_history: tab_settings_history, settings_backups: tab_settings_backups, version: tab_version} %}
             <button type="button" id="benefits-tab-{{ id }}" role="tab" aria-controls="benefits-{{ id }}" aria-selected="{{ loop.first ? 'true' : 'false' }}"{% if not loop.first %} tabindex="-1"{% endif %}>{{ caption }}</button>
           {% endfor %}
         </div>
@@ -95,6 +118,21 @@
             </select>
             <div class="form-text" id="help-layout">{{ help_layout }}</div>
           </div>
+          <fieldset data-columns{% if layout == 'product' %} hidden{% endif %}>
+            <legend>{{ entry_columns }}</legend>
+            <div class="benefits-columns">
+              {% for size, max in column_limits %}
+                <label>
+                  <span class="form-label">{{ {mobile:entry_mobile,tablet:entry_tablet,desktop:entry_desktop}[size] }}</span>
+                  <select class="form-select" id="input-columns-{{ size }}" name="columns_{{ size }}" data-size="{{ {mobile:'sm',tablet:'md',desktop:'xl'}[size] }}" data-column="{{ size }}">
+                    <option value="0">{{ text_auto }}</option>
+                    {% for count in 1..max %}<option value="{{ count }}"{% if columns[size] == count %} selected{% endif %}>{{ count }}</option>{% endfor %}
+                  </select>
+                </label>
+              {% endfor %}
+            </div>
+            <div class="form-text">{{ help_columns }}</div>
+          </fieldset>
           <fieldset>
             <legend>{{ entry_title }}</legend>
             {% for language in languages %}
@@ -116,6 +154,9 @@
             <input type="hidden" name="item_count" value="{{ items|length }}"/>
           </div>
         </section>
+        <section role="tabpanel" id="benefits-settings_history" aria-labelledby="benefits-tab-settings_history" tabindex="0" hidden
+                 data-settings-history data-url="{{ settings_history_url }}" data-kind="benefits" data-id="{{ module_id ?: '' }}" data-labels="{{ history_labels|escape('html_attr') }}"></section>
+        <section role="tabpanel" id="benefits-settings_backups" aria-labelledby="benefits-tab-settings_backups" tabindex="0" data-settings-backups hidden></section>
         <section role="tabpanel" id="benefits-version" aria-labelledby="benefits-tab-version" tabindex="0" hidden>
           <table class="table table-bordered align-middle mb-0">
             <tbody>
@@ -149,4 +190,5 @@
 </div>
 <script src="../extension/ocn_benefits/admin/view/javascript/benefits.js?v={{ editor_version }}" defer></script>
 <script src="../extension/ocn_benefits/admin/view/javascript/preview-panel.js?v={{ preview_version }}" defer></script>
+<script src="../extension/ocn_theme_ai_simple/admin/view/javascript/settings-history.js?v={{ settings_history_version }}" defer></script>
 {{ footer }}

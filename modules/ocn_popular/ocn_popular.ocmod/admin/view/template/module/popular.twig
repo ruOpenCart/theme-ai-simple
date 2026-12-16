@@ -99,6 +99,7 @@
         <span data-unsaved hidden><i class="fa-solid fa-circle" aria-hidden="true"></i> {{ text_unsaved }}</span>
       </div>
       <button class="btn btn-outline-success" type="button" data-preview-open aria-controls="ocn-preview" aria-expanded="false"><i class="fa-solid fa-eye" aria-hidden="true"></i> {{ text_preview }}</button>
+      <button type="button" class="btn btn-light" data-settings-reset data-confirm="{{ text_settings_reset|escape('html_attr') }}"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> {{ button_settings_reset }}</button>
       <a class="btn btn-light" data-cancel href="{{ back }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ button_editor_back }}</a>
       <button type="submit" form="form-module" class="btn btn-outline-primary"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> {{ button_save }}</button>
       <button type="submit" form="form-module" class="btn btn-primary" name="close" value="1"><i class="fa-solid fa-check" aria-hidden="true"></i> {{ button_save_close }}</button>
@@ -114,7 +115,7 @@
             data-error-load="{{ error_load }}" data-error-save="{{ error_save }}" data-error-blocks="{{ error_blocks }}">
         <input type="hidden" name="module_id" value="{{ module_id }}" id="input-module-id"/>
         <div class="popular-tabs" role="tablist" aria-label="{{ text_edit }}">
-          {% for id, caption in {general: tab_general, content: tab_content, appearance: tab_appearance, responsive: tab_responsive, version: tab_version} %}
+          {% for id, caption in {general: tab_general, content: tab_content, appearance: tab_appearance, responsive: tab_responsive, settings_history: tab_settings_history, settings_backups: tab_settings_backups, version: tab_version} %}
             <button type="button" id="popular-tab-{{ id }}" role="tab" aria-controls="popular-{{ id }}" aria-selected="{{ loop.first ? 'true' : 'false' }}"{% if not loop.first %} tabindex="-1"{% endif %}>{{ caption }}</button>
           {% endfor %}
         </div>
@@ -185,6 +186,9 @@
             {% endfor %}
           </fieldset>
         </section>
+        <section role="tabpanel" id="popular-settings_history" aria-labelledby="popular-tab-settings_history" tabindex="0" hidden
+                 data-settings-history data-url="{{ settings_history_url }}" data-kind="popular" data-id="{{ module_id ?: '' }}" data-labels="{{ history_labels|escape('html_attr') }}"></section>
+        <section role="tabpanel" id="popular-settings_backups" aria-labelledby="popular-tab-settings_backups" tabindex="0" data-settings-backups hidden></section>
         <section role="tabpanel" id="popular-version" aria-labelledby="popular-tab-version" tabindex="0" hidden>
           <table class="table table-bordered align-middle mb-0">
             <tbody>
@@ -220,4 +224,5 @@
 </div>
 <script src="../extension/ocn_popular/admin/view/javascript/popular.js?v={{ editor_version }}" defer></script>
 <script src="../extension/ocn_popular/admin/view/javascript/preview-panel.js?v={{ preview_version }}" defer></script>
+<script src="../extension/ocn_theme_ai_simple/admin/view/javascript/settings-history.js?v={{ settings_history_version }}" defer></script>
 {{ footer }}

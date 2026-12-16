@@ -79,8 +79,15 @@
     function reset() {
       for (const key of Object.keys(choices)) save(key, null)
     }
+    function dismissNotice() {
+      save('notice', config.notice)
+      root.setAttribute('data-ocn-notice-hidden', '')
+    }
+    let dismissed = memory.get(prefix + 'notice')
+    try { dismissed = localStorage.getItem(prefix + 'notice') ?? dismissed } catch {}
+    root.toggleAttribute('data-ocn-notice-hidden', Boolean(config.notice && dismissed === config.notice))
     apply()
-    return { prefix, apply, select, reset, system }
+    return { prefix, apply, select, reset, system, dismissNotice }
   }
 
   window.ocnAppearance = init

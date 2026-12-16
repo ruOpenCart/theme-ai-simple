@@ -80,6 +80,7 @@
         <span data-unsaved hidden><i class="fa-solid fa-circle" aria-hidden="true"></i> {{ text_unsaved }}</span>
       </div>
       <button class="btn btn-outline-success" type="button" data-preview-open aria-controls="ocn-preview" aria-expanded="false"><i class="fa-solid fa-eye" aria-hidden="true"></i> {{ text_live_preview }}</button>
+      <button type="button" class="btn btn-light" data-settings-reset data-confirm="{{ text_settings_reset|escape('html_attr') }}"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> {{ button_settings_reset }}</button>
       <a class="btn btn-light" data-cancel href="{{ back }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ button_editor_back }}</a>
       <button type="submit" form="form-theme" class="btn btn-outline-primary"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> {{ button_save }}</button>
       <button type="submit" form="form-theme" class="btn btn-primary" name="close" value="1"><i class="fa-solid fa-check" aria-hidden="true"></i> {{ button_save_close }}</button>
@@ -90,7 +91,7 @@
             data-discard="{{ text_discard }}" data-saving="{{ text_saving }}" data-error-save="{{ error_save }}"
             data-error-palette="{{ error_palette }}" data-error-color="{{ error_color }}">
         <div class="ai-tabs" role="tablist" aria-label="{{ text_edit }}">
-          {% for id, caption in {general: tab_general, style: tab_style, palette: text_palette, menu: tab_menu, search: tab_search, customers: tab_customers, version: tab_version} %}
+          {% for id, caption in {general: tab_general, style: tab_style, palette: text_palette, menu: tab_menu, notice: tab_notice, search: tab_search, customers: tab_customers, settings_history: tab_settings_history, settings_backups: tab_settings_backups, version: tab_version} %}
             <button type="button" id="ai-tab-{{ id }}" role="tab" aria-controls="theme-{{ id }}" aria-selected="{{ loop.first ? 'true' : 'false' }}"{% if not loop.first %} tabindex="-1"{% endif %}>{{ caption }}</button>
           {% endfor %}
         </div>
@@ -188,6 +189,39 @@
           <div class="form-text">{{ help_palette }}</div>
           <button class="btn btn-light" type="button" id="palette-reset"><i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i> {{ button_palette_reset }}</button>
         </section>
+        <section id="theme-notice" role="tabpanel" tabindex="0" aria-labelledby="ai-tab-notice" hidden>
+          <input type="hidden" name="theme_ai_simple_notice[status]" value="0"/>
+          {{ _self.toggle('notice-status', 'theme_ai_simple_notice[status]', '1', notice.status, entry_notice_status, help_notice_status) }}
+          {% for language in notice_languages %}
+            {% set id = language.language_id %}
+            <fieldset class="mt-3">
+              <legend class="fs-6 fw-semibold">{{ language.name }}</legend>
+              <div class="row g-3">
+                {% for key, label in {text: entry_notice_text, link: entry_notice_link} %}
+                  <div class="col-lg-6">
+                    <label class="form-label" for="input-notice-{{ key }}-{{ id }}">{{ label }}</label>
+                    <input type="text" class="form-control" id="input-notice-{{ key }}-{{ id }}" name="theme_ai_simple_notice[description][{{ id }}][{{ key }}]" maxlength="{{ key == 'text' ? 250 : 1024 }}" value="{{ notice_values[id][key]|e }}" data-notice-field="notice_{{ key }}_{{ id }}" aria-describedby="error-notice-{{ key }}-{{ id }}"/>
+                    <div class="invalid-feedback" id="error-notice-{{ key }}-{{ id }}"></div>
+                  </div>
+                {% endfor %}
+              </div>
+            </fieldset>
+          {% endfor %}
+          <p class="form-text">{{ help_notice_text }}</p>
+          <div class="row g-3">
+            {% for key, label in {background: entry_notice_background, color: entry_notice_color, start: entry_notice_start, end: entry_notice_end} %}
+              {% set color = key in ['background', 'color'] %}
+              <div class="{{ color ? 'col-6 col-xl-2' : 'col-md-6 col-xl-4' }}">
+                <label class="form-label" for="input-notice-{{ key }}">{{ label }}</label>
+                <input type="{{ color ? 'color' : 'datetime-local' }}" class="form-control{{ color ? ' form-control-color w-100' }}" id="input-notice-{{ key }}" name="theme_ai_simple_notice[{{ key }}]" value="{{ notice[key]|e }}" data-notice-field="notice_{{ key }}" aria-describedby="error-notice-{{ key }}"{% if not color %} data-error="{{ error_notice_date }}"{% endif %}/>
+                <div class="invalid-feedback" id="error-notice-{{ key }}"></div>
+              </div>
+            {% endfor %}
+          </div>
+          <p class="form-text">{{ help_notice_period }}</p>
+          <input type="hidden" name="theme_ai_simple_notice[dismissible]" value="0"/>
+          {{ _self.toggle('notice-dismissible', 'theme_ai_simple_notice[dismissible]', '1', notice.dismissible, entry_notice_dismissible) }}
+        </section>
         <section id="theme-search" role="tabpanel" tabindex="0" aria-labelledby="ai-tab-search" hidden>
           <input type="hidden" name="theme_ai_simple_search_status" value="0"/>
           {{ _self.toggle('search-status', 'theme_ai_simple_search_status', '1', theme_ai_simple_search_status, entry_search_status, help_search_status) }}
@@ -235,6 +269,9 @@
             {{ _self.choices(palette_choices, palette_allowed, true) }}
           </fieldset>
         </section>
+        <section role="tabpanel" id="theme-settings_history" aria-labelledby="ai-tab-settings_history" tabindex="0" hidden
+                 data-settings-history data-url="{{ settings_history_url }}" data-kind="ai_simple" data-id="{{ store_id }}" data-labels="{{ history_labels|escape('html_attr') }}"></section>
+        <section role="tabpanel" id="theme-settings_backups" aria-labelledby="ai-tab-settings_backups" tabindex="0" data-settings-backups hidden></section>
         <section id="theme-version" role="tabpanel" tabindex="0" aria-labelledby="ai-tab-version" hidden
                  data-check="{{ check_update }}" data-apply="{{ apply_update }}"
                  data-checking="{{ text_release_checking }}" data-updating="{{ text_release_updating }}"
@@ -323,4 +360,5 @@
 </div>
 <script src="../extension/ocn_theme_ai_simple/admin/view/javascript/palette.js?v={{ palette_version }}" defer></script>
 <script src="../extension/ocn_theme_ai_simple/admin/view/javascript/preview-panel.js?v={{ preview_version }}" defer></script>
+<script src="../extension/ocn_theme_ai_simple/admin/view/javascript/settings-history.js?v={{ settings_history_version }}" defer></script>
 {{ footer }}

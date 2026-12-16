@@ -199,6 +199,12 @@ class Popular extends \Opencart\System\Engine\Controller {
 
 		$data['theme_package_version'] = ThemeVersion::get();
 
+		$history_view = DIR_EXTENSION . 'ocn_theme_ai_simple/admin/view/';
+		$this->load->language('extension/ocn_theme_ai_simple/component/settings_history');
+		$data['settings_history_url'] = $this->url->link('extension/ocn_popular/module/popular.settingsHistory', 'user_token=' . $this->session->data['user_token']);
+		$data['settings_history_version'] = filemtime($history_view . 'javascript/settings-history.js');
+		$this->document->addStyle('../extension/ocn_theme_ai_simple/admin/view/stylesheet/settings-history.css?v=' . filemtime($history_view . 'stylesheet/settings-history.css'));
+
 		$data['header'] = $this->load->controller('common/header');
 		$data['column_left'] = $this->load->controller('common/column_left');
 		$data['footer'] = $this->load->controller('common/footer');
@@ -209,6 +215,11 @@ class Popular extends \Opencart\System\Engine\Controller {
 	/**
 	 * @return void
 	 */
+	public function settingsHistory(): void {
+		$this->load->model('extension/ocn_theme_ai_simple/settings_history');
+		$this->model_extension_ocn_theme_ai_simple_settings_history->handle('popular');
+	}
+
 	public function save(): void {
 		$this->load->language('extension/ocn_popular/module/popular');
 
@@ -352,6 +363,8 @@ class Popular extends \Opencart\System\Engine\Controller {
 		}
 
 		if (!$json) {
+			$this->load->model('extension/ocn_theme_ai_simple/settings_history');
+			$before = $this->model_extension_ocn_theme_ai_simple_settings_history->read('popular', $module_id);
 			$setting['module_id'] = $module_id;
 
 			if ($module_id) {
@@ -364,6 +377,7 @@ class Popular extends \Opencart\System\Engine\Controller {
 				$this->model_setting_module->editModule($module_id, $setting);
 			}
 
+			$this->model_extension_ocn_theme_ai_simple_settings_history->record('popular', $module_id, $before);
 			$json['module_id'] = $module_id;
 			$json['success'] = $this->language->get('text_success');
 			if (!empty($this->request->post['close'])) {

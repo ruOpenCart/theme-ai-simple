@@ -9,13 +9,14 @@
     {% set brands = false %}
   {% endif %}
 {% endfor %}
-{% set per_slide = brands and banners ? (banners|length / (banners|length / items)|round(0, 'ceil'))|round(0, 'ceil') : items %}
+{% set per_slide = brands and banners ? (banners|length / (banners|length / items)|round(0, 'ceil'))|round(0, 'ceil') : max(1, items) %}
 {% set slides = banners|batch(per_slide) %}
-<div id="carousel-banner-{{ module }}" class="carousel ocn-banner{% if promo %} ocn-promo{% elseif brands %} ocn-brands{% endif %}{% if effect == 'fade' %} carousel-fade{% endif %}" data-bs-autoplay="true" data-bs-interval="{{ interval }}">
+{% set autoplay = slides|length > 1 and interval > 0 %}
+<div id="carousel-banner-{{ module }}" class="carousel ocn-banner{% if promo %} ocn-promo{% elseif brands %} ocn-brands{% endif %}{% if effect == 'fade' %} carousel-fade{% endif %}"{% if autoplay %} data-bs-autoplay="true" data-bs-interval="{{ interval }}"{% endif %} role="group" aria-label="{{ text_banner_group }} {{ module + 1 }}">
   <div class="carousel-inner">
     {% for carousel in slides %}
       {% set offset = loop.index0 * per_slide %}
-      <div class="carousel-item{% if loop.first %} active{% endif %}">
+      <div class="carousel-item{% if loop.first %} active{% endif %}" role="group" aria-label="{{ text_banner_slide }} {{ loop.index }} / {{ slides|length }}">
         {% if promo %}
           {% set banner = carousel|first %}
           <div class="ocn-promo-slide">
@@ -25,10 +26,10 @@
                 <a href="{{ banner.link }}" class="btn btn-solid theme-primary" data-ocn-banner-link="{{ module }}:{{ offset }}">{{ text_banner_view }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
               {% endif %}
             </div>
-            <img src="{{ banner.image }}" alt="{{ banner.title }}" width="{{ width }}" height="{{ height }}" data-ocn-banner="{{ module }}:{{ offset }}"{% if loop.first %} fetchpriority="high"{% endif %}/>
+            <img src="{{ banner.image }}" alt="" width="{{ width }}" height="{{ height }}" data-ocn-banner="{{ module }}:{{ offset }}"{% if loop.first %} fetchpriority="high"{% endif %}/>
           </div>
         {% else %}
-          <div class="ocn-banner-row" style="--ocn-banner-count: {{ brands ? carousel|length : items }}">
+          <div class="ocn-banner-row" style="--ocn-banner-count: {{ brands ? carousel|length : per_slide }}">
             {% for banner in carousel %}
               <div>
                 {% if banner.link %}<a href="{{ banner.link }}" data-ocn-banner-link="{{ module }}:{{ offset + loop.index0 }}">{% endif %}
@@ -41,7 +42,7 @@
       </div>
     {% endfor %}
   </div>
-  {% if (controls or indicators) and slides|length > 1 %}
+  {% if (controls or indicators or autoplay) and slides|length > 1 %}
     <div class="ocn-banner-controls">
       {% if controls %}
         <button type="button" class="btn btn-icon" data-bs-target="#carousel-banner-{{ module }}" data-bs-slide="prev" aria-label="{{ text_banner_prev }}"><span class="carousel-icon-prev" aria-hidden="true"></span></button>
@@ -49,12 +50,18 @@
       {% if indicators %}
         <div class="carousel-indicators">
           {% for slide in slides %}
-            <button type="button" data-bs-target="#carousel-banner-{{ module }}" aria-label="{{ loop.index }}" data-bs-slide-to="{{ loop.index0 }}"{% if loop.first %} class="active"{% endif %}></button>
+            <button type="button" data-bs-target="#carousel-banner-{{ module }}" aria-label="{{ text_banner_slide }} {{ loop.index }}" data-bs-slide-to="{{ loop.index0 }}"{% if loop.first %} class="active" aria-current="true"{% endif %}></button>
           {% endfor %}
         </div>
       {% endif %}
       {% if controls %}
         <button type="button" class="btn btn-icon" data-bs-target="#carousel-banner-{{ module }}" data-bs-slide="next" aria-label="{{ text_banner_next }}"><span class="carousel-icon-next" aria-hidden="true"></span></button>
+      {% endif %}
+      {% if autoplay %}
+        <button type="button" class="btn btn-icon carousel-control-play-pause" data-bs-target="#carousel-banner-{{ module }}" aria-label="{{ text_banner_pause }}" data-bs-pause-label="{{ text_banner_pause }}" data-bs-play-label="{{ text_banner_play }}">
+          <span class="carousel-icon-pause" aria-hidden="true"></span>
+          <span class="carousel-icon-play" aria-hidden="true"></span>
+        </button>
       {% endif %}
     </div>
   {% endif %}

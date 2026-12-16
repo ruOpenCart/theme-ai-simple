@@ -1,0 +1,5 @@
+.ocn-collections { margin-block: 1.5rem; }
+.ocn-collections > .nav { border-radius: var(--ocn-radius, 1rem); }
+.ocn-collections > .tab-content { padding-top: .75rem; }
+.ocn-collections .nav-link { max-width: 100%; overflow-wrap: anywhere; }
+.ocn-collections .tab-pane > :is(h2, h3) { display: none; }

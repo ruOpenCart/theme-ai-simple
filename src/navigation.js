@@ -7,6 +7,7 @@ function initPreferences(body, signal) {
   if (!script || !window.ocnAppearance) return
   const config = JSON.parse(script.dataset.config)
   const prefs = window.ocnAppearance(config)
+  body.querySelector('.ocn-notice button')?.addEventListener('click', prefs.dismissNotice, { signal })
   const panel = body.querySelector('[data-ocn-preferences]')
   const menu = body.querySelector('.ocn-menu-sticky')
   const reset = panel?.querySelector('[data-ocn-restore]')

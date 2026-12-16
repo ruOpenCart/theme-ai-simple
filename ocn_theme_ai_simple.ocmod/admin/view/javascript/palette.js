@@ -23,13 +23,15 @@
       document.getElementById(button.getAttribute('aria-controls')).hidden = !active
     }
   }
-  tabs.forEach((tab, index) => {
+  tabs.forEach(tab => {
     tab.addEventListener('click', () => activate(tab))
     tab.addEventListener('keydown', event => {
-      const next = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: tabs.length - 1 }[event.key]
+      const visible = tabs.filter(button => !button.hidden)
+      const index = visible.indexOf(event.currentTarget)
+      const next = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: visible.length - 1 }[event.key]
       if (next === undefined) return
       event.preventDefault()
-      const target = tabs[(next + tabs.length) % tabs.length]
+      const target = visible[(next + visible.length) % visible.length]
       activate(target)
       target.focus()
     })
@@ -169,6 +171,8 @@
   const unsaved = editor.querySelector('[data-unsaved]')
   const message = editor.querySelector('[data-message]')
   const cancel = editor.querySelector('[data-cancel]')
+  const historyPanel = editor.querySelector('[data-settings-history]')
+  historyPanel.addEventListener('ocn:settings-reload', () => { unsaved.hidden = true })
   const snapshot = () => new URLSearchParams(new FormData(form)).toString()
   let saved = snapshot()
   let saving = false
@@ -202,12 +206,18 @@
     document.getElementById(input.getAttribute('aria-describedby')).textContent = text
   }
   const searchLimit = document.getElementById('input-search-limit')
+  const noticeFields = form.querySelectorAll('[data-notice-field]')
+  for (const input of noticeFields) {
+    input.addEventListener('input', () => fieldError(input, ''))
+  }
   searchLimit.addEventListener('change', () => fieldError(searchLimit, ''))
   function showErrors(errors) {
-    notify(typeof errors === 'string' ? errors : errors.search_limit || errors.warning || form.dataset.errorPalette, 'danger')
+    const noticeError = Array.from(noticeFields).find(input => errors[input.dataset.noticeField])
+    notify(typeof errors === 'string' ? errors : errors.search_limit || errors.warning || errors[noticeError?.dataset.noticeField] || form.dataset.errorPalette, 'danger')
+    for (const input of noticeFields) fieldError(input, errors[input.dataset.noticeField] || '')
     fieldError(searchLimit, errors.search_limit || '')
     for (const input of fields) fieldError(input, errors['palette_' + input.dataset.color] || '')
-    const first = errors.search_limit ? searchLimit : palette.querySelector('.is-invalid')
+    const first = errors.search_limit ? searchLimit : noticeError || palette.querySelector('.is-invalid')
     if (first) {
       activate(document.getElementById(first.closest('[role="tabpanel"]').getAttribute('aria-labelledby')))
       first.focus()
@@ -233,7 +243,7 @@
 
   function lockActions(busy) {
     check.disabled = busy
-    for (const button of editor.querySelectorAll('button[type="submit"], [data-release-apply]')) {
+    for (const button of editor.querySelectorAll('button[type="submit"], [data-settings-reset], [data-release-apply]')) {
       button.disabled = busy
     }
   }
@@ -344,6 +354,9 @@
     if (saving || updating) return
     const errors = {}
     if (!searchLimit.validity.valid) errors.search_limit = searchLimit.dataset.error
+    for (const input of noticeFields) {
+      if (!input.validity.valid) errors[input.dataset.noticeField] = input.dataset.error
+    }
     for (const input of fields) {
       if (!input.validity.valid) errors['palette_' + input.dataset.color] = form.dataset.errorColor
     }
@@ -360,6 +373,7 @@
       if (json.error) return showErrors(json.error)
       if (!json.success) throw new Error()
       saved = submitted
+      historyPanel.dispatchEvent(new Event('ocn:settings-saved'))
       changed()
       if (close && unsaved.hidden) window.location.assign(cancel.href)
       else notify(json.success, 'success')

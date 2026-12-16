@@ -1,10 +1,12 @@
 <?php
 namespace Opencart\Admin\Controller\Extension\OcnThemeAiSimple\Theme;
+use Opencart\System\Library\Extension\OcnThemeAiSimple\Notice;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\StyleSettings;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\ThemeRelease;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\ThemeVersion;
 
 require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/style_settings.php';
+require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/notice.php';
 require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/theme_version.php';
 class AiSimple extends \Opencart\System\Engine\Controller {
 	private const THEME_CODE = 'ai_simple';
@@ -94,6 +96,17 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$data['theme_ai_simple_search_status'] = (string)($setting_info['theme_ai_simple_search_status'] ?? '1') === '1';
 		$data['theme_ai_simple_search_history'] = (string)($setting_info['theme_ai_simple_search_history'] ?? '0') === '1';
 		$data['theme_ai_simple_search_limit'] = $this->searchLimit($setting_info['theme_ai_simple_search_limit'] ?? null) ?? 6;
+		$this->load->model('localisation/language');
+		$data['notice_languages'] = $this->model_localisation_language->getLanguages();
+		$notice = $setting_info['theme_ai_simple_notice'] ?? [];
+		$data['notice'] = (is_array($notice) ? $notice : []) + Notice::DEFAULTS;
+		foreach ($data['notice_languages'] as $language) {
+			$id = $language['language_id'];
+			foreach (['text', 'link'] as $key) {
+				$value = $data['notice']['description'][$id][$key] ?? '';
+				$data['notice_values'][$id][$key] = is_string($value) ? html_entity_decode($value, ENT_QUOTES, 'UTF-8') : '';
+			}
+		}
 
 		$data['palette_defaults'] = self::PALETTE;
 		$data['palette'] = $this->paletteOverrides($setting_info['theme_ai_simple_palette'] ?? []) + self::PALETTE;
@@ -112,6 +125,13 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 
 		$data['palette_default'] = $this->paletteDefault($setting_info['theme_ai_simple_palette_default'] ?? '', $choices);
 		$data['palette_allowed'] = $this->allowedValues($setting_info['theme_ai_simple_palette_allowed'] ?? array_keys($presets), array_keys($choices));
+
+		$history_view = DIR_EXTENSION . 'ocn_theme_ai_simple/admin/view/';
+		$this->load->language('extension/ocn_theme_ai_simple/component/settings_history');
+		$data['settings_history_url'] = $this->url->link('extension/ocn_theme_ai_simple/theme/ai_simple.settingsHistory', 'user_token=' . $this->session->data['user_token']);
+		$data['settings_history_version'] = filemtime($history_view . 'javascript/settings-history.js');
+		$this->document->addStyle('../extension/ocn_theme_ai_simple/admin/view/stylesheet/settings-history.css?v=' . filemtime($history_view . 'stylesheet/settings-history.css'));
+		$data['store_id'] = $store_id;
 
 		$data['header'] = $this->load->controller('common/header');
 		$data['column_left'] = $this->load->controller('common/column_left');
@@ -208,6 +228,15 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		return ['version' => $release['version'], 'success' => $this->language->get('text_release_installed')];
 	}
 
+	public function settingsHistory(): void {
+		$this->load->model('extension/ocn_theme_ai_simple/settings_history');
+		$this->model_extension_ocn_theme_ai_simple_settings_history->handle('ai_simple', function (bool $active, int $store_id): void {
+			if ($active || $this->model_setting_setting->getValue('config_theme', $store_id) === self::THEME_CODE) {
+				$this->writeConfigTheme($store_id, $active ? self::THEME_CODE : self::CORE_THEME);
+			}
+		});
+	}
+
 	public function save(): void {
 		$this->load->language('extension/ocn_theme_ai_simple/theme/ai_simple');
 
@@ -221,6 +250,14 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 
 		if (!$this->user->hasPermission('modify', 'extension/ocn_theme_ai_simple/theme/ai_simple')) {
 			$json['error'] = $this->language->get('error_permission');
+		}
+
+		if (!$json && array_key_exists('theme_ai_simple_notice', $this->request->post)) {
+			$errors = [];
+			$notice = $this->validateNotice($this->request->post['theme_ai_simple_notice'], $errors);
+			if ($errors) {
+				$json['error'] = $errors + ['warning' => $this->language->get('error_notice')];
+			}
 		}
 
 		if (!$json && array_key_exists('theme_ai_simple_search_limit', $this->request->post)) {
@@ -249,9 +286,16 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		if (!$json) {
 			$this->load->model('setting/setting');
 
+			$this->load->model('extension/ocn_theme_ai_simple/settings_history');
+			$before = $this->model_extension_ocn_theme_ai_simple_settings_history->read('ai_simple', $store_id);
 			$post = $this->request->post;
 			// editSetting replaces the whole group. Only update fields exposed in this form.
 			$settings = $this->model_setting_setting->getSetting('theme_ai_simple', $store_id);
+			unset($settings['theme_ai_simple_history_enabled'], $settings['theme_ai_simple_backups_enabled']);
+
+			if (isset($notice)) {
+				$settings['theme_ai_simple_notice'] = $notice;
+			}
 
 			if (isset($search_limit)) {
 				$settings['theme_ai_simple_search_limit'] = (string)$search_limit;
@@ -302,6 +346,7 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 			}
 
 			$this->model_setting_setting->editSetting('theme_ai_simple', $settings, $store_id);
+			$this->model_extension_ocn_theme_ai_simple_settings_history->record('ai_simple', $store_id, $before);
 
 			// Upgrade existing installations without reinstalling the theme.
 			if ($this->user->hasPermission('modify', 'extension/theme')) {
@@ -316,6 +361,61 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 
 		$this->response->addHeader('Content-Type: application/json');
 		$this->response->setOutput(json_encode($json));
+	}
+
+	private function validateNotice(mixed $input, array &$errors): array {
+		$notice = Notice::DEFAULTS;
+		if (!is_array($input)) {
+			$errors['warning'] = $this->language->get('error_notice');
+			return $notice;
+		}
+
+		foreach (['status', 'dismissible'] as $key) {
+			$notice[$key] = (int)in_array($input[$key] ?? 0, ['1', 1], true);
+		}
+
+		foreach (['background', 'color'] as $key) {
+			if (!$this->validColor($input[$key] ?? null)) {
+				$errors['notice_' . $key] = $this->language->get('error_color');
+			} else {
+				$notice[$key] = strtolower($input[$key]);
+			}
+		}
+
+		foreach (['start', 'end'] as $key) {
+			$value = $input[$key] ?? '';
+			if (!is_string($value) || !Notice::validDate($value)) {
+				$errors['notice_' . $key] = $this->language->get('error_notice_date');
+			} else {
+				$notice[$key] = $value;
+			}
+		}
+		if ($notice['end'] !== '' && $notice['start'] > $notice['end']) {
+			$errors['notice_end'] = $this->language->get('error_notice_period');
+		}
+
+		$this->load->model('localisation/language');
+		$ids = array_column($this->model_localisation_language->getLanguages(), 'language_id');
+		$has_text = false;
+		foreach ($ids as $id) {
+			$row = $input['description'][$id] ?? [];
+			$text = is_string($row['text'] ?? null) ? trim($row['text']) : '';
+			$link = is_string($row['link'] ?? null) ? trim($row['link']) : '';
+			$plain = html_entity_decode($text, ENT_QUOTES, 'UTF-8');
+			if (mb_strlen($plain, 'UTF-8') > 250 || $plain !== strip_tags($plain) || ($text === '' && $link !== '')) {
+				$errors['notice_text_' . $id] = $this->language->get('error_notice_text');
+			}
+			if (!Notice::validLink(html_entity_decode($link, ENT_QUOTES, 'UTF-8'))) {
+				$errors['notice_link_' . $id] = $this->language->get('error_notice_link');
+			}
+			$has_text = $has_text || $text !== '';
+			$notice['description'][$id] = compact('text', 'link');
+		}
+		if ($notice['status'] && !$has_text && $ids) {
+			$errors['notice_text_' . $ids[0]] = $this->language->get('error_notice_required');
+		}
+
+		return $notice;
 	}
 
 	private function searchLimit(mixed $value): ?int {

@@ -90,10 +90,21 @@ class Wall extends \Opencart\System\Engine\Controller {
 
 		$data['theme_package_version'] = ThemeVersion::get();
 
+		$history_view = DIR_EXTENSION . 'ocn_theme_ai_simple/admin/view/';
+		$this->load->language('extension/ocn_theme_ai_simple/component/settings_history');
+		$data['settings_history_url'] = $this->url->link('extension/ocn_wall/module/wall.settingsHistory', 'user_token=' . $this->session->data['user_token']);
+		$data['settings_history_version'] = filemtime($history_view . 'javascript/settings-history.js');
+		$this->document->addStyle('../extension/ocn_theme_ai_simple/admin/view/stylesheet/settings-history.css?v=' . filemtime($history_view . 'stylesheet/settings-history.css'));
+
 		$data['header'] = $this->load->controller('common/header');
 		$data['column_left'] = $this->load->controller('common/column_left');
 		$data['footer'] = $this->load->controller('common/footer');
 		$this->response->setOutput($this->load->view(self::ROUTE, $data));
+	}
+
+	public function settingsHistory(): void {
+		$this->load->model('extension/ocn_theme_ai_simple/settings_history');
+		$this->model_extension_ocn_theme_ai_simple_settings_history->handle('wall');
 	}
 
 	public function save(): void {
@@ -189,12 +200,15 @@ class Wall extends \Opencart\System\Engine\Controller {
 		}
 
 		$this->load->model('setting/module');
+		$this->load->model('extension/ocn_theme_ai_simple/settings_history');
+		$before = $this->model_extension_ocn_theme_ai_simple_settings_history->read('wall', $id);
 		if ($id) {
 			$this->model_setting_module->editModule($id, $setting);
 		} else {
 			$id = $this->model_setting_module->addModule('ocn_wall.wall', $setting);
 		}
 
+		$this->model_extension_ocn_theme_ai_simple_settings_history->record('wall', $id, $before);
 		$json = ['module_id' => $id, 'success' => $this->language->get('text_success')];
 		if (!empty($post['close'])) {
 			$json['redirect'] = $this->url->link('marketplace/extension', 'user_token=' . $this->session->data['user_token'] . '&type=module', true);

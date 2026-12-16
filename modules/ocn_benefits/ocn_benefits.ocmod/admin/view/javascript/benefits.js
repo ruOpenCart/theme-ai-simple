@@ -11,6 +11,7 @@
   const rows = () => [...list.children]
   let drag
   let errorId = 0
+  let nextId = list.childElementCount
   const text = form.dataset
   const tabs = [...form.querySelectorAll('[role="tab"]')]
   const message = editor.querySelector('[data-message]')
@@ -20,6 +21,8 @@
   const grid = preview.querySelector('[data-preview-grid]')
   let saved
   let leaving = false
+  const historyPanel = form.querySelector('[data-settings-history]')
+  historyPanel.addEventListener('ocn:settings-reload', () => { leaving = true })
   let saving = false
 
   function showTab(tab) {
@@ -31,19 +34,21 @@
     }
   }
 
-  for (const [index, tab] of tabs.entries()) {
+  for (const tab of tabs) {
     tab.addEventListener('click', () => showTab(tab))
     tab.addEventListener('keydown', event => {
+      const visible = tabs.filter(button => !button.hidden)
+      const index = visible.indexOf(event.currentTarget)
       const target = {
-        ArrowLeft: (index + tabs.length - 1) % tabs.length,
-        ArrowRight: (index + 1) % tabs.length,
+        ArrowLeft: (index + visible.length - 1) % visible.length,
+        ArrowRight: (index + 1) % visible.length,
         Home: 0,
-        End: tabs.length - 1
+        End: visible.length - 1
       }[event.key]
       if (target === undefined) return
       event.preventDefault()
-      showTab(tabs[target])
-      tabs[target].focus()
+      showTab(visible[target])
+      visible[target].focus()
     })
   }
 
@@ -77,12 +82,23 @@
     heading.hidden = !heading.textContent
     preview.querySelector('[data-preview-disabled]').hidden = status.checked
     grid.dataset.layout = form.elements.layout.value
+    form.querySelector('[data-columns]').hidden = grid.dataset.layout === 'product'
     grid.replaceChildren()
     const items = rows()
     form.elements.item_count.value = items.length
     items.forEach((row, index) => {
-      const icon = 'fa-solid fa-' + row.querySelector('[data-icon-select]').value
-      row.querySelector('[data-icon]').className = icon
+      const icon = row.querySelector('[data-icon-select]').value
+      const hasImage = !!row.querySelector('[data-image]').value
+      const thumb = row.querySelector('[data-thumb]')
+      row.querySelector('[data-image-clear]').disabled = !hasImage
+      filterIcons(row)
+      const result = row.querySelector('[data-result-icon]')
+      result.className = 'fa-solid fa-' + icon
+      result.hidden = hasImage
+      thumb.hidden = !hasImage
+      row.querySelector('[data-result-label]').textContent = hasImage
+        ? row.querySelector('[data-image]').value.split('/').pop()
+        : row.querySelector('[data-icon-choice="' + icon + '"]')?.title || ''
       row.querySelector('[data-caption]').textContent = text.itemLabel + ' ' + (index + 1)
       row.querySelector('[data-action="up"]').disabled = index === 0
       row.querySelector('[data-action="down"]').disabled = index === items.length - 1
@@ -94,7 +110,14 @@
       const title = fields?.querySelector('[data-field="title"]').value.trim()
       if (!title) return
       const card = document.createElement('article')
-      previewText(card, 'i', '').className = icon
+      if (hasImage) {
+        const img = document.createElement('img')
+        img.alt = ''
+        img.src = thumb.src
+        card.append(img)
+      } else {
+        previewText(card, 'i', '').className = 'fa-solid fa-' + icon
+      }
       const body = previewText(card, 'div', '')
       const name = previewText(body, 'strong', title)
       if (fields.querySelector('[data-field="link"]').value.trim()) {
@@ -102,9 +125,17 @@
       }
       const description = fields.querySelector('[data-field="text"]').value.trim()
       if (description) previewText(body, 'p', description)
-      grid.append(card)
+      const cell = document.createElement('div')
+      cell.append(card)
+      grid.append(cell)
     })
     preview.querySelector('[data-preview-empty]').hidden = !!grid.childElementCount
+    for (const field of form.querySelectorAll('[data-column]')) {
+      const key = '--benefits-' + field.dataset.column
+      const count = Math.min(Number(field.value), grid.childElementCount)
+      if (count && grid.dataset.layout === 'cards') grid.style.setProperty(key, count)
+      else grid.style.removeProperty(key)
+    }
     dirtyLabel.hidden = saved === snapshot()
   }
 
@@ -150,9 +181,18 @@
 
   function insert(source) {
     const row = template.content.firstElementChild.cloneNode(true)
+    // OpenCart addresses the hidden field and thumbnail by ID, independently of form order.
+    const picker = row.querySelector('[data-oc-toggle="image"]')
+    const image = row.querySelector('[data-image]')
+    const thumb = row.querySelector('[data-thumb]')
+    image.id = 'benefits-image-' + nextId
+    thumb.id = 'benefits-thumb-' + nextId++
+    picker.dataset.ocTarget = '#' + image.id
+    picker.dataset.ocThumb = '#' + thumb.id
     if (source) {
-      const fields = source.querySelectorAll('select, [data-field]')
-      row.querySelectorAll('select, [data-field]').forEach((field, i) => { field.value = fields[i].value })
+      const fields = source.querySelectorAll('[data-field], [data-icon-select], [data-image]')
+      row.querySelectorAll('[data-field], [data-icon-select], [data-image]').forEach((field, i) => { field.value = fields[i].value })
+      thumb.src = source.querySelector('[data-thumb]').src
       source.after(row)
     } else {
       list.append(row)
@@ -162,8 +202,84 @@
     row.querySelector('[data-field="title"]').focus()
   }
 
+  function filterIcons(row) {
+    const normalize = value => value.toLowerCase().replaceAll('ё', 'е').replaceAll('-', ' ')
+    const query = normalize(row.querySelector('[data-icon-search]').value.trim())
+    const more = row.querySelector('[data-icon-more]')
+    const expanded = more.getAttribute('aria-expanded') === 'true'
+    more.hidden = !!query
+    more.querySelector('span').hidden = expanded
+    more.lastElementChild.hidden = !expanded
+    const icons = [...row.querySelectorAll('[data-icon-choice]')]
+    const selected = icons.find(btn => btn.dataset.iconChoice === row.querySelector('[data-icon-select]').value)
+    const image = row.querySelector('[data-image]').value
+    const count = selected && icons.indexOf(selected) >= 8 ? 7 : 8
+    icons.forEach((btn, index) => {
+      btn.hidden = query
+        ? !normalize([btn.title, btn.dataset.alias, btn.dataset.iconChoice].join(' ')).includes(query)
+        : !expanded && index >= count && btn !== selected
+      btn.setAttribute('aria-pressed', String(!image && btn === selected))
+      btn.tabIndex = -1
+    })
+    const first = icons.find(btn => !btn.hidden)
+    row.querySelector('[data-icon-empty]').hidden = !!first
+    if (first) (selected && !selected.hidden ? selected : first).tabIndex = 0
+  }
+
   add.addEventListener('click', () => insert())
+  list.addEventListener('keydown', event => {
+    if (event.target.matches('[data-icon-search]') && event.key === 'Enter') {
+      event.preventDefault()
+      event.target.closest('[data-item]').querySelector('[data-icon-choice]:not([hidden])')?.focus()
+      return
+    }
+    const button = event.target.closest('[data-icon-choice]')
+    if (!button) return
+    const choices = [...button.parentElement.children].filter(choice => !choice.hidden)
+    const width = getComputedStyle(button.parentElement).gridTemplateColumns.split(' ').length
+    const current = choices.indexOf(button)
+    const index = {
+      ArrowLeft: current - 1, ArrowRight: current + 1, ArrowUp: current - width,
+      ArrowDown: current + width, Home: 0, End: choices.length - 1
+    }[event.key]
+    if (index === undefined) return
+    event.preventDefault()
+    choices[(index + choices.length) % choices.length].focus()
+  })
+  new MutationObserver(records => {
+    // The native file manager updates the thumbnail and value without dispatching input.
+    for (const { target } of records) {
+      if (target.matches('[data-thumb], [data-image]')) {
+        clearError(target.closest('[data-item]').querySelector('[data-oc-toggle="image"]'))
+        message.hidden = true
+        render()
+        return
+      }
+    }
+  }).observe(list, { subtree: true, attributes: true, attributeFilter: ['src', 'value'] })
+
   list.addEventListener('click', event => {
+    const more = event.target.closest('[data-icon-more]')
+    if (more) {
+      more.setAttribute('aria-expanded', String(more.getAttribute('aria-expanded') !== 'true'))
+      filterIcons(more.closest('[data-item]'))
+      return
+    }
+    const choice = event.target.closest('[data-icon-choice], [data-image-clear]')
+    if (choice) {
+      const row = choice.closest('[data-item]')
+      row.querySelector('[data-icon-search]').value = ''
+      row.querySelector('[data-icon-more]').setAttribute('aria-expanded', 'false')
+      if (choice.dataset.iconChoice) row.querySelector('[data-icon-select]').value = choice.dataset.iconChoice
+      row.querySelector('[data-image]').value = ''
+      const thumb = row.querySelector('[data-thumb]')
+      thumb.src = thumb.dataset.ocPlaceholder
+      clearError(row.querySelector('[data-oc-toggle="image"]'))
+      clearError(row.querySelector('[data-icon-choice].is-invalid') || choice)
+      render()
+      row.querySelector('[data-icon-choice][aria-pressed="true"]')?.focus()
+      return
+    }
     const button = event.target.closest('[data-action]')
     if (!button) return
     const row = button.closest('[data-item]')
@@ -176,8 +292,8 @@
       case 'down': if (next) next.after(row); break
     }
     render()
-    if (!row.isConnected) ((next || prev)?.querySelector('[data-icon-select]') || add).focus()
-    else if (button.disabled) row.querySelector('[data-icon-select]').focus()
+    if (!row.isConnected) ((next || prev)?.querySelector('[data-icon-choice][tabindex="0"]') || add).focus()
+    else if (button.disabled) row.querySelector('[data-icon-choice][tabindex="0"]').focus()
     else button.focus()
   })
 
@@ -212,12 +328,13 @@
 
   editor.addEventListener('input', event => {
     const field = event.target
+    if (field.matches('[data-icon-search]')) return filterIcons(field.closest('[data-item]'))
     if (field.form !== form) return
     clearError(field)
     message.hidden = true
     if (field.matches('[data-field="title"]') && field.value.trim()) {
       for (const title of field.closest('[data-item]').querySelectorAll('[data-field="title"]')) {
-        if (title.closest('fieldset').querySelectorAll('input,textarea').length && ![...title.closest('fieldset').querySelectorAll('input,textarea')].some(node => node.value.trim())) clearError(title)
+        if (![...title.closest('fieldset').querySelectorAll('[data-field]')].some(node => node.value.trim())) clearError(title)
       }
     }
     render()
@@ -268,8 +385,10 @@
         const errors = typeof json.error === 'string' ? { warning: json.error } : json.error
         notify(errors.warning || '', 'danger')
         for (const [key, reason] of Object.entries(errors)) {
-          const field = key === 'items' ? add : form.elements.namedItem(key)
-          if (field && (field.willValidate || field === add)) markError(field, reason)
+          let field = key === 'items' ? add : form.elements.namedItem(key)
+          if (field?.matches?.('[data-image]')) field = field.closest('[data-item]').querySelector('[data-oc-toggle="image"]')
+          if (field?.matches?.('[data-icon-select]')) field = field.closest('[data-item]').querySelector('[data-icon-choice]')
+          if (field && (field.willValidate || field.type === 'button')) markError(field, reason)
         }
         if (!form.querySelector('.is-invalid') && message.hidden) notify(text.errorSave, 'danger')
         focusError()
@@ -285,6 +404,8 @@
       const url = new URL(location.href)
       url.searchParams.set('module_id', json.module_id)
       history.replaceState(history.state, '', url)
+      historyPanel.dataset.id = json.module_id
+      historyPanel.dispatchEvent(new Event('ocn:settings-saved'))
       saved = snapshot()
       dirtyLabel.hidden = true
       notify(json.success, 'success')

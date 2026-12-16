@@ -4,6 +4,12 @@
   const panel = document.querySelector('dialog[data-preview-panel]')
   if (!panel) return
   const layout = panel.parentElement
+  const reset = document.querySelector('[data-settings-reset]')
+  reset?.addEventListener('click', () => {
+    if (!confirm(reset.dataset.confirm)) return
+    layout.querySelector('[data-settings-history]')?.dispatchEvent(new Event('ocn:settings-reload'))
+    location.reload()
+  })
   const trigger = document.querySelector('[data-preview-open]')
   const close = panel.querySelector('[data-preview-close]')
   const pin = panel.querySelector('[data-preview-pin]')
@@ -150,6 +156,12 @@
   }
   pin.addEventListener('click', () => choosePosition(true))
   drawer.addEventListener('click', () => choosePosition(false))
+  const tabs = layout.querySelector('form [role="tablist"]')
+  if (tabs) {
+    new ResizeObserver(() => {
+      panel.style.setProperty('--ocn-tabs-height', tabs.getBoundingClientRect().height + 'px')
+    }).observe(tabs, { box: 'border-box' })
+  }
   new ResizeObserver(() => {
     const fits = layout.clientWidth >= 920
     if (fits === canPin) return

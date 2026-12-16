@@ -21,7 +21,7 @@
   const snapshot = () => new URLSearchParams(new FormData(form)).toString()
   let saved = snapshot()
 
-  tabs.forEach((tab, index) => {
+  tabs.forEach(tab => {
     tab.addEventListener('click', () => {
       for (const item of tabs) {
         item.setAttribute('aria-selected', String(item === tab))
@@ -30,16 +30,18 @@
       }
     })
     tab.addEventListener('keydown', event => {
+      const visible = tabs.filter(button => !button.hidden)
+      const index = visible.indexOf(event.currentTarget)
       const target = {
-        ArrowLeft: (index + tabs.length - 1) % tabs.length,
-        ArrowRight: (index + 1) % tabs.length,
+        ArrowLeft: (index + visible.length - 1) % visible.length,
+        ArrowRight: (index + 1) % visible.length,
         Home: 0,
-        End: tabs.length - 1,
+        End: visible.length - 1,
       }[event.key]
       if (target === undefined) return
       event.preventDefault()
-      tabs[target].click()
-      tabs[target].focus()
+      visible[target].click()
+      visible[target].focus()
     })
   })
 
@@ -71,7 +73,7 @@
     notice.hidden = true
     if (consent.checked && !Number(page.value)) return validation(form.dataset.errorConsent)
     const body = new FormData(form)
-    const buttons = root.querySelectorAll('.privacy-actions [type="submit"]')
+    const buttons = root.querySelectorAll('.privacy-actions [type="submit"], [data-settings-reset]')
     form.setAttribute('aria-busy', 'true')
     for (const button of buttons) button.disabled = true
     try {
@@ -84,6 +86,7 @@
       if (result.error?.consent_information) return validation(result.error.consent_information)
       if (response.ok && result.success) {
         saved = new URLSearchParams(body).toString()
+        form.querySelector('[data-settings-history]').dispatchEvent(new Event('ocn:settings-saved'))
         unsaved.hidden = snapshot() === saved
         if (event.submitter?.name === 'close' && unsaved.hidden) {
           window.location.assign(back.href)

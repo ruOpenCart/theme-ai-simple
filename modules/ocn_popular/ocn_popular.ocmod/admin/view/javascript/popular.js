@@ -19,6 +19,8 @@
   let device = 'xl'
   let saved
   let leaving = false
+  const historyPanel = form.querySelector('[data-settings-history]')
+  historyPanel.addEventListener('ocn:settings-reload', () => { leaving = true })
   let saving = false
 
   function showTab(tab) {
@@ -30,19 +32,21 @@
     }
   }
 
-  for (const [index, tab] of tabs.entries()) {
+  for (const tab of tabs) {
     tab.addEventListener('click', () => showTab(tab))
     tab.addEventListener('keydown', event => {
+      const visible = tabs.filter(button => !button.hidden)
+      const index = visible.indexOf(event.currentTarget)
       const target = {
-        ArrowLeft: (index + tabs.length - 1) % tabs.length,
-        ArrowRight: (index + 1) % tabs.length,
+        ArrowLeft: (index + visible.length - 1) % visible.length,
+        ArrowRight: (index + 1) % visible.length,
         Home: 0,
-        End: tabs.length - 1
+        End: visible.length - 1
       }[event.key]
       if (target === undefined) return
       event.preventDefault()
-      showTab(tabs[target])
-      tabs[target].focus()
+      showTab(visible[target])
+      visible[target].focus()
     })
   }
 
@@ -489,6 +493,8 @@
       const url = new URL(location.href)
       url.searchParams.set('module_id', json.module_id)
       history.replaceState(history.state, '', url)
+      historyPanel.dataset.id = json.module_id
+      historyPanel.dispatchEvent(new Event('ocn:settings-saved'))
       saved = snapshot()
       dirtyLabel.hidden = true
       notify(json.success, 'success')

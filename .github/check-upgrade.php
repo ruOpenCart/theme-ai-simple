@@ -74,6 +74,14 @@ class Model {
 }
 
 class Controller extends Model {
+	public array $history = [];
+	public function read(string $kind, int $store): array {
+		check($kind === 'ai_simple' && $store === 0, 'Unexpected history scope');
+		return $this->settings;
+	}
+	public function record(string $kind, int $store, array $before): void {
+		$this->history[] = [$before['theme_ai_simple_status'], $this->read($kind, $store)['theme_ai_simple_status']];
+	}
 	public array $get = ['store_id' => 0];
 	public array $post = [];
 	public array $settings = ['theme_ai_simple_status' => '1', 'theme_ai_simple_combine' => '1'];
@@ -199,6 +207,7 @@ try {
 	$theme->post = ['theme_default' => '1'];
 	$theme->save();
 	check($theme->settings['theme_ai_simple_status'] === '1' && $settings === $snapshot(), 'Re-enable failed');
+	check($theme->history === [['1', '0'], ['0', '1']], 'Theme history missed the original status');
 	$theme->uninstall();
 	check(!$theme->startups, 'Orphaned startup');
 	$settings[0][0]['value'] = $settings[0][2]['value'] = 'basic';

@@ -7,6 +7,7 @@
   <title>{{ title|default(name) }}</title>
   <base href="{{ base }}"/>
   {% set appearance = {store:ocn_store_id, presets:ocn_styles, style:ocn_style, styles:ocn_style_options, defaults:ocn_style_values, permissions:ocn_preferences|keys, colors:ocn_palette_options|keys, palette:ocn_palette_id, accent:ocn_palette.accent ? true : false, full:ocn_preferences.menu_full_width.default ? true : false, sticky:ocn_preferences.menu_sticky.default ? true : false} %}
+  {% if ocn_notice.key %}{% set appearance = appearance|merge({notice:ocn_notice.key}) %}{% endif %}
   <script id="ocn-appearance" src="extension/ocn_theme_ai_simple/catalog/view/javascript/appearance.js?v={{ ocn_appearance_version }}" data-config="{{ appearance|json_encode|e('html_attr') }}"></script>
   {% if description %}
     <meta name="description" content="{{ description }}"/>
@@ -75,6 +76,20 @@
 </head>
 <body>
 <div id="container">
+  {% if ocn_notice %}
+    <aside class="ocn-notice" style="background-color: {{ ocn_notice.background|e }}; color: {{ ocn_notice.color|e }}">
+      <div class="container">
+        {% if ocn_notice.link %}
+          <a href="{{ ocn_notice.link|e }}">{{ ocn_notice.text|e }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        {% else %}
+          <span>{{ ocn_notice.text|e }}</span>
+        {% endif %}
+        {% if ocn_notice.key %}
+          <button type="button" aria-label="{{ ocn_notice.close|e }}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        {% endif %}
+      </div>
+    </aside>
+  {% endif %}
   <div id="alert"></div>
   <div id="ocn-notices" class="toast-container" aria-live="polite" aria-atomic="true"></div>
   {% if ocn_show_preferences and (ocn_preferences or ocn_palette_options) %}

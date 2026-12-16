@@ -115,6 +115,12 @@ class Privacy extends \Opencart\System\Engine\Controller {
 
 		$data['theme_package_version'] = ThemeVersion::get();
 
+		$history_view = DIR_EXTENSION . 'ocn_theme_ai_simple/admin/view/';
+		$this->load->language('extension/ocn_theme_ai_simple/component/settings_history');
+		$data['settings_history_url'] = $this->url->link('extension/ocn_privacy/privacy/privacy.settingsHistory', 'user_token=' . $this->session->data['user_token']);
+		$data['settings_history_version'] = filemtime($history_view . 'javascript/settings-history.js');
+		$this->document->addStyle('../extension/ocn_theme_ai_simple/admin/view/stylesheet/settings-history.css?v=' . filemtime($history_view . 'stylesheet/settings-history.css'));
+
 		$data['header'] = $this->load->controller('common/header');
 		$data['column_left'] = $this->load->controller('common/column_left');
 		$data['footer'] = $this->load->controller('common/footer');
@@ -127,6 +133,11 @@ class Privacy extends \Opencart\System\Engine\Controller {
 	 *
 	 * @return void
 	 */
+	public function settingsHistory(): void {
+		$this->load->model('extension/ocn_theme_ai_simple/settings_history');
+		$this->model_extension_ocn_theme_ai_simple_settings_history->handle('privacy');
+	}
+
 	public function save(): void {
 		$this->load->language('extension/ocn_privacy/privacy/privacy');
 
@@ -149,6 +160,8 @@ class Privacy extends \Opencart\System\Engine\Controller {
 
 			$this->load->model('setting/setting');
 
+			$this->load->model('extension/ocn_theme_ai_simple/settings_history');
+			$before = $this->model_extension_ocn_theme_ai_simple_settings_history->read('privacy', 0);
 			$this->model_setting_setting->editSetting('other_privacy', [
 				'other_privacy_status'                 => !empty($this->request->post['other_privacy_status']) ? '1' : '0',
 				'other_privacy_opencart'               => !empty($this->request->post['other_privacy_opencart']) ? '1' : '0',
@@ -160,6 +173,7 @@ class Privacy extends \Opencart\System\Engine\Controller {
 
 			// Promotion blocks fetched while the connection was on stay in the cache for a day.
 			$this->cache->delete('promotion');
+			$this->model_extension_ocn_theme_ai_simple_settings_history->record('privacy', 0, $before);
 
 			$json['success'] = $this->language->get('text_success');
 		}

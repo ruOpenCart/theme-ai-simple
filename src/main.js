@@ -938,6 +938,28 @@ function bindUpload(button) {
   input.click()
 }
 
+function syncBanner(banner) {
+  for (const item of banner.querySelectorAll('.carousel-item')) item.inert = !item.classList.contains('active')
+  const dot = banner.querySelector('.carousel-indicators .active')
+  if (!dot) return
+  const row = dot.parentElement
+  if (row.scrollWidth <= row.clientWidth) return
+  const item = dot.getBoundingClientRect()
+  const bounds = row.getBoundingClientRect()
+  if (item.left < bounds.left || item.right > bounds.right) row.scrollLeft += item.left - bounds.left + (item.width - bounds.width) / 2
+}
+
+document.addEventListener('slid.bs.carousel', event => {
+  if (event.target.matches('.ocn-banner')) syncBanner(event.target)
+})
+
+document.addEventListener('focusin', event => {
+  const banner = event.target.closest('.ocn-banner')
+  if (!banner || !event.target.matches(':focus-visible')) return
+  const pause = banner.querySelector('.carousel-control-play-pause:not(.paused)')
+  if (pause && event.target !== pause) pause.click()
+})
+
 function initComponents(root) {
   syncCartProduct()
   syncLists(undefined, root)
@@ -953,7 +975,14 @@ function initComponents(root) {
   const tooltipOptions = window.matchMedia('(hover: hover)').matches ? {} : { trigger: 'manual' }
   root.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(node => bootstrap.Tooltip.getOrCreateInstance(node, tooltipOptions))
   root.querySelectorAll('[data-bs-toggle="tab"].active').forEach(node => bootstrap.Tab.getOrCreateInstance(node))
-  root.querySelectorAll('.carousel[data-bs-autoplay="true"]').forEach(node => bootstrap.Carousel.getOrCreateInstance(node))
+  root.querySelectorAll('.carousel[data-bs-autoplay="true"], .ocn-banner').forEach(node => {
+    if (!node.matches('.ocn-banner')) return bootstrap.Carousel.getOrCreateInstance(node)
+    if (!node.querySelector('.carousel-item + .carousel-item')) return
+    bootstrap.Carousel.getOrCreateInstance(node, {
+      autoplay: node.dataset.bsAutoplay === 'true' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    })
+    syncBanner(node)
+  })
 }
 
 function disposeComponents(root) {
@@ -1255,7 +1284,7 @@ async function refreshStorefront(url, { currency = false, push = false, version,
   if (currency && updatePrices(doc)) return
 
   const scroll = [window.scrollX, window.scrollY]
-  const tab = document.querySelector('[data-bs-toggle="tab"].active')?.getAttribute('href')
+  const activeTabs = Array.from(document.querySelectorAll('[data-bs-toggle="tab"].active[id]'), node => node.id)
   transferPageState(doc, { listing: !!listingFocus })
   if (push) {
     const destination = new URL(response.url || next.href)
@@ -1269,9 +1298,9 @@ async function refreshStorefront(url, { currency = false, push = false, version,
   takeDocument(doc)
   renderedPath = location.pathname + location.search
   bootPage(compareCategory)
-  if (tab) {
-    const active = Array.from(document.querySelectorAll('[data-bs-toggle="tab"]')).find(link => link.getAttribute('href') === tab)
-    if (active) bootstrap.Tab.getOrCreateInstance(active).show()
+  for (const id of activeTabs) {
+    const active = document.getElementById(id)
+    if (active?.matches('[data-bs-toggle="tab"]')) bootstrap.Tab.getOrCreateInstance(active).show()
   }
   if (listingFocus) {
     const control = document.getElementById(listingFocus)

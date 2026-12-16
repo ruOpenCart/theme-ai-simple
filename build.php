@@ -38,6 +38,7 @@ $copied = copyPackage($packageRoot, $stagingDir);
 // Keep the module sources portable. Only the staged copy belongs to the theme.
 $modules = [
 	'ocn_benefits' => ['benefits', 'module'],
+	'ocn_collections' => ['collections', 'module'],
 	'ocn_wall'     => ['wall', 'module'],
 	'ocn_popular'  => ['popular', 'module'],
 	'ocn_security' => ['security', 'event'],
@@ -477,6 +478,7 @@ function verifyZip(string $zipPath, string $version, array $moduleFiles): void {
 		'assets.json',
 		'palettes.json',
 		'system/library/style_settings.php',
+		'system/library/notice.php',
 		'system/library/benefits.php',
 		'catalog/view/stylesheet/benefits.css',
 		'system/library/theme_version.php',
