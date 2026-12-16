@@ -149,9 +149,28 @@ html.ocn-language-busy body {
 
 }
 
-/* Stay above the tab bar while leaving the footer reachable at the end. */
+/* Keep the notice out of the page flow and leave the final footer links reachable. */
+body:has(> .ocn-cookie:not([hidden])) .ocn-footer > .container {
+  container: ocn-footer / inline-size;
+}
+
+body:has(> .ocn-cookie:not([hidden])) .ocn-footer [data-ocn-powered] {
+  padding-bottom: calc(var(--ocn-cookie-height, 0px) + max(1rem, env(safe-area-inset-bottom)) - .5rem);
+}
+
+/* A 62rem notice fits next to the copyright on wide storefronts. */
+@container ocn-footer (min-width: 86rem) {
+  body:has(> .ocn-cookie:not([hidden])) .ocn-footer [data-ocn-powered] {
+    min-height: calc(var(--ocn-cookie-height, 0px) + .5rem);
+    padding-inline-end: calc(50% + 32rem);
+    padding-bottom: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
 .ocn-cookie {
-  position: sticky;
+  position: fixed;
+  inset-inline: 0;
   z-index: 1015;
   bottom: max(1rem, env(safe-area-inset-bottom));
   flex: none;
@@ -160,7 +179,7 @@ html.ocn-language-busy body {
   align-items: center;
   gap: 1rem;
   width: min(62rem, calc(100% - 2rem));
-  margin: 1rem auto;
+  margin: 0 auto;
   padding: 1rem 1.125rem;
   color: var(--bs-fg-body);
   background: var(--ocn-surface, var(--bs-bg-body));
@@ -203,7 +222,6 @@ html.ocn-language-busy body {
     grid-template-columns: minmax(0, 1fr);
     gap: .75rem;
     padding: .875rem;
-    margin-block: .5rem;
   }
   .ocn-cookie > i { display: none; }
   #ocn-cookie-text { max-height: 25dvh; overflow-y: auto; }

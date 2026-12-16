@@ -113,10 +113,13 @@ export function initNavigation(bs) {
   if (cart) cartObserver.observe(cart, { childList: true })
   syncCartCount()
 
+  const cookie = body.querySelector(':scope > .ocn-cookie')
   const tabObserver = new ResizeObserver(() => {
-    body.style.setProperty('--ocn-tabbar-height', tabs.offsetHeight + 'px')
+    if (tabs) body.style.setProperty('--ocn-tabbar-height', tabs.offsetHeight + 'px')
+    if (cookie) body.style.setProperty('--ocn-cookie-height', cookie.offsetHeight + 'px')
   })
   if (tabs) tabObserver.observe(tabs)
+  if (cookie) tabObserver.observe(cookie)
   if (!catalog) tabs?.querySelector('[aria-controls="navbar-menu"]')?.remove()
   search?.addEventListener('shown.bs.drawer', () => search.querySelector('input')?.focus(), { signal })
 
