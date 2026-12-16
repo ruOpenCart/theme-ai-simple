@@ -66,6 +66,7 @@ jobs:
           find build/staging -type f -name '*.php' -print0 | xargs -0 -n 1 php -l
           php .github/check-privacy.php
           php .github/check-releases.php
+          php .github/check-upgrade.php
       - uses: actions/upload-artifact@v7
         with:
           path: dist/ocn_theme_ai_simple.ocmod.zip

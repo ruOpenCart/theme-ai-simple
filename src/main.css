@@ -1,5 +1,6 @@
 @charset "UTF-8";
 @import './account.css';
+@import './search.css';
 @import './profile.css';
 @import './history.css';
 @import './notifications.css';

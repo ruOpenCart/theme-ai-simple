@@ -201,12 +201,15 @@
     input.setAttribute('aria-invalid', String(Boolean(text)))
     document.getElementById(input.getAttribute('aria-describedby')).textContent = text
   }
+  const searchLimit = document.getElementById('input-search-limit')
+  searchLimit.addEventListener('change', () => fieldError(searchLimit, ''))
   function showErrors(errors) {
-    notify(typeof errors === 'string' ? errors : errors.warning || form.dataset.errorPalette, 'danger')
+    notify(typeof errors === 'string' ? errors : errors.search_limit || errors.warning || form.dataset.errorPalette, 'danger')
+    fieldError(searchLimit, errors.search_limit || '')
     for (const input of fields) fieldError(input, errors['palette_' + input.dataset.color] || '')
-    const first = palette.querySelector('.is-invalid')
+    const first = errors.search_limit ? searchLimit : palette.querySelector('.is-invalid')
     if (first) {
-      activate(document.getElementById('ai-tab-palette'))
+      activate(document.getElementById(first.closest('[role="tabpanel"]').getAttribute('aria-labelledby')))
       first.focus()
     } else {
       message.focus()
@@ -340,6 +343,7 @@
     event.preventDefault()
     if (saving || updating) return
     const errors = {}
+    if (!searchLimit.validity.valid) errors.search_limit = searchLimit.dataset.error
     for (const input of fields) {
       if (!input.validity.valid) errors['palette_' + input.dataset.color] = form.dataset.errorColor
     }

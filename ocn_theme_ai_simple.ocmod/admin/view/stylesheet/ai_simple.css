@@ -52,6 +52,7 @@
 }
 .ai-toggle .form-text { display: block; font-weight: 400; }
 .ai-toggle .form-check { margin: 0; flex-shrink: 0; }
+.ai-search-limit { flex: 0 0 6rem; }
 .ai-toggle .form-check-input, .ai-choices :is(input, label) { cursor: pointer; }
 #ai-editor legend, #ai-editor h2, #ai-editor h3 {
   font-size: 1.1rem;

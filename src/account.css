@@ -150,6 +150,13 @@
   flex: 1 1 17rem;
 }
 
+.ocn-account #content > p a:not(.btn),
+.ocn-account :is(.ocn-register-agreement, .ocn-consent) a {
+  color: var(--ocn-focus);
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+
 .ocn-register-agreement:has(.check:is(.is-invalid, :user-invalid)) :is(.form-label, a) {
   color: var(--bs-danger-fg);
 }

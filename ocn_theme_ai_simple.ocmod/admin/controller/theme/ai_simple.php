@@ -91,6 +91,9 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 
 		$full_width = $setting_info['theme_ai_simple_menu_full_width'] ?? null;
 		$data['theme_ai_simple_menu_full_width'] = ((string)$full_width === '1') ? '1' : '0';
+		$data['theme_ai_simple_search_status'] = (string)($setting_info['theme_ai_simple_search_status'] ?? '1') === '1';
+		$data['theme_ai_simple_search_history'] = (string)($setting_info['theme_ai_simple_search_history'] ?? '0') === '1';
+		$data['theme_ai_simple_search_limit'] = $this->searchLimit($setting_info['theme_ai_simple_search_limit'] ?? null) ?? 6;
 
 		$data['palette_defaults'] = self::PALETTE;
 		$data['palette'] = $this->paletteOverrides($setting_info['theme_ai_simple_palette'] ?? []) + self::PALETTE;
@@ -220,6 +223,14 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 			$json['error'] = $this->language->get('error_permission');
 		}
 
+		if (!$json && array_key_exists('theme_ai_simple_search_limit', $this->request->post)) {
+			$search_limit = $this->searchLimit($this->request->post['theme_ai_simple_search_limit']);
+
+			if ($search_limit === null) {
+				$json['error']['search_limit'] = $this->language->get('error_search_limit');
+			}
+		}
+
 		if (!$json && array_key_exists('theme_ai_simple_palette', $this->request->post)) {
 			$palette = $this->request->post['theme_ai_simple_palette'];
 
@@ -242,7 +253,11 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 			// editSetting replaces the whole group. Only update fields exposed in this form.
 			$settings = $this->model_setting_setting->getSetting('theme_ai_simple', $store_id);
 
-			foreach (['theme_ai_simple_status', 'theme_ai_simple_menu_sticky', 'theme_ai_simple_menu_full_width', 'theme_ai_simple_show_preferences'] as $key) {
+			if (isset($search_limit)) {
+				$settings['theme_ai_simple_search_limit'] = (string)$search_limit;
+			}
+
+			foreach (['theme_ai_simple_status', 'theme_ai_simple_menu_sticky', 'theme_ai_simple_menu_full_width', 'theme_ai_simple_show_preferences', 'theme_ai_simple_search_status', 'theme_ai_simple_search_history'] as $key) {
 				if (isset($post[$key])) {
 					$settings[$key] = in_array($post[$key], ['1', 1], true) ? '1' : '0';
 				}
@@ -301,6 +316,14 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 
 		$this->response->addHeader('Content-Type: application/json');
 		$this->response->setOutput(json_encode($json));
+	}
+
+	private function searchLimit(mixed $value): ?int {
+		if (!is_string($value) && !is_int($value)) {
+			return null;
+		}
+
+		return preg_match('/^(?:[1-9]|10)$/D', (string)$value) ? (int)$value : null;
 	}
 
 	private function palettePresets(): array {
@@ -436,12 +459,17 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 
 			$this->load->model('setting/startup');
 
-			$this->model_setting_startup->addStartup($startup_data);
+			if (!$this->model_setting_startup->getStartupByCode($startup_data['code'])) {
+				$this->model_setting_startup->addStartup($startup_data);
+			}
 		}
 	}
 
 	public function uninstall(): void {
 		if ($this->user->hasPermission('modify', 'extension/theme')) {
+			// OpenCart removes theme_ai_simple settings but leaves the store's config_theme.
+			$this->db->query("UPDATE `" . DB_PREFIX . "setting` SET `value` = '" . self::CORE_THEME . "' WHERE `code` = 'config' AND `key` = 'config_theme' AND `value` = '" . self::THEME_CODE . "'");
+
 			$this->load->model('setting/event');
 			$this->model_setting_event->deleteEventByCode(self::MENU_EVENT);
 			$this->load->model('extension/ocn_theme_ai_simple/privacy/setup');

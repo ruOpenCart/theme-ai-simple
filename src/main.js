@@ -2,6 +2,7 @@ import './bootstrap.js'
 import { notifyStore, clearNotices } from './notifications.js'
 import { initForms, disposeForms, formFocusTarget, uploadFeedback } from './forms.js'
 import { initNavigation } from './navigation.js'
+import { initSearch } from './search.js'
 import { initCompare } from './compare.js'
 import { initCompareGallery } from './compare-gallery.js'
 import { syncLists, toggleProduct, removedText } from './lists.js'
@@ -2497,6 +2498,7 @@ initCompareGallery({ browserUrl, productPhotoSize, writeSlideSize })
 function bootPage(compareCategory) {
   window.OcnSlider?.boot?.()
   initNavigation(window.bootstrap)
+  initSearch(route, browserUrl)
   initCompare({ browserUrl, chain, showAlert, switchError }, compareCategory)
   start()
   initProductGallery()

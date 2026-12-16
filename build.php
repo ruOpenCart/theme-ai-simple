@@ -40,6 +40,7 @@ $modules = [
 	'ocn_wall'     => ['wall', 'module'],
 	'ocn_popular'  => ['popular', 'module'],
 	'ocn_security' => ['security', 'event'],
+	'ocn_search'   => ['ocn_search', 'search'],
 	'ocn_privacy'  => ['privacy', 'privacy'],
 ];
 $moduleFiles = [];
@@ -51,12 +52,14 @@ foreach ($modules as $code => [$name, $type]) {
 	}
 	$routes = match ($type) {
 		'event' => ['catalog/event/security'],
+		'search' => ["catalog/module/$name"],
 		'privacy' => ['admin/privacy/privacy', 'catalog/other/consent', 'catalog/other/cookie'],
 		default => ["admin/module/$name", "catalog/module/$name"],
 	};
 	foreach ($routes as $route) {
 		[$side, $path] = explode('/', $route, 2);
-		foreach (['controller', 'language/en-gb', 'language/ru-ru'] as $dir) {
+		$directories = $type === 'search' ? ['controller', 'model'] : ['controller', 'language/en-gb', 'language/ru-ru'];
+		foreach ($directories as $dir) {
 			$file = "$side/$dir/$path.php";
 			if (!is_file("$root/$file")) {
 				fail("Отсутствует $code/$file");
@@ -256,10 +259,17 @@ function clearStagingDirectory(string $dir): void {
 	);
 
 	foreach ($iterator as $item) {
-		if ($item->isDir()) {
-			rmdir($item->getPathname());
-		} else {
-			unlink($item->getPathname());
+		$path = $item->getPathname();
+		if ($item->isDir() && !$item->isLink()) {
+			// Windows may briefly retain handles on a mounted staging directory.
+			for ($attempt = 0; !@rmdir($path); $attempt++) {
+				if ($attempt >= 5) {
+					fail('Cannot clear staging directory ' . $path);
+				}
+				usleep(50000);
+			}
+		} elseif (!unlink($path)) {
+			fail('Cannot remove staging file ' . $path);
 		}
 	}
 }

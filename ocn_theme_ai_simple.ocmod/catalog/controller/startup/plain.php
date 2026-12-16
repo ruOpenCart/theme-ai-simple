@@ -207,6 +207,18 @@ class Plain extends \Opencart\System\Engine\Controller {
 	}
 
 	public function event(string &$route, array &$args, mixed &$output): void {
+		if (in_array($route, ['common/search', 'extension/ocn_theme_ai_simple/common/search'], true)) {
+			$args['quick'] = !$this->config->has('theme_ai_simple_search_status') || $this->config->get('theme_ai_simple_search_status');
+			$args['history'] = (bool)$this->config->get('theme_ai_simple_search_history');
+		}
+		// OpenCart's default text_home is just a Font Awesome icon.
+		$home = $args['breadcrumbs'][0]['text'] ?? '';
+		if (is_string($home) && preg_match('/\bfa-(?:home|house)\b/', $home) && trim(strip_tags($home)) === '') {
+			$this->load->language('extension/ocn_theme_ai_simple/theme/phone');
+			$label = htmlspecialchars($this->language->get('text_ocn_home'), ENT_QUOTES, 'UTF-8');
+			$args['breadcrumbs'][0]['text'] = '<span aria-hidden="true">' . $home . '</span><span class="visually-hidden">' . $label . '</span>';
+		}
+
 		if (in_array($route, ['checkout/confirm', 'extension/ocn_theme_ai_simple/checkout/confirm'], true)) {
 			$args['ocn_shipping_required'] = $this->cart->hasShipping();
 		}

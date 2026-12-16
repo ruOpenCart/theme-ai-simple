@@ -1,0 +1,8 @@
+{
+  "name": "OCN: Search",
+  "description": "Быстрый поиск товаров, категорий и производителей",
+  "code": "ocn_search",
+  "version": "4.1.2.0",
+  "author": "OCN",
+  "link": ""
+}
