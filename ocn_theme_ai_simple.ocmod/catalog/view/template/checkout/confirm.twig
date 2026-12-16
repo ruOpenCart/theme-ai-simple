@@ -1,4 +1,4 @@
-<table class="table ocn-checkout-summary">
+<table class="table ocn-checkout-summary"{% if ocn_shipping_required is defined %} data-ocn-shipping-required="{{ ocn_shipping_required ? '1' : '0' }}"{% endif %}>
   <thead>
     <tr>
       <th scope="col">{{ column_product }}</th>

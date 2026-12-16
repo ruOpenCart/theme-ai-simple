@@ -1,6 +1,6 @@
 import './bootstrap.js'
 import { notifyStore, clearNotices } from './notifications.js'
-import { initForms, disposeForms, formFocusTarget } from './forms.js'
+import { initForms, disposeForms, formFocusTarget, uploadFeedback } from './forms.js'
 import { initNavigation } from './navigation.js'
 import { initCompare } from './compare.js'
 import { initCompareGallery } from './compare-gallery.js'
@@ -236,13 +236,74 @@ async function request(url, { method = 'GET', body, button } = {}) {
       }
     }
 
-    return { json: null, text }
+    return { json: null, text, ok: response.ok }
   } catch (error) {
     console.log(error)
     return { json: null, text: '' }
   } finally {
     setLoading(button, false)
   }
+}
+
+const totalsFragments = {
+  cart: '#cart-offcanvas',
+  'shopping-cart': '#output-cart, h1 + p + .text-end',
+  'checkout-confirm': '#checkout-payment',
+}
+
+function totalsPending() {
+  return !!document.querySelector('[data-ocn-totals-pending]')
+}
+
+function syncPaymentLock() {
+  const payment = document.getElementById('checkout-payment')
+  if (!payment) return
+  const pending = totalsPending()
+  payment.inert = pending
+  const button = payment.querySelector('#button-confirm')
+  if (pending && button && !button.disabled) {
+    button.dataset.totalsLock = ''
+    button.disabled = true
+  } else if (!pending && button?.hasAttribute('data-totals-lock')) {
+    delete button.dataset.totalsLock
+    button.disabled = false
+    if (commentPending) lockCommentConfirmation()
+  }
+}
+
+function fragmentError(node, url) {
+  const ru = document.documentElement.lang.startsWith('ru')
+  const message = node.id === 'checkout-confirm'
+    ? (ru ? 'Не удалось обновить сумму заказа.' : 'Could not refresh the order total.')
+    : (ru ? 'Не удалось обновить корзину.' : 'Could not refresh the cart.')
+  const notice = document.createElement('div')
+  notice.className = 'alert theme-danger d-flex flex-wrap align-items-center gap-2 mb-3'
+  notice.dataset.ocnRetry = node.id
+  notice.setAttribute('role', 'alert')
+  notice.textContent = message
+  const retry = document.createElement('button')
+  retry.type = 'button'
+  retry.className = 'btn btn-outline theme-danger ms-auto'
+  const icon = document.createElement('i')
+  icon.className = 'fa-solid fa-rotate-right'
+  icon.setAttribute('aria-hidden', 'true')
+  retry.append(icon, ru ? ' Повторить' : ' Retry')
+  retry.addEventListener('click', () => {
+    retry.disabled = true
+    // Only repeat the read. The original POST may already have succeeded.
+    chain(() => node.isConnected && notice.isConnected && fill(node, url))
+  })
+  notice.append(retry)
+  clearNotices()
+  if (node.id === 'cart') {
+    const drawer = node.querySelector('dialog[open]')
+    if (drawer) drawer.querySelector('.drawer-body').prepend(notice)
+    else document.querySelector('main').prepend(notice)
+  } else {
+    node.before(notice)
+  }
+  const rect = notice.getBoundingClientRect()
+  if (!rect.height || rect.bottom < 0 || rect.top > window.innerHeight) showAlert('danger', message)
 }
 
 async function fill(selector, url) {
@@ -252,10 +313,40 @@ async function fill(selector, url) {
     return
   }
 
+  const expected = totalsFragments[node.id]
+  if (expected) {
+    node.dataset.ocnTotalsPending = ''
+    syncPaymentLock()
+  }
   const result = await request(url)
+  if (!node.isConnected) return
+  if (expected) {
+    document.querySelectorAll('[data-ocn-retry="' + node.id + '"]').forEach(item => item.remove())
+    const template = document.createElement('template')
+    template.innerHTML = result.ok ? result.text : ''
+    if (!template.content.querySelector(expected) || template.content.querySelector('main, #container')) {
+      fragmentError(node, url)
+      return
+    }
+    delete node.dataset.ocnTotalsPending
+  }
   disposeComponents(node)
   node.innerHTML = result.text
   initComponents(node)
+  if (node.id === 'checkout-confirm') syncCheckoutShipping(node)
+  if (expected) syncPaymentLock()
+}
+
+// The last shippable item can disappear while the customer is filling out checkout.
+function syncCheckoutShipping(summary) {
+  const layout = summary.closest('.ocn-checkout-layout')
+  if (!layout || !summary.querySelector('[data-ocn-shipping-required="0"]')) return
+  for (const section of layout.querySelectorAll('#checkout-shipping-method, #checkout-shipping-address, #form-register #shipping-address, [data-ocn-address-match]')) {
+    disposeComponents(section)
+    section.remove()
+  }
+  const customer = layout.querySelector('.ocn-checkout-customer')
+  if (customer && !customer.childElementCount) customer.remove()
 }
 
 // A cart refresh replaces every row, including other rows still being edited.
@@ -290,6 +381,13 @@ async function refreshCart(refreshed) {
 
   if (refreshed !== '#shopping-cart' && document.getElementById('shopping-cart')) {
     await fill('#shopping-cart', route('checkout/cart.list'))
+  }
+  if (document.getElementById('checkout-confirm')) {
+    if (document.querySelector('#cart [data-ocn-cart-count="0"]')) {
+      location.replace(route('checkout/cart'))
+      return
+    }
+    await reloadConfirm()
   }
 }
 
@@ -368,6 +466,10 @@ function applyErrors(form, json, action = '') {
   }
 
   if (typeof json.error === 'string') {
+    if (form.id === 'form-reward' && form.querySelector('#error-reward')) {
+      markInvalid('', 'reward', json.error)
+      return
+    }
     if (form.id === 'form-authorize' && form.querySelector('#error-code')) {
       markInvalid('', 'code', json.error)
       return
@@ -561,11 +663,9 @@ async function applyForm(form, json, action) {
         if (paymentCode) {
           paymentCode.value = ''
         }
-
-        await fill('#cart', route('common/cart.info'))
       }
 
-      await reloadConfirm()
+      await refreshCart()
     }
 
     return
@@ -582,7 +682,7 @@ async function applyForm(form, json, action) {
 
   applyErrors(form, json, action)
 
-  if (form.closest('.ocn-checkout-customer, #product-info, [id^="account-"], #information-contact, #form-authorize')) {
+  if (form.closest('.ocn-checkout-customer, #product-info, [id^="account-"], #information-contact, #form-authorize, #form-reward, #form-gdpr')) {
     const controls = form.querySelectorAll('input, select, textarea')
     let first
     for (const field of controls) {
@@ -693,15 +793,18 @@ async function applyForm(form, json, action) {
 
       document.getElementById('input-payment-existing')?.click()
       clearCheckoutMethods(true)
-      await reloadConfirm()
+      await refreshCart()
     }
 
     if (form.id === 'form-register' && document.getElementById('checkout-confirm')) {
-      document.querySelectorAll('#form-register input[name="account"], #input-customer-group, #input-password, #input-captcha, #input-register-agree').forEach((node) => {
+      // OpenCart checks CAPTCHA again when a guest edits their address.
+      const captcha = form.querySelector('#input-captcha')
+      if (captcha && !form.querySelector('#input-guest:checked')) captcha.disabled = true
+      document.querySelectorAll('#form-register input[name="account"], #input-customer-group, #input-password, #input-register-agree').forEach((node) => {
         node.disabled = true
       })
       clearCheckoutMethods(true)
-      await reloadConfirm()
+      await refreshCart()
     }
   }
 }
@@ -756,9 +859,10 @@ async function loadZones(country) {
 }
 
 async function loadCustomFields(select) {
+  const disabled = select.disabled
   select.disabled = true
   const result = await request(route('account/custom_field', { customer_group_id: select.value }))
-  select.disabled = false
+  select.disabled = disabled
   if (!select.isConnected) return
   if (!Array.isArray(result.json)) return
   const list = result.json
@@ -794,57 +898,43 @@ function bindUpload(button) {
     return
   }
 
-  const form = document.createElement('form')
-  form.enctype = 'multipart/form-data'
-  form.style.display = 'none'
+  const target = button.form?.querySelector(button.dataset.ocTarget)
+  if (!target) return
+
   const input = document.createElement('input')
   input.type = 'file'
-  input.name = 'file'
-  form.append(input)
-  document.body.append(form)
-  input.click()
-  input.addEventListener('change', () => chain(async () => {
-    const file = input.files && input.files[0]
+  input.hidden = true
+  document.body.append(input)
+  input.addEventListener('cancel', () => input.remove(), { once: true })
+  input.addEventListener('change', () => {
+    const file = input.files?.[0]
+    input.remove()
+    if (!file || !target.isConnected) return
 
-    if (!file) {
-      form.remove()
-      return
+    const fail = message => {
+      uploadFeedback(target, message || (document.documentElement.lang.startsWith('ru')
+        ? 'Не удалось загрузить файл. Попробуйте ещё раз.'
+        : 'Could not upload the file. Please try again.'))
+      button.focus()
     }
-
+    target.value = ''
     const max = Number.parseInt(button.dataset.ocSizeMax || '0', 10)
+    if (max && file.size > max) return fail(button.dataset.ocSizeError)
 
-    if (max && file.size / 1024 > max) {
-      window.alert(button.dataset.ocSizeError || '')
-      form.remove()
-      return
-    }
-
-    const data = new FormData(form)
-    const result = await request(button.dataset.ocUrl, { method: 'POST', body: data, button })
-    form.remove()
-    const json = result.json
-
-    if (!json) {
-      return
-    }
-
-    if (json.error) {
-      window.alert(json.error)
-    }
-
-    if (json.success) {
-      window.alert(json.success)
-    }
-
-    if (json.code) {
-      const target = document.querySelector(button.dataset.ocTarget || '')
-
-      if (target) {
-        target.value = json.code
-        target.dispatchEvent(new Event('change', { bubbles: true }))
-      }
-    }
-  }))
+    chain(async () => {
+      if (!target.isConnected) return
+      const data = new FormData()
+      data.append('file', file)
+      const { json } = await request(button.dataset.ocUrl, { method: 'POST', body: data, button })
+      if (!target.isConnected) return
+      if (!json?.code || json.error) return fail(json?.error)
+      target.value = json.code
+      uploadFeedback(target, '')
+      target.dispatchEvent(new Event('change', { bubbles: true }))
+      if (json.success) showAlert('success', json.success)
+    })
+  }, { once: true })
+  input.click()
 }
 
 function initComponents(root) {
@@ -1106,6 +1196,11 @@ function takeDocument(doc) {
 
   syncNamedMeta(doc, 'description')
   syncNamedMeta(doc, 'keywords')
+  for (const rel of ['canonical', 'prev', 'next']) {
+    const selector = 'link[rel="' + rel + '"]'
+    document.head.querySelectorAll(selector).forEach(link => link.remove())
+    document.head.append(...doc.head.querySelectorAll(selector))
+  }
   const appearance = document.getElementById('ocn-appearance')
   const incoming = doc.getElementById('ocn-appearance')
   if (appearance && incoming) appearance.dataset.config = incoming.dataset.config
@@ -1135,7 +1230,7 @@ function switchError() {
     : 'The store could not be updated. Please try again.')
 }
 
-async function refreshStorefront(url, { currency = false, push = false, version }) {
+async function refreshStorefront(url, { currency = false, push = false, version, listingFocus = '' }) {
   const next = new URL(browserUrl(url), location.href)
   if (next.origin !== location.origin) throw new Error('Unexpected store origin')
 
@@ -1160,20 +1255,45 @@ async function refreshStorefront(url, { currency = false, push = false, version 
 
   const scroll = [window.scrollX, window.scrollY]
   const tab = document.querySelector('[data-bs-toggle="tab"].active')?.getAttribute('href')
-  transferPageState(doc)
+  transferPageState(doc, { listing: !!listingFocus })
   if (push) {
     const destination = new URL(response.url || next.href)
     destination.hash = location.hash
-    if (destination.href !== location.href) history.pushState({ plainLanguage: true }, '', destination)
+    if (destination.href !== location.href) {
+      if (listingFocus) history.replaceState({ ...history.state, listingFocus }, '')
+      history.pushState(listingFocus ? { listingFocus } : { plainLanguage: true }, '', destination)
+    }
   }
+  const compareCategory = document.querySelector('[data-compare-category][aria-pressed="true"]')?.dataset.compareCategory
   takeDocument(doc)
   renderedPath = location.pathname + location.search
-  bootPage()
+  bootPage(compareCategory)
   if (tab) {
     const active = Array.from(document.querySelectorAll('[data-bs-toggle="tab"]')).find(link => link.getAttribute('href') === tab)
     if (active) bootstrap.Tab.getOrCreateInstance(active).show()
   }
-  window.scrollTo(...scroll)
+  if (listingFocus) {
+    const control = document.getElementById(listingFocus)
+    const focus = control?.getClientRects().length ? control : document.querySelector('.ocn-filters summary')
+    focus?.focus({ preventScroll: true })
+  }
+  window.scrollTo({ left: scroll[0], top: scroll[1], behavior: 'instant' })
+}
+
+function visitListing(url, control) {
+  const version = ++navigationVersion
+  chain(async () => {
+    if (version !== navigationVersion) return
+    try {
+      await refreshStorefront(url, { version, push: true, listingFocus: control.id || 'button-filter' })
+    } catch (error) {
+      if (version !== navigationVersion) return
+      if (control instanceof HTMLSelectElement) {
+        control.selectedIndex = Math.max(0, [...control.options].findIndex(option => option.defaultSelected))
+      }
+      switchError()
+    }
+  })
 }
 
 async function saveSwitcher(form, button, currency) {
@@ -1566,6 +1686,13 @@ document.addEventListener('submit', (event) => {
   if (button) bootstrap.Tooltip.getInstance(button)?.hide()
   const action = actionUrl(form, event.submitter).replaceAll('&amp;', '&')
   const body = new URLSearchParams(new FormData(form))
+  if (form.id === 'form-register' && form.closest('#checkout-register')) {
+    const group = form.querySelector('#input-customer-group:disabled')
+    if (group) body.set('customer_group_id', group.value)
+  }
+  if (form.matches('[data-ocn-cart-product]') && document.getElementById('checkout-confirm')) {
+    body.set('ocn_checkout', '1')
+  }
   if (button?.dataset.ocnList) {
     chain(() => toggleProduct({ form, button, action, body, request, browserUrl, showAlert, switchError }))
     return
@@ -1710,9 +1837,10 @@ document.addEventListener('click', (event) => {
 
   if (confirmButton) {
     event.preventDefault()
-    if (commentPending) return
-    chain(() => request(route(confirmButton.dataset.confirm), { button: confirmButton }).then((result) => {
-      const json = result.json
+    if (commentPending || totalsPending()) return
+    chain(async () => {
+      if (!confirmButton.isConnected || commentPending || totalsPending()) return
+      const { json } = await request(route(confirmButton.dataset.confirm), { button: confirmButton })
 
       if (!json) {
         return
@@ -1725,7 +1853,7 @@ document.addEventListener('click', (event) => {
       if (json.redirect) {
         location.href = redirectUrl(json.redirect)
       }
-    }))
+    })
     return
   }
 
@@ -1746,7 +1874,14 @@ document.addEventListener('click', (event) => {
     const url = new URL(browserUrl(filterButton.dataset.filterAction), document.baseURI)
     if (ids.length) url.searchParams.set('filter', ids.join(','))
     else url.searchParams.delete('filter')
-    location.href = url.href
+    visitListing(url.href, filterButton)
+    return
+  }
+
+  const resetFilter = event.target.closest('a.ocn-filter-reset, #product-category .ocn-category-empty a:not([data-ocn-href])')
+  if (resetFilter && !event.ctrlKey && !event.shiftKey && !event.metaKey && !event.altKey) {
+    event.preventDefault()
+    visitListing(resetFilter.href, resetFilter)
     return
   }
 
@@ -1799,18 +1934,26 @@ document.addEventListener('click', (event) => {
   if (cancel && cancel.dataset.url) {
     event.preventDefault()
     chain(() => request(cancel.dataset.url, { button: cancel }).then(async (result) => {
-      const json = result.json || {}
+      const json = result.json
+      if (!json) return switchError()
+      if (json.redirect) {
+        location.href = redirectUrl(json.redirect)
+        return
+      }
 
       if (typeof json.error === 'string') {
         showAlert('danger', json.error)
       }
 
       if (json.success) {
-        showAlert('success', json.success)
-
-        if (cancel.dataset.history) {
-          await fill('#history', cancel.dataset.history)
+        cancel.disabled = true
+        try {
+          await refreshStorefront(location.href, { version: navigationVersion })
+        } catch {
+          location.reload()
+          return
         }
+        showAlert('success', json.success)
       }
     }))
     return
@@ -1881,12 +2024,6 @@ document.addEventListener('click', (event) => {
     return
   }
 
-  const sort = event.target.closest('#input-sort')
-
-  if (sort && sort.closest('#comment, #cms-blog')) {
-    return
-  }
-
   const step = event.target.closest('[data-ocn-cart-step]')
 
   if (step) {
@@ -1901,16 +2038,26 @@ document.addEventListener('click', (event) => {
     return
   }
 
-  const checkout = event.target.closest('.ocn-cart-actions a.theme-primary, #cart a[data-ocn-href="checkout"]')
+  const checkout = event.target.closest('.ocn-cart-actions a.theme-primary, a[data-ocn-href="checkout"]')
 
-  if (checkout && cartEdits.size) {
+  if (checkout && (cartEdits.size || totalsPending())) {
     event.preventDefault()
     const pending = [...cartEdits]
     for (const [key, edit] of pending) {
       if (edit.timer) cartRow(key)?.requestSubmit()
     }
     chain(() => {
-      if (!cartEdits.size && pending.every(([key, edit]) => cartRow(key)?.elements.namedItem('quantity').defaultValue === edit.value)) {
+      if (totalsPending()) {
+        const retry = document.querySelector('[data-ocn-retry] button')
+        const drawer = document.querySelector('#cart-offcanvas')
+        if (retry?.closest('dialog:not([open])')) document.querySelector('main').prepend(retry.parentElement)
+        if (drawer?.open && !drawer.contains(retry)) {
+          drawer.addEventListener('hidden.bs.drawer', () => retry?.focus(), { once: true })
+          bootstrap.Drawer.getInstance(drawer)?.hide()
+        } else {
+          retry?.focus()
+        }
+      } else if (!cartEdits.size && pending.every(([key, edit]) => cartRow(key)?.elements.namedItem('quantity').defaultValue === edit.value)) {
         location.href = checkout.href
       }
     })
@@ -2022,7 +2169,7 @@ document.addEventListener('change', (event) => {
   }
 
   if (target.matches('select[data-ocn-navigate]') && target.value) {
-    location.href = browserUrl(target.value)
+    visitListing(target.value, target)
     return
   }
 
@@ -2070,7 +2217,7 @@ document.addEventListener('change', (event) => {
       if (json.success) {
         showAlert('success', json.success)
         clearCheckoutMethods(true)
-        await reloadConfirm()
+        await refreshCart()
       }
     }))
   }
@@ -2347,21 +2494,22 @@ function initProductGallery() {
 initCartProduct({ chain, request, refreshCart, showAlert })
 initCompareGallery({ browserUrl, productPhotoSize, writeSlideSize })
 
-function bootPage() {
+function bootPage(compareCategory) {
+  window.OcnSlider?.boot?.()
   initNavigation(window.bootstrap)
-  initCompare({ browserUrl, chain, showAlert, switchError })
+  initCompare({ browserUrl, chain, showAlert, switchError }, compareCategory)
   start()
   initProductGallery()
 }
 
-window.addEventListener('popstate', () => {
+window.addEventListener('popstate', event => {
   const version = ++navigationVersion
   if (location.pathname + location.search === renderedPath) return
   const url = location.href
   chain(async () => {
     if (version !== navigationVersion) return
     try {
-      await refreshStorefront(url, { version })
+      await refreshStorefront(url, { version, listingFocus: event.state?.listingFocus })
     } catch (error) {
       console.warn(error)
       if (version === navigationVersion) switchError()
@@ -2370,7 +2518,7 @@ window.addEventListener('popstate', () => {
 })
 
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', bootPage)
+  document.addEventListener('DOMContentLoaded', () => bootPage())
 } else {
   bootPage()
 }

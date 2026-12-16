@@ -27,6 +27,10 @@ class Plain extends \Opencart\System\Engine\Controller {
 				$this->event->register('controller/' . $route . '/before', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/event/security.before'));
 			}
 
+			if ($route === 'common/cart.remove' && !empty($this->request->post['ocn_checkout'])) {
+				$this->event->register('controller/common/cart.remove/after', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.checkoutRemoveAfter'));
+			}
+
 			if ($route === 'account/subscription.info') {
 				$this->event->register('model/account/subscription.getSubscription/after', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.subscriptionAfter'));
 			}
@@ -97,6 +101,15 @@ class Plain extends \Opencart\System\Engine\Controller {
 		}
 
 		return array_values($categories);
+	}
+
+	public function checkoutRemoveAfter(string &$route, array &$args, mixed &$output): void {
+		$json = json_decode($this->response->getOutput(), true);
+
+		// Match checkout/confirm before the next cart and totals requests initialise taxes.
+		if (isset($json['success']) && !$this->cart->hasShipping()) {
+			unset($this->session->data['shipping_address']);
+		}
 	}
 
 	public function listsAfter(string &$route, array &$args, mixed &$output): void {
@@ -194,6 +207,9 @@ class Plain extends \Opencart\System\Engine\Controller {
 	}
 
 	public function event(string &$route, array &$args, mixed &$output): void {
+		if (in_array($route, ['checkout/confirm', 'extension/ocn_theme_ai_simple/checkout/confirm'], true)) {
+			$args['ocn_shipping_required'] = $this->cart->hasShipping();
+		}
 		if (in_array($route, ['extension/ocn_privacy/other/consent', 'extension/ocn_theme_ai_simple/other/consent'], true)) {
 			$route = 'extension/ocn_theme_ai_simple/component/consent';
 			return;

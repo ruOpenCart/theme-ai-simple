@@ -11,7 +11,10 @@
   <div class="row">{{ column_left }}
     <div id="content" class="col">{{ content_top }}
       <h1>{{ text_address }}</h1>
-      <form data-bs-validate id="form-address" action="{{ save }}" method="post" class="ocn-account-panel ocn-account-form">
+      {% set postcode_countries = countries|filter(item => item.postcode_required)|map(item => item.country_id) %}
+      {% set field_errors = {firstname: error_firstname, lastname: error_lastname, 'address-1': error_address_1, postcode: error_postcode, city: error_city, country: error_country, zone: error_zone} %}
+      <form data-bs-validate id="form-address" action="{{ save }}" method="post" class="ocn-account-panel ocn-account-form"
+            data-postcode-countries="{{ postcode_countries|join(' ') }}" data-field-errors="{{ field_errors|json_encode|e('html_attr') }}">
         <fieldset>
           <div class="ocn-profile-fields">
             {% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/input.twig' with {name: 'firstname', type: 'text', label: entry_firstname, value: firstname, autocomplete: 'given-name', required: true} only %}
@@ -22,7 +25,7 @@
             {% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/combobox.twig' with {id: 'input-country', name: 'country_id', label: entry_country, required: true, value: country_id, placeholder: text_select, options: countries|map(item => {value: item.country_id, text: item.name})} only %}
             {% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/combobox.twig' with {id: 'input-zone', name: 'zone_id', label: entry_zone, required: true, value: zone_id, placeholder: text_select, options: zones|map(item => {value: item.zone_id, text: item.name})} only %}
             {% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/input.twig' with {name: 'city', type: 'text', label: entry_city, value: city, autocomplete: 'address-level2', required: true} only %}
-            {% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/input.twig' with {name: 'postcode', type: 'text', label: entry_postcode, value: postcode, autocomplete: 'postal-code'} only %}
+            {% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/input.twig' with {name: 'postcode', type: 'text', label: entry_postcode, value: postcode, autocomplete: 'postal-code', required: country_id in postcode_countries} only %}
             {% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/input.twig' with {name: 'address_1', type: 'text', label: entry_address_1, value: address_1, autocomplete: 'address-line1', required: true} only %}
             {% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/input.twig' with {name: 'address_2', type: 'text', label: entry_address_2, value: address_2, autocomplete: 'address-line2'} only %}
           </div>

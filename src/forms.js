@@ -125,6 +125,20 @@ function validation(form, text, signal) {
   const confirm = form.querySelector('#input-confirm')
   const guest = form.querySelector('#input-guest')
   const agreement = form.querySelector('#input-register-agree')
+  // The address form has the complete country list. After a language switch
+  // the restored selection can differ from the address saved on the server.
+  if (form.hasAttribute('data-postcode-countries')) {
+    const required = new Set(form.dataset.postcodeCountries.split(' ').filter(Boolean))
+    const country = form.elements.namedItem('country_id')
+    const postcode = form.elements.namedItem('postcode')
+    const updatePostcode = () => {
+      postcode.required = required.has(country.value)
+      postcode.closest('.mb-3').classList.toggle('required', postcode.required)
+      if (!postcode.required && !postcode.value) feedback(postcode, null, '')
+    }
+    country.addEventListener('change', updatePostcode, { signal })
+    updatePostcode()
+  }
   const sync = () => {
     if (guest && password) password.required = !guest.checked
     if (guest && agreement) agreement.required = !guest.checked
@@ -378,8 +392,12 @@ function combobox(field, bs, text, signal) {
   }
 }
 
+export function uploadFeedback(field, message) {
+  feedback(field, null, message)
+}
+
 export function formFocusTarget(field) {
-  if (field.hasAttribute('data-ocn-required-upload') && field.id) {
+  if (field.type === 'hidden' && field.id) {
     return field.form?.querySelector('[data-oc-target="#' + CSS.escape(field.id) + '"]') || field
   }
   return controls.get(field)?.toggle || field

@@ -1,3 +1,4 @@
+{% if not config_checkout_guest %}{% set account = 1 %}{% endif %}
 <form data-bs-validate id="form-register" action="index.php?route=checkout/register.save&language={{ language }}" method="post">
   <fieldset>
     <legend><i class="fa-solid fa-user" aria-hidden="true"></i>{{ heading_title }}</legend>
@@ -13,6 +14,8 @@
           </label>
         </div>
         <div id="error-account" class="invalid-feedback"></div>
+      {% else %}
+        <input type="hidden" name="account" value="1"/>
       {% endif %}
       <div class="mb-3{% if customer_groups|length <= 1 %} d-none{% endif %}">
         <label for="input-customer-group" class="form-label">{{ entry_customer_group }}</label>
@@ -283,7 +286,7 @@
         {% endfor %}
 
         {% if shipping_required %}
-          <div class="mb-3">
+          <div class="mb-3" data-ocn-address-match>
             <div class="d-flex align-items-center gap-2">
               {% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/checkbox.twig' with {id: 'input-address-match', name: 'address_match', checked: address_match, feedback: false, group: false} only %} <label for="input-address-match" class="form-label mb-0">{{ entry_match }}</label>
             </div>

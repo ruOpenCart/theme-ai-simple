@@ -13,7 +13,13 @@
     <div id="content" class="col">{{ content_top }}
       <h1>{{ heading_title }}</h1>
       <p>{{ text_account_already }}</p>
-      <form data-bs-validate id="form-register" action="{{ register }}" method="post" class="ocn-account-panel ocn-account-form">
+      {% set field_errors = {
+        firstname: error_firstname, lastname: error_lastname, email: error_email, telephone: error_telephone,
+        password: error_password, length: error_password_length,
+        rules: [error_password_uppercase, error_password_lowercase, error_password_number, error_password_symbol]
+      } %}
+      <form data-bs-validate id="form-register" action="{{ register }}" method="post" class="ocn-account-panel ocn-account-form"
+            data-field-errors="{{ field_errors|json_encode|e('html_attr') }}">
         <fieldset id="account">
           <legend>{{ text_your_details }}</legend>
           {% if customer_groups|length > 1 %}
