@@ -8,6 +8,7 @@ require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/notice.php';
 class Plain extends \Opencart\System\Engine\Controller {
 	// The model and view events share the same controller for the current request.
 	private array $subscriptionStatuses = [];
+	private ?array $categoryFilters = null;
 
 	public function index(): void {
 		if ($this->config->get('config_theme') == 'ai_simple' && $this->config->get('theme_ai_simple_status')) {
@@ -37,6 +38,13 @@ class Plain extends \Opencart\System\Engine\Controller {
 				$this->event->register('model/account/subscription.getSubscription/after', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.subscriptionAfter'));
 			}
 
+			// SEO routing can finish after startup. Check the resolved route at model call time.
+			if ($this->config->get('theme_ai_simple_catalog_filter_mode') !== 'standard') {
+				foreach (['getProducts', 'getTotalProducts'] as $method) {
+					$this->event->register('model/catalog/product.' . $method . '/before', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.categoryProductsBefore'));
+				}
+			}
+
 			if (in_array($route, ['account/wishlist.add', 'account/wishlist.remove', 'product/compare.add'], true)) {
 				$this->event->register('controller/' . $route . '/after', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.listsAfter'));
 			}
@@ -47,6 +55,24 @@ class Plain extends \Opencart\System\Engine\Controller {
 			$this->event->register('controller/common/language/save/before', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.currencySaveBefore'));
 			$this->event->register('controller/common/language/save/after', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.currencySaveAfter'));
 		}
+	}
+
+	public function categoryProductsBefore(string &$route, array &$args): void {
+		$data = $args[0] ?? [];
+		if (empty($data['filter_filter']) || empty($data['filter_category_id']) || !empty($data['filter_sub_category'])
+			|| ($this->request->get['route'] ?? '') !== 'product/category'
+			|| !in_array($route, ['catalog/product.getProducts', 'catalog/product.getTotalProducts'], true)) {
+			return;
+		}
+
+		// Leave searches, other categories and third-party filter arguments to their own models.
+		$path = explode('_', (string)($this->request->get['path'] ?? ''));
+		if ((int)end($path) !== (int)$data['filter_category_id']
+			|| array_diff_key($data, array_flip(['filter_category_id', 'filter_sub_category', 'filter_filter', 'sort', 'order', 'start', 'limit']))) {
+			return;
+		}
+
+		$route = 'extension/ocn_theme_ai_simple/catalog/category_filter.' . substr($route, strlen('catalog/product.'));
 	}
 
 	private function productLists(): array {
@@ -208,6 +234,42 @@ class Plain extends \Opencart\System\Engine\Controller {
 		}
 	}
 
+	private function categoryFilterLinks(array $params, string $filter): array {
+		$ids = array_unique(array_filter(array_map('intval', explode(',', $filter)), static fn(int $id): bool => $id > 0));
+		if (!$ids) {
+			return [];
+		}
+
+		// Reuse the stock module's translated labels when the layout includes it.
+		$groups = $this->categoryFilters;
+		$counts = $groups !== null && $this->config->get('config_product_count');
+		if ($groups === null) {
+			$path = explode('_', (string)($params['path'] ?? ''));
+			$this->load->model('catalog/category');
+			$groups = $this->model_catalog_category->getFilters((int)end($path));
+		}
+
+		$links = [];
+		foreach ($groups as $group) {
+			foreach ($group['filter'] as $item) {
+				$id = (int)$item['filter_id'];
+				if (!in_array($id, $ids, true)) {
+					continue;
+				}
+
+				$rest = array_diff($ids, [$id]);
+				$links[] = [
+					'id'    => $id,
+					'group' => $group['name'],
+					'name'  => $counts ? preg_replace('/ \(\d+\)$/D', '', $item['name']) : $item['name'],
+					'href'  => $this->url->link('product/category', $params + ($rest ? ['filter' => implode(',', $rest)] : []))
+				];
+			}
+		}
+
+		return $links;
+	}
+
 	public function event(string &$route, array &$args, mixed &$output): void {
 		if (in_array($route, ['product/product', 'extension/ocn_theme_ai_simple/product/product'], true)) {
 			$args['ocn_product_benefits'] = $this->config->get('ocn_product_benefits');
@@ -310,8 +372,19 @@ class Plain extends \Opencart\System\Engine\Controller {
 			$this->applyThemeText($args);
 		}
 
+		$listing = str_replace('extension/ocn_theme_ai_simple/', '', $route);
+		if (in_array($listing, ['product/category', 'product/search', 'product/special', 'product/manufacturer_info'], true)) {
+			$args['ocn_catalog_columns'] = StyleSettings::catalogColumns($this->config->get('theme_ai_simple_catalog_columns'));
+			$args['ocn_load_more'] = $this->config->get('theme_ai_simple_catalog_pagination') === 'more';
+			$args['ocn_page_number'] = max(1, (int)($this->request->get['page'] ?? 1));
+		}
+
 		if ($route === 'product/compare' || $route === 'extension/ocn_theme_ai_simple/product/compare') {
 			$args['ocn_compare_categories'] = $this->compareCategories($args['products'] ?? []);
+		}
+
+		if (in_array($route, ['extension/opencart/module/filter', 'extension/ocn_theme_ai_simple/module/filter'], true)) {
+			$this->categoryFilters = $args['filter_groups'] ?? [];
 		}
 
 		if ($route === 'product/category' || $route === 'extension/ocn_theme_ai_simple/product/category') {
@@ -322,6 +395,7 @@ class Plain extends \Opencart\System\Engine\Controller {
 				$params = ['language' => $this->config->get('config_language')];
 				$params += array_intersect_key($query, array_flip(['path', 'sort', 'order', 'limit']));
 				$args['ocn_category_url'] = $this->url->link('product/category', http_build_query($params));
+				$args['ocn_active_filters'] = $this->categoryFilterLinks($params, (string)($query['filter'] ?? ''));
 			}
 		}
 
@@ -353,6 +427,9 @@ class Plain extends \Opencart\System\Engine\Controller {
 				$this->applyPalette($args, in_array('palette', $allowed, true));
 				$args['ocn_store_id'] = (int)$this->config->get('config_store_id');
 				$args['ocn_notice'] = $this->storeNotice();
+				$loading = StyleSettings::loading($this->config->get('theme_ai_simple_loading') ?? []);
+				$effects = array_filter(StyleSettings::LOADING_EFFECTS, static fn($key) => $loading[$key]);
+				$args['ocn_loading'] = $loading + ['mode' => implode(' ', $effects) ?: 'none'];
 				if (!empty($args['menu']) && in_array('menu_full_width', $allowed, true)) {
 					$args['ocn_preferences']['menu_full_width'] = [
 						'label' => $this->language->get('text_ocn_menu_full_width'),
@@ -709,6 +786,7 @@ class Plain extends \Opencart\System\Engine\Controller {
 			'text_ocn_no_differences' => $ru ? 'Все характеристики совпадают.' : 'All specifications match.',
 			'text_ocn_prev' => $ru ? 'Предыдущий товар' : 'Previous product',
 			'text_ocn_next' => $ru ? 'Следующий товар' : 'Next product',
+			'text_ocn_loading_label' => $ru ? 'Загрузка…' : 'Loading…',
 			'text_ocn_preferences' => $ru ? 'Настройки' : 'Settings',
 			'text_ocn_sticky' => $ru ? 'Закреплять меню при прокрутке' : 'Keep the menu visible when scrolling',
 			'text_ocn_restore' => $ru ? 'Сбросить настройки' : 'Reset settings',
@@ -717,10 +795,17 @@ class Plain extends \Opencart\System\Engine\Controller {
 			'text_ocn_extras'   => $ru ? 'Дополнительно' : 'More',
 			'text_ocn_children' => $ru ? 'Подкатегории' : 'Subcategories',
 			'text_ocn_filters'  => $ru ? 'Фильтры' : 'Filters',
+			'text_ocn_active_filters' => $ru ? 'Выбранные фильтры' : 'Active filters',
+			'text_ocn_filter_remove' => $ru ? 'Убрать фильтр' : 'Remove filter',
+			'text_ocn_filter_hint' => $ru ? 'Уберите один из фильтров или сбросьте их, чтобы увидеть все товары категории.' : 'Remove a filter or clear them all to see every product in this category.',
 			'text_ocn_reset'    => $ru ? 'Сбросить фильтры' : 'Clear filters',
 			'text_ocn_all'      => $ru ? 'Все товары категории' : 'All products in this category',
 			'text_ocn_empty'    => $ru ? 'По выбранным фильтрам товаров нет.' : 'No products match the selected filters.',
 			'text_ocn_pages'    => $ru ? 'Страницы товаров' : 'Product pages',
+			'text_ocn_load_more' => $ru ? 'Показать ещё' : 'Show more',
+			'text_ocn_loading_products' => $ru ? 'Загружаем товары…' : 'Loading products…',
+			'text_ocn_shown_products' => $ru ? 'Показано товаров — %s' : 'Products shown — %s',
+			'text_ocn_load_error' => $ru ? 'Не удалось загрузить товары. Попробуйте ещё раз или перейдите по номеру страницы.' : 'Could not load products. Try again or use the page links.',
 			'text_close'        => $ru ? 'Закрыть' : 'Close'
 		];
 

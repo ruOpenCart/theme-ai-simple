@@ -425,6 +425,15 @@ function phpProxy({ upstream = 'http://localhost:8088', frontend = origin, trans
       server.middlewares.use((req, res, next) => {
         const url = req.url || '/'
 
+        if (url === '/__ocn-loading-demo.svg' && fs.existsSync(path.join(themeRoot, 'build', 'slow-catalog'))) {
+          setTimeout(() => {
+            if (res.destroyed) return
+            res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store' })
+            res.end('<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>')
+          }, 2000)
+          return
+        }
+
         if (isViteAsset(url)) {
           next()
           return
@@ -468,6 +477,14 @@ function proxyStore(req, res, store, origin, transform) {
       }
 
       const type = String(responseHeaders['content-type'] || '')
+      const demo = req.method === 'GET' && status === 200 && type.includes('text/html') &&
+        fs.existsSync(path.join(themeRoot, 'build', 'slow-catalog'))
+      const url = demo && new URL(req.url, storeOrigin)
+      const storefront = demo && req.headers['sec-fetch-dest'] === 'document' &&
+        !url.pathname.startsWith('/admin/') && !responseHeaders['content-disposition']
+      const preview = storefront && url.searchParams.get('ocn_preview')
+      const navigation = storefront && !preview && req.headers.referer &&
+        req.headers['sec-fetch-site'] === 'same-origin'
 
       if (type.includes('text/html')) {
         body = decodeBody(body, responseHeaders)
@@ -478,14 +495,34 @@ function proxyStore(req, res, store, origin, transform) {
           html = transform(html)
         }
 
+        if (['bar', 'block', 'overlay', 'none'].includes(preview)) {
+          html = html.replace(/(<body\b[^>]*data-ocn-loading-mode=")[^"]*"/i, '$1' + preview + '"')
+          responseHeaders['cache-control'] = 'no-store'
+        }
+
+        // Hold window.load without blocking rendering or delaying the document.
+        if (storefront && !navigation && html.includes('data-ocn-loading-mode=')) {
+          html = html.replace('</body>', '<img src="/__ocn-loading-demo.svg" alt="" width="1" height="1" hidden></body>')
+        }
+
         body = Buffer.from(html)
         delete responseHeaders['content-encoding']
         delete responseHeaders['transfer-encoding']
         responseHeaders['content-length'] = String(body.length)
       }
 
-      res.writeHead(status, responseHeaders)
-      res.end(body)
+      const send = () => {
+        if (res.destroyed || res.writableEnded) return
+        res.writeHead(status, responseHeaders)
+        res.end(body)
+      }
+      // Vite only. Keep the old document visible on internal links.
+      if ((navigation && body.includes('data-ocn-loading-mode=')) ||
+          (demo && req.headers['sec-fetch-dest'] === 'empty' && url.searchParams.get('route') === 'product/category')) {
+        setTimeout(send, 2000)
+      } else {
+        send()
+      }
     })
   })
 

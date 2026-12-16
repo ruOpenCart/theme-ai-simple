@@ -1,4 +1,4 @@
-<details class="ocn-filters" id="ocn-filters">
+<details class="ocn-filters" id="ocn-filters" open>
   <summary>
     <i class="fa-solid fa-sliders" aria-hidden="true"></i>
     {{ text_ocn_filters|default(heading_title) }}
@@ -11,7 +11,7 @@
       {% for filter in filter_group.filter %}
         <label for="input-filter-{{ filter.filter_id }}">
           <input type="checkbox" name="filter[]" value="{{ filter.filter_id }}" id="input-filter-{{ filter.filter_id }}" class="check"{% if filter.filter_id in filter_category %} checked{% endif %}/>
-          {{ filter.name }}
+          <span>{{ filter.name }}</span>
         </label>
       {% endfor %}
     </fieldset>

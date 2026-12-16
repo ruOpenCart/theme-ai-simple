@@ -1,3 +1,28 @@
+{% if listing == 'product/category' %}
+  <button type="button" class="btn btn-subtle theme-primary" id="ocn-filters-open" data-ocn-filters-open data-bs-toggle="drawer" data-bs-target="#ocn-filter-drawer" aria-controls="ocn-filter-drawer" aria-haspopup="dialog" aria-expanded="false" hidden>
+    <i class="fa-solid fa-sliders" aria-hidden="true"></i> {{ text_ocn_filters }}
+    <span class="ocn-filter-count"{% if not ocn_active_filters %} hidden{% endif %}>{{ ocn_active_filters|length }}</span>
+  </button>
+  <dialog id="ocn-filter-drawer" class="drawer drawer-end" aria-labelledby="ocn-filter-title">
+    <div class="drawer-header">
+      <h2 class="drawer-title h5" id="ocn-filter-title">{{ text_ocn_filters }}</h2>
+      <span class="ocn-filter-count" aria-live="polite" hidden></span>
+      <button type="button" class="btn-close" aria-label="{{ text_close }}" data-bs-dismiss="drawer"></button>
+    </div>
+    <div class="drawer-body"></div>
+  </dialog>
+  {% if ocn_filtered and (ocn_active_filters or products) %}
+    <nav class="ocn-active-filters" aria-label="{{ text_ocn_active_filters }}">
+      {% for active in ocn_active_filters %}
+        <a id="ocn-filter-remove-{{ active.id }}" class="ocn-filter-chip" href="{{ active.href }}" data-ocn-filter-remove="{{ active.id }}">
+          <span><span class="visually-hidden">{{ text_ocn_filter_remove }} </span>{{ active.group }} <strong>{{ active.name }}</strong></span>
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </a>
+      {% endfor %}
+      {% if products %}<a class="ocn-filter-reset" id="ocn-filters-clear" href="{{ ocn_category_url }}">{{ text_ocn_reset }}</a>{% endif %}
+    </nav>
+  {% endif %}
+{% endif %}
 {% if products %}
   <div id="display-control" class="ocn-product-controls">
     <a href="{{ compare }}" id="compare-total" data-ocn-href="compare" class="btn btn-subtle theme-primary"><i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i> <span data-ocn-i18n="{{ listing }}.text_compare">{{ text_compare }}</span></a>
@@ -24,13 +49,22 @@
       </select>
     </div>
   </div>
-  <div id="product-list" class="ocn-products">
+  <div id="product-list" class="ocn-products" data-ocn-page-number="{{ ocn_page_number|default(1) }}"
+       style="{% for size, count in ocn_catalog_columns %}{% if count %}--ocn-cols-{{ size }}:{{ count }};{% endif %}{% endfor %}"
+       {% for size, count in ocn_catalog_columns %}{% if count %} data-ocn-columns-{{ size }}="{{ count }}"{% endif %}{% endfor %}>
     {% for product in products %}
       <div class="col">{{ product }}</div>
     {% endfor %}
   </div>
 
   <div class="ocn-category-pages">
+    {% if ocn_load_more and pagination %}
+      <button type="button" class="btn btn-subtle theme-primary" data-ocn-load-more hidden aria-controls="product-list"
+              data-loading="{{ text_ocn_loading_products }}" data-shown="{{ text_ocn_shown_products }}" data-error="{{ text_ocn_load_error }}">
+        <i class="fa-solid fa-plus" aria-hidden="true"></i> {{ text_ocn_load_more }}
+      </button>
+      <span role="status" data-ocn-load-status aria-live="polite" aria-atomic="true"></span>
+    {% endif %}
     {% if pagination %}<nav aria-label="{{ text_ocn_pages }}">{{ pagination }}</nav>{% endif %}
     <span data-ocn-field="results">{{ results }}</span>
   </div>
@@ -38,8 +72,9 @@
   <div class="ocn-category-empty">
     <i class="fa-solid fa-box-open" aria-hidden="true"></i>
     {% if ocn_filtered %}
-      <p>{{ text_ocn_empty }}</p>
-      <a href="{{ ocn_category_url }}" class="btn btn-solid theme-primary"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> {{ text_ocn_reset }}</a>
+      <h2 class="h5">{{ text_ocn_empty }}</h2>
+      {% if ocn_active_filters %}<p>{{ text_ocn_filter_hint }}</p>{% endif %}
+      <a href="{{ ocn_category_url }}" id="ocn-filters-clear" class="ocn-filter-reset btn btn-solid theme-primary"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> {{ text_ocn_reset }}</a>
     {% elseif ocn_category_url %}
       <a href="{{ ocn_category_url }}" class="btn btn-solid theme-primary"><i class="fa-solid fa-table-cells" aria-hidden="true"></i> {{ text_ocn_all }}</a>
     {% else %}

@@ -1,3 +1,5 @@
+import { beginLoading } from './loading.js'
+
 import './compare-gallery.css'
 
 async function fetchPhotos(url, signal, browserUrl) {
@@ -44,11 +46,9 @@ export function initCompareGallery({ browserUrl, productPhotoSize, writeSlideSiz
     const controller = new AbortController()
     pending = controller
     const image = link.querySelector('img')
-    const icon = link.querySelector('i')
     let sources = photos.get(link)
     if (!sources) {
-      link.setAttribute('aria-busy', 'true')
-      icon.className = 'fa-solid fa-circle-notch fa-spin'
+      const finish = beginLoading(link, image)
       const timeout = setTimeout(() => controller.abort(), 10000)
       try {
         sources = await fetchPhotos(url, controller.signal, browserUrl)
@@ -57,8 +57,7 @@ export function initCompareGallery({ browserUrl, productPhotoSize, writeSlideSiz
         // The thumbnail is still available offline. Retry the product on the next click.
       } finally {
         clearTimeout(timeout)
-        link.removeAttribute('aria-busy')
-        icon.className = 'fa-solid fa-magnifying-glass-plus'
+        finish()
       }
     }
     if (!link.isConnected || pending !== controller || globalThis.pswp) return

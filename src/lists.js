@@ -82,14 +82,11 @@ export async function toggleProduct({ form, button, action, body, request, brows
   if (remove && list === 'compare') {
     const url = new URL(browserUrl(top.querySelector('[data-ocn-compare-link]').href))
     url.searchParams.set('remove', id)
-    button.disabled = true
     try {
       await removeComparison(url)
       showAlert('success', removedText(list))
     } catch {
       switchError()
-    } finally {
-      button.disabled = false
     }
     return
   }

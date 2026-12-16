@@ -238,6 +238,6 @@ export function initCompare({ browserUrl, chain, showAlert, switchError }, categ
       } finally {
         panel.removeAttribute('aria-busy')
       }
-    })
+    }, link, panel)
   })
 }

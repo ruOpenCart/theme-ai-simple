@@ -92,4 +92,78 @@
 
   window.ocnAppearance = init
   init(JSON.parse(document.currentScript.dataset.config))
+
+  // The deferred bundle may arrive well after the first chunk of HTML.
+  // Hand the start time to loading.js so it can share one indicator with AJAX.
+  const bodyObserver = new MutationObserver(startPage)
+  bodyObserver.observe(root, { childList: true })
+  startPage()
+  function startPage() {
+    if (!document.body) return
+    bodyObserver.disconnect()
+    const mode = document.body.dataset.ocnLoadingMode || 'block'
+    if (mode === 'none' || document.readyState === 'complete') return
+    const features = (mode === 'block' ? 'bar section' : mode === 'overlay' ? 'dim spinner' : mode).split(/\s+/)
+    const indicators = []
+    let main
+    const sections = new MutationObserver(dimMain)
+    function dimMain() {
+      main = document.querySelector('main')
+      if (main) {
+        main.dataset.ocnUpdating = ''
+        sections.disconnect()
+      }
+    }
+    function addIndicator(id) {
+      const node = document.createElement('div')
+      node.id = id
+      node.dataset.ocnPageLoading = 'initial'
+      node.setAttribute('aria-hidden', 'true')
+      if (id === 'ocn-progress') {
+        const style = document.body.dataset.ocnBarStyle
+        const bar = document.createElement('div')
+        node.className = 'progress'
+        bar.className = 'progress-bar'
+        if (style === 'striped' || style === 'animated') bar.classList.add('progress-bar-striped')
+        if (style === 'animated') bar.classList.add('progress-bar-animated')
+        node.append(bar)
+      } else {
+        if (features.includes('spinner')) {
+          const center = document.createElement('span')
+          center.className = 'ocn-loading-center ' + (document.body.dataset.ocnSpinnerStyle === 'grow' ? 'spinner-grow' : 'spinner-border')
+          node.append(center)
+        }
+        const text = document.body.dataset.ocnLoadingText?.trim()
+        if (features.includes('text') && text) {
+          const label = document.createElement('span')
+          label.className = 'ocn-loading-text'
+          label.textContent = text
+          node.append(label)
+        }
+        if (!node.childElementCount && !features.includes('dim')) return
+      }
+      indicators.push(node)
+      document.body.append(node)
+    }
+    const timer = setTimeout(() => {
+      if (features.some(key => ['dim', 'spinner', 'text'].includes(key))) addIndicator('ocn-loading-overlay')
+      if (features.includes('bar')) addIndicator('ocn-progress')
+      if (features.includes('section')) {
+        sections.observe(document.body, { childList: true, subtree: true })
+        dimMain()
+      }
+    }, 200)
+    function finish() {
+      clearTimeout(timer)
+      sections.disconnect()
+      for (const node of indicators) node.remove()
+      if (main) delete main.dataset.ocnUpdating
+      window.removeEventListener('load', finish)
+      window.removeEventListener('pagehide', finish)
+      delete window.ocnInitialLoading
+    }
+    window.ocnInitialLoading = { start: performance.now(), finish }
+    window.addEventListener('load', finish)
+    window.addEventListener('pagehide', finish)
+  }
 })()

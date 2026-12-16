@@ -74,7 +74,7 @@
     {{ analytic }}
   {% endfor %}
 </head>
-<body>
+<body data-ocn-spinner-size="{{ ocn_loading.spinner_size|default('normal') }}"{% if ocn_loading.text %} data-ocn-loading-text="{{ text_ocn_loading_label|escape('html_attr') }}"{% endif %} data-ocn-spinner-style="{{ ocn_loading.spinner_style|default('border') }}" data-ocn-bar-style="{{ ocn_loading.bar_style|default('moving') }}" data-ocn-loading-mode="{{ ocn_loading.mode|default('block') }}" style="--ocn-loading-thickness:{{ ocn_loading.thickness|default(3) }}px;--ocn-loading-opacity:{{ ocn_loading.opacity|default(35) }}%;{% if ocn_loading.spinner_color %}--ocn-spinner-color:{{ ocn_loading.spinner_color }};{% endif %}{% if ocn_loading.color %}--ocn-loading-color:{{ ocn_loading.color }};{% endif %}">
 <div id="container">
   {% if ocn_notice %}
     <aside class="ocn-notice" style="background-color: {{ ocn_notice.background|e }}; color: {{ ocn_notice.color|e }}">

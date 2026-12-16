@@ -1,0 +1,43 @@
+/* Apply only explicit choices. Auto leaves the store's style and container rules intact. */
+:root #container #product-list:not(.ocn-list) {
+  --catalog-gap: clamp(.625rem, 1.55vw, 1.5rem);
+  --catalog-grid: repeat(auto-fill, minmax(min(100%, max(8.25rem, calc((100% + var(--catalog-gap)) / var(--catalog-count) - var(--catalog-gap)))), 1fr));
+
+  @media (width < 768px) {
+    &[data-ocn-columns-sm] { --catalog-count: var(--ocn-cols-sm); gap: var(--catalog-gap); grid-template-columns: var(--catalog-grid); }
+  }
+  @media (768px <= width < 1024px) {
+    &[data-ocn-columns-md] { --catalog-count: var(--ocn-cols-md); gap: var(--catalog-gap); grid-template-columns: var(--catalog-grid); }
+  }
+  @media (1024px <= width < 1280px) {
+    &[data-ocn-columns-lg] { --catalog-count: var(--ocn-cols-lg); gap: var(--catalog-gap); grid-template-columns: var(--catalog-grid); }
+  }
+  @media (1280px <= width < 1536px) {
+    &[data-ocn-columns-xl] { --catalog-count: var(--ocn-cols-xl); gap: var(--catalog-gap); grid-template-columns: var(--catalog-grid); }
+  }
+  @media (width >= 1536px) {
+    &[data-ocn-columns-xxl] { --catalog-count: var(--ocn-cols-xxl); gap: var(--catalog-gap); grid-template-columns: var(--catalog-grid); }
+  }
+}
+
+.ocn-category-pages.ocn-load-more-mode {
+  flex-direction: column;
+  gap: .75rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.ocn-load-more-mode [data-ocn-load-more] {
+  min-height: 46px;
+  width: min(100%, 18rem);
+  border-radius: .875rem;
+  gap: .625rem;
+  font-weight: 650;
+  white-space: normal;
+}
+
+.ocn-load-more-mode [data-ocn-load-more][aria-busy="true"] { cursor: progress; }
+.ocn-load-more-mode [data-ocn-load-status]:empty { display: none; }
+.ocn-load-more-mode [data-ocn-load-status].ocn-load-error { color: var(--bs-danger-fg, var(--ocn-ink)); }
+.ocn-load-more-mode nav { max-width: 100%; }
+.ocn-load-more-mode .pagination { justify-content: center; }

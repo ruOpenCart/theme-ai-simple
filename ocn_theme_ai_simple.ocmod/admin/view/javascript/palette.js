@@ -104,10 +104,33 @@
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
   }
 
+  const loadingColors = ['color', 'spinner_color'].map(key => {
+    const input = document.getElementById('input-loading-' + key)
+    const picker = document.getElementById('loading-picker-' + key)
+    picker.addEventListener('input', () => {
+      input.value = picker.value
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    input.addEventListener('input', syncLoadingPicker)
+    document.getElementById('loading-auto-' + key).addEventListener('click', () => {
+      input.value = ''
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    return { input, picker, key }
+  })
+  function syncLoadingPicker() {
+    let color = styleTab.style.getPropertyValue('--sample-accent')
+    for (const { input, picker, key } of loadingColors) {
+      if (input.validity.valid) picker.value = input.value || color
+      color = picker.value
+      editor.style.setProperty('--loading-' + key, color)
+    }
+  }
   function preview() {
     const selected = palette.querySelector('[data-accent]:checked')
     const accent = selected.value === 'custom' ? colors.accent : selected.dataset.accent
     styleTab.style.setProperty('--sample-accent', accent)
+    syncLoadingPicker()
     for (const swatch of customSwatches) swatch.style.backgroundColor = colors.accent
 
     for (const page of editor.querySelectorAll('[data-preview]')) {
@@ -203,21 +226,25 @@
   function fieldError(input, text) {
     input.classList.toggle('is-invalid', Boolean(text))
     input.setAttribute('aria-invalid', String(Boolean(text)))
-    document.getElementById(input.getAttribute('aria-describedby')).textContent = text
+    document.getElementById(input.getAttribute('aria-errormessage') || input.getAttribute('aria-describedby')).textContent = text
   }
   const searchLimit = document.getElementById('input-search-limit')
-  const noticeFields = form.querySelectorAll('[data-notice-field]')
-  for (const input of noticeFields) {
+  const filterMode = document.getElementById('input-catalog-filter-mode')
+  const settingFields = form.querySelectorAll('[data-notice-field], [data-loading-field]')
+  const errorKey = input => input.dataset.noticeField || input.dataset.loadingField
+  for (const input of settingFields) {
     input.addEventListener('input', () => fieldError(input, ''))
   }
   searchLimit.addEventListener('change', () => fieldError(searchLimit, ''))
+  filterMode.addEventListener('change', () => fieldError(filterMode, ''))
   function showErrors(errors) {
-    const noticeError = Array.from(noticeFields).find(input => errors[input.dataset.noticeField])
-    notify(typeof errors === 'string' ? errors : errors.search_limit || errors.warning || errors[noticeError?.dataset.noticeField] || form.dataset.errorPalette, 'danger')
-    for (const input of noticeFields) fieldError(input, errors[input.dataset.noticeField] || '')
+    const settingError = Array.from(settingFields).find(input => errors[errorKey(input)])
+    notify(typeof errors === 'string' ? errors : errors.loading_spinner_style || errors.loading_bar_style || errors.catalog_filter_mode || errors.search_limit || errors.warning || (settingError && errors[errorKey(settingError)]) || form.dataset.errorPalette, 'danger')
+    fieldError(filterMode, errors.catalog_filter_mode || '')
+    for (const input of settingFields) fieldError(input, errors[errorKey(input)] || '')
     fieldError(searchLimit, errors.search_limit || '')
     for (const input of fields) fieldError(input, errors['palette_' + input.dataset.color] || '')
-    const first = errors.search_limit ? searchLimit : noticeError || palette.querySelector('.is-invalid')
+    const first = errors.catalog_filter_mode ? filterMode : errors.search_limit ? searchLimit : settingError || palette.querySelector('.is-invalid')
     if (first) {
       activate(document.getElementById(first.closest('[role="tabpanel"]').getAttribute('aria-labelledby')))
       first.focus()
@@ -353,9 +380,10 @@
     event.preventDefault()
     if (saving || updating) return
     const errors = {}
+    if (!filterMode.validity.valid) errors.catalog_filter_mode = filterMode.dataset.error
     if (!searchLimit.validity.valid) errors.search_limit = searchLimit.dataset.error
-    for (const input of noticeFields) {
-      if (!input.validity.valid) errors[input.dataset.noticeField] = input.dataset.error
+    for (const input of settingFields) {
+      if (!input.validity.valid) errors[errorKey(input)] = input.dataset.error
     }
     for (const input of fields) {
       if (!input.validity.valid) errors['palette_' + input.dataset.color] = form.dataset.errorColor

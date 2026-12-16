@@ -88,6 +88,11 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$data['theme_ai_simple_menu_sticky'] = ($sticky === null || $sticky === '' || (string)$sticky === '1') ? '1' : '0';
 
 		$data += StyleSettings::read($setting_info);
+		$data['loading'] = StyleSettings::loading($setting_info['theme_ai_simple_loading'] ?? []);
+		$data['loading_effects'] = StyleSettings::LOADING_EFFECTS;
+		$data['spinner_sizes'] = StyleSettings::SPINNER_SIZES;
+		$data['loading_styles'] = StyleSettings::LOADING_STYLES;
+		$data['loading_ranges'] = StyleSettings::LOADING_RANGES;
 		$data['ocn_top_nav'] = StyleSettings::topNav($setting_info['theme_ai_simple_top_nav'] ?? []);
 		$data['theme_ai_simple_user_settings'] = $data['ocn_user_settings'];
 
@@ -96,6 +101,10 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$data['theme_ai_simple_search_status'] = (string)($setting_info['theme_ai_simple_search_status'] ?? '1') === '1';
 		$data['theme_ai_simple_search_history'] = (string)($setting_info['theme_ai_simple_search_history'] ?? '0') === '1';
 		$data['theme_ai_simple_search_limit'] = $this->searchLimit($setting_info['theme_ai_simple_search_limit'] ?? null) ?? 6;
+		$data['catalog_max_columns'] = StyleSettings::CATALOG_COLUMNS;
+		$data['catalog_columns'] = StyleSettings::catalogColumns($setting_info['theme_ai_simple_catalog_columns'] ?? []);
+		$data['catalog_pagination'] = ($setting_info['theme_ai_simple_catalog_pagination'] ?? '') === 'more' ? 'more' : 'pages';
+		$data['catalog_filter_mode'] = ($setting_info['theme_ai_simple_catalog_filter_mode'] ?? '') === 'standard' ? 'standard' : 'combined';
 		$this->load->model('localisation/language');
 		$data['notice_languages'] = $this->model_localisation_language->getLanguages();
 		$notice = $setting_info['theme_ai_simple_notice'] ?? [];
@@ -252,11 +261,26 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 			$json['error'] = $this->language->get('error_permission');
 		}
 
+		if (!$json && array_key_exists('theme_ai_simple_loading', $this->request->post)) {
+			$invalid = [];
+			$loading = StyleSettings::loading($this->request->post['theme_ai_simple_loading'], $invalid);
+			foreach ($invalid as $key) {
+				$json['error']['loading_' . $key] = $this->language->get('error_loading_' . $key);
+			}
+		}
+
 		if (!$json && array_key_exists('theme_ai_simple_notice', $this->request->post)) {
 			$errors = [];
 			$notice = $this->validateNotice($this->request->post['theme_ai_simple_notice'], $errors);
 			if ($errors) {
 				$json['error'] = $errors + ['warning' => $this->language->get('error_notice')];
+			}
+		}
+
+		if (!$json && array_key_exists('theme_ai_simple_catalog_filter_mode', $this->request->post)) {
+			$filter_mode = $this->request->post['theme_ai_simple_catalog_filter_mode'];
+			if (!in_array($filter_mode, ['combined', 'standard'], true)) {
+				$json['error']['catalog_filter_mode'] = $this->language->get('error_catalog_filter_mode');
 			}
 		}
 
@@ -293,6 +317,10 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 			$settings = $this->model_setting_setting->getSetting('theme_ai_simple', $store_id);
 			unset($settings['theme_ai_simple_history_enabled'], $settings['theme_ai_simple_backups_enabled']);
 
+			if (isset($loading)) {
+				$settings['theme_ai_simple_loading'] = $loading;
+			}
+
 			if (isset($notice)) {
 				$settings['theme_ai_simple_notice'] = $notice;
 			}
@@ -308,6 +336,17 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 			}
 
 			$style = StyleSettings::read($post + $settings);
+			if (isset($post['theme_ai_simple_catalog_columns']) && is_array($post['theme_ai_simple_catalog_columns'])) {
+				$settings['theme_ai_simple_catalog_columns'] = StyleSettings::catalogColumns(
+					$post['theme_ai_simple_catalog_columns'] + (array)($settings['theme_ai_simple_catalog_columns'] ?? [])
+				);
+			}
+			if (isset($post['theme_ai_simple_catalog_pagination'])) {
+				$settings['theme_ai_simple_catalog_pagination'] = $post['theme_ai_simple_catalog_pagination'] === 'more' ? 'more' : 'pages';
+			}
+			if (isset($filter_mode)) {
+				$settings['theme_ai_simple_catalog_filter_mode'] = $filter_mode;
+			}
 			if (isset($post['theme_ai_simple_top_nav'])) {
 				$settings['theme_ai_simple_top_nav'] = StyleSettings::topNav($post['theme_ai_simple_top_nav']);
 			}

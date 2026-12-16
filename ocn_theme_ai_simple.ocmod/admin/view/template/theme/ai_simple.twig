@@ -91,7 +91,7 @@
             data-discard="{{ text_discard }}" data-saving="{{ text_saving }}" data-error-save="{{ error_save }}"
             data-error-palette="{{ error_palette }}" data-error-color="{{ error_color }}">
         <div class="ai-tabs" role="tablist" aria-label="{{ text_edit }}">
-          {% for id, caption in {general: tab_general, style: tab_style, palette: text_palette, menu: tab_menu, notice: tab_notice, search: tab_search, customers: tab_customers, settings_history: tab_settings_history, settings_backups: tab_settings_backups, version: tab_version} %}
+          {% for id, caption in {general: tab_general, style: tab_style, palette: text_palette, menu: tab_menu, notice: tab_notice, catalog: tab_catalog, search: tab_search, loading: tab_loading, customers: tab_customers, settings_history: tab_settings_history, settings_backups: tab_settings_backups, version: tab_version} %}
             <button type="button" id="ai-tab-{{ id }}" role="tab" aria-controls="theme-{{ id }}" aria-selected="{{ loop.first ? 'true' : 'false' }}"{% if not loop.first %} tabindex="-1"{% endif %}>{{ caption }}</button>
           {% endfor %}
         </div>
@@ -222,6 +222,42 @@
           <input type="hidden" name="theme_ai_simple_notice[dismissible]" value="0"/>
           {{ _self.toggle('notice-dismissible', 'theme_ai_simple_notice[dismissible]', '1', notice.dismissible, entry_notice_dismissible) }}
         </section>
+        <section id="theme-catalog" role="tabpanel" tabindex="0" aria-labelledby="ai-tab-catalog" hidden>
+          <fieldset>
+            <legend>{{ entry_catalog_columns }}</legend>
+            <p class="form-text">{{ help_catalog_columns }}</p>
+            <div class="ai-style-fields">
+              {% for size, maximum in catalog_max_columns %}
+                <label for="input-catalog-columns-{{ size }}">
+                  {{ _context['text_catalog_' ~ size] }}
+                  <select class="form-select" id="input-catalog-columns-{{ size }}" name="theme_ai_simple_catalog_columns[{{ size }}]">
+                    <option value="0">{{ text_catalog_auto }}</option>
+                    {% for count in 1..maximum %}
+                      <option value="{{ count }}"{% if catalog_columns[size] == count %} selected{% endif %}>{{ count }}</option>
+                    {% endfor %}
+                  </select>
+                </label>
+              {% endfor %}
+            </div>
+          </fieldset>
+          <div class="mt-4">
+            <label for="input-catalog-pagination" class="form-label fw-semibold">{{ entry_catalog_pagination }}</label>
+            <select class="form-select" id="input-catalog-pagination" name="theme_ai_simple_catalog_pagination" aria-describedby="help-catalog-pagination">
+              <option value="pages">{{ text_catalog_pages }}</option>
+              <option value="more"{% if catalog_pagination == 'more' %} selected{% endif %}>{{ text_catalog_more }}</option>
+            </select>
+            <p class="form-text" id="help-catalog-pagination">{{ help_catalog_pagination }}</p>
+          </div>
+          <div class="mt-4">
+            <label for="input-catalog-filter-mode" class="form-label fw-semibold">{{ entry_catalog_filter_mode }}</label>
+            <select class="form-select" id="input-catalog-filter-mode" name="theme_ai_simple_catalog_filter_mode" required data-error="{{ error_catalog_filter_mode }}" aria-describedby="help-catalog-filter-mode" aria-errormessage="error-catalog-filter-mode">
+              <option value="combined"{% if catalog_filter_mode == 'combined' %} selected{% endif %}>{{ text_catalog_filter_combined }}</option>
+              <option value="standard"{% if catalog_filter_mode == 'standard' %} selected{% endif %}>{{ text_catalog_filter_standard }}</option>
+            </select>
+            <div class="invalid-feedback" id="error-catalog-filter-mode"></div>
+            <p class="form-text" id="help-catalog-filter-mode">{{ help_catalog_filter_mode }}</p>
+          </div>
+        </section>
         <section id="theme-search" role="tabpanel" tabindex="0" aria-labelledby="ai-tab-search" hidden>
           <input type="hidden" name="theme_ai_simple_search_status" value="0"/>
           {{ _self.toggle('search-status', 'theme_ai_simple_search_status', '1', theme_ai_simple_search_status, entry_search_status, help_search_status) }}
@@ -241,6 +277,76 @@
           </div>
           <input type="hidden" name="theme_ai_simple_search_history" value="0"/>
           {{ _self.toggle('search-history', 'theme_ai_simple_search_history', '1', theme_ai_simple_search_history, entry_search_history, help_search_history) }}
+        </section>
+        <section id="theme-loading" role="tabpanel" tabindex="0" aria-labelledby="ai-tab-loading" hidden>
+          <fieldset>
+            <legend>{{ text_loading_settings }}</legend>
+            <p class="form-text">{{ help_loading }}</p>
+            <div class="row g-3">
+              <div class="col-lg-6">
+                {% for effect in loading_effects %}
+                  <label class="form-check form-switch">
+                    <input type="hidden" name="theme_ai_simple_loading[{{ effect }}]" value="0"/>
+                    <input type="checkbox" class="form-check-input" role="switch" id="input-loading-{{ effect }}" name="theme_ai_simple_loading[{{ effect }}]" value="1"{% if loading[effect] %} checked{% endif %}/>
+                    {{ _context['text_loading_' ~ effect] }}
+                  </label>
+                {% endfor %}
+                <div class="invalid-feedback" id="error-loading-mode"></div>
+                <label class="form-label mt-2" for="input-loading-size">{{ entry_loading_spinner_size }}</label>
+                <select class="form-select" name="theme_ai_simple_loading[spinner_size]" id="input-loading-size" data-loading-field="loading_spinner_size" aria-describedby="error-loading-size" data-error="{{ error_loading_spinner_size }}" required>
+                  {% for size, pixels in spinner_sizes %}
+                    <option value="{{ size }}"{% if loading.spinner_size == size %} selected{% endif %}>{{ _context['text_loading_' ~ size] }} · {{ pixels }} px</option>
+                  {% endfor %}
+                </select>
+                <div class="invalid-feedback" id="error-loading-size"></div>
+              </div>
+              <div class="col-lg-6">
+                {% for key in ['color', 'spinner_color'] %}
+                  <label class="form-label" for="input-loading-{{ key }}">{{ _context['entry_loading_' ~ key] }}</label>
+                  <div class="input-group has-validation">
+                    <input type="color" id="loading-picker-{{ key }}" class="form-control form-control-color flex-grow-0" aria-label="{{ _context['entry_loading_' ~ key] }}" value="{{ loading[key]|default('#1059c9') }}"/>
+                    <input class="form-control" id="input-loading-{{ key }}" name="theme_ai_simple_loading[{{ key }}]" value="{{ loading[key] }}" placeholder="{{ text_loading_auto }}" pattern="#[a-fA-F0-9]{6}" maxlength="7" data-loading-field="loading_{{ key }}" data-error="{{ error_loading_color }}" aria-describedby="error-loading-{{ key }}"/>
+                    <button type="button" class="btn btn-light" id="loading-auto-{{ key }}">{{ text_loading_auto }}</button>
+                    <div class="invalid-feedback" id="error-loading-{{ key }}"></div>
+                  </div>
+                {% endfor %}
+                <p class="form-text mb-0">{{ help_loading_color }}</p>
+              </div>
+              {% for key, choices in loading_styles %}
+                <div class="col-lg-6">
+                  <div role="radiogroup" aria-labelledby="label-loading-{{ key }}">
+                    <div class="form-label" id="label-loading-{{ key }}">{{ _context['entry_loading_' ~ key] }}</div>
+                    <div class="ai-loading-choices">
+                      {% for choice in choices %}
+                        <label>
+                          <span class="ai-loading-sample" aria-hidden="true">
+                            {% if key == 'spinner_style' %}
+                              <span class="spinner-{{ choice }}"></span>
+                            {% else %}
+                              <span class="progress" data-bar-sample="{{ choice }}">
+                                <span class="progress-bar{% if choice != 'moving' %} progress-bar-striped{% endif %}{% if choice == 'animated' %} progress-bar-animated{% endif %}"></span>
+                              </span>
+                            {% endif %}
+                          </span>
+                          <span><input type="radio" class="form-check-input" name="theme_ai_simple_loading[{{ key }}]" value="{{ choice }}"{% if loading[key] == choice %} checked{% endif %}/> {{ _context['text_loading_' ~ choice] }}</span>
+                        </label>
+                      {% endfor %}
+                    </div>
+                  </div>
+                </div>
+              {% endfor %}
+              {% for key, range in loading_ranges %}
+                <div class="col-sm-6">
+                  <label class="form-label" for="input-loading-{{ key }}">{{ _context['entry_loading_' ~ key] }}</label>
+                  <div class="input-group has-validation">
+                    <input class="form-control" type="number" id="input-loading-{{ key }}" name="theme_ai_simple_loading[{{ key }}]" value="{{ loading[key] }}" min="{{ range[0] }}" max="{{ range[1] }}" required data-loading-field="loading_{{ key }}" data-error="{{ _context['error_loading_' ~ key] }}" aria-describedby="error-loading-{{ key }}"/>
+                    <span class="input-group-text">{{ key == 'opacity' ? '%' : 'px' }}</span>
+                    <div class="invalid-feedback" id="error-loading-{{ key }}"></div>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          </fieldset>
         </section>
         <section id="theme-customers" role="tabpanel" tabindex="0" aria-labelledby="ai-tab-customers" hidden>
           <input type="hidden" name="theme_ai_simple_user_settings[]" value=""/>

@@ -466,6 +466,7 @@ function verifyZip(string $zipPath, string $version, array $moduleFiles): void {
 		'admin/language/ru-ru/component/preview_panel.php',
 		'admin/language/en-gb/component/preview_panel.php',
 		'catalog/controller/startup/plain.php',
+		'catalog/model/catalog/category_filter.php',
 		'catalog/controller/common/cookie.php',
 		'catalog/view/template/common/cookie.twig',
 		'catalog/view/template/common/header.twig',

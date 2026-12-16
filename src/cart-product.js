@@ -35,8 +35,6 @@ export function initCartProduct({ chain, request, refreshCart, showAlert }) {
     if (!button || button.disabled) return
 
     const restoreFocus = document.activeElement === button
-    button.disabled = true
-    button.setAttribute('aria-busy', 'true')
     chain(async () => {
       try {
         // Re-read keys after previous queued edits have refreshed the drawer.
@@ -65,13 +63,11 @@ export function initCartProduct({ chain, request, refreshCart, showAlert }) {
           showAlert('success', success)
         }
       } finally {
-        button.disabled = false
-        button.removeAttribute('aria-busy')
         if (restoreFocus && button.isConnected && document.activeElement === document.body) {
           const target = button.hidden ? document.getElementById('button-cart') : button
           target?.focus({ preventScroll: true })
         }
       }
-    })
+    }, button)
   })
 }

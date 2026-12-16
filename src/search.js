@@ -1,3 +1,5 @@
+import { beginLoading } from './loading.js'
+
 const labels = {
   ru: ['Недавние запросы', 'Очистить историю', 'Категории', 'Производители', 'Все результаты', 'Ничего не найдено', 'Товары'],
   en: ['Recent searches', 'Clear history', 'Categories', 'Brands', 'All results', 'No matches', 'Products']
@@ -83,6 +85,7 @@ export function initSearch(route, browserUrl) {
       controller = new AbortController()
       const request = controller.signal
       timer = setTimeout(async () => {
+        const finish = beginLoading(null, box)
         try {
           const response = await fetch(route('extension/ocn_theme_ai_simple/module/ocn_search', { search: q }), { signal: request, cache: 'no-store' })
           if (!response.ok) return
@@ -112,7 +115,11 @@ export function initSearch(route, browserUrl) {
           if (!box.childElementCount) box.append(element('strong', empty))
           link(all + ' →', full(q), q).className = 'ocn-search-all'
           box.hidden = false
-        } catch { if (!request.aborted) hide() }
+        } catch {
+          if (!request.aborted) hide()
+        } finally {
+          finish()
+        }
       }, 220)
     }
     input.addEventListener('input', show, { signal })
