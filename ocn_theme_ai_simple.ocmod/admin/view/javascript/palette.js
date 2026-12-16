@@ -65,27 +65,24 @@
 
   const styleTab = document.getElementById('theme-style')
   const sample = editor.querySelector('.ai-preview')
-  const demo = styleTab.querySelector('[data-style-demo]')
   const systemDark = matchMedia('(prefers-color-scheme: dark)')
   function previewStyle() {
     const selected = styleTab.querySelector('[data-style]:checked')
     if (!selected) return
     const preset = JSON.parse(selected.dataset.style)
-    styleTab.querySelector('[data-style-caption]').textContent = selected.closest('label').querySelector('strong').textContent
-    sample.dataset.preset = demo.dataset.preset = selected.value
+    sample.dataset.preset = selected.value
     for (const select of styleTab.querySelectorAll('[data-style-value]')) {
       const key = select.dataset.styleValue
-      if (key === 'mode') {
-        demo.dataset.preview = select.value === 'auto' ? (systemDark.matches ? 'dark' : 'light') : select.value
-      } else {
-        sample.dataset[key] = demo.dataset[key] = select.value === 'auto' ? preset[key] : select.value
+      if (key !== 'mode') {
+        sample.dataset[key] = select.value === 'auto' ? preset[key] : select.value
       }
     }
   }
   styleTab.addEventListener('change', event => {
     previewStyle()
     if (event.target.dataset.styleValue === 'mode') {
-      sample.querySelector('[data-preview-mode="' + demo.dataset.preview + '"]').click()
+      const mode = event.target.value === 'auto' ? (systemDark.matches ? 'dark' : 'light') : event.target.value
+      sample.querySelector('[data-preview-mode="' + mode + '"]').click()
       preview()
     }
   })
@@ -94,10 +91,7 @@
     previewStyle()
     changed()
   })
-  systemDark.addEventListener('change', () => {
-    previewStyle()
-    preview()
-  })
+
   previewStyle()
 
   function luminance(hex) {

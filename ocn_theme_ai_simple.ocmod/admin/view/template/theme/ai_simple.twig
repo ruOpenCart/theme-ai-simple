@@ -94,11 +94,11 @@
             <button type="button" id="ai-tab-{{ id }}" role="tab" aria-controls="theme-{{ id }}" aria-selected="{{ loop.first ? 'true' : 'false' }}"{% if not loop.first %} tabindex="-1"{% endif %}>{{ caption }}</button>
           {% endfor %}
         </div>
-        <section id="theme-general" role="tabpanel" aria-labelledby="ai-tab-general">
+        <section id="theme-general" role="tabpanel" tabindex="0" aria-labelledby="ai-tab-general">
           <input type="hidden" name="theme_default" value="0"/>
           {{ _self.toggle('default', 'theme_default', '1', theme_ai_simple_default, text_default_theme, help_default) }}
         </section>
-        <section id="theme-style" role="tabpanel" aria-labelledby="ai-tab-style" hidden>
+        <section id="theme-style" role="tabpanel" tabindex="0" aria-labelledby="ai-tab-style" hidden>
           <fieldset>
             <legend>{{ entry_style }}</legend>
             <div class="ai-styles">
@@ -112,26 +112,6 @@
               {% endfor %}
             </div>
           </fieldset>
-          <figure class="ai-style-example mb-0">
-            <figcaption>
-              <strong>{{ text_live_preview }}</strong>
-              <span data-style-caption aria-live="polite">{{ _context['text_style_' ~ ocn_style] }}</span>
-            </figcaption>
-            <div class="ai-style-demo" data-preview="light" data-style-demo>
-              <div class="ai-sample-menu"><i class="fa-solid fa-bars" aria-hidden="true"></i> {{ text_categories }} <i class="fa-solid fa-thumbtack" aria-hidden="true"></i></div>
-              <div class="ai-demo-products">
-                {% for icon, key in {headphones: 'audio', camera: 'camera', keyboard: 'keyboard', laptop: 'laptop', mobile: 'phone'} %}
-                  <div class="ai-demo-product">
-                    <i class="fa-solid fa-{{ icon }}" aria-hidden="true"></i>
-                    <strong>{{ _context['text_sample_' ~ key] }}</strong>
-                    <b>{{ _context['text_sample_price_' ~ key] }}</b>
-                    <span><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> {{ text_preview_cart }}</span>
-                  </div>
-                {% endfor %}
-              </div>
-            </div>
-            <div class="form-text text-danger" role="status" hidden>{{ text_low_contrast }}</div>
-          </figure>
           <p class="form-text my-0">{{ help_style }}</p>
           <div class="ai-style-fields">
             {% for key in ['mode', 'font'] %}
@@ -148,7 +128,7 @@
             <button class="btn btn-light mt-3" type="button" data-style-reset><i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i> {{ text_style_defaults }}</button>
           </details>
         </section>
-        <section id="theme-menu" role="tabpanel" aria-labelledby="ai-tab-menu" hidden>
+        <section id="theme-menu" role="tabpanel" tabindex="0" aria-labelledby="ai-tab-menu" hidden>
           <input type="hidden" name="theme_ai_simple_show_preferences" value="0"/>
           {{ _self.toggle('show-preferences', 'theme_ai_simple_show_preferences', '1', theme_ai_simple_show_preferences, entry_show_preferences, help_show_preferences) }}
           <input type="hidden" name="theme_ai_simple_menu_sticky" value="0"/>
@@ -189,7 +169,7 @@
             </table>
           </fieldset>
         </section>
-        <section id="theme-palette" role="tabpanel" aria-labelledby="ai-tab-palette" hidden>
+        <section id="theme-palette" role="tabpanel" tabindex="0" aria-labelledby="ai-tab-palette" hidden>
           <fieldset>
             <legend>{{ entry_palette_default }}</legend>
             {{ _self.choices(palette_choices, palette_default, false) }}
@@ -208,7 +188,7 @@
           <div class="form-text">{{ help_palette }}</div>
           <button class="btn btn-light" type="button" id="palette-reset"><i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i> {{ button_palette_reset }}</button>
         </section>
-        <section id="theme-customers" role="tabpanel" aria-labelledby="ai-tab-customers" hidden>
+        <section id="theme-customers" role="tabpanel" tabindex="0" aria-labelledby="ai-tab-customers" hidden>
           <input type="hidden" name="theme_ai_simple_user_settings[]" value=""/>
           {% for key, label in {mode:entry_user_mode, font:entry_user_font, density:entry_user_density} %}
             {{ _self.toggle('user-' ~ key, 'theme_ai_simple_user_settings[]', key, key in ocn_user_settings, label) }}
@@ -235,31 +215,27 @@
             {{ _self.choices(palette_choices, palette_allowed, true) }}
           </fieldset>
         </section>
-        <section id="theme-version" role="tabpanel" aria-labelledby="ai-tab-version" hidden
+        <section id="theme-version" role="tabpanel" tabindex="0" aria-labelledby="ai-tab-version" hidden
                  data-check="{{ check_update }}" data-apply="{{ apply_update }}"
                  data-checking="{{ text_release_checking }}" data-updating="{{ text_release_updating }}"
                    data-confirm-beta="{{ text_release_confirm_beta }}" data-confirm-downgrade="{{ text_release_confirm_downgrade }}"
                    data-loaded="{{ text_release_loaded }}" data-empty="{{ text_release_empty }}"
                    data-no-stable="{{ text_release_no_stable }}"
                  data-error="{{ text_release_error }}" data-confirm="{{ text_release_confirm }}">
+          <table class="table table-bordered align-middle mb-0">
+            <tbody>
+              <tr><th scope="row" class="w-50">{{ text_release_version }}</th><td class="fw-semibold" data-release-installed>{{ theme_version|e }}</td></tr>
+              <tr><th scope="row">{{ text_php_version }}</th><td class="fw-semibold">{{ php_version|e }}</td></tr>
+              <tr><th scope="row">{{ text_php_minimum }}</th><td class="fw-semibold">{{ php_minimum }}</td></tr>
+              <tr><th scope="row">{{ text_php_recommended }}</th><td class="fw-semibold">{{ php_recommended }}</td></tr>
+            </tbody>
+          </table>
           <div class="ai-release-row">
-            <div class="ai-release-version">
-              <i class="fa-solid fa-cube" aria-hidden="true"></i>
-              <div>
-                <span>{{ text_release_version }}</span>
-                <strong data-release-installed>{{ theme_version|e }}</strong>
-              </div>
-            </div>
+            <p class="form-text m-0">{{ help_release_check }}</p>
             <button type="button" class="btn btn-outline-primary" data-release-check>
               <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> {{ button_release_check }}
             </button>
           </div>
-          <p class="form-text m-0">{{ help_release_check }}</p>
-          <dl class="ai-release-php">
-            <div><dt><i class="fa-brands fa-php" aria-hidden="true"></i> {{ text_php_version }}</dt><dd>{{ php_version|e }}</dd></div>
-            <div><dt>{{ text_php_minimum }}</dt><dd>{{ php_minimum }}</dd></div>
-            <div><dt>{{ text_php_recommended }}</dt><dd>{{ php_recommended }}</dd></div>
-          </dl>
           {% if php_unsupported %}
             <p class="alert alert-warning mb-0"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> {{ text_php_unsupported }}</p>
           {% endif %}
@@ -305,13 +281,13 @@
               <div data-preview="{{ mode }}">
                 <div class="ai-sample-menu"><i class="fa-solid fa-bars" aria-hidden="true"></i> {{ text_categories }} <i class="fa-solid fa-thumbtack" aria-hidden="true"></i></div>
                 <div class="ai-sample-grid">
-                  {% for icon in ['headphones', 'camera', 'laptop', 'mobile-screen'] %}
+                  {% for icon, key in {headphones: 'audio', camera: 'camera', laptop: 'laptop', 'mobile-screen': 'phone'} %}
                     <div class="ai-sample-card">
                       <div class="ai-sample-product">
                         <i class="fa-solid fa-{{ icon }}" aria-hidden="true"></i>
-                        <strong>{{ text_preview }}</strong>
+                        <strong>{{ _context['text_sample_' ~ key] }}</strong>
                       </div>
-                      <b>{{ text_preview_price }}</b>
+                      <b>{{ _context['text_sample_price_' ~ key] }}</b>
                       <span><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> {{ text_preview_cart }}</span>
                     </div>
                   {% endfor %}
