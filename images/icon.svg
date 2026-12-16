@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">[OCN] AI Simple</title>
+  <rect width="512" height="512" rx="96" fill="#1B3A6B"/>
+  <g fill="#fff" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700">
+    <text x="261" y="70" font-size="43" letter-spacing="10">OCN</text>
+    <text x="254" y="426" font-size="105" letter-spacing="-4">Simple</text>
+  </g>
+  <g id="ai" transform="translate(104 113) scale(.98)" fill="#fff">
+    <path fill-rule="evenodd" d="M0 224 84 0h65l84 224h-60l-15-45H74l-15 45Zm89-90h54L116 52Z"/>
+    <path d="M255 224V78h54v146Z"/>
+    <path fill="#22C55E" d="M282 -18C289 14 296 21 328 28 296 35 289 42 282 74 275 42 268 35 236 28 268 21 275 14 282-18Z"/>
+  </g>
+  <rect x="146" y="468" width="220" height="16" rx="8" fill="#22C55E"/>
+</svg>

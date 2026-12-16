@@ -365,6 +365,19 @@
   font-variant-numeric: tabular-nums;
 }
 .ai-release-row .btn i { margin-inline-end: .25rem; }
+.ai-release-php {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.5rem;
+  padding: .75rem 1rem;
+  margin: 0;
+  border-radius: .625rem;
+  background: var(--ai-tint);
+}
+.ai-release-php > div { display: flex; align-items: baseline; gap: .5rem; min-width: 0; }
+.ai-release-php dt { color: var(--ai-muted); font-weight: normal; }
+.ai-release-php i { color: var(--ai-blue); font-size: 1.25em; vertical-align: middle; }
+.ai-release-php dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
 .ai-release-result {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

@@ -2,7 +2,7 @@
 
 AI Simple is an open-source, responsive storefront theme with English and Russian interfaces. Preview five styles in the admin panel, set the store's default appearance and choose which settings shoppers can change. For example, you can keep the category menu visible on desktop, label the icons on mobile and let shoppers pick from a shortlist of accent colours.
 
-Tested on stock OpenCart 4.1.0.4. This is a beta release. Test your OpenCart build and third-party extensions on a staging copy before deploying to a live store.
+Requires OpenCart 4.1 and PHP 8.1 or later. PHP 8.3 or later is recommended. Tested on stock OpenCart 4.1.0.4 with PHP 8.2.36. Checking GitHub releases requires PHP cURL. This is a beta release. Test your OpenCart build and third-party extensions on a staging copy before deploying to a live store.
 
 NEW IN 4.1.1.0 BETA
 

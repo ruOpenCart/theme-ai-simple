@@ -6,7 +6,15 @@
 
 [Изменения и ограничения](CHANGELOG.md) · [План](PLAN.md) · [Устройство пакета и OCMOD](DEVELOPMENT.md) · [Сборка ZIP](BUILD.md)
 
+[OpenCart Marketplace](https://www.opencart.com/index.php?route=marketplace/extension/info&extension_id=52111) · [Тема на форуме OpenCart.Name](https://forum.opencart.name/resources/ai-simple.146/)
+
 [Описание для форума XenForo 2](publishing/forum-ru.bbcode) · [Описание для OpenCart Marketplace](publishing/marketplace-en.txt)
+
+## Требования
+
+Для витрины на OpenCart 4.1 нужен **PHP 8.1 или новее**. Рекомендуем PHP 8.3+. Тему проверяли на OpenCart 4.1.0.4 с PHP 8.2.36. На PHP 8.1 отдельную проверку пока не проводили.
+
+Для проверки выпусков с GitHub нужен PHP cURL, для автоматической установки также нужны ZIP и DOM. Для сборки архива из исходников используйте PHP 8.3+ и Node.js 24+. Готовый ZIP устанавливается без Node.js.
 
 ## Установка
 

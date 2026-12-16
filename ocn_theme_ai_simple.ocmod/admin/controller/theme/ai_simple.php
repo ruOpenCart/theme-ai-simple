@@ -35,6 +35,10 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$data['preview_version'] = filemtime($preview . 'javascript/preview-panel.js');
 		$data['palette_version'] = filemtime($view . 'javascript/palette.js');
 		$data['theme_version'] = ThemeVersion::get();
+		$data['php_version'] = PHP_VERSION;
+		$data['php_minimum'] = '8.1';
+		$data['php_recommended'] = '8.3+';
+		$data['php_unsupported'] = version_compare(PHP_VERSION, $data['php_minimum'] . '.0', '<');
 		$query = 'user_token=' . $this->session->data['user_token'];
 		$data['check_update'] = $this->url->link(self::ROUTE . '.checkUpdate', $query);
 		$data['apply_update'] = $this->url->link(self::ROUTE . '.applyUpdate', $query);
