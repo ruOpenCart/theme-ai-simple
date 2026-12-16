@@ -1,0 +1,16 @@
+<section class="ocn-benefits{% if product %} ocn-benefits--product{% endif %}" aria-label="{{ (title ?: label)|escape }}">
+  {% if title %}<h2 class="ocn-products-title">{{ title|escape }}</h2>{% endif %}
+  <ul class="list-unstyled">
+    {% for item in items %}
+      <li>
+        {% if item.link %}<a href="{{ item.link|escape }}">{% else %}<div>{% endif %}
+          <i class="fa-solid fa-{{ item.icon }}" aria-hidden="true"></i>
+          <span>
+            <strong>{{ item.title|escape }}</strong>
+            {% if item.text %}<span>{{ item.text|escape }}</span>{% endif %}
+          </span>
+          {% if item.link %}<i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>{% else %}</div>{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+</section>

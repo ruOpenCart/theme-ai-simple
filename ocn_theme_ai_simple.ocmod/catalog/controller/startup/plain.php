@@ -207,6 +207,9 @@ class Plain extends \Opencart\System\Engine\Controller {
 	}
 
 	public function event(string &$route, array &$args, mixed &$output): void {
+		if (in_array($route, ['product/product', 'extension/ocn_theme_ai_simple/product/product'], true)) {
+			$args['ocn_product_benefits'] = $this->config->get('ocn_product_benefits');
+		}
 		if (in_array($route, ['common/search', 'extension/ocn_theme_ai_simple/common/search'], true)) {
 			$args['quick'] = !$this->config->has('theme_ai_simple_search_status') || $this->config->get('theme_ai_simple_search_status');
 			$args['history'] = (bool)$this->config->get('theme_ai_simple_search_history');

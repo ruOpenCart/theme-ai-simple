@@ -37,6 +37,7 @@ if (!is_dir($stagingDir) && !mkdir($stagingDir, 0777, true) && !is_dir($stagingD
 $copied = copyPackage($packageRoot, $stagingDir);
 // Keep the module sources portable. Only the staged copy belongs to the theme.
 $modules = [
+	'ocn_benefits' => ['benefits', 'module'],
 	'ocn_wall'     => ['wall', 'module'],
 	'ocn_popular'  => ['popular', 'module'],
 	'ocn_security' => ['security', 'event'],
@@ -303,7 +304,7 @@ function copyPackage(string $packageRoot, string $stagingDir, array $bindings = 
 		if (file_exists($target)) {
 			fail('Конфликт файлов при сборке: ' . $relative);
 		}
-		if ($bindings && !preg_match('~^(admin|catalog)/~', $relative) && $relative !== 'system/config/privacy.php') {
+		if ($bindings && !preg_match('~^(admin|catalog)/~', $relative) && !in_array($relative, ['system/config/privacy.php', 'system/library/benefits.php'], true)) {
 			fail('Неожиданный файл модуля: ' . $relative);
 		}
 		copyInto($stagingDir, $relative, $item->getPathname());
@@ -476,6 +477,8 @@ function verifyZip(string $zipPath, string $version, array $moduleFiles): void {
 		'assets.json',
 		'palettes.json',
 		'system/library/style_settings.php',
+		'system/library/benefits.php',
+		'catalog/view/stylesheet/benefits.css',
 		'system/library/theme_version.php',
 		'system/library/theme_release.php',
 		'admin/model/theme/update.php',

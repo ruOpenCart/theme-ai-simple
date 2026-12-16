@@ -1,0 +1,152 @@
+{% macro item(index, item, data) %}
+  <li class="benefits-item" data-item>
+    <input type="hidden" name="items[{{ index }}][sort_order]" value="{{ index }}" data-order/>
+    <div class="benefits-tools">
+      <span class="benefits-grip" draggable="true" data-drag title="{{ data.text_drag }}" aria-hidden="true"><i class="fa-solid fa-grip-vertical"></i></span>
+      <strong data-caption></strong>
+      {% for key, button in {up:[data.button_move_up,'arrow-up'],down:[data.button_move_down,'arrow-down'],copy:[data.button_duplicate,'copy'],remove:[data.button_remove,'trash-can']} %}
+        <button type="button" class="btn btn-light" data-action="{{ key }}" title="{{ button[0] }}" aria-label="{{ button[0] }}"><i class="fa-solid fa-{{ button[1] }}" aria-hidden="true"></i></button>
+      {% endfor %}
+    </div>
+    <label class="benefits-icon">
+      <span class="form-label">{{ data.entry_icon }}</span>
+      <span class="benefits-choice">
+        <i data-icon aria-hidden="true"></i>
+        <select class="form-select" name="items[{{ index }}][icon]" data-icon-select>
+          {% for key, name in data.icons %}
+            <option value="{{ key }}"{% if item.icon == key %} selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </span>
+    </label>
+    <div class="benefits-translations">
+      {% for language in data.languages %}
+        {% set id = language.language_id %}
+        {% set value = item.description[id] %}
+        <fieldset data-language="{{ id }}">
+          <legend><img width="16" height="16" data-ocn-flag src="{{ language.image }}" alt=""/> {{ language.name }}</legend>
+          <label>
+            <span class="form-label">{{ data.entry_item_title }}</span>
+            <input class="form-control" type="text" name="items[{{ index }}][description][{{ id }}][title]" data-field="title" value="{{ value.title }}" maxlength="120"/>
+          </label>
+          <label>
+            <span class="form-label">{{ data.entry_text }}</span>
+            <textarea class="form-control" name="items[{{ index }}][description][{{ id }}][text]" data-field="text" rows="2" maxlength="500">{{ value.text }}</textarea>
+          </label>
+          <label>
+            <span class="form-label">{{ data.entry_link }}</span>
+            <input class="form-control" type="text" name="items[{{ index }}][description][{{ id }}][link]" data-field="link" value="{{ value.link }}" maxlength="1024" inputmode="url" placeholder="https://"/>
+          </label>
+        </fieldset>
+      {% endfor %}
+    </div>
+  </li>
+{% endmacro %}
+
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div id="benefits-editor" class="container-fluid">
+    <div class="ai-actions benefits-actions">
+      <div class="ocn-action-state">
+        <label class="form-check form-switch">
+          <input form="form-module" type="hidden" name="status" value="0"/>
+          <input form="form-module" type="checkbox" class="form-check-input" name="status" id="input-status" value="1" role="switch"{% if status %} checked{% endif %}/>
+          {{ entry_status }}
+        </label>
+        <span data-unsaved hidden><i class="fa-solid fa-circle" aria-hidden="true"></i> {{ text_unsaved }}</span>
+      </div>
+      <button class="btn btn-outline-success" type="button" data-preview-open aria-controls="ocn-preview" aria-expanded="false"><i class="fa-solid fa-eye" aria-hidden="true"></i> {{ text_preview }}</button>
+      <a class="btn btn-light" data-cancel href="{{ back }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ button_editor_back }}</a>
+      <button type="submit" form="form-module" class="btn btn-outline-primary"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> {{ button_save }}</button>
+      <button type="submit" form="form-module" class="btn btn-primary" name="close" value="1"><i class="fa-solid fa-check" aria-hidden="true"></i> {{ button_save_close }}</button>
+    </div>
+    <div class="alert" role="status" tabindex="-1" data-message hidden></div>
+    <div class="ai-layout benefits-layout">
+      <form id="form-module" class="card" action="{{ save }}" method="post" novalidate
+            data-text-discard="{{ text_discard }}" data-text-saving="{{ text_saving }}" data-error-name="{{ error_name }}"
+            data-error-save="{{ error_save }}" data-error-items="{{ error_items }}" data-error-title="{{ error_item_title }}"
+            data-item-label="{{ text_item }}" data-error-link="{{ error_link }}">
+        <input type="hidden" name="module_id" id="input-module-id" value="{{ module_id }}"/>
+        <div class="ai-tabs benefits-tabs" role="tablist" aria-label="{{ text_edit }}">
+          {% for id, caption in {general: tab_general, content: tab_content, version: tab_version} %}
+            <button type="button" id="benefits-tab-{{ id }}" role="tab" aria-controls="benefits-{{ id }}" aria-selected="{{ loop.first ? 'true' : 'false' }}"{% if not loop.first %} tabindex="-1"{% endif %}>{{ caption }}</button>
+          {% endfor %}
+        </div>
+        <section role="tabpanel" id="benefits-general" aria-labelledby="benefits-tab-general">
+          <div>
+            <label class="form-label" for="input-name">{{ entry_name }}</label>
+            <input type="text" name="name" id="input-name" class="form-control" value="{{ name }}" required minlength="3" maxlength="64"/>
+          </div>
+          <div>
+            <label class="form-label" for="input-layout">{{ entry_layout }}</label>
+            <select id="input-layout" name="layout" class="form-select" aria-describedby="help-layout">
+              <option value="cards"{% if layout == 'cards' %} selected{% endif %}>{{ text_cards }}</option>
+              <option value="product"{% if layout == 'product' %} selected{% endif %}>{{ text_product }}</option>
+            </select>
+            <div class="form-text" id="help-layout">{{ help_layout }}</div>
+          </div>
+          <fieldset>
+            <legend>{{ entry_title }}</legend>
+            {% for language in languages %}
+              <label class="input-group">
+                <span class="input-group-text"><img width="16" height="16" data-ocn-flag src="{{ language.image }}" alt=""/> {{ language.name }}</span>
+                <input type="text" class="form-control" name="title[{{ language.language_id }}]" value="{{ titles[language.language_id] }}" data-title="{{ language.language_id }}" maxlength="120" aria-label="{{ entry_title }} — {{ language.name }}"/>
+              </label>
+            {% endfor %}
+            <div class="form-text">{{ help_title }}</div>
+          </fieldset>
+        </section>
+        <section role="tabpanel" id="benefits-content" aria-labelledby="benefits-tab-content" hidden>
+          <div><h2>{{ text_items }}</h2><p class="form-text mb-0">{{ help_items }} {{ help_link }}</p></div>
+          <ol class="benefits-list" data-items>
+            {% for item in items %}{{ _self.item(loop.index0, item, _context) }}{% endfor %}
+          </ol>
+          <div>
+            <button class="btn btn-outline-primary" type="button" data-add><i class="fa-solid fa-plus" aria-hidden="true"></i> {{ button_add }}</button>
+            <input type="hidden" name="item_count" value="{{ items|length }}"/>
+          </div>
+        </section>
+        <section role="tabpanel" id="benefits-version" aria-labelledby="benefits-tab-version" tabindex="0" hidden>
+          <table class="table table-bordered align-middle mb-0">
+            <tbody>
+              <tr><th scope="row" class="w-50">{{ text_theme_version }}</th><td class="fw-semibold">{{ theme_package_version|default(text_version_unknown) }}</td></tr>
+              <tr><th scope="row" class="w-50">{{ text_module_version }}</th><td class="fw-semibold">{{ theme_package_version|default(text_version_unknown) }}</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </form>
+      <dialog class="card benefits-preview" id="ocn-preview" data-preview-panel="benefits" aria-labelledby="ocn-preview-title">
+        {% include 'extension/ocn_benefits/admin/view/template/component/preview_panel.twig' with {preview_title: text_preview} %}
+        <div class="ocn-preview-body">
+          <div class="benefits-preview-options">
+            <select class="form-select" aria-label="{{ text_preview_language }}" data-preview-language>
+              {% for language in languages %}
+                <option value="{{ language.language_id }}"{% if language.code == lang or language.code|split('-')|first == lang %} selected{% endif %}>{{ language.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="benefits-preview-screen" data-preview-screen>
+            <h3 data-preview-title></h3>
+            <div data-preview-grid></div>
+            <p data-preview-empty>{{ text_preview_empty }}</p>
+          </div>
+          <div class="alert alert-warning mb-0" data-preview-disabled hidden>{{ text_preview_disabled }}</div>
+        </div>
+      </dialog>
+    </div>
+    <template id="benefits-row">{{ _self.item(0, {icon:'truck',description:[]}, _context) }}</template>
+  </div>
+</div>
+<script src="../extension/ocn_benefits/admin/view/javascript/benefits.js?v={{ editor_version }}" defer></script>
+<script src="../extension/ocn_benefits/admin/view/javascript/preview-panel.js?v={{ preview_version }}" defer></script>
+{{ footer }}

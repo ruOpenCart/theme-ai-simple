@@ -12,6 +12,7 @@
 |---|---|
 | [Стена категорий](ocn_wall/README.md) | `ocn_theme_ai_simple.wall` |
 | [Популярные категории](ocn_popular/README.md) | `ocn_theme_ai_simple.popular` |
+| [Преимущества и условия покупки](ocn_benefits/README.md) | `ocn_theme_ai_simple.benefits` |
 
 ## Сервисный модуль
 
