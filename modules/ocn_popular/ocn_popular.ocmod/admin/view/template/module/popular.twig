@@ -197,12 +197,6 @@
       <dialog class="card popular-preview" id="ocn-preview" data-preview-panel="popular" aria-labelledby="ocn-preview-title">
         {% include 'extension/ocn_popular/admin/view/template/component/preview_panel.twig' with {preview_title: text_preview} %}
         <div class="ocn-preview-body">
-          <div class="popular-preview-head">
-            <div class="btn-group">
-              <button type="button" class="btn btn-outline-primary" data-device="xl" aria-pressed="true"><i class="fa-solid fa-desktop" aria-hidden="true"></i> {{ text_desktop }}</button>
-              <button type="button" class="btn btn-outline-primary" data-device="sm" aria-pressed="false"><i class="fa-solid fa-mobile-screen" aria-hidden="true"></i> {{ text_mobile }}</button>
-            </div>
-          </div>
           <div class="popular-preview-options">
             <select class="form-select" aria-label="{{ text_preview_language }}" data-preview-language>
               {% for language in languages %}
@@ -211,7 +205,7 @@
             </select>
             <span data-preview-size></span>
           </div>
-          <div class="popular-preview-screen">
+          <div class="popular-preview-screen" data-preview-screen>
             <h3 data-preview-title></h3>
             <div data-preview-grid></div>
             <div class="popular-empty" data-preview-empty>{{ text_preview_empty }}</div>

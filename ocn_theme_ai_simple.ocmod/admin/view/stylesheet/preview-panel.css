@@ -93,6 +93,9 @@ html:has(#ocn-preview:modal) { overflow: hidden; }
   max-height: calc(100dvh - 7rem);
 }
 .ocn-preview-header {
+  overflow: auto;
+  flex-shrink: 0;
+  max-height: 55dvh;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
@@ -107,6 +110,7 @@ html:has(#ocn-preview:modal) { overflow: hidden; }
 [data-preview-open][aria-expanded="true"] { background: var(--ocn-preview-green); color: #fff; }
 #ocn-preview .btn-group[hidden] { display: none; }
 .ocn-preview-body {
+  align-content: start;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: .875rem;
@@ -117,6 +121,16 @@ html:has(#ocn-preview:modal) { overflow: hidden; }
 }
 #ocn-preview .btn-group { display: flex; width: 100%; }
 #ocn-preview .btn-group button { padding-inline: .375rem; min-height: 40px; white-space: normal; }
+#ocn-preview [data-device] { flex: 1 1 0; }
+#ocn-preview [data-device] small { display: block; font-size: .85em; }
+.ocn-preview-viewport { overflow: clip; min-width: 0; }
+.ocn-preview-viewport:has(> [hidden]) { display: none; }
+#ocn-preview [data-preview-screen] {
+  box-sizing: border-box;
+  max-width: none;
+  margin-inline: auto;
+  transform-origin: top left;
+}
 #ocn-preview[data-appearance="dark"] :is(.wall-preview-screen, .popular-preview-screen) {
   background: #080a0c;
   color: #eff5ff;

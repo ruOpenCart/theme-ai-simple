@@ -15,7 +15,6 @@
 #popular-editor h2 { font-size: 1.15rem; font-weight: 650; margin: 0; }
 
 .popular-actions,
-.popular-preview-head,
 .popular-preview-options,
 .popular-block-bar,
 .popular-tools,
@@ -40,7 +39,7 @@
 
 .popular-actions [data-unsaved] { margin-inline-end: auto; color: var(--pop-muted); }
 .popular-actions [data-unsaved] i { font-size: .65rem; margin-inline-end: .25rem; color: #d48700; }
-.popular-actions .btn i, .popular-preview-head .btn i { margin-inline-end: .25rem; }
+.popular-actions .btn i { margin-inline-end: .25rem; }
 .popular-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(22rem, 1fr);
@@ -83,7 +82,7 @@
 .popular-titles .input-group { margin: 0 0 .5rem; }
 .popular-titles .input-group-text { gap: .5rem; min-width: 8.5rem; }
 .popular-titles .input-group-text img { object-fit: contain; }
-.popular-block-bar, .popular-preview-head, .popular-preview-options { justify-content: space-between; }
+.popular-block-bar, .popular-preview-options { justify-content: space-between; }
 #popular-editor #block-panels:empty { display: none; }
 .popular-block {
   border: 1px solid var(--pop-border);
@@ -220,7 +219,6 @@
   container-type: inline-size;
 }
 
-.popular-preview[data-size="sm"] .popular-preview-screen { max-width: 26rem; }
 .popular-preview-screen h3 { color: inherit; font-weight: 700; font-size: 1.125rem; margin: 0 0 .75rem; }
 .popular-empty { text-align: center; padding: 1.5rem; margin: 0; border-radius: .75rem; background: var(--pop-tint); color: var(--pop-muted); }
 .popular-preview-screen .popular-empty { background: white; color: #536481; }

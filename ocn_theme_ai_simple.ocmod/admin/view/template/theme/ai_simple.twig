@@ -301,16 +301,20 @@
         {% include 'extension/ocn_theme_ai_simple/admin/view/template/component/preview_panel.twig' with {preview_title: text_live_preview} %}
         <div class="ocn-preview-body">
           {% for mode in ['light', 'dark'] %}
-            <div data-preview-sample="{{ mode }}">
+            <div data-preview-sample="{{ mode }}" data-preview-screen>
               <div data-preview="{{ mode }}">
                 <div class="ai-sample-menu"><i class="fa-solid fa-bars" aria-hidden="true"></i> {{ text_categories }} <i class="fa-solid fa-thumbtack" aria-hidden="true"></i></div>
-                <div class="ai-sample-card">
-                  <div class="ai-sample-product">
-                    <i class="fa-solid fa-headphones" aria-hidden="true"></i>
-                    <strong>{{ text_preview }}</strong>
-                  </div>
-                  <b>{{ text_preview_price }}</b>
-                  <span><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> {{ text_preview_cart }}</span>
+                <div class="ai-sample-grid">
+                  {% for icon in ['headphones', 'camera', 'laptop', 'mobile-screen'] %}
+                    <div class="ai-sample-card">
+                      <div class="ai-sample-product">
+                        <i class="fa-solid fa-{{ icon }}" aria-hidden="true"></i>
+                        <strong>{{ text_preview }}</strong>
+                      </div>
+                      <b>{{ text_preview_price }}</b>
+                      <span><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> {{ text_preview_cart }}</span>
+                    </div>
+                  {% endfor %}
                 </div>
               </div>
               <div class="form-text text-danger" role="status" hidden>{{ text_low_contrast }}</div>

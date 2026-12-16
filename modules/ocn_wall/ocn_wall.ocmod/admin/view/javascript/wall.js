@@ -96,9 +96,6 @@
     const heading = preview.querySelector('[data-preview-title]')
     heading.textContent = form.elements['title[' + language.value + ']']?.value.trim() || ''
     heading.hidden = !heading.textContent
-    for (const button of preview.querySelectorAll('[data-device]')) {
-      button.setAttribute('aria-pressed', String(button.dataset.device === device))
-    }
     preview.querySelector('[data-preview-size]').textContent = form.elements['columns_' + device].closest('label').querySelector('small').textContent
     preview.querySelector('[data-preview-disabled]').hidden = status.checked
     preview.dataset.size = device

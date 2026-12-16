@@ -7,3 +7,7 @@ $_['text_preview_close'] = 'Закрыть предпросмотр';
 $_['text_preview_light'] = 'Светлая';
 $_['text_preview_dark'] = 'Тёмная';
 $_['text_preview_mode'] = 'Оформление витрины';
+$_['text_preview_device'] = 'Устройство';
+$_['text_preview_phone'] = 'Телефон';
+$_['text_preview_tablet'] = 'Планшет';
+$_['text_preview_pc'] = 'ПК';

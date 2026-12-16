@@ -38,21 +38,64 @@
   }
   appearance(preference('appearance') === 'dark' ? 'dark' : 'light')
 
-  if (panel.querySelector('[data-device]')) {
-    const phone = window.matchMedia('(max-width: 767px)')
-    let chosen = false
-    panel.addEventListener('click', event => {
-      if (event.isTrusted && event.target.closest('[data-device]')) chosen = true
-    })
-    layout.addEventListener('change', event => {
-      if (event.target.matches('select[data-size]')) chosen = true
-    })
-    function syncDevice() {
-      if (!chosen) panel.querySelector(phone.matches ? '[data-device="sm"]' : '[data-device="xl"]').click()
-    }
-    phone.addEventListener('change', syncDevice)
-    syncDevice()
+  // Keep the sample's layout width independent of the space beside the editor.
+  const devices = [...panel.querySelectorAll('[data-device]')]
+  const screens = [...panel.querySelectorAll('[data-preview-screen]')]
+  for (const screen of screens) {
+    const viewport = document.createElement('div')
+    viewport.className = 'ocn-preview-viewport'
+    screen.before(viewport)
+    viewport.append(screen)
   }
+  function fitScreens() {
+    for (const screen of screens) {
+      const viewport = screen.parentElement
+      if (!screen.offsetWidth || !viewport.clientWidth) continue
+      const scale = Math.min(1, viewport.clientWidth / screen.offsetWidth)
+      screen.style.transform = 'scale(' + scale + ')'
+      viewport.style.height = Math.ceil(screen.offsetHeight * scale) + 'px'
+    }
+  }
+  const observer = new ResizeObserver(fitScreens)
+  for (const screen of screens) {
+    observer.observe(screen)
+    observer.observe(screen.parentElement)
+  }
+  function sizeSample(size) {
+    // Editing a laptop or wide desktop column count previews that exact range.
+    const extra = { lg: 1120, xxl: 1600 }[size]
+    const active = extra ? 'xl' : size
+    for (const button of devices) {
+      const selected = button.dataset.device === active
+      const width = selected && extra ? extra : Number(button.dataset.width)
+      button.setAttribute('aria-pressed', String(selected))
+      button.querySelector('small').textContent = width + ' px'
+      if (selected) for (const screen of screens) screen.style.width = width + 'px'
+    }
+    fitScreens()
+  }
+  const phone = matchMedia('(max-width: 767px)')
+  const tablet = matchMedia('(max-width: 1023px)')
+  let chosen = false
+  panel.addEventListener('click', event => {
+    const button = event.target.closest('[data-device]')
+    if (!button) return
+    if (event.isTrusted) chosen = true
+    sizeSample(button.dataset.device)
+  })
+  layout.addEventListener('input', event => {
+    if (!event.target.matches('select[data-size]')) return
+    chosen = true
+    sizeSample(event.target.dataset.size)
+  })
+  function syncDevice() {
+    if (chosen) return
+    const size = phone.matches ? 'sm' : tablet.matches ? 'md' : 'xl'
+    devices.find(button => button.dataset.device === size).click()
+  }
+  phone.addEventListener('change', syncDevice)
+  tablet.addEventListener('change', syncDevice)
+  syncDevice()
 
   let pinned = preference('pinned') === '1'
   function display(mode, focus = true) {
