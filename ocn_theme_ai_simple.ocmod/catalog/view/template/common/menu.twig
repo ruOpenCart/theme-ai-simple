@@ -1,4 +1,4 @@
-{% if categories %}
+{% if categories or ocn_header_tree %}
   <div class="ocn-menu-sticky" data-ocn-menu-sticky="{{ menu_sticky ? '1' : '0' }}" data-ocn-menu-full="{{ menu_full_width ? '1' : '0' }}">
     <div class="container">
       <nav id="menu" class="navbar navbar-expand">
@@ -9,6 +9,9 @@
           </div>
           <div class="drawer-body">
             <ul class="navbar-nav">
+              {% if ocn_header_tree %}
+                {% include 'extension/ocn_theme_ai_simple/catalog/view/template/module/menu_header.twig' %}
+              {% else %}
               {% for category in categories %}
                 {% set category_index = loop.index0 %}
                 {% if category.menu_groups %}
@@ -65,6 +68,7 @@
                   <li class="nav-item"><a href="{{ category.href }}" class="nav-link" data-ocn-menu="{{ loop.index0 }}">{{ category.name }}</a></li>
                 {% endif %}
               {% endfor %}
+              {% endif %}
             </ul>
           </div>
         </dialog>

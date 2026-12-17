@@ -123,7 +123,11 @@ class SettingsHistory extends \Opencart\System\Engine\Model {
 	private function valid(string $kind, int $id): bool {
 		if ($kind === 'privacy' || $kind === 'feedback') return !$id;
 		if (isset(self::GROUPS[$kind])) return !$id || $this->db->query("SELECT store_id FROM " . DB_PREFIX . "store WHERE store_id=$id")->num_rows;
-		$code = $kind === 'slider' ? 'ocn_slider.slider' : 'ocn_theme_ai_simple.' . $kind;
+		$code = match ($kind) {
+			'slider' => 'ocn_slider.slider',
+			'menu_tree' => 'ocn_theme_ai_simple.menu_builder',
+			default => 'ocn_theme_ai_simple.' . $kind
+		};
 		return $id && $this->db->query("SELECT module_id FROM " . DB_PREFIX . "module WHERE module_id=$id AND code='$code'")->num_rows;
 	}
 

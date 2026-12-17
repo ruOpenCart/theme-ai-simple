@@ -1207,10 +1207,15 @@ class Plain extends \Opencart\System\Engine\Controller {
 	}
 
 	private function applyMenuBar(array &$args): void {
-		if (!empty($args['categories']) && $this->menuFlag('theme_ai_simple_menu_integration', true)
-			&& $this->config->get('module_menu_builder_status') && $this->config->get('module_menu_builder_sections')) {
+		if ($this->menuFlag('theme_ai_simple_menu_integration', true) && $this->config->get('module_menu_builder_status')) {
 			$this->load->model('extension/ocn_theme_ai_simple/catalog/menu_builder');
-			$args['categories'] = $this->model_extension_ocn_theme_ai_simple_catalog_menu_builder->apply($args['categories']);
+			$builder = $this->model_extension_ocn_theme_ai_simple_catalog_menu_builder;
+			$selected = (int)$this->config->get('module_menu_builder_header_id');
+			if ($selected) {
+				$args['ocn_header_tree'] = $builder->header($selected);
+			} elseif (!empty($args['categories'])) {
+				$args['categories'] = $builder->apply($args['categories']);
+			}
 		}
 		$args['menu_sticky'] = $this->menuFlag('theme_ai_simple_menu_sticky', true);
 		$args['menu_full_width'] = $this->menuFlag('theme_ai_simple_menu_full_width', false);

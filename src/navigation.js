@@ -115,7 +115,7 @@ function menuLevels(catalog, bs, signal) {
   catalog.addEventListener('click', event => {
     if (!phone.matches) return
     if (event.target.closest('[data-menu-back]')) return back()
-    const trigger = event.target.closest('[data-menu-forward]')
+    const trigger = event.target.closest('[data-menu-forward]') || event.target.closest('[data-tree-group]')?.nextElementSibling
     if (!trigger) return
     const panel = document.getElementById(trigger.getAttribute('aria-controls'))
     const previous = levels.at(-1)?.panel || root

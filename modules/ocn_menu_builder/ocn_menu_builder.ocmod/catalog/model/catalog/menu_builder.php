@@ -70,6 +70,69 @@ class MenuBuilder extends \Opencart\System\Engine\Model {
 		return $categories;
 	}
 
+	public function header(int $id): array {
+		$row = $this->db->query("SELECT setting FROM " . DB_PREFIX . "module WHERE module_id=$id AND code='ocn_menu_builder.menu_builder'")->row;
+		return $this->tree(json_decode($row['setting'] ?? '', true) ?: []);
+	}
+
+	public function tree(array $settings): array {
+		$store = (int)$this->config->get('config_store_id');
+		if (empty($settings['status']) || ($settings['store_id'] ?? -1) !== $store || empty($settings['nodes'])) return [];
+		$this->load->model('setting/extension');
+		$installed = $this->model_setting_extension->getExtensionByCode('module', 'menu_builder');
+		if (($installed['extension'] ?? '') !== 'ocn_theme_ai_simple') return [];
+		$language = (int)$this->config->get('config_language_id');
+		$code = $this->config->get('config_language');
+		$ids = $targets = [];
+		$collect = function (array $nodes) use (&$collect, &$ids): void {
+			foreach ($nodes as $node) {
+				if (empty($node['status'])) continue;
+				if (!empty($node['id'])) $ids[$node['type']][(int)$node['id']] = (int)$node['id'];
+				if ($node['children']) $collect($node['children']);
+			}
+		};
+		$collect($settings['nodes']);
+		if (!empty($ids['category'])) $targets['category'] = $this->items($ids['category'], $language);
+		foreach (['manufacturer','information'] as $type) {
+			if (empty($ids[$type])) continue;
+			$key = $type . '_id';
+			$values = implode(',', $ids[$type]);
+			$sql = $type === 'information'
+				? "SELECT i.information_id AS id, d.title AS name FROM " . DB_PREFIX . "information i
+					JOIN " . DB_PREFIX . "information_description d ON i.information_id=d.information_id AND d.language_id=$language AND i.status=1"
+				: "SELECT i.manufacturer_id AS id, i.name FROM " . DB_PREFIX . "manufacturer i";
+			$sql .= " JOIN " . DB_PREFIX . "{$type}_to_store s ON i.$key=s.$key AND s.store_id=$store WHERE i.$key IN ($values)";
+			$route = $type === 'information' ? 'information/information' : 'product/manufacturer.info';
+			foreach ($this->db->query($sql)->rows as $row) {
+				$targets[$type][$row['id']] = ['name' => $row['name'], 'href' => $this->url->link($route, ['language' => $code, $key => $row['id']])];
+			}
+		}
+		$render = function (array $nodes) use (&$render, $language, $targets): array {
+			$result = [];
+			foreach ($nodes as $node) {
+				if (empty($node['status'])) continue;
+				$label = $this->label($node['labels'], $language);
+				$href = '';
+				if (isset($node['id'])) {
+					$item = $targets[$node['type']][$node['id']] ?? null;
+					if (!$item) continue;
+					if ($label === '') $label = html_entity_decode($item['name'], ENT_QUOTES, 'UTF-8');
+					$href = html_entity_decode($item['href'], ENT_QUOTES, 'UTF-8');
+				} elseif ($node['type'] === 'link') {
+					$href = $this->href($node['href']);
+					if (!$href) continue;
+				}
+				if ($label === '') continue;
+				$children = $render($node['children']);
+				if (!$href && !$children) continue;
+				$result[] = ['name' => $label, 'href' => $href, 'children' => $children];
+			}
+			return $result;
+		};
+		$nodes = $render($settings['nodes']);
+		return $nodes ? ['nodes' => $nodes, 'title' => $this->label($settings['title'], $language)] : [];
+	}
+
 	private function label(mixed $translations, int $language): string {
 		$text = is_array($translations) ? ($translations[$language] ?? '') : '';
 		return is_string($text) && strip_tags($text) === $text && mb_strlen($text, 'UTF-8') <= 100 ? trim($text) : '';

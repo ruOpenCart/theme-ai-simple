@@ -1,0 +1,74 @@
+<div data-tree-editor data-strings="{{ tree_labels|json_encode|e('html_attr') }}" data-search-url="{{ product_tabs_search }}" data-language="{{ language_id }}">
+  <input type="hidden" name="tree" value="{{ tree_data|e('html_attr') }}">
+  <div class="tree-meta">
+    <label>{{ entry_name }}<input class="form-control" data-tree-name maxlength="64" minlength="3" required value="{{ tree_name|e }}"></label>
+    {% for language in notice_languages %}
+      <label>{{ entry_title }} · {{ language.name|e }}
+        <input class="form-control" data-tree-title="{{ language.language_id }}" value="{{ tree_title[language.language_id]|e }}" placeholder="{{ text_optional }}" maxlength="100">
+      </label>
+    {% endfor %}
+  </div>
+  <div class="tree-work">
+    <div>
+      <div class="tree-heading">
+        <h2>{{ entry_nodes }} <span data-count></span></h2>
+        <button type="button" class="btn btn-primary" data-tree-add><i class="fa-solid fa-plus"></i> {{ button_new_node }}</button>
+      </div>
+      <p class="form-text">{{ text_move_hint }}</p>
+      <div class="tree-list" data-tree-list></div>
+      <p data-tree-empty>{{ text_tree_empty }}</p>
+      <div role="status" class="form-text mt-2" data-tree-message></div>
+    </div>
+    <div data-inspector hidden>
+      <div class="tree-heading">
+        <h2 data-caption></h2>
+        <label class="form-check form-switch mb-0"><input class="form-check-input" role="switch" type="checkbox" data-node-status> {{ tree_ui_active }}</label>
+      </div>
+      <div class="tree-tools">
+        {% for key, icon in {up:'arrow-up', down:'arrow-down', out:'outdent', inside:'indent', add:'plus', del:'trash-can'} %}
+          <button type="button" data-operation="{{ key }}" class="btn btn-{{ key == 'del' ? 'outline-danger' : 'light' }}" title="{{ tree_labels[key] }}" aria-label="{{ tree_labels[key] }}"><i class="fa-solid fa-{{ icon }}"></i></button>
+        {% endfor %}
+      </div>
+      <label>{{ entry_type }}
+        <select class="form-select" data-node-type>
+          {% for key in ['link','category','information','manufacturer','group'] %}<option value="{{ key }}">{{ tree_labels[key] }}</option>{% endfor %}
+        </select>
+      </label>
+      <label data-link-field>{{ entry_href }}<input class="form-control" data-href maxlength="1024" placeholder="/faq"></label>
+      <div data-target-picker>
+        <label><span data-target-label></span><input type="search" class="form-control" data-target-search placeholder="{{ tree_ui_choose }}" autocomplete="off"></label>
+        <div class="list-group" data-targets></div>
+        <button type="button" class="btn btn-outline-primary mt-2" data-generate>{{ tree_ui_import }}</button>
+        <div class="mt-2" data-generated hidden>
+          <strong>{{ tree_ui_preview }}</strong>
+          <ul></ul>
+          <button type="button" class="btn btn-primary" data-append>{{ tree_ui_append }}</button>
+          <button type="button" class="btn btn-light" data-cancel-import>{{ tree_ui_cancel }}</button>
+        </div>
+      </div>
+      {% for language in notice_languages %}
+        <label>{{ entry_labels }} · {{ language.name|e }}<input class="form-control" data-node-label="{{ language.language_id }}" maxlength="100"></label>
+      {% endfor %}
+      <div class="form-text" data-target-hint>{{ text_target_hint }}</div>
+    </div>
+  </div>
+  <div class="tree-places">
+    <div class="tree-heading">
+      <h2>{{ text_placements }}</h2>
+      {% if can_place %}<button class="btn btn-outline-primary" type="button" data-add-placement><i class="fa-solid fa-plus"></i> {{ button_place }}</button>{% endif %}
+    </div>
+    {% if can_place %}
+      <p class="form-text">{{ help_placements }}</p>
+      <input type="hidden" name="placements" value="{{ placements|e('html_attr') }}" disabled>
+      <div data-placement-list></div>
+      <template data-placement-template>
+        <div class="tree-place">
+          <label>{{ entry_layout }}<select class="form-select" data-layout>{% for layout in layouts %}<option value="{{ layout.layout_id }}">{{ layout.name|e }}</option>{% endfor %}</select></label>
+          <label>{{ entry_position }}<select class="form-select" data-position>{% for key in ['content_top','content_bottom','column_left','column_right'] %}<option value="{{ key }}">{{ tree_labels[key] }}</option>{% endfor %}</select></label>
+          <label>{{ entry_sort_order }}<input type="number" class="form-control" data-order value="0" step="1"></label>
+          <button class="btn btn-outline-danger" type="button" aria-label="{{ tree_ui_del }}" data-delete><i class="fa-solid fa-trash-can"></i></button>
+        </div>
+      </template>
+    {% else %}<p class="form-text">{{ text_no_layout_access }}</p>{% endif %}
+  </div>
+</div>

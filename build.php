@@ -62,10 +62,9 @@ foreach ($modules as $code => [$name, $type]) {
 		'privacy' => ['admin/privacy/privacy', 'catalog/other/consent', 'catalog/other/cookie'],
 		default => ["admin/module/$name", "catalog/module/$name"],
 	};
-	// The builder decorates common/menu. It never renders a second layout block.
+	// The header integration and instances on layouts use the same module.
 	if ($code === 'ocn_menu_builder') {
-		$routes = ["admin/module/$name"];
-		foreach (['admin/model/menu_builder.php', 'catalog/model/catalog/menu_builder.php'] as $model) {
+		foreach (['admin/model/menu_builder.php', 'admin/model/menu_tree.php', 'catalog/model/catalog/menu_builder.php'] as $model) {
 			if (!is_file("$root/$model")) fail("Отсутствует $code/$model");
 		}
 	}

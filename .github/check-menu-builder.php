@@ -2,6 +2,7 @@
 namespace Opencart\System\Engine;
 
 use Opencart\Admin\Model\Extension\OcnMenuBuilder\MenuBuilder as AdminMenu;
+use Opencart\Admin\Model\Extension\OcnMenuBuilder\MenuTree;
 use Opencart\Catalog\Model\Extension\OcnMenuBuilder\Catalog\MenuBuilder as StoreMenu;
 use InvalidArgumentException;
 use PDO;
@@ -12,6 +13,7 @@ define('DIR_IMAGE', sys_get_temp_dir() . '/ocn-menu-' . bin2hex(random_bytes(8))
 $root = dirname(__DIR__) . '/modules/ocn_menu_builder/ocn_menu_builder.ocmod/';
 require dirname(__DIR__) . '/ocn_theme_ai_simple.ocmod/system/library/notice.php';
 require $root . 'admin/model/menu_builder.php';
+require $root . 'admin/model/menu_tree.php';
 require $root . 'catalog/model/catalog/menu_builder.php';
 
 class Model {
@@ -50,8 +52,9 @@ final class Fixture {
 	}
 	public function link(string $route, array $params): string { return $params['language'] . '/' . $params['path']; }
 	public function model(string $route): void {
-		if (!in_array($route, ['tool/image', 'setting/extension', 'setting/setting'], true)) throw new RuntimeException($route);
+		if (!in_array($route, ['tool/image', 'setting/extension', 'setting/setting', 'design/layout'], true)) throw new RuntimeException($route);
 	}
+	public function getLayouts(): array { return [['layout_id' => 1], ['layout_id' => 2]]; }
 	public function getExtensionByCode(string $type, string $code): array {
 		if ($type !== 'module' || $code !== 'menu_builder') throw new RuntimeException('Incorrect module code');
 		return $this->extension === '' ? [] : ['extension' => $this->extension];
@@ -162,5 +165,36 @@ try {
 	unlink(DIR_IMAGE . 'catalog/invalid.png');
 	rmdir(DIR_IMAGE . 'catalog');
 	rmdir(DIR_IMAGE);
+}
+$fixture = new Fixture();
+$trees = new MenuTree($fixture);
+$catalog = new StoreMenu($fixture);
+$link = ['type' => 'link', 'href' => 'index.php?route=information/contact', 'labels' => [1 => 'Help'], 'status' => 1];
+$group = ['type' => 'group', 'labels' => [1 => 'Shop'], 'status' => 1];
+$category = ['type' => 'category', 'id' => 3, 'status' => 1];
+$input = ['name' => 'Navigation', 'status' => 1, 'title' => [1 => 'Browse']];
+$settings = $trees->normalize($input + ['nodes' => [$group + ['children' => [$category, $link]]]], 0, [1,2]);
+$output = $catalog->tree($settings);
+checkMenu($output['title'] === 'Browse' && array_column($output['nodes'][0]['children'], 'name') === ['Label & 3', 'Help'], 'Ordered children and native labels');
+checkMenu($output['nodes'][0]['children'][1]['href'] === 'index.php?route=information/contact&language=en-gb', 'Local link language');
+checkMenu(!$catalog->tree(['store_id' => 2] + $settings) && !$catalog->tree(['status' => 0] + $settings), 'Ignore disabled and other store instances');
+$fixture->settings['config_language_id'] = 2;
+checkMenu(!$catalog->tree($settings), 'No group without a translation');
+$fixture->settings['config_language_id'] = 1;
+$nested = $link;
+for ($level = 1; $level <= 4; $level++) $nested = $group + ['children' => [$nested]];
+foreach ([[$nested], [$group], [array_replace($link, ['href' => 'javascript:test'])], array_fill(0, 101, $link), [['id' => 7] + $category]] as $nodes) {
+	try {
+		$trees->normalize($input + compact('nodes'), 0, [1,2]);
+		throw new RuntimeException('Invalid tree accepted');
+	} catch (InvalidArgumentException) {}
+}
+$slot = ['layout_id' => 1, 'position' => 'content_top', 'sort_order' => 3];
+checkMenu(count($trees->checkPlacements([$slot, ['layout_id' => 2] + $slot])) === 2, 'Same menu on multiple layouts');
+foreach ([[$slot, $slot], [['layout_id' => 3] + $slot], [['position' => 'unknown'] + $slot]] as $slots) {
+	try {
+		$trees->checkPlacements($slots);
+		throw new RuntimeException('Invalid layout accepted');
+	} catch (InvalidArgumentException) {}
 }
 echo "Menu Builder checks passed\n";

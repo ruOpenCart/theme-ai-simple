@@ -1,0 +1,21 @@
+{% macro items(nodes, level, overview) %}
+  <ul class="ocn-tree-list">
+    {% for item in nodes %}
+      <li>
+        {% if item.children %}
+          <details{% if level == 0 %} open{% endif %}>
+            <summary>{{ item.name|e }}<i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+            {% if item.href %}<a href="{{ item.href|e }}" class="ocn-tree-overview" aria-label="{{ overview|e }} «{{ item.name|e }}»">{{ overview|e }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>{% endif %}
+            {{ _self.items(item.children, level + 1, overview) }}
+          </details>
+        {% else %}
+          <a href="{{ item.href|e }}">{{ item.name|e }}<i class="fa-solid fa-angle-right" aria-hidden="true"></i></a>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% endmacro %}
+<nav class="ocn-layout-tree" aria-label="{{ (title ?: text_navigation)|e }}">
+  {% if title %}<h2>{{ title|e }}</h2>{% endif %}
+  {{ _self.items(nodes, 0, text_overview) }}
+</nav>
