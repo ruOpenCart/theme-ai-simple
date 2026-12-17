@@ -1,0 +1,39 @@
+<dialog id="ocn-quick" data-product-id="{{ product_id }}" aria-labelledby="ocn-quick-title" closedby="any">
+  <div class="ocn-quick-top">
+    <span><i class="fa-regular fa-eye" aria-hidden="true"></i> {{ text_ocn_quick }}</span>
+    <button type="button" class="btn btn-subtle theme-secondary" data-quick-close autofocus aria-label="{{ text_ocn_quick_close }}"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+  </div>
+  <div role="status" class="visually-hidden" data-variant-status="{{ text_ocn_variant_changed|e }}"></div>
+  <div class="ocn-quick-content">
+    <div class="ocn-quick-gallery">
+      <img src="{{ thumb }}" alt="{{ heading_title }}" data-quick-photo/>
+      {% if images %}
+        <div class="ocn-quick-thumbs">
+          {% for image in [thumb]|merge(images) %}
+            <button type="button" aria-label="{{ text_ocn_photo }} {{ loop.index }}" aria-pressed="{{ loop.first ? 'true' : 'false' }}">
+              <img src="{{ image }}" alt="" loading="lazy"/>
+            </button>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+    <div class="ocn-item-panel">
+      {% include 'extension/ocn_theme_ai_simple/catalog/view/template/product/badges.twig' %}
+      <h2 id="ocn-quick-title">{{ heading_title }}</h2>
+      <div class="ocn-quick-meta">
+        <span>{{ text_model }} {{ model }}</span>
+        <span>{{ text_stock }} {{ stock }}</span>
+      </div>
+      {% include 'extension/ocn_theme_ai_simple/catalog/view/template/product/price.twig' %}
+      {% include 'extension/ocn_theme_ai_simple/catalog/view/template/product/variants.twig' %}
+      {% if complex %}
+        <p class="ocn-quick-hint">{{ text_ocn_complex }}</p>
+      {% else %}
+        {% include 'extension/ocn_theme_ai_simple/catalog/view/template/product/purchase.twig' with {quick_view: true} %}
+      {% endif %}
+      <a href="{{ href }}" data-ocn-product-href="{{ product_id }}" class="ocn-quick-details{% if complex %} btn btn-solid theme-primary{% endif %}">
+        {{ complex ? text_ocn_choose_full : text_ocn_details }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+      </a>
+    </div>
+  </div>
+</dialog>

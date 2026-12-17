@@ -1,0 +1,163 @@
+<form data-bs-validate id="form-product"{% if ocn_quote_url %} data-quote-url="{{ ocn_quote_url }}"{% endif %} method="post" action="index.php?route=checkout/cart.add&language={{ language }}">
+  {% if options %}
+    <h3 data-ocn-i18n="product/product.text_option">{{ text_option }}</h3>
+    <div class="ocn-options">
+      {% for option in options %}
+
+        {% if option.type == 'select' %}
+          <div class="ocn-option ocn-option-{{ option.type }}{% if option.required %} required{% endif %}">
+            <label for="input-option-{{ option.product_option_id }}" class="form-label" data-ocn-option-group="{{ option.product_option_id }}">{{ option.name }}</label>
+            <select aria-describedby="error-option-{{ option.product_option_id }}"{% if option.required %} required{% endif %} name="option[{{ option.product_option_id }}]" id="input-option-{{ option.product_option_id }}" class="form-control">
+              <option value="" data-ocn-i18n="product/product.text_select">{{ text_select }}</option>
+              {% for option_value in option.product_option_value %}
+                <option{% if option_value.disabled %} disabled{% endif %} value="{{ option_value.product_option_value_id }}"{% if option_value.price %} data-ocn-option="{{ option_value.product_option_value_id }}" data-ocn-name="{{ option_value.name }}"{% endif %}>{{ option_value.name }}{% if option_value.disabled %} — {{ text_ocn_unavailable }}{% endif %}
+                  {% if option_value.price %}
+                    ({{ option_value.price_prefix }}{{ option_value.price }})
+                  {% endif %}</option>
+              {% endfor %}
+            </select>
+            <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
+          </div>
+        {% endif %}
+
+        {% if option.type == 'radio' %}
+          <div class="ocn-option ocn-option-{{ option.type }}{% if option.required %} required{% endif %}">
+            <label class="form-label" data-ocn-option-group="{{ option.product_option_id }}">{{ option.name }}</label>
+            <div class="ocn-option-choices" role="group" aria-label="{{ option.name }}" id="input-option-{{ option.product_option_id }}">
+              {% for option_value in option.product_option_value %}
+                <div class="d-flex align-items-center gap-2">
+                  <input type="radio" aria-describedby="error-option-{{ option.product_option_id }}"{% if option.required %} required{% endif %} name="option[{{ option.product_option_id }}]" value="{{ option_value.product_option_value_id }}" id="input-option-value-{{ option_value.product_option_value_id }}"{% if option_value.disabled %} disabled{% endif %} class="radio"/>
+                  <label for="input-option-value-{{ option_value.product_option_value_id }}" class="form-label mb-0">
+                    {% if option_value.image %}
+                      <img src="{{ option_value.image }}" alt="{{ option_value.name }} {% if option_value.price %}{{ option_value.price_prefix }} {{ option_value.price }}{% endif %}" class="img-thumbnail"{% if option_value.price %} data-ocn-price-alt{% endif %}/>{% endif %}
+                    <span data-ocn-option-label="{{ option_value.product_option_value_id }}">{{ option_value.name }}</span>
+                    {% if option_value.disabled %}<small class="fg-2">{{ text_ocn_unavailable }}</small>{% endif %}
+                    {% if option_value.price %}
+                      <span data-ocn-price data-ocn-option="{{ option_value.product_option_value_id }}">({{ option_value.price_prefix }}{{ option_value.price }})</span>
+                    {% endif %}</label>
+                </div>
+              {% endfor %}
+            </div>
+            <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
+          </div>
+        {% endif %}
+
+        {% if option.type == 'checkbox' %}
+          <div class="ocn-option ocn-option-{{ option.type }}{% if option.required %} required{% endif %}">
+            <label class="form-label" data-ocn-option-group="{{ option.product_option_id }}">{{ option.name }}</label>
+            <div class="ocn-option-choices" role="group" aria-label="{{ option.name }}" id="input-option-{{ option.product_option_id }}"{% if option.required %} data-ocn-required-group{% endif %}>
+              {% for option_value in option.product_option_value %}
+                <div class="d-flex align-items-center gap-2">
+                  <input type="checkbox" aria-describedby="error-option-{{ option.product_option_id }}" name="option[{{ option.product_option_id }}][]" value="{{ option_value.product_option_value_id }}" id="input-option-value-{{ option_value.product_option_value_id }}"{% if option_value.disabled %} disabled{% endif %} class="check"/>
+                  <label for="input-option-value-{{ option_value.product_option_value_id }}" class="form-label mb-0">
+                    {% if option_value.image %}
+                      <img src="{{ option_value.image }}" alt="{{ option_value.name }} {% if option_value.price %}{{ option_value.price_prefix }} {{ option_value.price }}{% endif %}" class="img-thumbnail"{% if option_value.price %} data-ocn-price-alt{% endif %}/>{% endif %}
+                    <span data-ocn-option-label="{{ option_value.product_option_value_id }}">{{ option_value.name }}</span>
+                    {% if option_value.disabled %}<small class="fg-2">{{ text_ocn_unavailable }}</small>{% endif %}
+                    {% if option_value.price %}
+                      <span data-ocn-price data-ocn-option="{{ option_value.product_option_value_id }}">({{ option_value.price_prefix }}{{ option_value.price }})</span>
+                    {% endif %}</label>
+                </div>
+              {% endfor %}
+            </div>
+            <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
+          </div>
+        {% endif %}
+
+        {% if option.type == 'text' %}
+          <div class="ocn-option ocn-option-{{ option.type }}{% if option.required %} required{% endif %}">
+            <label for="input-option-{{ option.product_option_id }}" class="form-label" data-ocn-option-group="{{ option.product_option_id }}">{{ option.name }}</label> <input type="text" aria-describedby="error-option-{{ option.product_option_id }}"{% if option.required %} required{% endif %} name="option[{{ option.product_option_id }}]" value="{{ option.value }}" placeholder="{{ option.name }}" data-ocn-option-group="{{ option.product_option_id }}" id="input-option-{{ option.product_option_id }}" class="form-control"/>
+            <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
+          </div>
+        {% endif %}
+
+        {% if option.type == 'textarea' %}
+          <div class="ocn-option ocn-option-{{ option.type }}{% if option.required %} required{% endif %}">
+            <label for="input-option-{{ option.product_option_id }}" class="form-label" data-ocn-option-group="{{ option.product_option_id }}">{{ option.name }}</label> <textarea aria-describedby="error-option-{{ option.product_option_id }}"{% if option.required %} required{% endif %} name="option[{{ option.product_option_id }}]" rows="3" placeholder="{{ option.name }}" data-ocn-option-group="{{ option.product_option_id }}" id="input-option-{{ option.product_option_id }}" class="form-control">{{ option.value }}</textarea>
+            <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
+          </div>
+        {% endif %}
+
+        {% if option.type == 'file' %}
+          <div class="ocn-option ocn-option-{{ option.type }}{% if option.required %} required{% endif %}">
+            <label for="button-upload-{{ option.product_option_id }}" class="form-label" data-ocn-option-group="{{ option.product_option_id }}">{{ option.name }}</label>
+            <div>
+              <button type="button" id="button-upload-{{ option.product_option_id }}" data-oc-toggle="upload" data-oc-url="{{ upload }}" data-oc-target="#input-option-{{ option.product_option_id }}" data-oc-size-max="{{ config_file_max_size }}" data-oc-size-error="{{ error_upload_size }}" class="btn btn-subtle theme-secondary"><i class="fa-solid fa-upload"></i> <span data-ocn-i18n="product/product.button_upload">{{ button_upload }}</span></button>
+              <input type="hidden" {% if option.required %}data-ocn-required-upload {% endif %}name="option[{{ option.product_option_id }}]" value="" id="input-option-{{ option.product_option_id }}"/>
+            </div>
+            <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
+          </div>
+        {% endif %}
+
+        {% if option.type == 'date' %}
+          <div class="ocn-option ocn-option-{{ option.type }}{% if option.required %} required{% endif %}">
+            <label for="input-option-{{ option.product_option_id }}" class="form-label" data-ocn-option-group="{{ option.product_option_id }}">{{ option.name }}</label>
+            {% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/date.twig' with {id: 'input-option-' ~ option.product_option_id, name: 'option[' ~ option.product_option_id ~ ']', value: option.value, group: false, required: option.required, feedback: false, describedby: 'error-option-' ~ option.product_option_id} only %}
+            <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
+          </div>
+        {% endif %}
+
+        {% if option.type == 'time' %}
+          <div class="ocn-option ocn-option-{{ option.type }}{% if option.required %} required{% endif %}">
+            <label for="input-option-{{ option.product_option_id }}" class="form-label" data-ocn-option-group="{{ option.product_option_id }}">{{ option.name }}</label>
+            <input type="time" aria-describedby="error-option-{{ option.product_option_id }}"{% if option.required %} required{% endif %} name="option[{{ option.product_option_id }}]" value="{{ option.value }}" id="input-option-{{ option.product_option_id }}" class="form-control"/>
+            <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
+          </div>
+        {% endif %}
+
+        {% if option.type == 'datetime' %}
+          <div class="ocn-option ocn-option-{{ option.type }}{% if option.required %} required{% endif %}">
+            <label for="input-option-{{ option.product_option_id }}" class="form-label" data-ocn-option-group="{{ option.product_option_id }}">{{ option.name }}</label>
+            <input type="datetime-local" aria-describedby="error-option-{{ option.product_option_id }}"{% if option.required %} required{% endif %} name="option[{{ option.product_option_id }}]" value="{{ option.value }}" id="input-option-{{ option.product_option_id }}" class="form-control"/>
+            <div id="error-option-{{ option.product_option_id }}" class="invalid-feedback"></div>
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if subscription_plans %}
+    <h3 data-ocn-i18n="product/product.text_subscription">{{ text_subscription }}</h3>
+    <div class="mb-3 required">
+      <select name="subscription_plan_id" required aria-describedby="error-subscription" id="input-subscription" aria-label="{{ text_subscription }}" class="form-control">
+        <option value="" data-ocn-i18n="product/product.text_select">{{ text_select }}</option>
+        {% for subscription_plan in subscription_plans %}
+          <option value="{{ subscription_plan.subscription_plan_id }}">{{ subscription_plan.name }}</option>
+        {% endfor %}
+      </select>
+      {% for subscription_plan in subscription_plans %}
+        <div id="subscription-description-{{ subscription_plan.subscription_plan_id }}" class="form-text subscription d-none">{{ subscription_plan.description }}</div>
+      {% endfor %}
+      <div id="error-subscription" class="invalid-feedback"></div>
+    </div>
+  {% endif %}
+  {% if ocn_quote_url %}
+    <div role="status" aria-atomic="true" data-quote-status>
+      <div class="ocn-unit-price" hidden><span>{{ text_ocn_unit_price }}</span><strong></strong></div>
+      <p class="mb-2 fg-2" hidden>{{ text_ocn_quote_error }}</p>
+    </div>
+  {% endif %}
+  <div class="ocn-item-buy">
+    <div class="ocn-cart-stepper">
+      <button type="button" data-ocn-quantity-step="-1" class="btn btn-subtle theme-secondary" aria-label="{{ entry_qty }} −1" aria-controls="input-quantity"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+      <label for="input-quantity" class="visually-hidden" data-ocn-i18n="product/product.entry_qty">{{ entry_qty }}</label>
+      <input type="number" name="quantity" value="{{ minimum }}" min="{{ minimum }}" step="1" inputmode="numeric" required id="input-quantity" class="form-control" aria-describedby="error-quantity{% if minimum > 1 %} product-minimum{% endif %}"/>
+      <button type="button" data-ocn-quantity-step="1" class="btn btn-subtle theme-secondary" aria-label="{{ entry_qty }} +1" aria-controls="input-quantity"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+    </div>
+    <div class="ocn-cart-product-actions">
+      <button type="submit" id="button-cart" class="btn btn-solid theme-primary"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> <span data-ocn-i18n="product/product.button_cart">{{ button_cart }}</span></button>
+      {% if not quick_view %}
+        <button type="button" class="btn btn-subtle theme-danger ocn-cart-product-remove" data-ocn-remove-product="{{ product_id }}" hidden>
+          <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+          <span class="ocn-cart-product-label"></span>
+          <span class="ocn-cart-product-count"></span>
+        </button>
+      {% endif %}
+    </div>
+  </div>
+  <input type="hidden" name="product_id" value="{{ product_id }}" id="input-product-id"/>
+  <div id="error-quantity" class="invalid-feedback"></div>
+  {% if minimum > 1 %}
+    <div class="ocn-minimum" id="product-minimum"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> <span data-ocn-i18n="product/product.text_minimum">{{ text_minimum }}</span></div>
+  {% endif %}
+</form>

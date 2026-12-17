@@ -1,0 +1,7 @@
+{% if ocn_badges %}
+  <div class="ocn-badges">
+    {% if ocn_badges.sale %}<span class="ocn-badge-sale">{{ ocn_badges.sale }}</span>{% endif %}
+    {% if ocn_badges.new %}<span class="ocn-badge-new">{{ text_ocn_badge_new }}</span>{% endif %}
+    {% if ocn_badges.rated %}<span class="ocn-badge-rated"><i class="fa-solid fa-star" aria-hidden="true"></i> {{ text_ocn_badge_rated }}</span>{% endif %}
+  </div>
+{% endif %}

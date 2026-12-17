@@ -11,7 +11,10 @@ const themeRoot = path.dirname(fileURLToPath(import.meta.url))
 const packageRoot = path.join(themeRoot, 'ocn_theme_ai_simple.ocmod')
 const uploadRoot = path.resolve(themeRoot, '../../upload/extension/ocn_theme_ai_simple')
 const port = Number(process.env.OCN_DEV_PORT || 5173)
-const origin = 'http://localhost:' + port
+// Use the effective server port even when the CLI overrides server.port.
+function frontendOrigin(server) {
+  return 'http://localhost:' + server.config.server.port
+}
 const bootstrapModule = 'bootstrap/dist/js/bootstrap.bundle.min.js'
 const hotFile = path.join(packageRoot, 'hot')
 const uploadHotFile = path.join(uploadRoot, 'hot')
@@ -199,9 +202,9 @@ function themeFiles() {
     fs.rmSync(uploadHotFile, { force: true })
   }
 
-  const writeHot = () => {
+  const writeHot = (server) => {
     hotRemoved = false
-    fs.writeFileSync(hotFile, origin)
+    fs.writeFileSync(hotFile, frontendOrigin(server))
     ensureHardlink(hotFile, uploadHotFile)
     writeAssetsJson()
     writeDevJson()
@@ -210,7 +213,7 @@ function themeFiles() {
   return {
     name: 'ocn-theme-files',
     configureServer(server) {
-      writeHot()
+      writeHot(server)
       const attach = () => {
         server.httpServer?.on('close', removeHot)
       }
@@ -414,7 +417,10 @@ function isViteAsset(url) {
     || pathname.startsWith('/node_modules/')
 }
 
-function phpProxy({ upstream = 'http://localhost:8088', frontend = origin, transform } = {}) {
+function phpProxy({ upstream = 'http://localhost:8088', transform } = {}) {
+  if (process.env.OCN_DOCKER_SERVICE && !['opencart', 'theme-shop'].includes(process.env.OCN_DOCKER_SERVICE)) {
+    throw new Error('Unknown local Docker storefront')
+  }
   const store = new URL(upstream)
   if (store.protocol !== 'http:' || !['localhost', '127.0.0.1'].includes(store.hostname)) {
     throw new Error('OCN_STORE_ORIGIN must point to a local HTTP store')
@@ -439,7 +445,7 @@ function phpProxy({ upstream = 'http://localhost:8088', frontend = origin, trans
           return
         }
 
-        proxyStore(req, res, store, frontend, transform)
+        proxyStore(req, res, store, frontendOrigin(server), transform)
       })
     },
   }
@@ -451,8 +457,8 @@ function proxyStore(req, res, store, origin, transform) {
   delete headers['accept-encoding']
 
   const proxyReq = http.request({
-    hostname: '127.0.0.1',
-    port: store.port || 80,
+    hostname: process.env.OCN_DOCKER_SERVICE || '127.0.0.1',
+    port: process.env.OCN_DOCKER_SERVICE ? 80 : store.port || 80,
     method: req.method,
     path: req.url,
     headers,
@@ -609,7 +615,7 @@ export default defineConfig(({ mode, command }) => {
     publicDir: false,
     define: { __OCN_STORE_ORIGIN__: JSON.stringify(new URL(upstream).origin) },
     plugins: [
-      securityFiles(vanilla),
+      !process.env.OCN_DOCKER_SERVICE && securityFiles(vanilla),
       cssCharset(),
       liveReload([
         'ocn_theme_ai_simple.ocmod/**/*.twig',
@@ -627,8 +633,7 @@ export default defineConfig(({ mode, command }) => {
       host: 'localhost',
       port,
       strictPort: true,
-      origin,
-      cors: true,
+      watch: process.env.OCN_DOCKER_SERVICE ? { usePolling: true, interval: 500 } : undefined,
     },
     preview: {
       host: 'localhost',

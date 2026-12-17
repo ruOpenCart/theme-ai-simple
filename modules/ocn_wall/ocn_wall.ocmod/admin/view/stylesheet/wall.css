@@ -140,14 +140,10 @@
 .wall-breakpoint small { display: block; color: var(--wall-muted); }
 .wall-breakpoint select { width: 6rem; }
 .wall-preview {
-  position: sticky;
-  top: 6rem;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   padding: 1.125rem;
   gap: .875rem;
-  max-height: calc(100dvh - 7rem);
-  overflow: auto;
 }
 
 .wall-preview-options select { width: auto; max-width: 100%; }
@@ -233,7 +229,6 @@
 
 @media (max-width: 1160px) {
   .wall-layout { grid-template-columns: minmax(0, 1fr); }
-  .wall-preview { position: static; max-height: none; }
 }
 
 @media (max-width: 680px) {

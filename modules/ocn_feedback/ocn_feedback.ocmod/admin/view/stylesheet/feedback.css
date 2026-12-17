@@ -1,0 +1,121 @@
+#feedback-editor {
+  --feedback-border: var(--bs-border-color, #dce2eb);
+  --feedback-muted: var(--bs-secondary-color, #60718a);
+  --feedback-tint: var(--bs-tertiary-bg, #f6f8fb);
+  --feedback-blue: var(--bs-primary, #126ad3);
+  overflow-wrap: anywhere;
+  padding-bottom: 2rem;
+}
+
+#feedback-editor [hidden] { display: none !important; }
+#feedback-editor :is(.card, fieldset, .input-group, .form-control) { min-width: 0; }
+#feedback-editor :is(button, input, select, a)[disabled] { cursor: default; }
+#feedback-editor :is(input, button, select, textarea) { scroll-margin-top: 6rem; }
+#feedback-editor [data-message] { scroll-margin-top: 6rem; }
+#feedback-editor h2 { font-size: 1.15rem; font-weight: 650; margin: 0; }
+
+.feedback-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .625rem;
+}
+
+.feedback-actions {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  justify-content: end;
+  margin-bottom: 1rem;
+  padding-block: .875rem;
+  padding-inline: .625rem;
+  background: var(--bs-body-bg, white);
+  border-bottom: 1px solid var(--feedback-border);
+}
+
+.feedback-actions [data-unsaved] { margin-inline-end: auto; color: var(--feedback-muted); }
+.feedback-actions [data-unsaved] i { font-size: .65rem; margin-inline-end: .25rem; color: #d48700; }
+.feedback-actions .btn i { margin-inline-end: .25rem; }
+.feedback-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(22rem, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.feedback-layout > .card { border-radius: .875rem; margin: 0; }
+
+
+#form-feedback:has(#feedback-general .is-invalid) #feedback-tab-general::after,
+#form-feedback:has(#feedback-questions .is-invalid) #feedback-tab-questions::after {
+  content: '!';
+  display: inline-block;
+  min-width: 1.3em;
+  margin-inline-start: .5rem;
+  border-radius: 50%;
+  color: white;
+  background: var(--bs-danger);
+}
+
+#feedback-editor [role="tabpanel"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: clamp(1rem, 1.6vw, 1.75rem);
+  gap: 1.5rem;
+}
+
+#feedback-editor :is(fieldset, .form-switch, .form-check-input) { margin-bottom: 0; }
+#feedback-editor :is(.form-label, legend, .form-switch) { font-size: 1rem; font-weight: 600; }
+#feedback-editor legend { float: none; width: auto; border: 0; padding: 0; margin: 0 0 .625rem; }
+#feedback-editor .form-switch { cursor: pointer; }
+#feedback-editor .form-text { line-height: 1.5; }
+#feedback-editor .form-text:empty { display: none; }
+#feedback-editor [type="checkbox"] { cursor: pointer; flex-shrink: 0; }
+#feedback-editor [type="number"] { max-width: 12rem; }
+
+#feedback-editor textarea { resize: vertical; }
+.feedback-row { padding: 1rem; border-radius: .75rem; border: 1px solid var(--feedback-border); }
+.feedback-diff, #feedback-reviews [data-review-media] {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  margin-block: 1rem;
+}
+.feedback-diff > div {
+  padding: 1rem;
+  border: 1px solid var(--feedback-border);
+  border-radius: .625rem;
+}
+.feedback-diff [data-review-before] { background: var(--feedback-tint); }
+.feedback-diff span { white-space: nowrap; margin-inline-start: .5rem; }
+.feedback-diff p { white-space: pre-wrap; overflow-wrap: anywhere; margin: .5rem 0 0; }
+#feedback-reviews [data-review-media] :is(img, video) {
+  display: block;
+  width: 100%;
+  height: 13rem;
+  object-fit: contain;
+  background: var(--feedback-tint);
+  border-radius: .625rem;
+}
+.feedback-question { margin-block: 1rem; }
+.feedback-question, .feedback-preview-screen p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.feedback-preview-screen {
+  background: #f4f8fd;
+  color: #273952;
+  padding: 24px;
+  border-radius: 16px;
+  font-size: 18px;
+  line-height: 1.55;
+}
+.feedback-preview-screen div {
+  background: #e2edfb;
+  border-inline-start: 4px solid #175ecb;
+  border-radius: 12px;
+  padding: 16px;
+}
+.feedback-preview-screen div p { margin: 6px 0 0; }
+#ocn-preview[data-appearance="dark"] .feedback-preview-screen { background: #1e2a3c; color: #eff5ff; }
+#ocn-preview[data-appearance="dark"] .feedback-preview-screen div { background: #223a57; border-color: #76adff; }
+@media (max-width: 680px) {
+  .feedback-actions { position: static; }
+}

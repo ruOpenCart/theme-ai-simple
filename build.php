@@ -39,6 +39,8 @@ $copied = copyPackage($packageRoot, $stagingDir);
 $modules = [
 	'ocn_benefits' => ['benefits', 'module'],
 	'ocn_collections' => ['collections', 'module'],
+	'ocn_footer'   => ['footer', 'module'],
+	'ocn_feedback' => ['feedback', 'module'],
 	'ocn_wall'     => ['wall', 'module'],
 	'ocn_popular'  => ['popular', 'module'],
 	'ocn_security' => ['security', 'event'],
@@ -67,7 +69,12 @@ foreach ($modules as $code => [$name, $type]) {
 				fail("Отсутствует $code/$file");
 			}
 		}
-		if ($type === 'module' && !is_file("$root/$side/view/template/module/$name.twig")) {
+		// Footer supplies data to the theme's shared footer instead of rendering a layout block.
+		if ($code === 'ocn_footer' && $side === 'catalog') {
+			if (!is_file("$packageRoot/catalog/view/template/common/footer_columns.twig")) {
+				fail('Отсутствует шаблон колонок футера');
+			}
+		} elseif ($type === 'module' && !is_file("$root/$side/view/template/module/$name.twig")) {
 			fail("Отсутствует шаблон $code/$side");
 		}
 	}
@@ -305,7 +312,7 @@ function copyPackage(string $packageRoot, string $stagingDir, array $bindings = 
 		if (file_exists($target)) {
 			fail('Конфликт файлов при сборке: ' . $relative);
 		}
-		if ($bindings && !preg_match('~^(admin|catalog)/~', $relative) && !in_array($relative, ['system/config/privacy.php', 'system/library/benefits.php'], true)) {
+		if ($bindings && !preg_match('~^(admin|catalog)/~', $relative) && !in_array($relative, ['system/config/privacy.php', 'system/library/benefits.php', 'system/library/footer_link.php'], true)) {
 			fail('Неожиданный файл модуля: ' . $relative);
 		}
 		copyInto($stagingDir, $relative, $item->getPathname());
@@ -466,12 +473,21 @@ function verifyZip(string $zipPath, string $version, array $moduleFiles): void {
 		'admin/language/ru-ru/component/preview_panel.php',
 		'admin/language/en-gb/component/preview_panel.php',
 		'catalog/controller/startup/plain.php',
+		'catalog/controller/product/quote.php',
+		'catalog/controller/product/quick.php',
+		'catalog/view/template/product/quick.twig',
+		'catalog/view/template/product/badges.twig',
+		'catalog/view/template/product/price.twig',
+		'catalog/view/template/product/purchase.twig',
+		'catalog/model/catalog/quote.php',
 		'catalog/model/catalog/category_filter.php',
 		'catalog/controller/common/cookie.php',
 		'catalog/view/template/common/cookie.twig',
 		'catalog/view/template/common/header.twig',
 		'catalog/view/template/common/preferences.twig',
 		'catalog/view/template/common/footer.twig',
+		'catalog/view/template/common/footer_columns.twig',
+		'system/library/footer_link.php',
 		'catalog/view/template/common/home.twig',
 		'catalog/view/template/product/product.twig',
 		'catalog/view/template/product/category.twig',

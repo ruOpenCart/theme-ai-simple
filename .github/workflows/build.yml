@@ -68,6 +68,7 @@ jobs:
           php .github/check-releases.php
           php .github/check-upgrade.php
           php .github/check-benefits.php
+          php .github/check-variants.php
       - uses: actions/upload-artifact@v7
         with:
           path: dist/ocn_theme_ai_simple.ocmod.zip

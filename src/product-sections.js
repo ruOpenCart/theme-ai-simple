@@ -1,0 +1,79 @@
+let dispose
+
+export function initProductSections() {
+  dispose?.()
+  dispose = null
+  const root = document.getElementById('product-info')
+  if (!root) return
+  const nav = root.querySelector('.ocn-product-nav')
+  const menu = document.querySelector('.ocn-menu-sticky')
+  const options = root.querySelector('[data-sticky-options]')
+  const track = document.querySelector('.ocn-reading-track')
+  const progress = track?.querySelector('.ocn-reading-progress')
+  const links = [...root.querySelectorAll('[data-ocn-section]')]
+  const sticky = nav?.classList.contains('ocn-product-nav-sticky')
+  if (!sticky && !links.length && !progress && !options) return
+
+  // OpenCart sets the document base to the store's home page.
+  const sections = links.map(link => {
+    const id = link.getAttribute('aria-controls')
+    link.href = location.pathname + location.search + '#' + id
+    return document.getElementById(id)
+  })
+  let inset = 0
+  let menuPinned = false
+  let active = -1
+  let frame
+  function update() {
+    frame = null
+    const bottom = document.documentElement.scrollHeight - innerHeight
+    if (progress) {
+      const fraction = bottom > 0 ? Math.max(0, Math.min(1, scrollY / bottom)) : 0
+      const top = menuPinned ? Math.max(0, menu.getBoundingClientRect().bottom) : 0
+      track.style.top = top + 'px'
+      progress.style.transform = 'scaleX(' + fraction + ')'
+    }
+    if (!sections.length) return
+    const index = bottom > 0 && scrollY >= bottom - 1 ? sections.length - 1 :
+      Math.max(0, sections.findLastIndex(section => section.getBoundingClientRect().top <= inset + 18))
+    if (active === index) return
+    active = index
+    for (const [i, link] of links.entries()) {
+      link.classList.toggle('active', i === index)
+      if (i === index) link.setAttribute('aria-current', 'location')
+      else link.removeAttribute('aria-current')
+    }
+    const list = nav.querySelector('ul')
+    const item = links[index].getBoundingClientRect()
+    const box = list.getBoundingClientRect()
+    if (item.left < box.left || item.right > box.right) {
+      list.scrollLeft += item.left - box.left - (box.width - item.width) / 2
+    }
+  }
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(update)
+  }
+  function measure() {
+    menuPinned = menu && getComputedStyle(menu).position === 'sticky'
+    const offset = (menuPinned ? menu.offsetHeight : 0) + (progress?.offsetHeight || 0)
+    inset = offset + (sticky ? nav.offsetHeight : 0)
+    root.style.setProperty('--ocn-product-offset', offset + 'px')
+    root.style.setProperty('--ocn-section-inset', inset + 'px')
+    options?.classList.toggle('ocn-options-fit', options.offsetHeight + offset + 32 < innerHeight)
+    schedule()
+  }
+  const sizes = new ResizeObserver(measure)
+  for (const node of [nav, menu, options, document.body]) if (node) sizes.observe(node)
+  const attributes = new MutationObserver(measure)
+  if (menu) attributes.observe(menu, { attributes: true, attributeFilter: ['data-ocn-menu-sticky'] })
+  window.addEventListener('resize', measure)
+  if (progress || links.length) window.addEventListener('scroll', schedule, { passive: true })
+  measure()
+  dispose = () => {
+    sizes.disconnect()
+    attributes.disconnect()
+    window.removeEventListener('resize', measure)
+    window.removeEventListener('scroll', schedule)
+    cancelAnimationFrame(frame)
+  }
+}

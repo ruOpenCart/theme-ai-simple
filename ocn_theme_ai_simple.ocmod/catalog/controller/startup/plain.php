@@ -2,6 +2,7 @@
 namespace Opencart\Catalog\Controller\Extension\OcnThemeAiSimple\Startup;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\StyleSettings;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\Notice;
+use Opencart\System\Library\Extension\OcnThemeAiSimple\ReviewMedia;
 
 require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/style_settings.php';
 require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/notice.php';
@@ -9,6 +10,14 @@ class Plain extends \Opencart\System\Engine\Controller {
 	// The model and view events share the same controller for the current request.
 	private array $subscriptionStatuses = [];
 	private ?array $categoryFilters = null;
+	private array $unavailableValues = [];
+	private int $productTaxClass = 0;
+	private array $optionPrices = [];
+	private bool $listingProcessed = false;
+	private array $badgeData = [];
+	private ?array $badgeSettings = null;
+	private ?string $reviewLock = null;
+	private string $reviewFailure = 'error_ocn_review_edit';
 
 	public function index(): void {
 		if ($this->config->get('config_theme') == 'ai_simple' && $this->config->get('theme_ai_simple_status')) {
@@ -26,6 +35,9 @@ class Plain extends \Opencart\System\Engine\Controller {
 
 
 			$route = $this->request->get['route'] ?? '';
+			$this->event->register('controller/product/review.*/before', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.reviewBefore'), 100);
+			$this->event->register('controller/product/review.*/after', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.reviewAfter'), -100);
+			$this->event->register('model/catalog/review.getReviewsByProductId/before', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.reviewListBefore'));
 			if (is_string($route) && strcasecmp($route, 'account/forgotten.confirm') === 0) {
 				$this->event->register('controller/' . $route . '/before', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/event/security.before'));
 			}
@@ -49,6 +61,11 @@ class Plain extends \Opencart\System\Engine\Controller {
 				$this->event->register('controller/' . $route . '/after', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.listsAfter'));
 			}
 
+			$this->event->register('model/catalog/product.getProduct/after', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.productTaxAfter'));
+			$this->event->register('model/catalog/product.getOptions/after', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.optionsAfter'));
+			foreach (['getProducts', 'getSpecials', 'getRelated'] as $method) {
+				$this->event->register('model/catalog/product.' . $method . '/after', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.productListAfter'));
+			}
 			$this->event->register('view/*/before', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.event'));
 			$this->event->register('controller/common/currency/save/before', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.currencySaveBefore'));
 			$this->event->register('controller/common/currency/save/after', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.currencySaveAfter'));
@@ -270,11 +287,352 @@ class Plain extends \Opencart\System\Engine\Controller {
 		return $links;
 	}
 
+	// Remember the numeric prices before product/thumb replaces them with formatted strings.
+	private function rememberBadges(array $row): void {
+		if (empty($row['product_id'])) return;
+		$id = (int)$row['product_id'];
+		$settings = $this->badgeSettings ??= StyleSettings::product($this->config->get('theme_ai_simple_product'));
+		$badges = [];
+		$price = (float)($row['price'] ?? 0);
+		$special = (float)($row['special'] ?? 0);
+		if ($settings['sale'] && $special > 0 && $special < $price
+			&& (!$this->config->get('config_customer_price') || $this->customer->isLogged())) {
+			$class = (int)($row['tax_class_id'] ?? 0);
+			$tax = (bool)$this->config->get('config_tax');
+			$base = $this->tax->calculate($price, $class, $tax);
+			$offer = $this->tax->calculate($special, $class, $tax);
+			$percent = $base > 0 ? round(100 * ($base - $offer) / $base) : 0;
+			if ($percent > 0 && $percent < 100) $badges['sale'] = '−' . $percent . '%';
+		}
+
+		$added = strtotime($row['date_added'] ?? '');
+		if ($settings['new'] && $added && $added <= time() && $added > strtotime('-' . $settings['days'] . ' days')) {
+			$badges['new'] = true;
+		}
+		if ($settings['rated'] && $this->config->get('config_review_status') && ($row['rating'] ?? 0) >= 4 && ($row['reviews'] ?? 0) > 0) {
+			$badges['rated'] = true;
+		}
+		$this->badgeData[$id] = $badges;
+	}
+
+	public function productListAfter(string &$route, array &$args, mixed &$output): void {
+		if (!is_array($output) || !$output) return;
+		if ($route === 'catalog/product.getSpecials') {
+			$this->load->model('extension/ocn_theme_ai_simple/catalog/quote');
+			foreach ($this->model_extension_ocn_theme_ai_simple_catalog_quote->getSpecialPrices($output) as $index => $price) {
+				$output[$index]['special'] = $price;
+			}
+		}
+		foreach ($output as $row) $this->rememberBadges($row);
+		if ($this->listingProcessed || !isset($args[0]['start'], $args[0]['limit'])) return;
+		$listing = match ($this->request->get['route'] ?? '') {
+			'product/category' => isset($args[0]['filter_filter']),
+			'product/search' => isset($args[0]['filter_description']),
+			'product/manufacturer.info' => isset($args[0]['filter_manufacturer_id']),
+			'product/special' => $route === 'catalog/product.getSpecials',
+			default => false
+		};
+		if (!$listing) return;
+		// Core renders the listing before layout modules and passes each row to product/thumb.
+		$this->listingProcessed = true;
+		$this->load->model('extension/ocn_theme_ai_simple/catalog/quote');
+		$ids = $this->model_extension_ocn_theme_ai_simple_catalog_quote->getConfigurableIds(array_column($output, 'product_id'));
+		$flags = array_fill_keys($ids, true);
+		$this->load->language('extension/ocn_theme_ai_simple/theme/phone');
+		foreach ($output as &$product) {
+			$product['ocn_quick_enabled'] = true;
+			$product['ocn_has_options'] = isset($flags[$product['product_id']]);
+			$product['text_ocn_quick'] = $this->language->get('text_ocn_quick');
+			$product['text_ocn_choose'] = $this->language->get('text_ocn_choose');
+		}
+		unset($product);
+	}
+
+	public function productTaxAfter(string &$route, array &$args, mixed &$output): void {
+		if (is_array($output)) $this->rememberBadges($output);
+		if (($this->request->get['route'] ?? '') === 'product/product' && $this->config->get('config_tax')
+			&& (int)($output['product_id'] ?? 0) === (int)($this->request->get['product_id'] ?? 0)) {
+			$this->productTaxClass = (int)($output['tax_class_id'] ?? 0);
+		}
+	}
+
+	// Capture the values before the stock product controller filters and formats them.
+	public function optionsAfter(string &$route, array &$args, mixed &$output): void {
+		if (($this->request->get['route'] ?? '') !== 'product/product' || !is_array($output)) return;
+
+		// Fixed tax is already included in the product price, once per unit.
+		$fixed = $this->productTaxClass ? $this->tax->calculate(0, $this->productTaxClass) : 0;
+		foreach ($output as $group) {
+			if (!in_array($group['type'], ['radio', 'select', 'checkbox'], true)) continue;
+			$id = (int)$group['product_option_id'];
+			$this->unavailableValues[$id] = [];
+			foreach (array_values($group['product_option_value']) as $index => $value) {
+				if ($value['subtract'] && $value['quantity'] <= 0) {
+					$this->unavailableValues[$id][$index] = [
+						'product_option_value_id' => (int)$value['product_option_value_id'],
+						'name' => $value['name'],
+						'image' => '',
+						'price' => false,
+						'disabled' => true
+					];
+				} elseif ($fixed && (float)$value['price']) {
+					$amount = $this->tax->calculate((float)$value['price'], $this->productTaxClass) - $fixed;
+					$this->optionPrices[$value['product_option_value_id']] = $this->currency->format($amount, $this->session->data['currency']);
+				}
+			}
+		}
+	}
+
+	public function reviewListBefore(string &$route): void {
+		if ($route === 'catalog/review.getReviewsByProductId') {
+			$route = 'extension/ocn_theme_ai_simple/catalog/product_review.getReviewsByProductId';
+		}
+	}
+
+	// Serialize writes for one customer/product, including simultaneous submissions from two tabs.
+	public function reviewBefore(string &$route): void {
+		if (strcasecmp($route, 'product/review.write')) return;
+		$post = $this->request->post;
+		$editing = isset($post['ocn_edit_id']);
+		$files = $this->request->files['ocn_media']['error'] ?? [];
+		$media = !is_array($files) || array_filter($files, static fn($error) => !in_array($error, [4, '4'], true));
+		if (!$this->customer->isLogged()) {
+			if ($editing || $media || isset($post['ocn_keep'])) $route = 'extension/ocn_theme_ai_simple/startup/plain.reviewError';
+			return;
+		}
+		$productId = (int)($this->request->get['product_id'] ?? 0);
+		$token = $this->session->data['review_token'] ?? '';
+		if (!$productId || !$token || ($this->request->get['review_token'] ?? null) !== $token) return;
+
+		$key = hash('sha256', DB_DATABASE . '.' . DB_PREFIX . 'review:' . (int)$this->customer->getId() . ':' . $productId);
+		if (!(int)$this->db->query("SELECT GET_LOCK('" . $key . "', 3) AS acquired")->row['acquired']) {
+			$this->reviewFailure = 'error_ocn_review_busy';
+			$route = 'extension/ocn_theme_ai_simple/startup/plain.reviewError';
+			return;
+		}
+		$this->reviewLock = $key;
+		$this->load->model('extension/ocn_theme_ai_simple/catalog/product_review');
+		$reviews = $this->model_extension_ocn_theme_ai_simple_catalog_product_review;
+		if (!$editing && $reviews->state($productId)) {
+			$this->reviewFailure = 'error_ocn_review_exists';
+			$route = 'extension/ocn_theme_ai_simple/startup/plain.reviewError';
+		} elseif ($editing || $media || isset($post['ocn_keep'])) {
+			if (!$reviews->extras() || !is_string($post['text'] ?? '') || !is_string($post['author'] ?? '')
+				|| !is_string($post['rating'] ?? '') || !preg_match('/^[1-5]$/D', $post['rating'])
+				|| ($editing && !filter_var($post['ocn_edit_id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]))) {
+				$route = 'extension/ocn_theme_ai_simple/startup/plain.reviewError';
+				return;
+			}
+			if ($editing) {
+				$review = (int)$post['ocn_edit_id'];
+				$owner = (int)$this->customer->getId();
+				$current = $this->db->query("SELECT author FROM " . DB_PREFIX . "review WHERE review_id=$review
+					AND product_id=$productId AND customer_id=$owner AND status=1")->row;
+				if (!$current) {
+					$route = 'extension/ocn_theme_ai_simple/startup/plain.reviewError';
+					return;
+				}
+				$this->request->post['author'] = $current['author'];
+			}
+			$this->event->register('model/catalog/review.addReview/before', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.reviewSaveBefore'));
+			$route = 'extension/ocn_theme_ai_simple/startup/plain.reviewSubmit';
+		}
+	}
+
+	public function reviewSaveBefore(string &$route): void {
+		if ($this->reviewLock && $route === 'catalog/review.addReview') {
+			$route = 'extension/ocn_theme_ai_simple/catalog/product_review.submit';
+		}
+	}
+
+	public function reviewSubmit(): void {
+		if (!$this->reviewLock) {
+			$this->reviewError();
+			return;
+		}
+		try {
+			// The original controller validates token, product, purchase, CAPTCHA and fields.
+			$this->factory->controller('product/review')->write();
+			if (isset($this->request->post['ocn_edit_id'])) {
+				$json = json_decode($this->response->getOutput(), true);
+				if (isset($json['success'])) {
+					$this->load->language('extension/ocn_theme_ai_simple/theme/phone');
+					$json['success'] = $this->language->get('text_ocn_review_edited');
+					$this->response->setOutput(json_encode($json));
+				}
+			}
+		} catch (\InvalidArgumentException $e) {
+			$this->reviewFailure = 'error_ocn_review_media';
+			$this->reviewError();
+		} catch (\DomainException $e) {
+			$this->reviewError();
+		}
+	}
+
+	public function reviewError(): void {
+		$this->load->language('extension/ocn_theme_ai_simple/theme/phone');
+		$field = $this->reviewFailure === 'error_ocn_review_media' ? 'media' : 'warning';
+		$this->response->addHeader('Content-Type: application/json');
+		$this->response->setOutput(json_encode(['error' => [$field => $this->language->get($this->reviewFailure)]]));
+	}
+
+	public function reviewAfter(string &$route): void {
+		// Preserve the consent logger's original submission route.
+		if ($route === 'extension/ocn_theme_ai_simple/startup/plain.reviewSubmit') $route = 'product/review.write';
+		if ($this->reviewLock !== null) {
+			$this->db->query("SELECT RELEASE_LOCK('" . $this->reviewLock . "')");
+			$this->reviewLock = null;
+		}
+	}
+
 	public function event(string &$route, array &$args, mixed &$output): void {
+		$view = str_replace('extension/ocn_theme_ai_simple/', '', $route);
+		if (($view === 'product/product' || $view === 'product/quick') && !empty($args['product_id'])
+			&& $this->config->get('theme_ai_simple_variants')) {
+			$this->load->model('extension/ocn_theme_ai_simple/catalog/linked_variants');
+			$args['ocn_variants'] = $this->model_extension_ocn_theme_ai_simple_catalog_linked_variants->getChoices((int)$args['product_id']);
+			if ($args['ocn_variants']) {
+				$this->load->language('extension/ocn_theme_ai_simple/theme/phone');
+				foreach ($this->language->all() as $key => $value) {
+					if (str_starts_with($key, 'text_ocn_variant_')) $args[$key] = $value;
+				}
+			}
+		}
+		if ($view === 'product/review' || $view === 'product/review_list') {
+			$this->load->language('extension/ocn_theme_ai_simple/theme/phone');
+			foreach ($this->language->all() as $key => $value) {
+				if (str_starts_with($key, 'text_ocn_review_') || $key === 'error_ocn_review_media') $args[$key] = $value;
+			}
+		}
+		if ($view === 'product/review_list') {
+			$language = ['language' => $this->config->get('config_language')];
+			if ($this->customer->isLogged()) {
+				$args['ocn_vote_url'] = $this->url->link('extension/ocn_theme_ai_simple/module/feedback.vote', $language);
+			} else {
+				$args['ocn_vote_login'] = $this->url->link('account/login', $language);
+			}
+			$args['text_ocn_verified_purchase'] = $this->language->get('text_ocn_verified_purchase');
+			$args['text_ocn_my_review'] = $this->language->get('text_ocn_my_review');
+		}
+		if (in_array($view, ['product/product', 'product/review', 'account/account'], true)
+			&& $this->config->get('config_review_status') && $this->customer->isLogged()) {
+			$this->load->language('extension/ocn_theme_ai_simple/theme/phone');
+			$this->load->model('extension/ocn_theme_ai_simple/catalog/product_review');
+			$reviews = $this->model_extension_ocn_theme_ai_simple_catalog_product_review;
+			$args['text_ocn_my_review'] = $this->language->get('text_ocn_my_review');
+			if ($view === 'account/account') {
+				$settings = StyleSettings::product($this->config->get('theme_ai_simple_product'));
+				if ($settings['tabs']['review']['status']) {
+					$args['text_ocn_review_purchases'] = $this->language->get('text_ocn_review_purchases');
+					foreach ($reviews->unreviewed() as $row) {
+						$args['ocn_review_purchases'][] = [
+							'name' => $row['name'],
+							'href' => $this->url->link('product/product', ['language' => $this->config->get('config_language'), 'product_id' => $row['product_id']]) . '#write-review'
+						];
+					}
+				}
+			} else {
+				$args['ocn_review_state'] = $reviews->state((int)($args['product_id'] ?? 0));
+				$args['ocn_review_customer'] = true;
+				if ($view === 'product/review' && $reviews->extras()) {
+					$args['ocn_review_extras'] = true;
+					foreach (ReviewMedia::limits() as $type => $bytes) $args['ocn_media_max_' . $type] = $bytes;
+					if ($args['ocn_review_state'] === 'published') {
+						$edit = $reviews->editor((int)$args['product_id']);
+						if (!empty($edit['pending'])) $args['ocn_edit_pending'] = true;
+						elseif ($edit) $args['ocn_edit'] = $edit;
+					}
+				}
+				$args['text_ocn_review_pending'] = $this->language->get('text_ocn_review_pending');
+				$args['text_ocn_review_published'] = $this->language->get('text_ocn_review_published');
+			}
+		}
+		if (in_array($route, ['product/thumb', 'product/product', 'extension/ocn_theme_ai_simple/product/thumb',
+			'extension/ocn_theme_ai_simple/product/product', 'extension/ocn_theme_ai_simple/product/quick'], true)) {
+			$badges = $this->badgeData[(int)($args['product_id'] ?? 0)] ?? [];
+			if (empty($args['price']) || empty($args['special'])) unset($badges['sale']);
+			$args['ocn_badges'] = $badges;
+			if ($badges || str_ends_with($route, 'product/product')) {
+				$this->load->language('extension/ocn_theme_ai_simple/theme/phone');
+				foreach (['text_ocn_badge_new', 'text_ocn_badge_rated', 'text_ocn_choose'] as $key) {
+					$args[$key] = $this->language->get($key);
+				}
+			}
+		}
+		if (in_array($route, ['product/thumb', 'extension/ocn_theme_ai_simple/product/thumb'], true)) {
+			$args['ocn_quick_enabled'] ??= false;
+			$args['ocn_has_options'] ??= false;
+		}
 		if (in_array($route, ['product/product', 'extension/ocn_theme_ai_simple/product/product'], true)) {
 			$args['ocn_product_benefits'] = $this->config->get('ocn_product_benefits');
 			// Only rendered product pages enter the current store's session history.
 			$id = (int)($args['product_id'] ?? 0);
+			$args['ocn_quote_url'] = '';
+			if ($id && !empty($args['price']) && (!$this->config->get('config_customer_price') || $this->customer->isLogged())) {
+				$args['ocn_quote_url'] = $this->url->link('extension/ocn_theme_ai_simple/product/quote', [
+					'language' => $this->config->get('config_language'),
+					'product_id' => $id
+				]);
+			}
+			$delivery = $args['ocn_delivery_time'] ?? $args['delivery_time'] ?? '';
+			$args['ocn_delivery_time'] = is_string($delivery) ? trim($delivery) : '';
+			$productSettings = StyleSettings::product($this->config->get('theme_ai_simple_product'));
+			$args['ocn_sticky_purchase'] = (bool)$productSettings['sticky'];
+			$args['ocn_sticky_purchase_desktop'] = (bool)$productSettings['sticky_desktop'];
+			$args['ocn_product_layout'] = $productSettings['layout'];
+			$args['ocn_product_nav_sticky'] = (bool)$productSettings['nav_sticky'];
+			$args['ocn_product_progress'] = (bool)$productSettings['progress'];
+			$args['ocn_product_progress_color'] = $productSettings['progress_color'];
+			$args['ocn_product_tabs'] = [];
+			$language_id = (int)$this->config->get('config_language_id');
+			$standard = [
+				'description' => trim((string)($args['description'] ?? '')) !== '' || !empty($args['tags']) ? 'tab_description' : '',
+				'specification' => !empty($args['attribute_groups']) ? 'tab_attribute' : '',
+				'review' => !empty($args['review_status']) ? 'tab_review' : ''
+			];
+			uasort($productSettings['tabs'], static fn(array $a, array $b): int => $a['sort_order'] <=> $b['sort_order']);
+			foreach ($productSettings['tabs'] as $tab_id => $tab) {
+				if (!$tab['status']) continue;
+				$text = '';
+				if (isset($standard[$tab_id])) {
+					$label = $standard[$tab_id];
+					if (!$label) continue;
+					$title = $args[$label] ?? $this->language->get($label);
+				} else {
+					$row = $tab['description'][$language_id] ?? [];
+					if (($row['title'] ?? '') === '' || ($row['text'] ?? '') === '') continue;
+					$title = $row['title'];
+					$text = html_entity_decode($row['text'], ENT_QUOTES, 'UTF-8');
+				}
+				if ($tab_id === 'review' && $this->config->get('module_feedback_status')) {
+					$args['ocn_questions'] = $this->load->controller('extension/ocn_theme_ai_simple/module/feedback', ['product_id' => $id]);
+					if ($args['ocn_questions']) {
+						$title = $this->language->get('text_ocn_feedback');
+						$args['text_ocn_feedback_questions'] = $this->language->get('text_ocn_feedback_questions');
+					}
+				}
+				$args['ocn_product_tabs'][] = [
+					'id' => $tab_id,
+					'title' => html_entity_decode($title, ENT_QUOTES, 'UTF-8'),
+					'text' => $text
+				];
+			}
+			foreach ($args['options'] ?? [] as $key => $group) {
+				$values = $group['product_option_value'] ?? [];
+				foreach ($values as $index => $value) {
+					$value_id = $value['product_option_value_id'];
+					if (!empty($value['price']) && isset($this->optionPrices[$value_id])) {
+						$values[$index]['price'] = $this->optionPrices[$value_id];
+					}
+				}
+				$present = array_column($values, 'product_option_value_id');
+				foreach ($this->unavailableValues[$group['product_option_id']] ?? [] as $index => $missing) {
+					if (!in_array($missing['product_option_value_id'], $present)) {
+						array_splice($values, $index, 0, [$missing]);
+					}
+				}
+				$args['options'][$key]['product_option_value'] = $values;
+			}
 			if ($id && ($this->request->get['route'] ?? '') === 'product/product') {
 				$store = (int)$this->config->get('config_store_id');
 				$recent = $this->session->data['ocn_viewed'][$store] ?? [];
@@ -305,6 +663,17 @@ class Plain extends \Opencart\System\Engine\Controller {
 		}
 		if (in_array($route, ['common/header', 'common/currency', 'common/language', 'extension/ocn_theme_ai_simple/common/header', 'extension/ocn_theme_ai_simple/common/currency', 'extension/ocn_theme_ai_simple/common/language'], true)) {
 			$args['ocn_top_nav'] = StyleSettings::topNav($this->config->get('theme_ai_simple_top_nav'));
+			if (str_ends_with($route, '/header')) {
+				$language_id = (int)$this->config->get('config_language_id');
+				$topLinks = StyleSettings::topLinks($this->config->get('theme_ai_simple_top_links') ?? []);
+				usort($topLinks, static fn(array $a, array $b): int => $a['sort_order'] <=> $b['sort_order']);
+				$args['ocn_top_links'] = [];
+				foreach ($topLinks as $link) {
+					if (isset($link['title'][$language_id])) {
+						$args['ocn_top_links'][] = ['title' => $link['title'][$language_id], 'href' => $link['href']];
+					}
+				}
+			}
 		}
 
 		if (in_array($route, ['common/cookie', 'extension/ocn_theme_ai_simple/common/cookie'], true) && !$this->config->get('other_privacy_status')) {
@@ -315,7 +684,22 @@ class Plain extends \Opencart\System\Engine\Controller {
 			$args['button_disagree'] = $this->language->get('button_ocn_cookie_required');
 		}
 
-		if (in_array($route, ['common/footer', 'extension/ocn_theme_ai_simple/common/footer'], true) && $this->config->get('config_cookie_id')) {
+		$is_footer = in_array($route, ['common/footer', 'extension/ocn_theme_ai_simple/common/footer'], true);
+		if ($is_footer) {
+			$args['ocn_footer'] = $this->config->get('ocn_footer');
+			$top = StyleSettings::backTop($this->config->get('theme_ai_simple_back_top'));
+			if ($top['status']) {
+				$this->load->language('extension/ocn_theme_ai_simple/theme/phone');
+				$args['text_ocn_back_top'] = $this->language->get('text_ocn_back_top');
+				$top['thumb'] = '';
+				if ($top['type'] === 'image' && $top['image']) {
+					$this->load->model('tool/image');
+					$top['thumb'] = $this->model_tool_image->resize($top['image'], 2 * $top['size'], 2 * $top['size']);
+				}
+				$args['ocn_back_top'] = $top;
+			}
+		}
+		if ($is_footer && $this->config->get('config_cookie_id')) {
 			$this->load->language('extension/ocn_theme_ai_simple/theme/phone');
 			$args['text_ocn_cookie_reset'] = $this->language->get('text_ocn_cookie_reset');
 			$args['ocn_cookie_reset'] = $this->url->link('extension/ocn_theme_ai_simple/common/cookie.reset', 'language=' . $this->config->get('config_language'));
@@ -360,6 +744,7 @@ class Plain extends \Opencart\System\Engine\Controller {
 			'information/information_info', 'extension/ocn_theme_ai_simple/information/information_info',
 			'information/sitemap', 'extension/ocn_theme_ai_simple/information/sitemap',
 			'product/review', 'extension/ocn_theme_ai_simple/product/review',
+			'product/product', 'extension/ocn_theme_ai_simple/product/product',
 			'common/menu', 'extension/ocn_theme_ai_simple/common/menu',
 			'extension/opencart/module/banner', 'extension/ocn_theme_ai_simple/module/banner',
 			'extension/opencart/module/filter', 'extension/ocn_theme_ai_simple/module/filter',
@@ -776,6 +1161,10 @@ class Plain extends \Opencart\System\Engine\Controller {
 			'text_ocn_category' => $ru ? 'Категория' : 'Category',
 			'text_ocn_compare'  => $ru ? 'Сравнение' : 'Compare',
 			'text_ocn_compare_all' => $ru ? 'Все' : 'All',
+			'text_ocn_unavailable' => $ru ? 'Нет в наличии' : 'Out of stock',
+			'text_ocn_delivery_time' => $ru ? 'Срок доставки' : 'Delivery time',
+			'text_ocn_unit_price' => $ru ? 'Цена за штуку' : 'Unit price',
+			'text_ocn_quote_error' => $ru ? 'Не удалось обновить цену. Проверьте сумму в корзине.' : 'Could not update the price. Check the amount in your cart.',
 			'text_ocn_compare_categories' => $ru ? 'Категории товаров' : 'Product categories',
 			'text_ocn_remove_compare' => $ru ? 'Убрать из сравнения' : 'Remove from comparison',
 			'text_ocn_move_left' => $ru ? 'Переместить влево' : 'Move left',

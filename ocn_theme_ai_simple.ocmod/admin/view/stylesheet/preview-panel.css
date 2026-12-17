@@ -89,20 +89,24 @@ html:has(#ocn-preview:modal) { overflow: hidden; }
 .ocn-preview-pinned #ocn-preview {
   align-self: stretch;
 }
-.ocn-preview-pinned #ocn-preview {
-  position: sticky;
-  inset: 6rem auto auto;
+:is(.ocn-preview-pinned, .ocn-preview-bottom) #ocn-preview[open] {
+  position: static;
+  inset: auto;
   width: 100%;
   height: auto;
-  max-height: calc(100dvh - 7rem);
+  max-height: none;
+  overflow: clip;
 }
-.ocn-preview-pinned .ocn-preview-header {
+:is(.ocn-preview-pinned, .ocn-preview-bottom) .ocn-preview-header {
   box-sizing: border-box;
-  height: var(--ocn-tabs-height, auto);
   padding-block: .375rem;
   background: var(--bs-tertiary-bg, #f6f8fb);
 }
-.ocn-preview-pinned .ocn-preview-body { flex: 1 1 auto; }
+.ocn-preview-pinned .ocn-preview-header { height: var(--ocn-tabs-height, auto); }
+.ocn-preview-bottom .ocn-preview-header { min-height: 4rem; }
+.ocn-preview-bottom #ocn-preview { grid-column: 1 / -1; }
+.ocn-preview-bottom .ocn-preview-controls { grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+:is(.ocn-preview-pinned, .ocn-preview-bottom) .ocn-preview-body { overflow: visible; }
 .ocn-preview-header {
   overflow: auto;
   flex-shrink: 0;
@@ -126,7 +130,7 @@ html:has(#ocn-preview:modal) { overflow: hidden; }
 }
 .ocn-preview-controls [aria-pressed="true"] { background: var(--bs-primary, #126ad3); color: #fff; }
 [data-preview-open][aria-expanded="true"] { background: var(--ocn-preview-green); color: #fff; }
-#ocn-preview .btn-group[hidden] { display: none; }
+#ocn-preview [hidden] { display: none; }
 .ocn-preview-body {
   align-content: start;
   display: grid;

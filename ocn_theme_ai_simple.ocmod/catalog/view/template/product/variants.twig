@@ -1,0 +1,35 @@
+{% if ocn_variants.colors or ocn_variants.sizes %}
+  <div class="ocn-variants" data-ocn-variants>
+    {% for axis, items in {color: ocn_variants.colors, size: ocn_variants.sizes} %}
+      {% if items %}
+        <div role="group" aria-labelledby="ocn-variant-{{ axis }}" data-variant-group="{{ axis }}">
+          <strong id="ocn-variant-{{ axis }}">{{ axis == 'color' ? text_ocn_variant_color : text_ocn_variant_size }}</strong>
+          <div class="ocn-variant-options">
+            {% for item in items %}
+              {% set linked = not item.selected and item.available and item.id and item.href %}
+              {% if linked %}
+                <a class="ocn-variant" href="{{ item.href }}" data-variant-id="{{ item.id }}">
+              {% else %}
+                <span class="ocn-variant" data-variant-id="{{ item.id }}"{% if item.selected %} aria-current="true" tabindex="-1"{% endif %}{% if not item.available %} aria-disabled="true"{% endif %}>
+              {% endif %}
+                {% if axis == 'color' %}
+                  {% if item.image %}<img src="{{ item.image|e }}" width="36" height="36" loading="lazy" alt=""/>{% endif %}
+                  {% if item.hex matches '/^#[a-fA-F0-9]{6}$/D' %}<i aria-hidden="true" style="background-color: {{ item.hex|e }}"></i>{% endif %}
+                {% endif %}
+                <span>
+                  {{ item.label|e }}
+                  {% if not item.available %}
+                    <small>{{ item.id ? text_ocn_variant_unavailable : text_ocn_variant_missing }}</small>
+                  {% elseif item.fallback %}
+                    <small data-variant-fallback>{{ text_ocn_variant_fallback }} {{ item.fallback|e }}</small>
+                  {% endif %}
+                </span>
+                {% if item.selected %}<i class="fa-solid fa-check" aria-hidden="true"></i>{% endif %}
+              {% if linked %}</a>{% else %}</span>{% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+{% endif %}

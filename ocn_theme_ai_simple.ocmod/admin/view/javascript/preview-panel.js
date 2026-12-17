@@ -6,7 +6,7 @@
   const layout = panel.parentElement
   const reset = document.querySelector('[data-settings-reset]')
   reset?.addEventListener('click', () => {
-    if (!confirm(reset.dataset.confirm)) return
+    if (layout.querySelector('form[aria-busy="true"]') || !confirm(reset.dataset.confirm)) return
     layout.querySelector('[data-settings-history]')?.dispatchEvent(new Event('ocn:settings-reload'))
     location.reload()
   })
@@ -14,9 +14,10 @@
   const close = panel.querySelector('[data-preview-close]')
   const pin = panel.querySelector('[data-preview-pin]')
   const drawer = panel.querySelector('[data-preview-drawer]')
-  const placement = panel.querySelector('[data-preview-placement]')
+  const bottom = panel.querySelector('[data-preview-bottom]')
+  const positions = { drawer, pinned: pin, bottom }
   let canPin = layout.clientWidth >= 920
-  const key = 'ocn.preview.' + panel.dataset.previewPanel
+  const key = panel.dataset.previewPanel === 'slider' ? 'ocn.slider.preview' : 'ocn.preview.' + panel.dataset.previewPanel
 
   function preference(name, value) {
     try {
@@ -26,6 +27,85 @@
       // The panel remains usable when storage is unavailable.
     }
   }
+
+  const saved = preference('position')
+  let preferred = Object.hasOwn(positions, saved) ? saved : preference('pinned') === '1' ? 'pinned' : 'drawer'
+  const available = () => preferred === 'pinned' && !canPin ? 'drawer' : preferred
+
+  function display(mode, focus = true) {
+    if (panel.open) panel.close()
+    const open = mode !== 'closed'
+    layout.classList.toggle('ocn-preview-pinned', mode === 'pinned')
+    layout.classList.toggle('ocn-preview-bottom', mode === 'bottom')
+    trigger.setAttribute('aria-expanded', String(open))
+    pin.hidden = !canPin
+    for (const [name, button] of Object.entries(positions)) {
+      button.setAttribute('aria-pressed', String(mode === name))
+    }
+    if (mode === 'drawer') panel.showModal()
+    else if (open) panel.open = true
+    if (open) panel.dispatchEvent(new Event('ocn:preview-show'))
+    if (!focus) return
+    const target = !open ? trigger : mode === 'drawer' ? close : positions[mode]
+    target.focus({ preventScroll: true })
+    if (mode === 'bottom' || mode === 'pinned') {
+      // On long forms the newly selected position may be outside the viewport.
+      const actions = trigger.parentElement
+      const offset = getComputedStyle(actions).position === 'sticky' ? actions.offsetHeight : 0
+      const top = panel.getBoundingClientRect().top
+      if (top < offset || top + 200 > innerHeight) window.scrollBy({ top: top - offset - 12, behavior: 'instant' })
+    } else if (!open) {
+      trigger.scrollIntoView({ block: 'nearest' })
+    }
+  }
+  function dismiss() {
+    preference('open', '0')
+    display('closed')
+  }
+  trigger.addEventListener('click', () => {
+    if (panel.open) return dismiss()
+    preference('open', '1')
+    display(available())
+  })
+  close.addEventListener('click', dismiss)
+  panel.addEventListener('cancel', event => {
+    event.preventDefault()
+    dismiss()
+  })
+  panel.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !event.defaultPrevented && !panel.matches(':modal')) {
+      event.preventDefault()
+      dismiss()
+    }
+  })
+  panel.addEventListener('click', event => {
+    if (event.target === panel && panel.matches(':modal') && event.clientX < panel.getBoundingClientRect().left) dismiss()
+  })
+  for (const [name, button] of Object.entries(positions)) {
+    button.addEventListener('click', () => {
+      if (preferred === name) return
+      preferred = name
+      preference('position', name)
+      preference('open', '1')
+      display(name)
+    })
+  }
+  const tabs = layout.querySelector('form [role="tablist"]')
+  if (tabs) new ResizeObserver(() => {
+    panel.style.setProperty('--ocn-tabs-height', tabs.getBoundingClientRect().height + 'px')
+  }).observe(tabs, { box: 'border-box' })
+  new ResizeObserver(() => {
+    const fits = layout.clientWidth >= 920
+    if (fits === canPin) return
+    canPin = fits
+    pin.hidden = !canPin
+    if (panel.open && preferred === 'pinned') display(available(), panel.contains(document.activeElement))
+  }).observe(layout)
+  const restore = available() !== 'drawer' && preference('open') === '1'
+  display(restore ? preferred : 'closed', false)
+
+  // The slider renders its own iframe instead of scaling a local sample.
+  if (!panel.querySelector('[data-preview-screen]')) return
 
   function appearance(mode) {
     panel.dataset.appearance = mode
@@ -102,72 +182,4 @@
   phone.addEventListener('change', syncDevice)
   tablet.addEventListener('change', syncDevice)
   syncDevice()
-
-  let pinned = preference('pinned') === '1'
-  function display(mode, focus = true) {
-    if (panel.open) panel.close()
-    const docked = mode === 'pinned'
-    layout.classList.toggle('ocn-preview-pinned', docked)
-    trigger.setAttribute('aria-expanded', String(mode !== 'closed'))
-    placement.hidden = !canPin
-    pin.setAttribute('aria-pressed', String(docked))
-    drawer.setAttribute('aria-pressed', String(!docked))
-    if (docked) {
-      // Restore a non-modal panel without stealing focus from the editor.
-      panel.open = true
-    } else if (mode === 'drawer') {
-      panel.showModal()
-    }
-    if (focus) {
-      const target = mode === 'closed' ? trigger : docked ? pin : close
-      target.focus({ preventScroll: true })
-    }
-  }
-  function dismiss() {
-    preference('open', '0')
-    display('closed')
-  }
-  trigger.addEventListener('click', () => {
-    if (panel.open) return dismiss()
-    preference('open', '1')
-    display(pinned && canPin ? 'pinned' : 'drawer')
-  })
-  close.addEventListener('click', dismiss)
-  panel.addEventListener('cancel', event => {
-    event.preventDefault()
-    dismiss()
-  })
-  panel.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !event.defaultPrevented && !panel.matches(':modal')) {
-      event.preventDefault()
-      dismiss()
-    }
-  })
-  panel.addEventListener('click', event => {
-    if (event.target === panel && panel.matches(':modal') && event.clientX < panel.getBoundingClientRect().left) dismiss()
-  })
-  function choosePosition(dock) {
-    if (!canPin || pinned === dock) return
-    pinned = dock
-    preference('pinned', pinned ? '1' : '0')
-    preference('open', '1')
-    display(pinned ? 'pinned' : 'drawer', false)
-    ;(pinned ? pin : drawer).focus({ preventScroll: true })
-  }
-  pin.addEventListener('click', () => choosePosition(true))
-  drawer.addEventListener('click', () => choosePosition(false))
-  const tabs = layout.querySelector('form [role="tablist"]')
-  if (tabs) {
-    new ResizeObserver(() => {
-      panel.style.setProperty('--ocn-tabs-height', tabs.getBoundingClientRect().height + 'px')
-    }).observe(tabs, { box: 'border-box' })
-  }
-  new ResizeObserver(() => {
-    const fits = layout.clientWidth >= 920
-    if (fits === canPin) return
-    canPin = fits
-    placement.hidden = !canPin
-    if (panel.open && pinned) display(canPin ? 'pinned' : 'drawer', panel.contains(document.activeElement))
-  }).observe(layout)
-  display(canPin && pinned && preference('open') !== '0' ? 'pinned' : 'closed', false)
 })()

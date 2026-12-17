@@ -57,6 +57,34 @@
     </span>
   </label>
 {% endmacro %}
+{% macro top_link(index, link, data) %}
+  {% set name = 'theme_ai_simple_top_links[' ~ index ~ ']' %}
+  <div class="border rounded p-3" data-top-link>
+    <div class="row g-2">
+      {% for language in data.notice_languages %}
+        {% set id = language.language_id %}
+        <div class="col-md-6">
+          <label class="form-label" for="top-link-{{ index }}-title-{{ id }}">{{ data.entry_top_link_title }} ({{ language.name|e }})</label>
+          <input class="form-control" id="top-link-{{ index }}-title-{{ id }}" name="{{ name }}[title][{{ id }}]" value="{{ link.title[id]|e }}" maxlength="80" data-link-field="top_link_{{ index }}_title_{{ id }}" aria-describedby="error-top-link-{{ index }}-title-{{ id }}"/>
+          <div class="invalid-feedback" id="error-top-link-{{ index }}-title-{{ id }}"></div>
+        </div>
+      {% endfor %}
+      <div class="col-12 col-md">
+        <label class="form-label" for="top-link-{{ index }}-href">{{ data.entry_top_link_href }}</label>
+        <input class="form-control" id="top-link-{{ index }}-href" name="{{ name }}[href]" value="{{ link.href|e }}" placeholder="/faq" maxlength="1024" required data-link-field="top_link_{{ index }}_href" aria-describedby="error-top-link-{{ index }}-href"/>
+        <div class="invalid-feedback" id="error-top-link-{{ index }}-href"></div>
+      </div>
+      <div class="col col-md-3">
+        <label class="form-label" for="top-link-{{ index }}-order">{{ data.entry_top_link_sort }}</label>
+        <input type="number" class="form-control" id="top-link-{{ index }}-order" name="{{ name }}[sort_order]" value="{{ link.sort_order }}" min="0" max="999" required data-link-field="top_link_{{ index }}_sort_order" aria-describedby="error-top-link-{{ index }}-order"/>
+        <div class="invalid-feedback" id="error-top-link-{{ index }}-order"></div>
+      </div>
+      <div class="col-auto align-self-end">
+        <button type="button" class="btn btn-outline-danger" data-remove-top-link><i class="fa-solid fa-trash-can" aria-hidden="true"></i> {{ data.button_remove_top_link }}</button>
+      </div>
+    </div>
+  </div>
+{% endmacro %}
 {{ header }}{{ column_left }}
 <div id="content">
   <div class="page-header">
@@ -91,7 +119,7 @@
             data-discard="{{ text_discard }}" data-saving="{{ text_saving }}" data-error-save="{{ error_save }}"
             data-error-palette="{{ error_palette }}" data-error-color="{{ error_color }}">
         <div class="ai-tabs" role="tablist" aria-label="{{ text_edit }}">
-          {% for id, caption in {general: tab_general, style: tab_style, palette: text_palette, menu: tab_menu, notice: tab_notice, catalog: tab_catalog, search: tab_search, loading: tab_loading, customers: tab_customers, settings_history: tab_settings_history, settings_backups: tab_settings_backups, version: tab_version} %}
+          {% for id, caption in {general: tab_general, style: tab_style, palette: text_palette, menu: tab_menu, notice: tab_notice, catalog: tab_catalog, product: tab_product, search: tab_search, loading: tab_loading, customers: tab_customers, settings_history: tab_settings_history, settings_backups: tab_settings_backups, version: tab_version} %}
             <button type="button" id="ai-tab-{{ id }}" role="tab" aria-controls="theme-{{ id }}" aria-selected="{{ loop.first ? 'true' : 'false' }}"{% if not loop.first %} tabindex="-1"{% endif %}>{{ caption }}</button>
           {% endfor %}
         </div>
@@ -168,6 +196,74 @@
                 {% endfor %}
               </tbody>
             </table>
+          </fieldset>
+          <fieldset class="mt-3">
+            <legend>{{ text_top_links }}</legend>
+            <p class="form-text">{{ help_top_links }}</p>
+            <input type="hidden" name="ocn_top_links_present" value="1"/>
+            <div class="d-grid gap-2" data-top-links>
+              {% for link in ocn_top_links %}
+                {{ _self.top_link(loop.index0, link, _context) }}
+              {% endfor %}
+            </div>
+            <template id="top-link-template">{{ _self.top_link('__INDEX__', {sort_order: 0}, _context) }}</template>
+            <button type="button" class="btn btn-outline-primary mt-2" data-add-top-link><i class="fa-solid fa-plus" aria-hidden="true"></i> {{ button_add_top_link }}</button>
+          </fieldset>
+          <fieldset class="mt-4" data-back-top>
+            <legend>{{ text_back_top }}</legend>
+            {% for key in ['status', 'mobile'] %}
+              <input type="hidden" name="theme_ai_simple_back_top[{{ key }}]" value="0"/>
+              {{ _self.toggle('back-top-' ~ key, 'theme_ai_simple_back_top[' ~ key ~ ']', '1', back_top[key], _context['entry_back_top_' ~ key]) }}
+            {% endfor %}
+            <div class="ai-style-fields my-3">
+              {% for key, items in {side:['left','right'], size:back_top_sizes} %}
+                <div>
+                  <label for="input-back-top-{{ key }}">{{ _context['entry_back_top_' ~ key] }}</label>
+                  <select class="form-select" id="input-back-top-{{ key }}" name="theme_ai_simple_back_top[{{ key }}]" data-back-top-field="back_top_{{ key }}" data-error="{{ _context['error_back_top_' ~ key] }}" aria-describedby="error-back-top-{{ key }}" required>
+                    {% for item in items %}
+                      <option value="{{ item }}"{% if back_top[key] == item %} selected{% endif %}>{{ key == 'size' ? item ~ ' px' : _context['text_back_top_' ~ item] }}</option>
+                    {% endfor %}
+                  </select>
+                  <div class="invalid-feedback" id="error-back-top-{{ key }}"></div>
+                </div>
+              {% endfor %}
+              <div>
+                <label for="input-back-top-threshold">{{ entry_back_top_threshold }}</label>
+                <input type="number" class="form-control mt-2" id="input-back-top-threshold" name="theme_ai_simple_back_top[threshold]" min="0" max="5000" required value="{{ back_top.threshold }}" data-back-top-field="back_top_threshold" data-error="{{ error_back_top_threshold }}" aria-describedby="error-back-top-threshold"/>
+                <div class="invalid-feedback" id="error-back-top-threshold"></div>
+              </div>
+            </div>
+            <div class="d-flex flex-wrap gap-3 mb-3">
+              {% for type in ['icon','image'] %}
+                <label class="d-inline-flex align-items-center gap-2">
+                  <input type="radio" class="form-check-input mt-0" name="theme_ai_simple_back_top[type]" value="{{ type }}" id="input-back-top-type-{{ type }}"{% if back_top.type == type %} checked{% endif %}/>
+                  {{ _context['entry_back_top_' ~ type] }}
+                </label>
+              {% endfor %}
+            </div>
+            <div class="ai-back-top-icons" data-back-top-icons{% if back_top.type == 'image' %} hidden{% endif %}>
+              {% for icon in back_top_icons %}
+                {% set label = _context['text_back_top_icon_' ~ icon|replace({'-':'_'})] %}
+                <label title="{{ label }}">
+                  <input type="radio" class="visually-hidden" name="theme_ai_simple_back_top[icon]" id="input-back-top-icon-{{ icon }}" value="{{ icon }}" aria-label="{{ label }}"{% if icon == back_top.icon %} checked{% endif %}/>
+                  <i class="fa-solid fa-{{ icon }}" aria-hidden="true"></i>
+                </label>
+              {% endfor %}
+            </div>
+            <div data-back-top-image{% if back_top.type != 'image' %} hidden{% endif %}>
+              <input type="hidden" id="input-back-top-image" name="theme_ai_simple_back_top[image]" value="{{ back_top.image|e }}"/>
+              <button type="button" class="btn btn-outline-primary" data-back-top-pick data-oc-toggle="image" data-oc-target="#input-back-top-image" data-oc-thumb="#thumb-back-top" data-back-top-field="back_top_image" data-error="{{ error_back_top_image }}" aria-describedby="error-back-top-image"><i class="fa-regular fa-image" aria-hidden="true"></i> {{ button_back_top_pick }}</button>
+              <button type="button" class="btn btn-light" data-back-top-clear>{{ button_back_top_clear }}</button>
+              <div class="invalid-feedback" id="error-back-top-image"></div>
+              <div class="form-text text-break" data-back-top-file></div>
+            </div>
+            <div class="ai-back-top-sample mt-3">
+              <span class="form-text">{{ text_back_top_preview }}</span>
+              <span data-back-top-preview aria-hidden="true">
+                <i class="fa-solid fa-{{ back_top.icon }}"></i>
+                <img id="thumb-back-top" alt="" src="{{ back_top_thumb ?: back_top_placeholder }}" data-oc-placeholder="{{ back_top_placeholder }}" hidden/>
+              </span>
+            </div>
           </fieldset>
         </section>
         <section id="theme-palette" role="tabpanel" tabindex="0" aria-labelledby="ai-tab-palette" hidden>
@@ -257,6 +353,136 @@
             <div class="invalid-feedback" id="error-catalog-filter-mode"></div>
             <p class="form-text" id="help-catalog-filter-mode">{{ help_catalog_filter_mode }}</p>
           </div>
+        </section>
+        <section id="theme-product" role="tabpanel" tabindex="0" aria-labelledby="ai-tab-product" hidden>
+          <input type="hidden" name="theme_ai_simple_product[sticky]" value="0"/>
+          {{ _self.toggle('product-sticky', 'theme_ai_simple_product[sticky]', '1', product_settings.sticky, entry_product_sticky, help_product_sticky) }}
+          <input type="hidden" name="theme_ai_simple_product[sticky_desktop]" value="0"/>
+          {{ _self.toggle('product-sticky-desktop', 'theme_ai_simple_product[sticky_desktop]', '1', product_settings.sticky_desktop, entry_product_sticky_desktop, help_product_sticky_desktop) }}
+          <fieldset class="mt-3">
+            <legend>{{ text_product_badges }}</legend>
+            {% for key in ['sale', 'new', 'rated'] %}
+              <input type="hidden" name="theme_ai_simple_product[{{ key }}]" value="0"/>
+              {{ _self.toggle('product-' ~ key, 'theme_ai_simple_product[' ~ key ~ ']', '1', product_settings[key], _context['entry_product_' ~ key], _context['help_product_' ~ key]) }}
+              {% if key == 'new' %}
+                <div class="my-2">
+                  <label for="input-product-days" class="form-label">{{ entry_product_days }}</label>
+                  <input class="form-control" style="max-width:10rem" id="input-product-days" type="number" name="theme_ai_simple_product[days]" min="1" max="365" required value="{{ product_settings.days }}" data-product-field="product_days" data-error="{{ error_product_days }}" aria-describedby="error-product-days"/>
+                  <div class="invalid-feedback" id="error-product-days"></div>
+                </div>
+              {% endif %}
+            {% endfor %}
+          </fieldset>
+          <fieldset class="mt-3">
+            <legend>{{ text_product_tabs }}</legend>
+            <label class="form-label fw-semibold" for="input-product-layout">{{ entry_product_layout }}</label>
+            <select class="form-select" id="input-product-layout" name="theme_ai_simple_product[layout]" required data-product-field="product_layout" data-error="{{ error_product_layout }}" aria-describedby="help-product-layout" aria-errormessage="error-product-layout">
+              <option value="tabs"{% if product_settings.layout == 'tabs' %} selected{% endif %}>{{ text_product_layout_tabs }}</option>
+              <option value="sections"{% if product_settings.layout == 'sections' %} selected{% endif %}>{{ text_product_layout_sections }}</option>
+            </select>
+            <div class="invalid-feedback" id="error-product-layout"></div>
+            <p class="form-text" id="help-product-layout">{{ help_product_layout }}</p>
+            <input type="hidden" name="theme_ai_simple_product[nav_sticky]" value="0"/>
+            {{ _self.toggle('product-nav-sticky', 'theme_ai_simple_product[nav_sticky]', '1', product_settings.nav_sticky, entry_product_nav_sticky, help_product_nav_sticky) }}
+            <input type="hidden" name="theme_ai_simple_product[progress]" value="0"/>
+            {{ _self.toggle('product-progress', 'theme_ai_simple_product[progress]', '1', product_settings.progress, entry_product_progress, help_product_progress) }}
+            <div class="mb-3">
+              <label class="form-label" for="input-product-progress-color">{{ entry_product_progress_color }}</label>
+              <div class="input-group has-validation" style="max-width: 25rem">
+                <input type="color" class="form-control form-control-color flex-grow-0" id="product-progress-picker" aria-label="{{ entry_product_progress_color }}" value="{{ product_settings.progress_color }}"/>
+                <input type="text" class="form-control" id="input-product-progress-color" name="theme_ai_simple_product[progress_color]" value="{{ product_settings.progress_color }}" pattern="#[0-9a-fA-F]{6}" required data-product-field="product_progress_color" data-error="{{ error_product_progress_color }}" aria-describedby="error-product-progress-color"/>
+                <button type="button" class="btn btn-light" id="product-progress-reset" data-default="{{ product_progress_default }}" title="{{ product_progress_default }}"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> {{ button_product_progress_reset }}</button>
+                <div class="invalid-feedback" id="error-product-progress-color"></div>
+              </div>
+            </div>
+            <p class="form-text">{{ help_product_tabs }}</p>
+            {% for id, tab in product_settings.tabs %}
+              {% set name = 'theme_ai_simple_product[tabs][' ~ id ~ ']' %}
+              {% set label = tab.description is defined ? text_product_custom ~ ' ' ~ id|last : _context['text_product_' ~ id] %}
+              <div class="border rounded p-3 mb-2">
+                <div class="row g-2 align-items-center">
+                  <div class="col-sm">
+                    <input type="hidden" name="{{ name }}[status]" value="0"/>
+                    {{ _self.toggle('product-' ~ id ~ '-status', name ~ '[status]', '1', tab.status, label) }}
+                  </div>
+                  <div class="col-sm-auto">
+                    <label for="input-product-{{ id }}-sort" class="form-label mb-1">{{ entry_product_sort }}<span class="visually-hidden"> {{ label }}</span></label>
+                    <input type="number" class="form-control" style="max-width:8rem" id="input-product-{{ id }}-sort" name="{{ name }}[sort_order]" min="0" max="999" value="{{ tab.sort_order }}" required data-product-field="product_{{ id }}_sort" data-error="{{ error_product_sort }}" aria-describedby="error-product-{{ id }}-sort"/>
+                    <div class="invalid-feedback" id="error-product-{{ id }}-sort"></div>
+                  </div>
+                </div>
+                {% if tab.description is defined %}
+                  <details class="mt-2" data-product-editor{% if tab.status %} open{% endif %}>
+                    <summary class="fw-semibold">{{ text_product_content }}<span class="visually-hidden"> {{ label }}</span></summary>
+                    <p class="form-text">{{ help_product_content }}</p>
+                    <div class="row g-3">
+                      {% for language in notice_languages %}
+                        {% set lid = language.language_id %}
+                        <fieldset class="col-lg-6">
+                          <legend class="fs-6 fw-semibold">{{ language.name }}</legend>
+                          {% for key, limit in product_limits %}
+                            {% set field = 'product-' ~ id ~ '-' ~ key ~ '-' ~ lid %}
+                            {% set path = name ~ '[description][' ~ lid ~ '][' ~ key ~ ']' %}
+                            <label class="form-label mt-2" for="input-{{ field }}">{{ _context['entry_product_' ~ key] }}</label>
+                            {% if key == 'title' %}
+                              <input type="text" class="form-control" id="input-{{ field }}" name="{{ path }}" value="{{ tab.description[lid][key]|e }}" maxlength="{{ limit }}" data-product-field="{{ field|replace({'-':'_'}) }}" data-error="{{ error_product_title }}" aria-describedby="error-{{ field }}"/>
+                            {% else %}
+                              <textarea class="form-control" rows="4" id="input-{{ field }}" name="{{ path }}" maxlength="{{ limit }}" data-product-field="{{ field|replace({'-':'_'}) }}" data-error="{{ error_product_text }}" aria-describedby="error-{{ field }}">{{ tab.description[lid][key]|e }}</textarea>
+                            {% endif %}
+                            <div class="invalid-feedback" id="error-{{ field }}"></div>
+                          {% endfor %}
+                        </fieldset>
+                      {% endfor %}
+                    </div>
+                  </details>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </fieldset>
+          <fieldset data-variants data-url="{{ variant_autocomplete }}" data-names="{{ variant_names|e('html_attr') }}"
+                    data-empty="{{ text_variants_empty|e }}" data-failed="{{ error_variants_search|e }}" data-missing="{{ error_variants_missing|e }}">
+            <legend>{{ text_variants }}</legend>
+            <p class="form-text">{{ help_variants }}</p>
+            <input type="hidden" disabled name="theme_ai_simple_variants" value="{{ variants_json|e('html_attr') }}"/>
+            <div id="error-variants" role="alert" tabindex="-1" class="alert alert-danger" hidden></div>
+            <div data-series-list></div>
+            <button type="button" class="btn btn-outline-primary" data-add-series disabled><i class="fa-solid fa-plus"></i> {{ button_add_series }}</button>
+            <template id="ai-series">
+              <div data-series class="border rounded-3 p-3 mb-3">
+                <div class="d-flex align-items-end gap-2">
+                  <label class="flex-grow-1">{{ entry_series_name }}<input class="form-control mt-1" data-series-name maxlength="80" autocomplete="off"/></label>
+                  <button type="button" class="btn btn-outline-danger" data-remove-series title="{{ button_remove_series }}" aria-label="{{ button_remove_series }}"><i class="fa-solid fa-trash-can"></i></button>
+                </div>
+                <div data-variant-list></div>
+                <button type="button" class="btn btn-light mt-3" data-add-variant><i class="fa-solid fa-plus"></i> {{ button_add_variant }}</button>
+              </div>
+            </template>
+            <template id="ai-variant">
+              <div data-variant class="border-top mt-3 pt-3">
+                <div>
+                  <label class="d-block">{{ entry_variant_product }}<input type="search" class="form-control mt-1" autocomplete="off" data-variant-search/></label>
+                  <div class="list-group" data-variant-results aria-live="polite"></div>
+                </div>
+                <div class="ai-variant-fields mt-2">
+                  {% for language in notice_languages %}
+                    <label>{{ entry_variant_color }} · {{ language.name|e }}<input class="form-control mt-1" data-variant-color="{{ language.language_id }}" maxlength="50"/></label>
+                  {% endfor %}
+                  <div>
+                    <span>HEX</span>
+                    <div class="input-group mt-1">
+                      <input type="color" class="form-control form-control-color flex-grow-0" data-swatch aria-label="{{ entry_variant_color }}"/>
+                      <input class="form-control font-monospace" data-variant-hex maxlength="7" aria-label="HEX"/>
+                    </div>
+                  </div>
+                  <label>{{ entry_variant_size }}<input class="form-control mt-1" data-variant-size maxlength="50" placeholder="S, XL, 13″"/></label>
+                </div>
+                <div class="d-flex flex-wrap gap-2 justify-content-end mt-2">
+                  <button type="button" class="btn btn-light" data-copy-variant><i class="fa-regular fa-copy"></i> {{ button_copy_variant }}</button>
+                  <button type="button" class="btn btn-outline-danger" data-remove-variant title="{{ button_remove_variant }}" aria-label="{{ button_remove_variant }}"><i class="fa-solid fa-trash-can"></i></button>
+                </div>
+              </div>
+            </template>
+          </fieldset>
         </section>
         <section id="theme-search" role="tabpanel" tabindex="0" aria-labelledby="ai-tab-search" hidden>
           <input type="hidden" name="theme_ai_simple_search_status" value="0"/>
@@ -464,6 +690,7 @@
     </div>
   </div>
 </div>
+<script src="../extension/ocn_theme_ai_simple/admin/view/javascript/linked-variants.js?v={{ variants_version }}" defer></script>
 <script src="../extension/ocn_theme_ai_simple/admin/view/javascript/palette.js?v={{ palette_version }}" defer></script>
 <script src="../extension/ocn_theme_ai_simple/admin/view/javascript/preview-panel.js?v={{ preview_version }}" defer></script>
 <script src="../extension/ocn_theme_ai_simple/admin/view/javascript/settings-history.js?v={{ settings_history_version }}" defer></script>

@@ -1,61 +1,33 @@
 </main>
 <footer class="ocn-footer">
   <div class="container">
-    <div class="ocn-footer-links">
-      {% if informations or blog %}
-        <div>
-          <h2 data-ocn-i18n="common/footer.text_information">{{ text_information }}</h2>
-          <ul class="list-unstyled">
-            {% if blog %}
-              <li><a href="{{ blog }}" data-ocn-footer="blog" data-ocn-i18n="common/footer.text_blog">{{ text_blog }}</a></li>
-            {% endif %}
-            {% for information in informations %}
-              <li><a href="{{ information.href }}" data-ocn-info="{{ information.information_id }}">{{ information.title }}</a></li>
-            {% endfor %}
-          </ul>
-        </div>
-      {% endif %}
-      <div>
-        <h2 data-ocn-i18n="common/footer.text_service">{{ text_service }}</h2>
-        <ul class="list-unstyled">
-          <li><a href="{{ contact }}" data-ocn-footer="contact" data-ocn-i18n="common/footer.text_contact">{{ text_contact }}</a></li>
-          <li><a href="{{ return }}" data-ocn-footer="return" data-ocn-i18n="common/footer.text_return">{{ text_return }}</a></li>
-          {% if gdpr %}
-            <li><a href="{{ gdpr }}" data-ocn-footer="gdpr" data-ocn-i18n="common/footer.text_gdpr">{{ text_gdpr }}</a></li>
-          {% endif %}
-          <li><a href="{{ sitemap }}" data-ocn-footer="sitemap" data-ocn-i18n="common/footer.text_sitemap">{{ text_sitemap }}</a></li>
-          {% if ocn_cookie_reset %}
-            <li><button type="button" class="ocn-cookie-reset" data-ocn-cookie-reset="{{ ocn_cookie_reset }}"{% if not ocn_cookie_chosen %} hidden{% endif %}>{{ text_ocn_cookie_reset }}</button></li>
-          {% endif %}
-        </ul>
-      </div>
-      <div>
-        <h2 data-ocn-i18n="common/footer.text_extra">{{ text_extra }}</h2>
-        <ul class="list-unstyled">
-          <li><a href="{{ manufacturer }}" data-ocn-footer="manufacturer" data-ocn-i18n="common/footer.text_manufacturer">{{ text_manufacturer }}</a></li>
-          {% if affiliate %}
-            <li><a href="{{ affiliate }}" data-ocn-footer="affiliate" data-ocn-i18n="common/footer.text_affiliate">{{ text_affiliate }}</a></li>
-          {% endif %}
-          <li><a href="{{ special }}" data-ocn-footer="special" data-ocn-i18n="common/footer.text_special">{{ text_special }}</a></li>
-        </ul>
-      </div>
-      <div>
-        <h2 data-ocn-i18n="common/footer.text_account">{{ text_account }}</h2>
-        <ul class="list-unstyled">
-          <li><a href="{{ account }}" data-ocn-footer="account" data-ocn-i18n="common/footer.text_account">{{ text_account }}</a></li>
-          <li><a href="{{ order }}" data-ocn-footer="order" data-ocn-i18n="common/footer.text_order">{{ text_order }}</a></li>
-          <li><a href="{{ wishlist }}" data-ocn-footer="wishlist" data-ocn-i18n="common/footer.text_wishlist">{{ text_wishlist }}</a></li>
-          <li><a href="{{ newsletter }}" data-ocn-footer="newsletter" data-ocn-i18n="common/footer.text_newsletter">{{ text_newsletter }}</a></li>
-        </ul>
-      </div>
+    {% include 'extension/ocn_theme_ai_simple/catalog/view/template/common/footer_columns.twig' %}
+  </div>
+  <div class="ocn-footer-bottom">
+    <div class="container">
+      <p data-ocn-powered>
+        {% if ocn_footer.copyright %}{{ ocn_footer.copyright|e }}{% else %}{{ powered|replace({'<br/>': ' · ', '<br>': ' · ', '<br />': ' · '}) }}{% endif %}
+        {% if ocn_footer and 'service' not in ocn_footer.sections and ocn_cookie_reset %}
+          <button type="button" class="ocn-cookie-reset ms-2" data-ocn-cookie-reset="{{ ocn_cookie_reset }}"{% if not ocn_cookie_chosen %} hidden{% endif %}>{{ text_ocn_cookie_reset }}</button>
+        {% endif %}
+      </p>
     </div>
-    <p data-ocn-powered>{{ powered }}</p>
     <!--
 OpenCart is open source software and you are free to remove the powered by OpenCart if you want, but its generally accepted practise to make a small donation.
 Please donate via PayPal to donate@opencart.com
 //-->
   </div>
 </footer>
+{% if ocn_back_top %}
+  <button id="ocn-back-top" type="button" hidden
+          class="ocn-back-top{% if not ocn_back_top.mobile %} ocn-back-top-desktop{% endif %}"
+          data-side="{{ ocn_back_top.side }}" data-threshold="{{ ocn_back_top.threshold }}"
+          style="--ocn-back-size: {{ ocn_back_top.size }}px"
+          aria-label="{{ text_ocn_back_top|e }}" title="{{ text_ocn_back_top|e }}">
+    {% if ocn_back_top.thumb %}<img src="{{ ocn_back_top.thumb|e }}" alt=""/>{% endif %}
+    <i class="fa-solid fa-{{ ocn_back_top.icon|e }}" aria-hidden="true"></i>
+  </button>
+{% endif %}
 </div>
 {{ cookie }}
 <!-- plain-scripts -->

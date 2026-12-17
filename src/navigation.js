@@ -2,6 +2,32 @@ const phone = window.matchMedia('(width < 1024px)')
 let currentBody
 let cleanup
 
+function initBackTop(body, signal) {
+  const button = body.querySelector('#ocn-back-top')
+  if (!button) return
+  const image = button.querySelector('img')
+  if (image) {
+    image.addEventListener('error', () => image.remove(), { signal })
+    if (image.complete && !image.naturalWidth) image.remove()
+  }
+  const threshold = Number(button.dataset.threshold)
+  function sync() {
+    const hide = scrollY <= threshold
+    if (button.hidden !== hide) button.hidden = hide
+  }
+  button.addEventListener('click', () => {
+    const first = body.querySelector('#top, header')
+    if (first) {
+      if (!first.hasAttribute('tabindex')) first.tabIndex = -1
+      first.focus({ preventScroll: true })
+    }
+    window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
+  }, { signal })
+  window.addEventListener('scroll', sync, { passive: true, signal })
+  window.addEventListener('pageshow', sync, { signal })
+  sync()
+}
+
 function initPreferences(body, signal) {
   const script = document.getElementById('ocn-appearance')
   if (!script || !window.ocnAppearance) return
@@ -115,12 +141,16 @@ export function initNavigation(bs) {
   syncCartCount()
 
   const cookie = body.querySelector(':scope > .ocn-cookie')
+  const purchase = body.querySelector('.ocn-sticky-buy')
+  initBackTop(body, signal)
   const tabObserver = new ResizeObserver(() => {
     if (tabs) body.style.setProperty('--ocn-tabbar-height', tabs.offsetHeight + 'px')
     if (cookie) body.style.setProperty('--ocn-cookie-height', cookie.offsetHeight + 'px')
+    if (purchase) body.style.setProperty('--ocn-purchase-height', purchase.offsetHeight + 'px')
   })
   if (tabs) tabObserver.observe(tabs)
   if (cookie) tabObserver.observe(cookie)
+  if (purchase) tabObserver.observe(purchase)
   if (!catalog) tabs?.querySelector('[aria-controls="navbar-menu"]')?.remove()
   search?.addEventListener('shown.bs.drawer', () => search.querySelector('input')?.focus(), { signal })
 

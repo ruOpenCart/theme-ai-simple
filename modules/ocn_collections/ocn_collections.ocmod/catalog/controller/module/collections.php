@@ -11,17 +11,19 @@ class Collections extends \Opencart\System\Engine\Controller {
 
 		foreach ($setting['tabs'] ?? [] as $index => $tab) {
 			$source = $tab['source'] ?? '';
-			if (!in_array($source, ['featured', 'latest', 'special', 'bestseller', 'viewed'], true)) {
+			if (!in_array($source, ['featured', 'latest', 'special', 'bestseller', 'viewed', 'same_category'], true)) {
 				continue;
 			}
 
 			$limit = max(1, min(12, (int)($tab['limit'] ?? 4)));
 			$options = ['axis' => 'horizontal', 'width' => 400, 'height' => 400, 'limit' => $limit];
 			$module = $source;
-			if ($source === 'featured' || $source === 'viewed') {
+			if (in_array($source, ['featured', 'viewed', 'same_category'], true)) {
 				$module = 'featured';
 				$ids = $tab['products'] ?? [];
-				if ($source === 'viewed') {
+				if ($source === 'same_category') {
+					$ids = $this->sameCategory($limit);
+				} elseif ($source === 'viewed') {
 					$ids = $this->session->data['ocn_viewed'][$store] ?? [];
 					if (($this->request->get['route'] ?? '') === 'product/product') {
 						$ids = array_diff($ids, [(int)($this->request->get['product_id'] ?? 0)]);
@@ -56,5 +58,39 @@ class Collections extends \Opencart\System\Engine\Controller {
 			'label' => $this->language->get('text_collection_label'),
 			'tabs' => $tabs
 		]);
+	}
+
+	private function sameCategory(int $limit): array {
+		$request = $this->request->get;
+		$id = filter_var($request['product_id'] ?? null, FILTER_VALIDATE_INT);
+		if (($request['route'] ?? '') !== 'product/product' || $id < 1) return [];
+
+		$this->load->model('catalog/product');
+		if (!$this->model_catalog_product->getProduct($id)) return [];
+		$categories = array_map('intval', array_column($this->model_catalog_product->getCategories($id), 'category_id'));
+		sort($categories, SORT_NUMERIC);
+
+		// The URL can point to a different category, especially after a direct visit.
+		$path = $request['path'] ?? '';
+		if (is_string($path) && preg_match('/^[1-9]\d*(?:_[1-9]\d*)*$/D', $path)) {
+			$parts = explode('_', $path);
+			$preferred = (int)end($parts);
+			if (in_array($preferred, $categories, true)) array_unshift($categories, $preferred);
+		}
+
+		$this->load->model('catalog/category');
+		foreach (array_unique($categories) as $category_id) {
+			if (!$category_id || !$this->model_catalog_category->getCategory($category_id)) continue;
+			$rows = $this->model_catalog_product->getProducts([
+				'filter_category_id' => $category_id,
+				'filter_sub_category' => false,
+				'sort' => 'p.sort_order',
+				'order' => 'ASC',
+				'start' => 0,
+				'limit' => $limit + 1
+			]);
+			return array_diff(array_column($rows, 'product_id'), [$id]);
+		}
+		return [];
 	}
 }

@@ -2,6 +2,70 @@
 namespace Opencart\System\Library\Extension\OcnThemeAiSimple;
 
 final class StyleSettings {
+	public const PRODUCT_TABS = ['description', 'specification', 'review', 'custom1', 'custom2', 'custom3'];
+	public const PRODUCT_LIMITS = ['title' => 80, 'text' => 4000];
+	public const PRODUCT_PROGRESS_COLOR = '#ffad14';
+
+	public static function product(mixed $settings, array &$invalid = []): array {
+		if (!is_array($settings)) $settings = [];
+		$result = ['sticky' => 1, 'sticky_desktop' => 0, 'nav_sticky' => 0, 'progress' => 0, 'sale' => 1, 'new' => 1, 'rated' => 1];
+		foreach ($result as $key => $default) {
+			$value = $settings[$key] ?? $default;
+			if (in_array($value, [0, 1, '0', '1'], true)) $result[$key] = (int)$value;
+			else $invalid['warning'] = 'settings';
+		}
+		$color = $settings['progress_color'] ?? self::PRODUCT_PROGRESS_COLOR;
+		if (!is_string($color) || !preg_match('/^#[0-9a-fA-F]{6}$/D', $color)) {
+			$invalid['progress_color'] = 'progress_color';
+			$color = self::PRODUCT_PROGRESS_COLOR;
+		}
+		$result['progress_color'] = strtolower($color);
+		$result['layout'] = $settings['layout'] ?? 'tabs';
+		if (!in_array($result['layout'], ['tabs', 'sections'], true)) {
+			$invalid['layout'] = 'layout';
+			$result['layout'] = 'tabs';
+		}
+		$days = filter_var($settings['days'] ?? 30, FILTER_VALIDATE_INT);
+		if ($days < 1 || $days > 365) {
+			$invalid['days'] = 'days';
+			$days = 30;
+		}
+		$result['days'] = $days;
+		foreach (self::PRODUCT_TABS as $index => $id) {
+			$tab = $settings['tabs'][$id] ?? [];
+			$custom = str_starts_with($id, 'custom');
+			$status = $tab['status'] ?? (int)!$custom;
+			if (!in_array($status, [0, 1, '0', '1'], true)) {
+				$invalid['warning'] = 'settings';
+				$status = (int)!$custom;
+			}
+			$order = filter_var($tab['sort_order'] ?? ($index + 1) * 10, FILTER_VALIDATE_INT);
+			if ($order === false || $order < 0 || $order > 999) {
+				$invalid[$id . '_sort'] = 'sort';
+				$order = ($index + 1) * 10;
+			}
+			$result['tabs'][$id] = ['status' => (int)$status, 'sort_order' => $order];
+			if (!$custom) continue;
+
+			$result['tabs'][$id]['description'] = [];
+			foreach ((array)($tab['description'] ?? []) as $language_id => $row) {
+				if (!is_int($language_id) || $language_id < 1) continue;
+				$values = [];
+				foreach (self::PRODUCT_LIMITS as $key => $limit) {
+					$value = $row[$key] ?? '';
+					$plain = is_string($value) ? trim(html_entity_decode($value, ENT_QUOTES, 'UTF-8')) : '';
+					if (!is_string($value) || mb_strlen($plain, 'UTF-8') > $limit || strip_tags($plain) !== $plain) {
+						$invalid[$id . '_' . $key . '_' . $language_id] = $key;
+						$plain = '';
+					}
+					$values[$key] = htmlspecialchars($plain, ENT_QUOTES, 'UTF-8');
+				}
+				$result['tabs'][$id]['description'][$language_id] = $values;
+			}
+		}
+		return $result;
+	}
+
 	public const LOADING_EFFECTS = ['bar', 'dim', 'spinner', 'text', 'section'];
 	public const SPINNER_SIZES = ['small' => 28, 'normal' => 44, 'large' => 60];
 	public const LOADING_STYLES = ['spinner_style' => ['border', 'grow'], 'bar_style' => ['moving', 'striped', 'animated']];
@@ -71,6 +135,89 @@ final class StyleSettings {
 
 	private const TOP_NAV = ['currency', 'language', 'mode', 'settings', 'contact', 'account', 'wishlist', 'compare', 'checkout'];
 	private const MOBILE_NAV = ['currency', 'language', 'mode', 'settings', 'contact'];
+
+	// Read only plain labels and safe URLs, including settings restored from a backup.
+	public static function topLinks(mixed $settings, array &$invalid = []): array {
+		if (!is_array($settings)) {
+			$invalid['warning'] = 'settings';
+			return [];
+		}
+		$links = [];
+		foreach ($settings as $index => $row) {
+			if (!is_int($index) || !is_array($row)) {
+				$invalid['warning'] = 'settings';
+				continue;
+			}
+			$title = [];
+			foreach ((array)($row['title'] ?? []) as $id => $value) {
+				if (!is_int($id) || $id < 1) continue;
+				$label = is_string($value) ? trim(html_entity_decode($value, ENT_QUOTES, 'UTF-8')) : '';
+				if (!is_string($value) || mb_strlen($label, 'UTF-8') > 80 || strip_tags($label) !== $label) {
+					$invalid[$index . '_title_' . $id] = 'title';
+				} elseif ($label !== '') {
+					$title[$id] = $label;
+				}
+			}
+			if (!$title) {
+				$id = array_key_first((array)($row['title'] ?? []));
+				if (is_int($id)) $invalid[$index . '_title_' . $id] ??= 'required';
+				else $invalid['warning'] = 'required';
+			}
+			$href = is_string($row['href'] ?? null) ? trim(html_entity_decode($row['href'], ENT_QUOTES, 'UTF-8')) : '';
+			if ($href === '' || !Notice::validLink($href)) {
+				$invalid[$index . '_href'] = 'href';
+				continue;
+			}
+			$order = filter_var($row['sort_order'] ?? 0, FILTER_VALIDATE_INT);
+			if ($order === false || $order < 0 || $order > 999) {
+				$invalid[$index . '_sort_order'] = 'sort';
+				continue;
+			}
+			if ($title) $links[] = ['title' => $title, 'href' => $href, 'sort_order' => $order];
+		}
+		return $links;
+	}
+
+	public const BACK_TOP_ICONS = ['arrow-up', 'chevron-up', 'angles-up', 'circle-up', 'rocket'];
+	public const BACK_TOP_SIZES = [44, 52, 60];
+
+	public static function backTop(mixed $settings, array &$invalid = []): array {
+		$values = ['status' => 0, 'mobile' => 1, 'type' => 'icon', 'icon' => 'arrow-up', 'image' => '', 'side' => 'right', 'threshold' => 400, 'size' => 44];
+		if (!is_array($settings)) {
+			$invalid[] = 'settings';
+			return $values;
+		}
+		foreach (array_intersect_key($settings, $values) as $key => $value) {
+			$valid = match ($key) {
+				'status', 'mobile' => in_array($value, [0, 1, '0', '1'], true),
+				'type' => in_array($value, ['icon', 'image'], true),
+				'icon' => in_array($value, self::BACK_TOP_ICONS, true),
+				'side' => in_array($value, ['left', 'right'], true),
+				'size' => in_array(filter_var($value, FILTER_VALIDATE_INT), self::BACK_TOP_SIZES, true),
+				'threshold' => filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 5000]]) !== false,
+				'image' => is_string($value) && ($value === '' || self::backTopImage($value))
+			};
+			if (!$valid) {
+				$invalid[] = $key;
+				continue;
+			}
+			$values[$key] = is_int($values[$key]) ? (int)$value : $value;
+		}
+		if ($values['type'] === 'image' && $values['image'] === '') {
+			if (!in_array('image', $invalid, true)) $invalid[] = 'image';
+			$values['type'] = 'icon';
+		}
+		return $values;
+	}
+
+	private static function backTopImage(string $value): bool {
+		$path = html_entity_decode($value, ENT_QUOTES, 'UTF-8');
+		if (!str_starts_with($path, 'catalog/') || str_contains($path, '..') || preg_match('/[\x00-\x1f\\\\:]/', $path)
+			|| !preg_match('/\.(?:png|jpe?g|gif|webp)$/iD', $path)) return false;
+		$root = realpath(DIR_IMAGE . 'catalog');
+		$file = realpath(DIR_IMAGE . $path);
+		return $root && $file && str_starts_with($file, $root . DIRECTORY_SEPARATOR) && is_file($file);
+	}
 
 	public static function topNav(mixed $settings): array {
 		$result = [];

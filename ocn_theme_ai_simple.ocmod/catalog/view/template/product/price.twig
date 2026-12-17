@@ -1,0 +1,22 @@
+{% if price %}
+  <ul class="ocn-product-price">
+    {% if ocn_quote_url and not special %}<li hidden><span class="text-decoration-line-through fg-2" data-quote-original></span></li>{% endif %}
+    {% if not special %}
+      <li><h2><span class="price-new" data-ocn-price data-ocn-product="{{ product_id }}" data-ocn-kind="price">{{ price }}</span></h2></li>
+    {% else %}
+      <li><span class="text-decoration-line-through fg-2" data-quote-original data-ocn-price data-ocn-product="{{ product_id }}" data-ocn-kind="price">{{ price }}</span></li>
+      <li><h2><span class="price-new" data-ocn-price data-ocn-product="{{ product_id }}" data-ocn-kind="special">{{ special }}</span></h2></li>
+    {% endif %}
+    {% if tax %}
+      <li><span data-ocn-i18n="product/product.text_tax">{{ text_tax }}</span> <span data-ocn-price data-ocn-product="{{ product_id }}" data-ocn-kind="tax">{{ tax }}</span></li>
+    {% endif %}
+    {% if points %}
+      <li><span data-ocn-i18n="product/product.text_points">{{ text_points }}</span> <span data-ocn-field="points">{{ points }}</span></li>
+    {% endif %}
+    {% if discounts %}
+      {% for discount in discounts %}
+        <li class="ocn-bulk-price">{{ discount.quantity }}<span data-ocn-i18n="product/product.text_discount">{{ text_discount }}</span><span data-ocn-price data-ocn-product="{{ product_id }}" data-ocn-discount="{{ discount.quantity }}">{{ discount.price }}</span></li>
+      {% endfor %}
+    {% endif %}
+  </ul>
+{% endif %}

@@ -32,6 +32,14 @@
         <li><a href="{{ return }}"><span class="ocn-account-icon"><i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i></span>{{ text_return }} <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a></li>
         <li><a href="{{ transaction }}"><span class="ocn-account-icon"><i class="fa-solid fa-receipt" aria-hidden="true"></i></span>{{ text_transaction }} <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a></li>
       </ul>
+      {% if ocn_review_purchases %}
+        <h2 class="ocn-account-title">{{ text_ocn_review_purchases }}</h2>
+        <ul class="ocn-account-links">
+          {% for product in ocn_review_purchases %}
+            <li><a href="{{ product.href }}"><span class="ocn-account-icon"><i class="fa-regular fa-star" aria-hidden="true"></i></span>{{ product.name }} <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a></li>
+          {% endfor %}
+        </ul>
+      {% endif %}
       {% if affiliate %}
         <h2 class="ocn-account-title">{{ text_my_affiliate }}</h2>
         <ul class="ocn-account-links">

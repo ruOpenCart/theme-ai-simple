@@ -1,12 +1,14 @@
 <?php
 namespace Opencart\Admin\Controller\Extension\OcnThemeAiSimple\Theme;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\Notice;
+use Opencart\System\Library\Extension\OcnThemeAiSimple\LinkedVariants;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\StyleSettings;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\ThemeRelease;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\ThemeVersion;
 
 require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/style_settings.php';
 require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/notice.php';
+require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/linked_variants.php';
 require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/theme_version.php';
 class AiSimple extends \Opencart\System\Engine\Controller {
 	private const THEME_CODE = 'ai_simple';
@@ -94,6 +96,14 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$data['loading_styles'] = StyleSettings::LOADING_STYLES;
 		$data['loading_ranges'] = StyleSettings::LOADING_RANGES;
 		$data['ocn_top_nav'] = StyleSettings::topNav($setting_info['theme_ai_simple_top_nav'] ?? []);
+		$data['ocn_top_links'] = StyleSettings::topLinks($setting_info['theme_ai_simple_top_links'] ?? []);
+		$data['back_top'] = StyleSettings::backTop($setting_info['theme_ai_simple_back_top'] ?? []);
+		$data['back_top_icons'] = StyleSettings::BACK_TOP_ICONS;
+		$data['back_top_sizes'] = StyleSettings::BACK_TOP_SIZES;
+		$this->load->model('tool/image');
+		$data['back_top_placeholder'] = $this->model_tool_image->resize('no_image.png', 96, 96);
+		$data['back_top_thumb'] = $data['back_top']['image'] ? $this->model_tool_image->resize($data['back_top']['image'], 96, 96) : '';
+		$data['back_top']['image'] = html_entity_decode($data['back_top']['image'], ENT_QUOTES, 'UTF-8');
 		$data['theme_ai_simple_user_settings'] = $data['ocn_user_settings'];
 
 		$full_width = $setting_info['theme_ai_simple_menu_full_width'] ?? null;
@@ -107,6 +117,21 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$data['catalog_filter_mode'] = ($setting_info['theme_ai_simple_catalog_filter_mode'] ?? '') === 'standard' ? 'standard' : 'combined';
 		$this->load->model('localisation/language');
 		$data['notice_languages'] = $this->model_localisation_language->getLanguages();
+		$data['product_settings'] = StyleSettings::product($setting_info['theme_ai_simple_product'] ?? []);
+		$data['product_progress_default'] = StyleSettings::PRODUCT_PROGRESS_COLOR;
+		$data['product_limits'] = StyleSettings::PRODUCT_LIMITS;
+		$variants = $setting_info['theme_ai_simple_variants'] ?? [];
+		$data['variants_json'] = json_encode($variants, JSON_UNESCAPED_UNICODE);
+		$data['variant_names'] = json_encode($this->variantNames($variants), JSON_UNESCAPED_UNICODE);
+		$data['variant_autocomplete'] = $this->url->link('catalog/product.autocomplete', 'user_token=' . $this->session->data['user_token']);
+		$data['variants_version'] = filemtime($view . 'javascript/linked-variants.js');
+		foreach ($data['product_settings']['tabs'] as $tab_id => $tab) {
+			foreach ($tab['description'] ?? [] as $language_id => $row) {
+				foreach ($row as $key => $value) {
+					$data['product_settings']['tabs'][$tab_id]['description'][$language_id][$key] = html_entity_decode($value, ENT_QUOTES, 'UTF-8');
+				}
+			}
+		}
 		$notice = $setting_info['theme_ai_simple_notice'] ?? [];
 		$data['notice'] = (is_array($notice) ? $notice : []) + Notice::DEFAULTS;
 		foreach ($data['notice_languages'] as $language) {
@@ -261,6 +286,63 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 			$json['error'] = $this->language->get('error_permission');
 		}
 
+		if (!$json && array_key_exists('theme_ai_simple_variants', $this->request->post)) {
+			$value = $this->request->post['theme_ai_simple_variants'];
+			$raw = is_string($value) ? json_decode(htmlspecialchars_decode($value, ENT_COMPAT), true) : null;
+			if (!is_array($raw) || !array_is_list($raw) || !str_starts_with(ltrim($value), '[')) {
+				$json['error']['variants'] = $this->language->get('error_variants_invalid');
+			} else {
+				$invalid = [];
+				$variants = LinkedVariants::normalize($raw, $invalid);
+				if ($invalid) {
+					$json['error']['variants'] = $this->language->get('error_variants_' . $invalid['variants']);
+				} elseif (in_array(null, $this->variantNames($variants), true)) {
+					$json['error']['variants'] = $this->language->get('error_variants_missing');
+				}
+			}
+		}
+
+		if (!$json && array_key_exists('theme_ai_simple_back_top', $this->request->post)) {
+			$invalid = [];
+			$back_top = StyleSettings::backTop($this->request->post['theme_ai_simple_back_top'], $invalid);
+			if ($back_top['image'] !== '') {
+				$file = DIR_IMAGE . html_entity_decode($back_top['image'], ENT_QUOTES, 'UTF-8');
+				$info = @getimagesize($file);
+				if (!$info || !in_array($info[2], [IMAGETYPE_PNG, IMAGETYPE_JPEG, IMAGETYPE_GIF, IMAGETYPE_WEBP], true)) $invalid[] = 'image';
+			}
+			foreach ($invalid as $key) {
+				if (in_array($key, ['threshold', 'size', 'side', 'image'], true)) {
+					$json['error']['back_top_' . $key] = $this->language->get('error_back_top_' . $key);
+				} else {
+					$json['error']['warning'] = $this->language->get('error_back_top_settings');
+				}
+			}
+		}
+
+		if (!$json && (isset($this->request->post['ocn_top_links_present']) || isset($this->request->post['theme_ai_simple_top_links']))) {
+			$rows = $this->request->post['theme_ai_simple_top_links'] ?? [];
+			$this->load->model('localisation/language');
+			$languages = array_fill_keys(array_column($this->model_localisation_language->getLanguages(), 'language_id'), '');
+			if (is_array($rows)) {
+				foreach ($rows as $index => $row) {
+					if (is_array($row)) $rows[$index]['title'] = array_replace($languages, array_intersect_key((array)($row['title'] ?? []), $languages));
+				}
+			}
+			$invalid = [];
+			$links = StyleSettings::topLinks($rows, $invalid);
+			foreach ($invalid as $field => $key) {
+				$json['error'][$field === 'warning' ? $field : 'top_link_' . $field] = $this->language->get('error_top_link_' . $key);
+			}
+		}
+
+		if (!$json && array_key_exists('theme_ai_simple_product', $this->request->post)) {
+			$invalid = [];
+			$product = $this->validateProduct($this->request->post['theme_ai_simple_product'], $invalid);
+			foreach ($invalid as $field => $key) {
+				$json['error'][$field === 'warning' ? $field : 'product_' . $field] = $this->language->get('error_product_' . $key);
+			}
+		}
+
 		if (!$json && array_key_exists('theme_ai_simple_loading', $this->request->post)) {
 			$invalid = [];
 			$loading = StyleSettings::loading($this->request->post['theme_ai_simple_loading'], $invalid);
@@ -317,6 +399,14 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 			$settings = $this->model_setting_setting->getSetting('theme_ai_simple', $store_id);
 			unset($settings['theme_ai_simple_history_enabled'], $settings['theme_ai_simple_backups_enabled']);
 
+			if (isset($product)) {
+				$settings['theme_ai_simple_product'] = $product;
+			}
+
+			if (isset($variants)) {
+				$settings['theme_ai_simple_variants'] = $variants;
+			}
+
 			if (isset($loading)) {
 				$settings['theme_ai_simple_loading'] = $loading;
 			}
@@ -349,6 +439,17 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 			}
 			if (isset($post['theme_ai_simple_top_nav'])) {
 				$settings['theme_ai_simple_top_nav'] = StyleSettings::topNav($post['theme_ai_simple_top_nav']);
+			}
+			if (isset($back_top)) {
+				$settings['theme_ai_simple_back_top'] = $back_top;
+			}
+			if (isset($links)) {
+				foreach ($links as &$link) {
+					$link['href'] = htmlspecialchars($link['href'], ENT_QUOTES, 'UTF-8');
+					$link['title'] = array_map(static fn(string $label): string => htmlspecialchars($label, ENT_QUOTES, 'UTF-8'), $link['title']);
+				}
+				unset($link);
+				$settings['theme_ai_simple_top_links'] = $links;
 			}
 			$settings['theme_ai_simple_user_settings'] = $style['ocn_user_settings'];
 			$settings['theme_ai_simple_style'] = $style['ocn_style'];
@@ -400,6 +501,46 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 
 		$this->response->addHeader('Content-Type: application/json');
 		$this->response->setOutput(json_encode($json));
+	}
+
+	private function variantNames(array $series): array {
+		$names = [];
+		foreach ($series as $group) {
+			foreach ($group['items'] as $item) {
+				$names[(int)$item['product_id']] = null;
+			}
+		}
+		if ($names) {
+			$this->load->model('extension/ocn_theme_ai_simple/linked_variants');
+			return $this->model_extension_ocn_theme_ai_simple_linked_variants->getNames(array_keys($names)) + $names;
+		}
+		return [];
+	}
+
+	private function validateProduct(mixed $input, array &$invalid): array {
+		if (!is_array($input) || !is_array($input['tabs'] ?? null)) {
+			$invalid['warning'] = 'settings';
+			return [];
+		}
+		$this->load->model('localisation/language');
+		$ids = array_column($this->model_localisation_language->getLanguages(), 'language_id');
+		$product = StyleSettings::product($input, $invalid);
+		foreach ($product['tabs'] as $id => $tab) {
+			if (!isset($tab['description'])) continue;
+			$rows = array_intersect_key($tab['description'], array_flip($ids));
+			$product['tabs'][$id]['description'] = $rows;
+			if (!$tab['status']) continue;
+			$empty = true;
+			foreach ($rows as $language_id => $row) {
+				if ($row['title'] === '' && $row['text'] === '') continue;
+				$empty = false;
+				foreach ($row as $key => $value) {
+					if ($value === '') $invalid[$id . '_' . $key . '_' . $language_id] ??= 'required';
+				}
+			}
+			if ($empty && $ids) $invalid[$id . '_title_' . $ids[0]] ??= 'required';
+		}
+		return $product;
 	}
 
 	private function validateNotice(mixed $input, array &$errors): array {

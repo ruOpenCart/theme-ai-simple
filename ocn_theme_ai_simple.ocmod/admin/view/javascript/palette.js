@@ -14,6 +14,33 @@
   const form = document.getElementById('form-theme')
   const status = document.getElementById('input-status')
   const primary = document.getElementById('input-default')
+  const topLinks = form.querySelector('[data-top-links]')
+  const addLink = form.querySelector('[data-add-top-link]')
+  let linkIndex = topLinks.childElementCount
+  addLink.addEventListener('click', () => {
+    const row = document.getElementById('top-link-template').content.firstElementChild.cloneNode(true)
+    for (const node of row.querySelectorAll('label, input, [id]')) {
+      for (const attr of ['id', 'for', 'name', 'data-link-field', 'aria-describedby']) {
+        if (node.hasAttribute(attr)) node.setAttribute(attr, node.getAttribute(attr).replace('__INDEX__', linkIndex))
+      }
+    }
+    linkIndex++
+    topLinks.append(row)
+    row.querySelector('input').focus()
+    changed()
+  })
+  topLinks.addEventListener('click', event => {
+    const button = event.target.closest('[data-remove-top-link]')
+    if (!button) return
+    const row = button.closest('[data-top-link]')
+    const next = row.nextElementSibling || row.previousElementSibling
+    row.remove()
+    ;(next?.querySelector('input') || addLink).focus()
+    changed()
+  })
+  topLinks.addEventListener('input', event => {
+    if (event.target.matches('[data-link-field]')) fieldError(event.target, '')
+  })
   const tabs = [...editor.querySelectorAll('[role="tab"]')]
   function activate(tab) {
     for (const button of tabs) {
@@ -126,10 +153,51 @@
       editor.style.setProperty('--loading-' + key, color)
     }
   }
+  const backTop = form.querySelector('[data-back-top]')
+  const backSample = backTop.querySelector('[data-back-top-preview]')
+  const backImage = backTop.querySelector('#input-back-top-image')
+  const backThumb = backTop.querySelector('#thumb-back-top')
+  const backPicker = backTop.querySelector('[data-back-top-pick]')
+  const backClear = backTop.querySelector('[data-back-top-clear]')
+  function previewBackTop() {
+    const imageMode = backTop.querySelector('#input-back-top-type-image').checked
+    const icon = backTop.querySelector('[data-back-top-icons] input:checked')
+    const hasImage = imageMode && !!backImage.value
+    backTop.querySelector('[data-back-top-icons]').hidden = imageMode
+    backTop.querySelector('[data-back-top-image]').hidden = !imageMode
+    backTop.querySelector('[data-back-top-file]').textContent = backImage.value.split('/').pop()
+    backClear.disabled = !backImage.value
+    backSample.parentElement.dataset.side = backTop.querySelector('#input-back-top-side').value
+    backSample.style.setProperty('--back-top-size', backTop.querySelector('#input-back-top-size').value + 'px')
+    backSample.querySelector('i').className = 'fa-solid fa-' + icon.value
+    backSample.querySelector('i').hidden = hasImage
+    backThumb.hidden = !hasImage
+    if (!imageMode || hasImage) fieldError(backPicker, '')
+  }
+  backTop.addEventListener('change', previewBackTop)
+  backClear.addEventListener('click', () => {
+    backImage.value = ''
+    backThumb.src = backThumb.dataset.ocPlaceholder
+    const radio = backTop.querySelector('#input-back-top-type-icon')
+    radio.checked = true
+    radio.focus()
+    previewBackTop()
+    changed()
+  })
+  // The OpenCart file manager changes the field and thumbnail without input events.
+  const backObserver = new MutationObserver(() => {
+    previewBackTop()
+    changed()
+  })
+  backObserver.observe(backThumb, { attributes: true, attributeFilter: ['src'] })
+  backObserver.observe(backImage, { attributes: true, attributeFilter: ['value'] })
+  previewBackTop()
   function preview() {
     const selected = palette.querySelector('[data-accent]:checked')
     const accent = selected.value === 'custom' ? colors.accent : selected.dataset.accent
     styleTab.style.setProperty('--sample-accent', accent)
+    backSample.style.setProperty('--sample-accent', accent)
+    backSample.style.setProperty('--sample-ink', luminance(accent) > 0.179 ? '#000' : '#fff')
     syncLoadingPicker()
     for (const swatch of customSwatches) swatch.style.backgroundColor = colors.accent
 
@@ -230,14 +298,52 @@
   }
   const searchLimit = document.getElementById('input-search-limit')
   const filterMode = document.getElementById('input-catalog-filter-mode')
-  const settingFields = form.querySelectorAll('[data-notice-field], [data-loading-field]')
-  const errorKey = input => input.dataset.noticeField || input.dataset.loadingField
+  const progressColor = document.getElementById('input-product-progress-color')
+  const progressPicker = document.getElementById('product-progress-picker')
+  const progressReset = document.getElementById('product-progress-reset')
+  function setProgressColor(value) {
+    progressColor.value = value
+    progressColor.dispatchEvent(new Event('input', { bubbles: true }))
+  }
+  progressPicker.addEventListener('input', () => setProgressColor(progressPicker.value))
+  progressReset.addEventListener('click', () => setProgressColor(progressReset.dataset.default))
+  progressColor.addEventListener('input', () => {
+    if (progressColor.validity.valid) progressPicker.value = progressColor.value
+  })
+  const settingFields = form.querySelectorAll('[data-notice-field], [data-loading-field], [data-product-field], [data-back-top-field]')
+  const errorKey = input => input.dataset.noticeField || input.dataset.loadingField || input.dataset.productField || input.dataset.backTopField
+  for (const details of form.querySelectorAll('[data-product-editor]')) {
+    const toggle = details.parentElement.querySelector('input[type="checkbox"]')
+    toggle.addEventListener('change', () => { details.open = toggle.checked })
+  }
   for (const input of settingFields) {
     input.addEventListener('input', () => fieldError(input, ''))
   }
   searchLimit.addEventListener('change', () => fieldError(searchLimit, ''))
   filterMode.addEventListener('change', () => fieldError(filterMode, ''))
   function showErrors(errors) {
+    if (errors.variants) {
+      activate(document.getElementById('ai-tab-product'))
+      const alert = document.getElementById('error-variants')
+      alert.textContent = errors.variants
+      alert.hidden = false
+      message.hidden = true
+      alert.focus()
+      return
+    }
+    if (errors.back_top_image) backTop.querySelector('[data-back-top-image]').hidden = false
+    let linkError
+    for (const input of topLinks.querySelectorAll('[data-link-field]')) {
+      const text = errors[input.dataset.linkField]
+      fieldError(input, text || '')
+      if (text && !linkError) linkError = input
+    }
+    if (linkError) {
+      notify(errors[linkError.dataset.linkField], 'danger')
+      activate(document.getElementById('ai-tab-menu'))
+      linkError.focus()
+      return
+    }
     const settingError = Array.from(settingFields).find(input => errors[errorKey(input)])
     notify(typeof errors === 'string' ? errors : errors.loading_spinner_style || errors.loading_bar_style || errors.catalog_filter_mode || errors.search_limit || errors.warning || (settingError && errors[errorKey(settingError)]) || form.dataset.errorPalette, 'danger')
     fieldError(filterMode, errors.catalog_filter_mode || '')
@@ -247,6 +353,8 @@
     const first = errors.catalog_filter_mode ? filterMode : errors.search_limit ? searchLimit : settingError || palette.querySelector('.is-invalid')
     if (first) {
       activate(document.getElementById(first.closest('[role="tabpanel"]').getAttribute('aria-labelledby')))
+      const details = first.closest('details')
+      if (details) details.open = true
       first.focus()
     } else {
       message.focus()
@@ -384,6 +492,9 @@
     if (!searchLimit.validity.valid) errors.search_limit = searchLimit.dataset.error
     for (const input of settingFields) {
       if (!input.validity.valid) errors[errorKey(input)] = input.dataset.error
+    }
+    if (backTop.querySelector('#input-back-top-type-image').checked && !backImage.value) {
+      errors.back_top_image = backPicker.dataset.error
     }
     for (const input of fields) {
       if (!input.validity.valid) errors['palette_' + input.dataset.color] = form.dataset.errorColor

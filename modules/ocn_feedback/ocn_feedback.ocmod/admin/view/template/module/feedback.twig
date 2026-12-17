@@ -1,0 +1,161 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div id="feedback-editor" class="container-fluid">
+    <div class="ai-actions feedback-actions">
+      <div class="ocn-action-state">
+        <label class="form-check form-switch">
+          <input form="form-feedback" type="hidden" name="module_feedback_status" value="0"/>
+          <input form="form-feedback" type="checkbox" class="form-check-input" name="module_feedback_status" id="input-status" value="1" role="switch"{% if module_feedback_status %} checked{% endif %}/>
+          {{ entry_status }}
+        </label>
+        <span data-unsaved hidden><i class="fa-solid fa-circle" aria-hidden="true"></i> {{ text_unsaved }}</span>
+      </div>
+      <button class="btn btn-outline-success" type="button" data-preview-open aria-controls="ocn-preview" aria-expanded="false"><i class="fa-solid fa-eye" aria-hidden="true"></i> {{ text_preview }}</button>
+      <button type="button" class="btn btn-light" data-settings-reset data-confirm="{{ text_settings_reset|escape('html_attr') }}"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> {{ button_settings_reset }}</button>
+      <a class="btn btn-light" data-cancel href="{{ back }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ button_editor_back }}</a>
+      <button type="submit" form="form-feedback" class="btn btn-outline-primary"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> {{ button_save }}</button>
+      <button type="submit" form="form-feedback" class="btn btn-primary" name="close" value="1"><i class="fa-solid fa-check" aria-hidden="true"></i> {{ button_save_close }}</button>
+    </div>
+    <div class="alert" role="status" tabindex="-1" data-message hidden></div>
+    <div class="ai-layout feedback-layout">
+      <form id="form-feedback" class="card" action="{{ save }}" method="post" novalidate
+            data-text-discard="{{ text_discard|e }}" data-error-save="{{ error_save|e }}" data-moderate-url="{{ moderate }}">
+        <div class="ai-tabs feedback-tabs" role="tablist" aria-label="{{ text_edit }}">
+          {% for id, caption in {general: tab_general, reviews: tab_reviews, questions: tab_questions, settings_history: tab_settings_history, settings_backups: tab_settings_backups, version: tab_version} %}
+            {% if id != 'reviews' or can_review %}
+              <button type="button" id="feedback-tab-{{ id }}" role="tab" aria-controls="feedback-{{ id }}" aria-selected="{{ loop.first ? 'true' : 'false' }}"{% if not loop.first %} tabindex="-1"{% endif %}>{{ caption }}{% if id == 'reviews' and review_total %} <span class="badge bg-secondary" data-review-count>{{ review_total }}</span>{% endif %}</button>
+            {% endif %}
+          {% endfor %}
+        </div>
+        <section role="tabpanel" id="feedback-general" aria-labelledby="feedback-tab-general">
+          <p class="mb-0">{{ help_status }}</p>
+          <p class="form-text mb-0">{{ help_reviews }}</p>
+          <div class="d-flex gap-2 flex-wrap">
+            {% if can_review %}<button type="button" class="btn btn-outline-primary" data-show-reviews>{{ tab_reviews }}</button>{% endif %}
+            <button type="button" class="btn btn-outline-primary" data-show-questions>{{ tab_questions }}</button>
+          </div>
+        </section>
+        {% if can_review %}
+          <section role="tabpanel" id="feedback-reviews" aria-labelledby="feedback-tab-reviews" hidden
+                   data-review-url="{{ review_moderate }}" data-confirm-reject="{{ confirm_review_reject|e }}">
+            <p class="form-text mb-0">{{ help_review_queue }}</p>
+            <div class="alert mb-0" role="status" data-review-result hidden></div>
+            {% for change in reviews %}
+              <article class="feedback-row" data-review-change="{{ change.id }}">
+                <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center">
+                  <strong>{{ change.product ? change.product|e : '#' ~ change.product_id }}</strong>
+                  <span class="badge bg-secondary">{{ change.is_new ? text_review_new : text_review_edit }}</span>
+                </div>
+                <small>{{ change.author|e }} · {{ change.date_added|e }} · #{{ change.review_id }}</small>
+                <div class="feedback-diff">
+                  {% if not change.is_new %}
+                    <div data-review-before>
+                      <strong>{{ text_before }}</strong>
+                      <span><i class="fa-solid fa-star text-warning" aria-hidden="true"></i> {{ change.original_rating }}/5</span>
+                      <p>{{ change.original_text|e }}</p>
+                    </div>
+                  {% endif %}
+                  <div data-review-after>
+                    <strong>{{ change.is_new ? text_review_new : text_after }}</strong>
+                    <span><i class="fa-solid fa-star text-warning" aria-hidden="true"></i> {{ change.rating }}/5</span>
+                    <p>{{ change.text|e }}</p>
+                  </div>
+                </div>
+                {% if change.media %}
+                  <div data-review-media>
+                    {% for file in change.media %}
+                      {% if file.type == 'image' %}
+                        <a href="{{ file.url }}" target="_blank" rel="noopener noreferrer">
+                          <img src="{{ file.url }}" loading="lazy" alt="{{ text_review_photo|e }} {{ loop.index }}"/>
+                        </a>
+                      {% elseif file.type == 'video' %}
+                        <video src="{{ file.url }}" preload="none" controls playsinline aria-label="{{ text_review_video|e }} {{ loop.index }}"></video>
+                      {% endif %}
+                    {% endfor %}
+                  </div>
+                {% endif %}
+                <div class="d-flex gap-2 flex-wrap justify-content-end">
+                  <button type="button" class="btn btn-outline-danger" data-review-action="reject">{{ button_review_reject }}</button>
+                  <button type="button" class="btn btn-primary" data-review-action="approve">{{ button_review_approve }}</button>
+                </div>
+              </article>
+            {% endfor %}
+            <p class="mb-0" data-reviews-empty{% if reviews %} hidden{% endif %}>{{ text_reviews_empty }}</p>
+            {% if review_pages > 1 %}
+              <div class="d-flex gap-3 justify-content-end align-items-center">
+                {% if review_page > 1 %}<a class="btn btn-light" href="{{ review_previous }}">{{ button_previous }}</a>{% endif %}
+                <span>{{ review_page }} / {{ review_pages }}</span>
+                {% if review_page < review_pages %}<a class="btn btn-light" href="{{ review_next }}">{{ button_next }}</a>{% endif %}
+              </div>
+            {% endif %}
+          </section>
+        {% endif %}
+        <section role="tabpanel" id="feedback-questions" aria-labelledby="feedback-tab-questions" hidden>
+          <p class="form-text mb-0">{{ help_questions }}</p>
+          {% for item in questions %}
+            <article class="feedback-row" data-question-id="{{ item.question_id }}">
+              <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center">
+                <strong>{{ item.product ?: '#' ~ item.product_id }}</strong>
+                <span class="badge bg-secondary" data-question-status>{{ _context['text_status_' ~ item.status] }}</span>
+              </div>
+              <small>{{ entry_store }} #{{ item.store_id }} · {{ item.language|e }} · {{ item.date_added }}</small>
+              <p class="feedback-question">{{ item.question|e }}</p>
+              <label class="form-label" for="answer-{{ item.question_id }}">{{ entry_answer }}</label>
+              <textarea id="answer-{{ item.question_id }}" class="form-control" rows="3" maxlength="2000" data-answer>{{ item.answer|e }}</textarea>
+              <div class="d-flex gap-2 flex-wrap justify-content-end align-items-center mt-2">
+                <span class="me-auto" data-result role="status"></span>
+                <button type="button" class="btn btn-outline-secondary" data-moderate="2">{{ button_hide }}</button>
+                <button type="button" class="btn btn-primary" data-moderate="1">{{ button_publish }}</button>
+              </div>
+            </article>
+          {% else %}
+            <p>{{ text_empty }}</p>
+          {% endfor %}
+          {% if pages > 1 %}
+            <div class="d-flex gap-3 justify-content-end align-items-center">
+              {% if page > 1 %}<a class="btn btn-light" href="{{ previous }}">{{ button_previous }}</a>{% endif %}
+              <span>{{ page }} / {{ pages }}</span>
+              {% if page < pages %}<a class="btn btn-light" href="{{ next }}">{{ button_next }}</a>{% endif %}
+            </div>
+          {% endif %}
+        </section>
+        <section role="tabpanel" id="feedback-settings_history" aria-labelledby="feedback-tab-settings_history" tabindex="0" hidden
+                 data-settings-history data-url="{{ settings_history_url }}" data-kind="feedback" data-id="0" data-labels="{{ history_labels|escape('html_attr') }}"></section>
+        <section role="tabpanel" id="feedback-settings_backups" aria-labelledby="feedback-tab-settings_backups" tabindex="0" data-settings-backups hidden></section>
+        <section role="tabpanel" id="feedback-version" aria-labelledby="feedback-tab-version" tabindex="0" hidden>
+          <table class="table table-bordered align-middle mb-0">
+            <tbody>
+              <tr><th scope="row" class="w-50">{{ text_theme_version }}</th><td class="fw-semibold">{{ theme_package_version|default(text_version_unknown) }}</td></tr>
+              <tr><th scope="row" class="w-50">{{ text_module_version }}</th><td class="fw-semibold">{{ theme_package_version|default(text_version_unknown) }}</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </form>
+      <dialog class="card feedback-preview" id="ocn-preview" data-preview-panel="feedback" aria-labelledby="ocn-preview-title">
+        {% include 'extension/ocn_feedback/admin/view/template/component/preview_panel.twig' with {preview_title: text_preview} %}
+        <div class="ocn-preview-body">
+          <div class="feedback-preview-screen" data-preview-screen>
+            <p data-preview-question>{{ text_sample_question }}</p>
+            <div><strong>{{ text_sample_title }}</strong><p data-preview-answer>{{ text_sample_answer }}</p></div>
+          </div>
+          <p class="form-text m-0">{{ text_preview_note }}</p>
+          <div class="alert alert-warning mb-0" data-preview-disabled hidden>{{ text_preview_disabled }}</div>
+        </div>
+      </dialog>
+    </div>
+  </div>
+</div>
+<script src="../extension/ocn_feedback/admin/view/javascript/feedback.js?v={{ editor_version }}" defer></script>
+<script src="../extension/ocn_feedback/admin/view/javascript/preview-panel.js?v={{ preview_version }}" defer></script>
+<script src="../extension/ocn_theme_ai_simple/admin/view/javascript/settings-history.js?v={{ settings_history_version }}" defer></script>
+{{ footer }}

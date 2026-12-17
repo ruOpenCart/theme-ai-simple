@@ -9,6 +9,12 @@ import { initSearch } from './search.js'
 import { initCompare } from './compare.js'
 import { initCompareGallery } from './compare-gallery.js'
 import { syncLists, toggleProduct, removedText } from './lists.js'
+import { initStickyBuy } from './sticky-buy.js'
+import { initProductSections } from './product-sections.js'
+import { initProductReviews, openProductReview, productReviewSent, selectFeedback } from './product-reviews.js'
+import { initProductQuestions } from './product-questions.js'
+import { initQuickView, closeQuickView } from './quick-view.js'
+import { initProductQuote, refreshProductQuote } from './product-quote.js'
 import { initCartProduct, syncCartProduct } from './cart-product.js'
 import { transferPageState, updatePrices } from './storefront.js'
 
@@ -138,7 +144,7 @@ function closeLabel() {
 }
 
 function showAlert(kind, message) {
-  const dialog = kind === 'success' ? null : document.querySelector('dialog.dialog[open] .dialog-body')
+  const dialog = kind === 'success' ? null : document.querySelector('dialog.dialog[open] .dialog-body, #ocn-quick[open] .ocn-item-panel')
   if (!message) return
   if (!dialog) return notifyStore(kind, browserUrl(message), closeLabel())
   dialog.querySelector(':scope > .alert')?.remove()
@@ -362,6 +368,7 @@ document.addEventListener('input', (event) => {
 async function refreshCart(refreshed) {
   if (refreshed !== '#cart') await fill('#cart', route('common/cart.info'))
 
+  refreshProductQuote()
   if (refreshed !== '#shopping-cart' && document.getElementById('shopping-cart')) {
     await fill('#shopping-cart', route('checkout/cart.list'))
   }
@@ -566,6 +573,7 @@ function methodModal({ id, formId, action, title, text, name, groups, groupKey, 
 
 async function applyForm(form, json, action) {
   if (!json) {
+    if (form.closest('#ocn-quick[open]')) switchError()
     return
   }
 
@@ -665,7 +673,7 @@ async function applyForm(form, json, action) {
 
   applyErrors(form, json, action)
 
-  if (form.closest('.ocn-checkout-customer, #product-info, [id^="account-"], #information-contact, #form-authorize, #form-reward, #form-gdpr')) {
+  if (form.closest('.ocn-checkout-customer, #product-info, #ocn-quick, [id^="account-"], #information-contact, #form-authorize, #form-reward, #form-gdpr')) {
     const controls = form.querySelectorAll('input, select, textarea')
     let first
     for (const field of controls) {
@@ -688,6 +696,7 @@ async function applyForm(form, json, action) {
   }
 
   if (json.success) {
+    form.closest('#ocn-quick')?.close()
     showAlert('success', json.success)
     if (json.ocn_lists) {
       syncLists(json.ocn_lists)
@@ -719,6 +728,7 @@ async function applyForm(form, json, action) {
         url.searchParams.set('_', Date.now())
         image.src = url.href
       }
+      productReviewSent(form)
     }
 
     if (form.id === 'form-comment') {
@@ -1174,6 +1184,7 @@ function syncNamedMeta(doc, name) {
 }
 
 function takeDocument(doc) {
+  closeQuickView()
   if (doc.title) {
     document.title = doc.title
   }
@@ -1265,7 +1276,10 @@ async function refreshStorefront(url, { currency = false, push = false, version,
     throw new Error('Unexpected storefront route')
   }
 
-  if (currency && updatePrices(doc)) return
+  if (currency && updatePrices(doc)) {
+    initProductQuote(browserUrl)
+    return
+  }
 
   const scroll = [window.scrollX, window.scrollY]
   const activeTabs = Array.from(document.querySelectorAll('[data-bs-toggle="tab"].active[id]'), node => node.id)
@@ -1715,7 +1729,8 @@ document.addEventListener('submit', (event) => {
   if (isLoading(button)) return
   if (button) bootstrap.Tooltip.getInstance(button)?.hide()
   const action = actionUrl(form, event.submitter).replaceAll('&amp;', '&')
-  const body = new URLSearchParams(new FormData(form))
+  const fields = new FormData(form)
+  const body = form.enctype === 'multipart/form-data' ? fields : new URLSearchParams(fields)
   if (form.id === 'form-register' && form.closest('#checkout-register')) {
     const group = form.querySelector('#input-customer-group:disabled')
     if (group) body.set('customer_group_id', group.value)
@@ -1757,6 +1772,8 @@ document.addEventListener('submit', (event) => {
     button || form.querySelector('button[type="submit"]'), form.closest('.ocn-product-card, [data-compare-product], tr') || form)
 })
 
+initQuickView({ route, browserUrl, chain })
+
 document.addEventListener('ocn:cookie-confirmed', () => {
   for (const control of document.querySelectorAll('[data-ocn-cookie-reset]')) control.hidden = false
 })
@@ -1767,9 +1784,12 @@ document.addEventListener('click', (event) => {
 
   if (tab) {
     event.preventDefault()
-    bootstrap.Tab.getOrCreateInstance(tab).show().then(() => {
-      const target = review.dataset.ocnReviewTab === 'write' ? document.querySelector('#form-review h2') : tab
-      ;(target || tab).scrollIntoView({ block: 'start' })
+    const section = tab.hasAttribute('data-ocn-section')
+    const ready = section ? Promise.resolve() : bootstrap.Tab.getOrCreateInstance(tab).show()
+    ready.then(() => {
+      selectFeedback(review.dataset.ocnReviewTab === 'questions' ? 'questions' : 'reviews')
+      const target = review.dataset.ocnReviewTab === 'write' && openProductReview()
+      ;(target || (section ? document.getElementById('tab-review') : tab.closest('.ocn-product-details'))).scrollIntoView({ block: 'start' })
     })
     return
   }
@@ -2526,7 +2546,7 @@ initCartProduct({ chain, request, refreshCart, showAlert })
 initCompareGallery({ browserUrl, productPhotoSize, writeSlideSize })
 
 document.addEventListener('click', event => {
-  const product = event.target.closest('#product-list [data-ocn-product-href]')
+  const product = event.target.closest('#product-list [data-ocn-product-href], #ocn-quick [data-ocn-product-href]')
   if (!product || !history.state?.listingPage || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
   history.replaceState({ ...history.state, listingProduct: product.dataset.ocnProductHref, listingScroll: [scrollX, scrollY] }, '')
 })
@@ -2538,6 +2558,11 @@ async function bootPage(compareCategory) {
   initCompare({ browserUrl, chain, showAlert, switchError }, compareCategory)
   start()
   initProductGallery()
+  initStickyBuy()
+  initProductSections()
+  initProductReviews({ request, browserUrl, showAlert })
+  initProductQuestions(browserUrl, showAlert)
+  initProductQuote(browserUrl)
   initLoadMore({
     browserUrl,
     onAppend(cards, url, page) {

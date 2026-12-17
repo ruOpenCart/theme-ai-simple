@@ -24,7 +24,7 @@
     const backupPanel = form.querySelector('section[data-settings-backups]')
     const panels = backupPanel ? [section, backupPanel] : [section]
     const active = () => panels.find(panel => !panel.hidden)
-    const isNew = () => !section.dataset.id && !['ai_simple', 'privacy'].includes(section.dataset.kind)
+    const isNew = () => !section.dataset.id && !['ai_simple', 'privacy', 'feedback'].includes(section.dataset.kind)
     const message = element('div', 'alert mb-0')
     message.dataset.historyMessage = ''
     message.setAttribute('role', 'status')

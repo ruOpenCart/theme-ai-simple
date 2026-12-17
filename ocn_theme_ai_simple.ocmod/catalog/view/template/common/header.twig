@@ -124,6 +124,13 @@
           </li>
         {% endif %}
       </ul>
+      {% if ocn_top_links %}
+        <ul class="ocn-top-links">
+          {% for link in ocn_top_links %}
+            <li><a href="{{ link.href|e }}" class="nav-link lh-1">{{ link.title|e }}</a></li>
+          {% endfor %}
+        </ul>
+      {% endif %}
       <ul class="navbar-nav flex-nowrap">
         <li data-top-desktop="{{ ocn_top_nav.contact.desktop }}" data-top-mobile="{{ ocn_top_nav.contact.mobile }}" class="nav-item"><a href="{{ contact }}" data-ocn-href="contact" aria-label="{{ telephone }}" title="{{ telephone }}" class="nav-link d-inline-flex align-items-center gap-1 lh-1 text-nowrap"><i class="fa-solid fa-phone"></i> <span>{{ telephone }}</span></a></li>
         <li data-top-desktop="{{ ocn_top_nav.account.desktop }}" class="nav-item d-none lg:d-block">

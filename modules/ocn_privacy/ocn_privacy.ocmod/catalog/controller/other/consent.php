@@ -27,7 +27,7 @@ class Consent extends \Opencart\System\Engine\Controller {
 	public function form(string &$route, array &$data, string &$output): void {
 		[$code, $form] = $this->getForm($route, 'view');
 
-		if (!$code) {
+		if (!$code || ($code === 'review' && ((!empty($data['ocn_review_state']) && empty($data['ocn_edit'])) || (isset($data['review_guest']) && !$data['review_guest'])))) {
 			return;
 		}
 

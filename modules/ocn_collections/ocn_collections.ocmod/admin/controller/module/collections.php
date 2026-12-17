@@ -7,7 +7,7 @@ require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/theme_version.p
 
 class Collections extends \Opencart\System\Engine\Controller {
 	private const ROUTE = 'extension/ocn_collections/module/collections';
-	private const SOURCES = ['featured', 'latest', 'bestseller', 'special', 'viewed'];
+	private const SOURCES = ['featured', 'latest', 'bestseller', 'special', 'viewed', 'same_category'];
 
 	public function index(): void {
 		$this->load->language(self::ROUTE);
