@@ -7,6 +7,7 @@ import { initForms, disposeForms, formFocusTarget, uploadFeedback } from './form
 import { initNavigation } from './navigation.js'
 import { initSearch } from './search.js'
 import { initProductBundle } from './product-bundle.js'
+import { initRestock } from './restock.js'
 import { initCompare } from './compare.js'
 import { initCompareGallery } from './compare-gallery.js'
 import { syncLists, toggleProduct, removedText } from './lists.js'
@@ -2570,6 +2571,7 @@ async function bootPage(compareCategory) {
   initProductReviews({ request, browserUrl, showAlert })
   initProductQuestions(browserUrl, showAlert)
   initProductBundle({ browserUrl, request, showAlert, refreshCart })
+  initRestock({ browserUrl, request, showAlert })
   initProductQuote(browserUrl)
   initLoadMore({
     browserUrl,

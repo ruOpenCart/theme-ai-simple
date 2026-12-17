@@ -355,6 +355,11 @@
           </div>
         </section>
         <section id="theme-product" role="tabpanel" tabindex="0" aria-labelledby="ai-tab-product" hidden>
+          <input type="hidden" name="theme_ai_simple_restock_status" value="0"/>
+          {{ _self.toggle('restock-status', 'theme_ai_simple_restock_status', '1', restock_status, entry_restock_status, help_restock_status) }}
+          {% if not restock_mail_enabled %}
+            <div class="alert alert-warning mt-2"><i class="fa-solid fa-envelope" aria-hidden="true"></i> {{ text_restock_mail_disabled }}</div>
+          {% endif %}
           <input type="hidden" name="theme_ai_simple_product[sticky]" value="0"/>
           {{ _self.toggle('product-sticky', 'theme_ai_simple_product[sticky]', '1', product_settings.sticky, entry_product_sticky, help_product_sticky) }}
           <input type="hidden" name="theme_ai_simple_product[sticky_desktop]" value="0"/>

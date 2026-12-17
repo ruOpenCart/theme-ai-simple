@@ -121,6 +121,9 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$this->load->model('localisation/language');
 		$data['notice_languages'] = $this->model_localisation_language->getLanguages();
 		$data['product_settings'] = StyleSettings::product($setting_info['theme_ai_simple_product'] ?? []);
+		$data['restock_status'] = !empty($setting_info['theme_ai_simple_restock_status']);
+		$store_settings = $store_id ? $this->model_setting_setting->getSetting('config', $store_id) : [];
+		$data['restock_mail_enabled'] = (bool)($store_settings['config_mail_engine'] ?? $this->config->get('config_mail_engine'));
 		$data['product_progress_default'] = StyleSettings::PRODUCT_PROGRESS_COLOR;
 		$variants = $setting_info['theme_ai_simple_variants'] ?? [];
 		$data['variants_json'] = json_encode($variants, JSON_UNESCAPED_UNICODE);
@@ -546,7 +549,7 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 				$settings['theme_ai_simple_search_limit'] = (string)$search_limit;
 			}
 
-			foreach (['theme_ai_simple_status', 'theme_ai_simple_menu_sticky', 'theme_ai_simple_menu_full_width', 'theme_ai_simple_show_preferences', 'theme_ai_simple_search_status', 'theme_ai_simple_search_history'] as $key) {
+			foreach (['theme_ai_simple_status', 'theme_ai_simple_menu_sticky', 'theme_ai_simple_menu_full_width', 'theme_ai_simple_show_preferences', 'theme_ai_simple_search_status', 'theme_ai_simple_search_history', 'theme_ai_simple_restock_status'] as $key) {
 				if (isset($post[$key])) {
 					$settings[$key] = in_array($post[$key], ['1', 1], true) ? '1' : '0';
 				}
@@ -612,6 +615,10 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 				}
 			}
 
+			if (!empty($settings['theme_ai_simple_restock_status'])) {
+				$this->load->model('extension/ocn_theme_ai_simple/restock_setup');
+				$this->model_extension_ocn_theme_ai_simple_restock_setup->install();
+			}
 			$this->model_setting_setting->editSetting('theme_ai_simple', $settings, $store_id);
 			$this->model_extension_ocn_theme_ai_simple_settings_history->record('ai_simple', $store_id, $before);
 
@@ -881,6 +888,8 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 			$this->model_setting_event->deleteEventByCode(self::MENU_EVENT);
 			$this->load->model('extension/ocn_theme_ai_simple/privacy/setup');
 			$this->model_extension_ocn_theme_ai_simple_privacy_setup->uninstall();
+			$this->load->model('extension/ocn_theme_ai_simple/restock_setup');
+			$this->model_extension_ocn_theme_ai_simple_restock_setup->uninstall();
 
 			$this->load->model('setting/startup');
 
