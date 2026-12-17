@@ -52,8 +52,9 @@ final class Fixture {
 	}
 	public function link(string $route, array $params): string { return $params['language'] . '/' . $params['path']; }
 	public function model(string $route): void {
-		if (!in_array($route, ['tool/image', 'setting/extension', 'setting/setting', 'design/layout'], true)) throw new RuntimeException($route);
+		if (!in_array($route, ['tool/image', 'setting/extension', 'setting/setting', 'design/layout', 'extension/ocn_menu_builder/menu_builder'], true)) throw new RuntimeException($route);
 	}
+	public function getThumb(string $path): string { return (new AdminMenu($this))->getThumb($path); }
 	public function getLayouts(): array { return [['layout_id' => 1], ['layout_id' => 2]]; }
 	public function getExtensionByCode(string $type, string $code): array {
 		if ($type !== 'module' || $code !== 'menu_builder') throw new RuntimeException('Incorrect module code');
@@ -84,6 +85,40 @@ mkdir(DIR_IMAGE . 'catalog', 0700, true);
 try {
 	file_put_contents(DIR_IMAGE . $image, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='));
 	file_put_contents(DIR_IMAGE . 'catalog/invalid.png', 'Not an image');
+	$tree = new MenuTree($db);
+	checkMenu($tree->icons() === StoreMenu::ICONS && count($tree->icons()) === 48, 'Icon choices match on both sides');
+	$decorated = ['name' => 'Navigation', 'status' => 1, 'display' => 'horizontal', 'mobile' => 'accordion',
+		'columns' => '6', 'more' => '12', 'nodes' => [[
+			'type' => 'link', 'href' => '/help', 'labels' => [1 => 'Help', 2 => 'Помощь'], 'status' => 1,
+			'logo' => $image, 'icon' => 'circle-info', 'tone' => 'success', 'badge' => [1 => 'New', 2 => 'Новое'],
+			'caption' => [1 => 'Support'], 'thumb' => 'untrusted'
+		]]];
+	$saved = $tree->normalize($decorated, 0, [1,2]);
+	$preview = $tree->editorNodes($saved['nodes'], 0);
+	checkMenu(!isset($saved['nodes'][0]['thumb']) && $preview[0]['thumb'] === '100x64/' . $image, 'Preview uses validated local file');
+	checkMenu($tree->normalize(['nodes' => $preview] + $saved, 0, [1,2]) === $saved, 'Editor round trip preserves settings');
+	$display = $store->tree($saved);
+	checkMenu($display['display'] === 'horizontal' && $display['mobile'] === 'accordion' && $display['columns'] === 6 && $display['more'] === 12, 'Presentation settings');
+	$node = $display['nodes'][0];
+	checkMenu($node['badge'] === 'New' && $node['tone'] === 'success' && $node['caption'] === 'Support'
+		&& $node['logo'] === '96x64/' . $image && $node['icon'] === 'circle-info', 'Decorated menu item');
+	$db->settings['config_language_id'] = 2;
+	$node = $store->tree($saved)['nodes'][0];
+	checkMenu($node['badge'] === 'Новое' && $node['caption'] === '', 'No caption from a different language');
+	$db->settings['config_language_id'] = 1;
+	foreach (['display' => 'hidden', 'mobile' => 'unknown', 'columns' => 7, 'more' => 13, 'nodes' => [['icon' => 'x y'] + $decorated['nodes'][0]]] as $field => $bad) {
+		try {
+			$tree->normalize([$field => $bad] + $decorated, 0, [1,2]);
+			throw new RuntimeException('Invalid presentation accepted: ' . $field);
+		} catch (InvalidArgumentException) {}
+	}
+	foreach (['badge' => [1 => str_repeat('Я', 25)], 'caption' => [1 => str_repeat('X', 101)], 'tone' => 'other',
+		'logo' => 'catalog/../item.png', 'icon' => 'fa-star'] as $field => $bad) {
+		try {
+			$tree->normalize(['nodes' => [[$field => $bad] + $decorated['nodes'][0]]] + $decorated, 0, [1,2]);
+			throw new RuntimeException('Invalid node accepted: ' . $field);
+		} catch (InvalidArgumentException) {}
+	}
 	$group = [
 		'title' => [1 => '  Phones & tablets ', 2 => 'Телефоны'], 'image' => $image, 'categories' => [3,3,4],
 		'links' => [
@@ -166,6 +201,9 @@ try {
 	rmdir(DIR_IMAGE . 'catalog');
 	rmdir(DIR_IMAGE);
 }
+$db->settings['config_language_id'] = 1;
+$missing = $store->tree($saved)['nodes'][0];
+checkMenu($missing['name'] === 'Help' && $missing['logo'] === '' && $missing['icon'] === 'circle-info', 'Removed logo keeps the menu item');
 $fixture = new Fixture();
 $trees = new MenuTree($fixture);
 $catalog = new StoreMenu($fixture);
@@ -175,6 +213,9 @@ $category = ['type' => 'category', 'id' => 3, 'status' => 1];
 $input = ['name' => 'Navigation', 'status' => 1, 'title' => [1 => 'Browse']];
 $settings = $trees->normalize($input + ['nodes' => [$group + ['children' => [$category, $link]]]], 0, [1,2]);
 $output = $catalog->tree($settings);
+$legacy = $catalog->tree($input + ['store_id' => 0, 'nodes' => [$link + ['children' => []]]]);
+checkMenu($legacy['display'] === 'grid' && $legacy['mobile'] === '' && $legacy['columns'] === 0
+	&& $legacy['more'] === 0 && $legacy['nodes'][0]['badge'] === '', 'Old menu defaults');
 checkMenu($output['title'] === 'Browse' && array_column($output['nodes'][0]['children'], 'name') === ['Label & 3', 'Help'], 'Ordered children and native labels');
 checkMenu($output['nodes'][0]['children'][1]['href'] === 'index.php?route=information/contact&language=en-gb', 'Local link language');
 checkMenu(!$catalog->tree(['store_id' => 2] + $settings) && !$catalog->tree(['status' => 0] + $settings), 'Ignore disabled and other store instances');

@@ -11,6 +11,38 @@ class MenuTree extends \Opencart\System\Engine\Model {
 	public const POSITIONS = ['content_top', 'content_bottom', 'column_left', 'column_right'];
 	public const LIMIT = 100;
 	public const DEPTH = 4;
+	public const ICONS = [
+		'bars', 'house', 'layer-group', 'laptop', 'desktop', 'mobile-screen-button', 'tablet-screen-button', 'camera',
+		'headphones', 'keyboard', 'microchip', 'gamepad', 'plug', 'bag-shopping', 'cart-shopping', 'tag', 'tags', 'gift',
+		'fire', 'star', 'heart', 'bolt', 'truck', 'box', 'shop', 'percent', 'rotate-left', 'circle-info', 'circle-question',
+		'phone', 'envelope', 'comments', 'location-dot', 'clock', 'user', 'shield-halved', 'credit-card', 'globe',
+		'file-lines', 'folder', 'link', 'list', 'book', 'gem', 'wrench', 'palette', 'shirt', 'bicycle'
+	];
+
+	public function icons(): array {
+		return self::ICONS;
+	}
+
+	public function options(array $input): array {
+		$display = $input['display'] ?? 'grid';
+		$mobile = $input['mobile'] ?? '';
+		if (!in_array($display, ['grid', 'horizontal', 'vertical'], true)
+			|| !in_array($mobile, ['', 'levels', 'accordion'], true)) throw new InvalidArgumentException('error_tree_options');
+		$options = compact('display', 'mobile');
+		foreach (['columns' => 6, 'more' => 12] as $field => $limit) {
+			$value = $input[$field] ?? 0;
+			if ((!is_int($value) && !is_string($value)) || (string)(int)$value !== (string)$value
+				|| $value < 0 || $value > $limit) throw new InvalidArgumentException('error_tree_options');
+			$options[$field] = (int)$value;
+		}
+		return $options;
+	}
+
+	private function thumb(string $logo): string {
+		if ($logo === '') return '';
+		$this->load->model('extension/ocn_menu_builder/menu_builder');
+		return $this->model_extension_ocn_menu_builder_menu_builder->getThumb($logo);
+	}
 
 	public function menus(int $store): array {
 		$this->load->model('setting/module');
@@ -61,6 +93,10 @@ class MenuTree extends \Opencart\System\Engine\Model {
 		$ids = $names = [];
 		$walk = function (array &$items, bool $fill) use (&$walk, &$ids, &$names): void {
 			foreach ($items as &$node) {
+				if ($fill) {
+					$node += ['icon' => '', 'logo' => '', 'tone' => 'primary', 'caption' => [], 'badge' => []];
+					$node['thumb'] = $this->thumb($node['logo']);
+				}
 				if (isset($node['id'])) {
 					$type = $node['type'];
 					$id = $node['id'];
@@ -78,12 +114,12 @@ class MenuTree extends \Opencart\System\Engine\Model {
 		return $nodes;
 	}
 
-	private function labels(mixed $values, array $languages): array {
-		if (!is_array($values)) throw new InvalidArgumentException('error_tree');
+	private function labels(mixed $values, array $languages, int $limit = 100, string $error = 'error_tree'): array {
+		if (!is_array($values)) throw new InvalidArgumentException($error);
 		$result = [];
 		foreach ($values as $id => $text) {
-			if (!isset($languages[$id]) || !is_string($text) || mb_strlen($text) > 100 || strip_tags($text) !== $text
-				|| preg_match('/[\x00-\x1f\x7f]/', $text)) throw new InvalidArgumentException('error_tree');
+			if (!isset($languages[$id]) || !is_string($text) || mb_strlen($text) > $limit || strip_tags($text) !== $text
+				|| preg_match('/[\x00-\x1f\x7f]/', $text)) throw new InvalidArgumentException($error);
 			if (trim($text) !== '') $result[$id] = trim($text);
 		}
 		return $result;
@@ -97,6 +133,15 @@ class MenuTree extends \Opencart\System\Engine\Model {
 			$type = $node['type'] ?? '';
 			$labels = $this->labels($node['labels'] ?? [], $languages);
 			$item = ['type' => $type, 'labels' => $labels, 'status' => (int)!empty($node['status'])];
+			$icon = $node['icon'] ?? '';
+			$tone = $node['tone'] ?? 'primary';
+			$logo = $node['logo'] ?? '';
+			if (($icon !== '' && !in_array($icon, self::ICONS, true))
+				|| !in_array($tone, ['primary', 'success', 'danger', 'warning'], true)) throw new InvalidArgumentException('error_tree_decor');
+			if (!is_string($logo) || ($logo !== '' && $this->thumb($logo) === '')) throw new InvalidArgumentException('error_menu_builder_image');
+			$item += compact('icon', 'tone', 'logo');
+			$item['badge'] = $this->labels($node['badge'] ?? [], $languages, 24, 'error_tree_decor');
+			$item['caption'] = $this->labels($node['caption'] ?? [], $languages, 100, 'error_tree_decor');
 			if (in_array($type, ['category', 'information', 'manufacturer'], true)) {
 				$id = $node['id'] ?? 0;
 				if (!is_int($id) || $id < 1 || $id > 2147483647) throw new InvalidArgumentException('error_target');
@@ -133,7 +178,7 @@ class MenuTree extends \Opencart\System\Engine\Model {
 			if (count($this->targets($store, $type, '', $selected)) !== count($selected)) throw new InvalidArgumentException('error_target');
 		}
 		return ['name' => $name, 'store_id' => $store, 'status' => (int)!empty($input['status']),
-			'title' => $this->labels($input['title'] ?? [], $languages), 'nodes' => $nodes];
+			'title' => $this->labels($input['title'] ?? [], $languages), 'nodes' => $nodes] + $this->options($input);
 	}
 
 	public function placements(int $id): array {

@@ -597,6 +597,7 @@ body:has(> .ocn-cookie:not([hidden])) .ocn-footer [data-ocn-powered] {
 }
 
 #navbar-menu,
+.ocn-tree,
 #common-home,
 #cms-blog,
 #cms-blog-list,

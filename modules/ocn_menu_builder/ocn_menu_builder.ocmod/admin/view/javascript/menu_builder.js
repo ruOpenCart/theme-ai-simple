@@ -61,6 +61,7 @@
       editor.hidden = source.value !== '0'
     }
     source.addEventListener('change', () => { headerSource(); changed() })
+    form.elements.namedItem('module_menu_builder_catalog_id').addEventListener('change', changed)
     headerSource()
     const field = editor.querySelector('[name="module_menu_builder_sections"]')
     const sections = editor.querySelector('[data-sections]')

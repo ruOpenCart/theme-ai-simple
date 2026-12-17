@@ -62,6 +62,13 @@
               </select>
               <span class="form-text">{{ help_header_source }}</span>
             </label>
+            <label>{{ entry_catalog_source }}
+              <select name="module_menu_builder_catalog_id" class="form-select mt-1">
+                <option value="0">{{ text_disabled }}</option>
+                {% for key, menu in menus %}<option value="{{ key }}"{% if key == catalog_tree_id %} selected{% endif %}>{{ menu.name|e }}</option>{% endfor %}
+              </select>
+              <span class="form-text">{{ help_catalog_source }}</span>
+            </label>
             {% include 'extension/ocn_menu_builder/admin/view/template/module/editor.twig' %}
           {% endif %}
         </section>

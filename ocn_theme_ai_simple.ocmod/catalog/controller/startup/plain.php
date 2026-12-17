@@ -9,6 +9,7 @@ require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/notice.php';
 class Plain extends \Opencart\System\Engine\Controller {
 	// The model and view events share the same controller for the current request.
 	private array $subscriptionStatuses = [];
+	private array $headerTrees = [];
 	private ?array $categoryFilters = null;
 	private array $unavailableValues = [];
 	private int $productTaxClass = 0;
@@ -929,6 +930,10 @@ class Plain extends \Opencart\System\Engine\Controller {
 				$this->applyPalette($args, in_array('palette', $allowed, true));
 				$args['ocn_store_id'] = (int)$this->config->get('config_store_id');
 				$args['ocn_notice'] = $this->storeNotice();
+				$catalog = (int)$this->config->get('module_menu_builder_catalog_id');
+				if ($catalog && $this->menuFlag('theme_ai_simple_menu_integration', true) && $this->config->get('module_menu_builder_status')) {
+					$args['ocn_catalog_tree'] = $this->headerTree($catalog, true);
+				}
 				$loading = StyleSettings::loading($this->config->get('theme_ai_simple_loading') ?? []);
 				$effects = array_filter(StyleSettings::LOADING_EFFECTS, static fn($key) => $loading[$key]);
 				$args['ocn_loading'] = $loading + ['mode' => implode(' ', $effects) ?: 'none'];
@@ -1206,15 +1211,36 @@ class Plain extends \Opencart\System\Engine\Controller {
 		return $text;
 	}
 
+	private function headerTree(int $id, bool $button = false): array {
+		// A header can use the same tree for the bar and the catalogue button.
+		$key = $this->config->get('config_store_id') . ':' . $this->config->get('config_language_id') . ':' . $id;
+		if (!isset($this->headerTrees[$key])) {
+			$this->load->model('extension/ocn_theme_ai_simple/catalog/menu_builder');
+			$this->headerTrees[$key] = $this->model_extension_ocn_theme_ai_simple_catalog_menu_builder->header($id);
+		}
+		$tree = $this->headerTrees[$key];
+		if (!$tree) return [];
+		$this->load->language('extension/ocn_theme_ai_simple/module/menu_builder');
+		$tree['header_mode'] = true;
+		$tree['button_mode'] = $button;
+		if ($button) {
+			$tree['display'] = 'vertical';
+			$tree['columns'] = 1;
+		}
+		foreach (['text_navigation', 'text_overview', 'text_tree_more', 'text_tree_back', 'text_tree_catalog'] as $label) {
+			$tree[$label] = $this->language->get($label);
+		}
+		return $tree;
+	}
+
 	private function applyMenuBar(array &$args): void {
 		if ($this->menuFlag('theme_ai_simple_menu_integration', true) && $this->config->get('module_menu_builder_status')) {
-			$this->load->model('extension/ocn_theme_ai_simple/catalog/menu_builder');
-			$builder = $this->model_extension_ocn_theme_ai_simple_catalog_menu_builder;
 			$selected = (int)$this->config->get('module_menu_builder_header_id');
 			if ($selected) {
-				$args['ocn_header_tree'] = $builder->header($selected);
+				$args['ocn_header_tree'] = $this->headerTree($selected);
 			} elseif (!empty($args['categories'])) {
-				$args['categories'] = $builder->apply($args['categories']);
+				$this->load->model('extension/ocn_theme_ai_simple/catalog/menu_builder');
+				$args['categories'] = $this->model_extension_ocn_theme_ai_simple_catalog_menu_builder->apply($args['categories']);
 			}
 		}
 		$args['menu_sticky'] = $this->menuFlag('theme_ai_simple_menu_sticky', true);

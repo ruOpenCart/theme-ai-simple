@@ -1,3 +1,5 @@
+import { initMenuTrees } from './menu-tree.js'
+
 const phone = window.matchMedia('(width < 1024px)')
 let currentBody
 let cleanup
@@ -115,7 +117,7 @@ function menuLevels(catalog, bs, signal) {
   catalog.addEventListener('click', event => {
     if (!phone.matches) return
     if (event.target.closest('[data-menu-back]')) return back()
-    const trigger = event.target.closest('[data-menu-forward]') || event.target.closest('[data-tree-group]')?.nextElementSibling
+    const trigger = event.target.closest('[data-menu-forward]')
     if (!trigger) return
     const panel = document.getElementById(trigger.getAttribute('aria-controls'))
     const previous = levels.at(-1)?.panel || root
@@ -268,6 +270,7 @@ export function initNavigation(bs) {
   }
   syncNavigation()
   phone.addEventListener('change', syncNavigation, { signal })
+  initMenuTrees(body, phone, signal)
 
   cleanup = () => {
     events.abort()

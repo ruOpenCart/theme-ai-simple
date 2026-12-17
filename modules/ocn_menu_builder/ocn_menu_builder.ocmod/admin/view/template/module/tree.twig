@@ -8,6 +8,41 @@
       </label>
     {% endfor %}
   </div>
+  <fieldset class="tree-style">
+    <legend>{{ text_tree_style }}</legend>
+    <div class="tree-meta">
+      <label>{{ entry_tree_display }}
+        <select class="form-select" data-tree-display>
+          {% for value in ['grid', 'horizontal', 'vertical'] %}
+            <option value="{{ value }}"{% if tree_options.display == value %} selected{% endif %}>{{ _context['text_tree_' ~ value] }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>{{ entry_tree_mobile }}
+        <select class="form-select" data-tree-mobile>
+          <option value="">{{ text_tree_auto }}</option>
+          {% for value in ['levels', 'accordion'] %}
+            <option value="{{ value }}"{% if tree_options.mobile == value %} selected{% endif %}>{{ _context['text_tree_' ~ value] }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>{{ entry_tree_columns }}
+        <select class="form-select" data-tree-columns>
+          <option value="0">{{ text_tree_auto }}</option>
+          {% for n in 1..6 %}<option value="{{ n }}"{% if tree_options.columns == n %} selected{% endif %}>{{ n }}</option>{% endfor %}
+        </select>
+        <span class="form-text">{{ help_tree_columns }}</span>
+      </label>
+      <label>{{ entry_tree_more }}
+        <select class="form-select" data-tree-more>
+          <option value="0">{{ text_tree_auto }}</option>
+          {% for n in 1..12 %}<option value="{{ n }}"{% if tree_options.more == n %} selected{% endif %}>{{ n }}</option>{% endfor %}
+        </select>
+        <span class="form-text">{{ help_tree_more }}</span>
+      </label>
+    </div>
+    <div class="form-text">{{ help_tree_style }}</div>
+  </fieldset>
   <div class="tree-work">
     <div>
       <div class="tree-heading">
@@ -50,6 +85,49 @@
         <label>{{ entry_labels }} · {{ language.name|e }}<input class="form-control" data-node-label="{{ language.language_id }}" maxlength="100"></label>
       {% endfor %}
       <div class="form-text" data-target-hint>{{ text_target_hint }}</div>
+      <details data-node-appearance>
+        <summary>{{ text_tree_appearance }}</summary>
+        <div class="tree-decor">
+          <label>{{ entry_node_icon }}
+            <span class="input-group">
+              <span class="input-group-text"><i data-node-icon-sample aria-hidden="true"></i></span>
+              <select class="form-select" data-node-icon>
+                <option value="">{{ text_tree_no_icon }}</option>
+                {% for icon in tree_icons %}
+                  <option value="{{ icon|e }}">{{ _context['text_tree_icon_' ~ icon]|default(icon)|e }}</option>
+                {% endfor %}
+              </select>
+            </span>
+          </label>
+          <div>
+            <strong>{{ entry_node_logo }}</strong>
+            <div class="tree-logo">
+              <input type="hidden" data-node-logo id="input-node-logo">
+              <img data-node-logo-thumb id="thumb-node-logo" width="52" height="52" alt="" src="{{ tree_placeholder }}" data-oc-placeholder="{{ tree_placeholder }}">
+              <button type="button" data-node-logo-pick data-oc-toggle="image" data-oc-target="#input-node-logo" data-oc-thumb="#thumb-node-logo" class="btn btn-outline-primary"><i class="fa-regular fa-image" aria-hidden="true"></i> {{ button_back_top_pick }}</button>
+              <button type="button" data-node-logo-clear class="btn btn-outline-danger" disabled aria-label="{{ button_back_top_clear }}" title="{{ button_back_top_clear }}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
+            </div>
+            <div class="form-text">{{ help_node_logo }}</div>
+          </div>
+          <label>{{ entry_node_tone }}
+            <select class="form-select" data-node-tone>
+              {% for tone in ['primary', 'success', 'danger', 'warning'] %}
+                <option value="{{ tone }}">{{ _context['text_tree_tone_' ~ tone] }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          {% for language in notice_languages %}
+            <div class="tree-translation">
+              <label>{{ entry_node_badge }} · {{ language.name|e }}
+                <input class="form-control" data-node-badge="{{ language.language_id }}" maxlength="24" placeholder="{{ text_tree_badge_example }}">
+              </label>
+              <label>{{ entry_node_caption }} · {{ language.name|e }}
+                <input class="form-control" data-node-caption="{{ language.language_id }}" maxlength="100" placeholder="{{ text_optional }}">
+              </label>
+            </div>
+          {% endfor %}
+        </div>
+      </details>
     </div>
   </div>
   <div class="tree-places">

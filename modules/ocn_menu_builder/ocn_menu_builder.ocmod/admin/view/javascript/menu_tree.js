@@ -11,13 +11,28 @@ window.ocnMenuTree = function (form, preview, changed) {
   const search = el('target-search')
   const titles = [...root.querySelectorAll('[data-tree-title]')]
   const inputs = [...root.querySelectorAll('[data-node-label]')]
+  const style = ['display', 'mobile', 'columns', 'more']
+  const options = () => Object.fromEntries(style.map(key => {
+    const value = el('tree-' + key).value
+    return [key, key === 'columns' || key === 'more' ? Number(value) : value]
+  }))
+  const decorations = ['badge', 'caption'].flatMap(key =>
+    [...root.querySelectorAll('[data-node-' + key + ']')].map(input => ({
+      input, key, lang: input.getAttribute('data-node-' + key)
+    }))
+  )
+  const icon = el('node-icon')
+  const tone = el('node-tone')
+  const logo = el('node-logo')
+  const thumb = el('node-logo-thumb')
+  const clearLogo = el('node-logo-clear')
   const placements = form.elements.namedItem('placements')
   const icons = {link:'link', group:'folder', category:'layer-group', information:'file-lines', manufacturer:'tag'}
   const nodes = JSON.parse(field.value)
   const collapsed = new WeakSet()
   const rows = new Map()
   let selected = nodes[0], timer, request, generated = []
-  const empty = type => ({type, labels:{}, status:1, children:[]})
+  const empty = type => ({type, labels:{}, status:1, icon:'', logo:'', badge:{}, caption:{}, tone:'primary', children:[]})
   const targetType = item => ['category','manufacturer','information'].includes(item.type)
   const title = (item, lang = language) => item.labels[lang] || item.target || (item.id ? labels.unavailable : Object.values(item.labels).find(Boolean)) || labels.empty
   const height = item => 1 + Math.max(0, ...item.children.map(height))
@@ -30,7 +45,9 @@ window.ocnMenuTree = function (form, preview, changed) {
   const locate = node => entries().find(entry => entry.item === node)
   function sync() {
     const title = Object.fromEntries(titles.map(input => [input.dataset.treeTitle, input.value]))
-    field.value = JSON.stringify({name:name.value, title, nodes}, (key, value) => key === 'target' ? undefined : value)
+    field.value = JSON.stringify({name:name.value, title, ...options(), nodes}, (key, value) =>
+      key === 'target' || key === 'thumb' ? undefined : value
+    )
     if (placements) {
       placements.value = JSON.stringify([...el('placement-list').children].map(row => ({
         layout_id:row.querySelector('[data-layout]').value,
@@ -68,6 +85,32 @@ window.ocnMenuTree = function (form, preview, changed) {
       link.querySelector('i').hidden = document.getElementById('input-status').checked
     }
   }
+  function graphic(item, fallback) {
+    if (item.logo && item.thumb) {
+      const img = document.createElement('img')
+      img.src = item.thumb
+      img.alt = ''
+      return img
+    }
+    const glyph = document.createElement('i')
+    glyph.className = 'fa-solid fa-' + (item.icon || fallback)
+    glyph.setAttribute('aria-hidden', 'true')
+    return glyph
+  }
+  function badge(item, lang) {
+    const tag = document.createElement('span')
+    tag.className = 'tree-badge'
+    tag.dataset.tone = item.tone
+    tag.textContent = item.badge[lang]
+    return tag
+  }
+
+  // The preview uses the virtual device size, independently of the width of the drawer.
+  const device = () => preview.querySelector('[data-device][aria-pressed="true"]')
+  const deviceObserver = new MutationObserver(render)
+  for (const control of preview.querySelectorAll('[data-device]')) {
+    deviceObserver.observe(control, {attributes:true, attributeFilter:['aria-pressed']})
+  }
   function render() {
     const lang = preview.querySelector('[data-preview-language]').value
     const header = preview.querySelector('[data-preview-sections]')
@@ -77,21 +120,85 @@ window.ocnMenuTree = function (form, preview, changed) {
     header.hidden = !heading
     header.style.color = 'white'
     grid.replaceChildren()
-    function display(item, depth, parent) {
-      if (!item.status) return
-      const text = item.labels[lang] || item.target
-      if (!text && !targetType(item) && Object.values(item.labels).some(Boolean)) return
-      const container = parent || document.createElement('div')
-      const line = document.createElement(depth ? 'span' : 'b')
-      line.textContent = text || labels.empty
-      line.style.paddingInlineStart = depth * 14 + 'px'
-      container.append(line)
-      if (!parent) grid.append(container)
-      item.children.forEach(child => display(child, depth+1, container))
+    const {mobile, display, columns, more} = options()
+    const small = Number(device()?.dataset.width) < 1024
+    const mode = small ? mobile || 'accordion' : display
+    grid.dataset.treeView = mode
+    grid.style.setProperty('--tree-columns', columns ? 'repeat(' + columns + ', minmax(0,1fr))' : 'repeat(auto-fit,minmax(min(200px,100%),1fr))')
+    const visible = item => item.status && (item.labels[lang] || targetType(item) || !Object.values(item.labels).some(Boolean))
+    const roots = nodes.filter(visible)
+    const make = (tag, parent, cls = '') => {
+      const node = document.createElement(tag)
+      node.className = cls
+      if (tag === 'button') node.type = 'button'
+      parent.append(node)
+      return node
     }
-    nodes.forEach(item => display(item, 0))
-    preview.querySelector('[data-preview-screen]').hidden = !grid.childElementCount
-    preview.querySelector('[data-preview-empty]').hidden = !!grid.childElementCount
+    function line(item, parent, tag = 'div') {
+      const label = make(tag, parent, 'tree-line')
+      if (item.icon || item.thumb) label.append(graphic(item))
+      const copy = make('span', label)
+      copy.append(item.labels[lang] || item.target || labels.empty)
+      if (item.badge[lang]) copy.append(badge(item, lang))
+      if (item.caption[lang]) make('small', copy).textContent = item.caption[lang]
+      return label
+    }
+    function branch(item, parent) {
+      const children = item.children.filter(visible)
+      const fold = children.length && (mode === 'accordion' || mode === 'vertical')
+      const group = make(fold ? 'details' : 'section', parent, 'tree-branch')
+      line(item, group, fold ? 'summary' : 'div')
+      if (fold) group.open = !mobile && display === 'grid'
+      for (const child of children) branch(child, group)
+    }
+    function levels(items, path) {
+      grid.replaceChildren()
+      if (path.length) {
+        const back = make('button', grid, 'tree-line')
+        back.textContent = '‹ ' + labels.back
+        back.onclick = () => levels(path.at(-1), path.slice(0,-1))
+      }
+      for (const item of items) {
+        const children = item.children.filter(visible)
+        const row = line(item, grid, children.length ? 'button' : 'div')
+        if (children.length) {
+          make('span', row).textContent = '›'
+          row.onclick = () => levels(children, [...path, items])
+        }
+      }
+    }
+    if (mode === 'levels') levels(roots, [])
+    else if (mode !== 'horizontal') roots.forEach(item => branch(item, grid))
+    else if (roots.length) {
+      const nav = make('nav', grid, 'tree-nav')
+      const panel = make('section', grid, 'tree-panel')
+      const limit = more || roots.length
+      const sections = new Map()
+      function expand(button, items) {
+        for (const trigger of nav.querySelectorAll('button')) trigger.setAttribute('aria-pressed', String(trigger === button))
+        panel.replaceChildren()
+        panel.hidden = !items.length
+        items.forEach(item => branch(item, panel))
+      }
+      for (const item of roots.slice(0, limit)) {
+        const children = item.children.filter(visible)
+        const row = line(item, nav, children.length ? 'button' : 'div')
+        if (children.length) {
+          make('span', row).textContent = '⌄'
+          sections.set(row, children)
+        }
+      }
+      if (limit < roots.length) {
+        const extra = make('button', nav, 'tree-line')
+        extra.textContent = labels.more + ' ⌄'
+        sections.set(extra, roots.slice(limit))
+      }
+      panel.hidden = true
+      for (const [button, items] of sections) button.onclick = () => expand(button, items)
+      if (sections.size) expand(...sections.entries().next().value)
+    }
+    preview.querySelector('[data-preview-screen]').hidden = !roots.length
+    preview.querySelector('[data-preview-empty]').hidden = !!roots.length
     preview.querySelector('[data-preview-disabled]').hidden = document.getElementById('input-status').checked
   }
   function update(redraw = false) {
@@ -116,7 +223,9 @@ window.ocnMenuTree = function (form, preview, changed) {
     el('count').textContent = entries().length
     function branch(items, depth) {
       for (const item of items) {
-        if (Array.isArray(item.labels)) item.labels = {...item.labels}
+        for (const key of ['labels', 'badge', 'caption']) {
+          if (!item[key] || Array.isArray(item[key])) item[key] = {...item[key]}
+        }
         const row = document.createElement('div')
         row.className = 'tree-node'
         row.classList.toggle('nested', depth>0)
@@ -130,8 +239,9 @@ window.ocnMenuTree = function (form, preview, changed) {
         handle.onpointerdown = e => startDrag(e, item)
         const pick = row.querySelector('.tree-pick')
         pick.setAttribute('aria-pressed', String(selected === item))
-        pick.querySelector('i').className = 'fa-solid fa-' + icons[item.type]
+        pick.querySelector('i').replaceWith(graphic(item, icons[item.type]))
         pick.querySelector('strong').textContent = title(item)
+        if (item.badge[language]) pick.querySelector('strong').after(badge(item, language))
         pick.querySelector('small').textContent = labels[item.type] + (item.children.length ? ' · ' + item.children.length : '')
         pick.onclick = () => {
           choose(item)
@@ -173,6 +283,8 @@ window.ocnMenuTree = function (form, preview, changed) {
   }
   function inspect() {
     resetSearch()
+    // Loading another node is not a change from the file manager.
+    logoObserver.disconnect()
     inspector.hidden = !selected
     if (!selected) return
     el('caption').textContent = title(selected)
@@ -185,6 +297,15 @@ window.ocnMenuTree = function (form, preview, changed) {
     el('generate').hidden = selected.type !== 'category' || !selected.id
     search.value = selected.target || ''
     for (const input of inputs) input.value = selected.labels[input.dataset.nodeLabel] || ''
+    for (const {input, key, lang} of decorations) input.value = selected[key][lang] || ''
+    tone.value = selected.tone || 'primary'
+    icon.value = selected.icon || ''
+    showIcon()
+    logo.value = selected.logo || ''
+    thumb.src = selected.thumb || thumb.dataset.ocPlaceholder
+    clearLogo.disabled = !logo.value
+    logoObserver.observe(logo, {attributes:true, attributeFilter:['value']})
+    logoObserver.observe(thumb, {attributes:true, attributeFilter:['src']})
     const {items,index,depth} = locate(selected)
     const blocked = {up:index===0, down:index===items.length-1, inside:!index || depth+height(selected)>=4, out:!depth, add:depth>=3}
     inspector.querySelectorAll('[data-operation]').forEach(b=>b.disabled=!!blocked[b.dataset.operation])
@@ -288,6 +409,39 @@ window.ocnMenuTree = function (form, preview, changed) {
     if (targetType(selected)) search.focus()
   }
   el('node-status').onchange=e=>{selected.status=Number(e.target.checked);update(true)}
+  for (const key of style) el('tree-' + key).onchange = () => update()
+  for (const {input, key, lang} of decorations) input.oninput = () => {
+    if (input.value) selected[key][lang] = input.value
+    else delete selected[key][lang]
+    if (key === 'badge') draw()
+    update()
+  }
+  function showIcon() {
+    el('node-icon-sample').className = 'fa-solid fa-' + (icon.value || 'minus')
+  }
+  icon.onchange = () => {
+    selected.icon = icon.value
+    showIcon()
+    draw()
+    update()
+  }
+  tone.onchange = () => {
+    selected.tone = tone.value
+    draw()
+    update()
+  }
+  const logoObserver = new MutationObserver(() => {
+    selected.logo = logo.value
+    selected.thumb = logo.value ? thumb.getAttribute('src') : ''
+    clearLogo.disabled = !selected.logo
+    draw()
+    update()
+  })
+  clearLogo.onclick = () => {
+    logo.value = ''
+    thumb.src = thumb.dataset.ocPlaceholder
+    el('node-logo-pick').focus()
+  }
   el('href').oninput=e=>{selected.href=e.target.value.trim();update()}
   for(const input of [name,...titles]) input.oninput=()=>update()
   for(const input of inputs) input.oninput=()=>{

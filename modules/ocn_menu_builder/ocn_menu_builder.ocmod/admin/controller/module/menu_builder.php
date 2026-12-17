@@ -92,10 +92,15 @@ class MenuBuilder extends \Opencart\System\Engine\Controller {
 		$this->load->model('setting/setting');
 		$settings = $this->model_setting_setting->getSetting('module_menu_builder', $id);
 		$data['header_tree_id'] = (int)($settings['module_menu_builder_header_id'] ?? 0);
+		$data['catalog_tree_id'] = (int)($settings['module_menu_builder_catalog_id'] ?? 0);
 		if ($tree) {
 			$data['status'] = $copy ? false : ($item['status'] ?? true);
 			$data['tree_name'] = mb_substr(($copy ? $this->language->get('text_copy_prefix') : '') . ($item['name'] ?? ''), 0, 64);
 			$data['tree_title'] = $item['title'] ?? [];
+			$data['tree_options'] = $trees->options($item);
+			$data['tree_icons'] = $trees->icons();
+			$this->load->model('tool/image');
+			$data['tree_placeholder'] = $this->model_tool_image->resize('no_image.png', 100, 64);
 			foreach ($this->language->all() as $key => $label) {
 				if (str_starts_with($key, 'tree_ui_')) $data['tree_labels'][substr($key, 8)] = $label;
 			}
@@ -250,14 +255,15 @@ class MenuBuilder extends \Opencart\System\Engine\Controller {
 		}
 		$before = $history->read('menu_builder', $id);
 		$settings = $before;
-		if (isset($post['module_menu_builder_header_id'])) {
+		foreach (['module_menu_builder_header_id', 'module_menu_builder_catalog_id'] as $key) {
+			if (!isset($post[$key])) continue;
 			$this->load->model('extension/ocn_menu_builder/menu_tree');
-			$selected = (int)$post['module_menu_builder_header_id'];
+			$selected = (int)$post[$key];
 			if ($selected && !isset($this->model_extension_ocn_menu_builder_menu_tree->menus($id)[$selected])) {
 				$this->response->setOutput(json_encode(['error' => ['warning' => $this->language->get('error_store')]]));
 				return;
 			}
-			$settings['module_menu_builder_header_id'] = $selected;
+			$settings[$key] = $selected;
 		}
 		$settings['module_menu_builder_status'] = (int)$post['module_menu_builder_status'];
 		if (array_key_exists('module_menu_builder_sections', $post)) {

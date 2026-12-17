@@ -6,6 +6,14 @@ use Opencart\System\Library\Extension\OcnThemeAiSimple\Notice;
 if (!class_exists(Notice::class, false)) require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/notice.php';
 
 class MenuBuilder extends \Opencart\System\Engine\Model {
+	public const ICONS = [
+		'bars', 'house', 'layer-group', 'laptop', 'desktop', 'mobile-screen-button', 'tablet-screen-button', 'camera',
+		'headphones', 'keyboard', 'microchip', 'gamepad', 'plug', 'bag-shopping', 'cart-shopping', 'tag', 'tags', 'gift',
+		'fire', 'star', 'heart', 'bolt', 'truck', 'box', 'shop', 'percent', 'rotate-left', 'circle-info', 'circle-question',
+		'phone', 'envelope', 'comments', 'location-dot', 'clock', 'user', 'shield-halved', 'credit-card', 'globe',
+		'file-lines', 'folder', 'link', 'list', 'book', 'gem', 'wrench', 'palette', 'shirt', 'bicycle'
+	];
+
 	public function apply(array $categories): array {
 		if (!$categories || !$this->config->get('module_menu_builder_status')) return $categories;
 		$settings = $this->config->get('module_menu_builder_sections');
@@ -111,7 +119,7 @@ class MenuBuilder extends \Opencart\System\Engine\Model {
 			$result = [];
 			foreach ($nodes as $node) {
 				if (empty($node['status'])) continue;
-				$label = $this->label($node['labels'], $language);
+				$label = $this->label($node['labels'] ?? [], $language);
 				$href = '';
 				if (isset($node['id'])) {
 					$item = $targets[$node['type']][$node['id']] ?? null;
@@ -125,17 +133,37 @@ class MenuBuilder extends \Opencart\System\Engine\Model {
 				if ($label === '') continue;
 				$children = $render($node['children']);
 				if (!$href && !$children) continue;
-				$result[] = ['name' => $label, 'href' => $href, 'children' => $children];
+				$icon = $node['icon'] ?? '';
+				$tone = $node['tone'] ?? 'primary';
+				$result[] = [
+					'name' => $label, 'href' => $href, 'children' => $children,
+					'icon' => in_array($icon, self::ICONS, true) ? $icon : '',
+					'logo' => $this->image($node['logo'] ?? '', 96, 64),
+					'tone' => in_array($tone, ['primary', 'success', 'danger', 'warning'], true) ? $tone : 'primary',
+					'badge' => $this->label($node['badge'] ?? [], $language, 24),
+					'caption' => $this->label($node['caption'] ?? [], $language)
+				];
 			}
 			return $result;
 		};
 		$nodes = $render($settings['nodes']);
-		return $nodes ? ['nodes' => $nodes, 'title' => $this->label($settings['title'], $language)] : [];
+		if (!$nodes) return [];
+		$display = $settings['display'] ?? 'grid';
+		$mobile = $settings['mobile'] ?? '';
+		$columns = $settings['columns'] ?? 0;
+		$more = $settings['more'] ?? 0;
+		return [
+			'nodes' => $nodes, 'title' => $this->label($settings['title'] ?? [], $language),
+			'display' => in_array($display, ['horizontal', 'vertical'], true) ? $display : 'grid',
+			'mobile' => in_array($mobile, ['levels', 'accordion'], true) ? $mobile : '',
+			'columns' => is_int($columns) && $columns >= 1 && $columns <= 6 ? $columns : 0,
+			'more' => is_int($more) && $more >= 1 && $more <= 12 ? $more : 0
+		];
 	}
 
-	private function label(mixed $translations, int $language): string {
+	private function label(mixed $translations, int $language, int $limit = 100): string {
 		$text = is_array($translations) ? ($translations[$language] ?? '') : '';
-		return is_string($text) && strip_tags($text) === $text && mb_strlen($text, 'UTF-8') <= 100 ? trim($text) : '';
+		return is_string($text) && strip_tags($text) === $text && mb_strlen($text, 'UTF-8') <= $limit ? trim($text) : '';
 	}
 
 	private function href(mixed $href): string {
@@ -150,7 +178,7 @@ class MenuBuilder extends \Opencart\System\Engine\Model {
 		return implode('#', $parts);
 	}
 
-	private function image(mixed $path): string {
+	private function image(mixed $path, int $width = 160, int $height = 100): string {
 		// Recheck files after settings import, deletion or symlink changes.
 		if (!is_string($path) || !str_starts_with($path, 'catalog/') || mb_strlen($path, 'UTF-8') > 255
 			|| preg_match('~(?:^|/)\.{1,2}(?:/|$)|//|[\x00-\x1f\x7f\\\\:?#<>"]~', $path)
@@ -162,7 +190,7 @@ class MenuBuilder extends \Opencart\System\Engine\Model {
 		if (!in_array(@getimagesize($file)[2] ?? null, [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_GIF, IMAGETYPE_WEBP], true)) return '';
 		try {
 			$this->load->model('tool/image');
-			return (string)$this->model_tool_image->resize($path, 160, 100);
+			return (string)$this->model_tool_image->resize($path, $width, $height);
 		} catch (\Throwable) {
 			return '';
 		}

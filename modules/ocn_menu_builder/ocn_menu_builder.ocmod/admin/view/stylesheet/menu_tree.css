@@ -31,6 +31,41 @@
 [data-inspector] {display:grid;gap:.875rem;align-content:start;background:var(--tint);border:1px solid var(--line);border-radius:.875rem;padding:1rem;position:sticky;top:6rem}
 [data-targets],[data-generated] ul {max-height:12rem;overflow:auto}
 .tree-place {grid-template-columns:minmax(0,1fr) minmax(0,1fr) 7rem auto;align-items:end;margin-top:.75rem}
+.tree-style {margin-top:1.25rem;min-width:0}
+[data-inspector] {grid-template-columns:minmax(0,1fr)}
+.tree-style .tree-meta {align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr))}
+.tree-style .form-text {font-weight:400}
+[data-tree-editor] :is(input,select,.btn) {min-width:0;max-width:100%}
+[data-tree-editor] .btn {white-space:normal;overflow-wrap:anywhere}
+[data-node-appearance] {border-top:1px solid var(--line);padding-top:.75rem}
+[data-node-appearance] summary {cursor:pointer;font-weight:600;padding-block:.25rem}
+.tree-decor,.tree-translation {display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem;margin-top:.75rem}
+.tree-translation {border-top:1px solid var(--line);padding-top:.75rem;margin:0}
+.tree-logo {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin-top:.3rem}
+.tree-logo img {object-fit:contain;background:white;border:1px solid var(--line);border-radius:.5rem}
+.tree-logo [data-node-logo-pick] {flex:1 1 7rem}
+.tree-pick > img, [data-tree-view] .tree-line img {width:2rem;height:2rem;object-fit:contain;border-radius:.35rem;background:white}
+.tree-badge {display:inline-block;max-width:100%;margin-inline-start:.4em;padding:.2em .55em;border-radius:1rem;vertical-align:middle;background:#1059c9;color:white;font-weight:600;font-size:.8em}
+.tree-badge[data-tone=success] {background:#14784a}
+.tree-badge[data-tone=danger] {background:#b52639}
+.tree-badge[data-tone=warning] {background:#ffcc50;color:#422d00}
+[data-preview-groups][data-tree-view] {font-size:16px;grid-template-columns:minmax(0,1fr);gap:8px;padding:12px}
+[data-preview-groups][data-tree-view=grid], [data-tree-view] .tree-panel {display:grid;grid-template-columns:var(--tree-columns);gap:12px}
+[data-tree-view=vertical] > .tree-branch[open] {display:grid;grid-template-columns:var(--tree-columns)}
+[data-tree-view=vertical] > .tree-branch > summary {grid-column:1/-1}
+[data-tree-view] .tree-branch {min-width:0}
+[data-tree-view] .tree-branch .tree-branch {padding-inline-start:12px}
+[data-tree-view] .tree-nav {display:flex;gap:6px;flex-wrap:wrap}
+[data-preview-groups][data-tree-view] .tree-line {display:flex;align-items:center;gap:8px;text-align:start;padding:9px 10px;border:0;border-radius:9px;background:transparent;color:inherit;font:inherit;min-width:0;max-width:100%}
+[data-tree-view] .tree-line > span:first-of-type {min-width:0;flex:1}
+[data-tree-view] .tree-line small {display:block;margin-top:3px;font-weight:400;opacity:.85}
+[data-preview-groups][data-tree-view] :is(button.tree-line, summary.tree-line) {cursor:pointer}
+[data-preview-groups][data-tree-view] :is(button.tree-line:hover, summary.tree-line:hover, [aria-pressed=true].tree-line) {background:color-mix(in srgb,var(--menu-link) 13%,transparent)}
+[data-preview-groups][data-tree-view] .tree-panel > .tree-branch > .tree-line,
+[data-preview-groups][data-tree-view] > .tree-branch > .tree-line {font-weight:650;color:var(--menu-link)}
+[data-tree-view] summary::after {content:'+'}
+[data-tree-view] details[open] > summary::after {content:'−'}
+[data-tree-view] summary::-webkit-details-marker {display:none}
 @container (width < 48rem) {
   .tree-work {grid-template-columns:minmax(0,1fr)}
   .tree-place {grid-template-columns:minmax(0,1fr) auto;gap:.5rem}
