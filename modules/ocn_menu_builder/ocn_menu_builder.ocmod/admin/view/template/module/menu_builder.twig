@@ -1,0 +1,85 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  <div class="page-header">
+    <div class="container-fluid">
+      <h1>{{ heading_title }}</h1>
+      <ol class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+          <li class="breadcrumb-item"><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+  <div id="menu_builder-editor" class="container-fluid">
+    <div class="ai-actions menu_builder-actions">
+      <div class="ocn-action-state">
+        <label class="form-check form-switch">
+          <input form="form-menu_builder" type="hidden" name="module_menu_builder_status" value="0"/>
+          <input form="form-menu_builder" type="checkbox" class="form-check-input" name="module_menu_builder_status" id="input-status" value="1" role="switch"{% if status %} checked{% endif %}/>
+          {{ entry_status }}
+        </label>
+        <span data-unsaved hidden><i class="fa-solid fa-circle" aria-hidden="true"></i> {{ text_unsaved }}</span>
+      </div>
+      <button class="btn btn-outline-success" type="button" data-preview-open aria-controls="ocn-preview" aria-expanded="false"><i class="fa-solid fa-eye" aria-hidden="true"></i> {{ text_preview }}</button>
+      <button type="button" class="btn btn-light" data-settings-reset data-confirm="{{ text_settings_reset|escape('html_attr') }}"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> {{ button_settings_reset }}</button>
+      <a class="btn btn-light" data-cancel href="{{ back }}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ button_editor_back }}</a>
+      <button type="submit" form="form-menu_builder" class="btn btn-outline-primary"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> {{ button_save }}</button>
+      <button type="submit" form="form-menu_builder" class="btn btn-primary" name="close" value="1"><i class="fa-solid fa-check" aria-hidden="true"></i> {{ button_save_close }}</button>
+    </div>
+    <div class="alert" role="status" tabindex="-1" data-message hidden></div>
+    <div class="ai-layout menu_builder-layout">
+      <form id="form-menu_builder" class="card" action="{{ save }}" method="post" novalidate
+            data-text-discard="{{ text_discard|e }}" data-error-save="{{ error_save|e }}" data-saving="{{ text_saving|e }}">
+        <div class="ai-tabs menu_builder-tabs" role="tablist" aria-label="{{ text_edit }}">
+          {% for id, caption in {general: tab_general, settings_history: tab_settings_history, settings_backups: tab_settings_backups, version: tab_version} %}
+            <button type="button" id="menu_builder-tab-{{ id }}" role="tab" aria-controls="menu_builder-{{ id }}" aria-selected="{{ loop.first ? 'true' : 'false' }}"{% if not loop.first %} tabindex="-1"{% endif %}>{{ caption }}</button>
+          {% endfor %}
+        </div>
+        <section role="tabpanel" id="menu_builder-general" aria-labelledby="menu_builder-tab-general">
+          {% if stores|length > 1 %}
+            <nav class="d-flex flex-wrap align-items-center gap-2" aria-label="{{ entry_store }}">
+              <strong>{{ entry_store }}</strong>
+              {% for store in stores %}
+                <a class="btn {{ store_id == store.store_id ? 'btn-primary' : 'btn-light' }}" data-store href="{{ store.href }}"{% if store_id == store.store_id %} aria-current="page"{% endif %}>{{ store.name|e }}</a>
+              {% endfor %}
+            </nav>
+          {% endif %}
+          {% include 'extension/ocn_menu_builder/admin/view/template/module/editor.twig' %}
+        </section>
+        <section role="tabpanel" id="menu_builder-settings_history" aria-labelledby="menu_builder-tab-settings_history" tabindex="0" hidden
+                 data-settings-history data-url="{{ settings_history_url }}" data-kind="menu_builder" data-id="{{ store_id }}" data-labels="{{ history_labels|escape('html_attr') }}"></section>
+        <section role="tabpanel" id="menu_builder-settings_backups" aria-labelledby="menu_builder-tab-settings_backups" tabindex="0" data-settings-backups hidden></section>
+        <section role="tabpanel" id="menu_builder-version" aria-labelledby="menu_builder-tab-version" tabindex="0" hidden>
+          <table class="table table-bordered align-middle mb-0">
+            <tbody>
+              <tr><th scope="row" class="w-50">{{ text_theme_version }}</th><td class="fw-semibold">{{ theme_package_version|default(text_version_unknown) }}</td></tr>
+              <tr><th scope="row" class="w-50">{{ text_module_version }}</th><td class="fw-semibold">{{ theme_package_version|default(text_version_unknown) }}</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </form>
+      <dialog class="card menu_builder-preview" id="ocn-preview" data-preview-panel="menu_builder" aria-labelledby="ocn-preview-title">
+        {% include 'extension/ocn_menu_builder/admin/view/template/component/preview_panel.twig' with {preview_title: text_preview} %}
+        <div class="ocn-preview-body">
+          <select class="form-select" aria-label="{{ text_preview_language }}" data-preview-language>
+            {% for language in notice_languages %}
+              <option value="{{ language.language_id }}"{% if language.language_id == language_id %} selected{% endif %}>{{ language.name|e }}</option>
+            {% endfor %}
+          </select>
+          <div class="menu_builder-preview-screen" data-preview-screen>
+            <div data-preview-sections data-untitled="{{ text_preview_untitled|e }}"></div>
+            <div data-preview-groups></div>
+          </div>
+          <p class="form-text m-0" data-preview-empty>{{ text_preview_empty }}</p>
+          <p class="form-text m-0" data-preview-off hidden>{{ text_section_off }}</p>
+          <p class="form-text m-0">{{ text_preview_note }}</p>
+          <div class="alert alert-warning mb-0" data-preview-disabled hidden>{{ text_preview_disabled }}</div>
+        </div>
+      </dialog>
+    </div>
+  </div>
+</div>
+<script src="../extension/ocn_menu_builder/admin/view/javascript/menu_builder.js?v={{ editor_version }}" defer></script>
+<script src="../extension/ocn_menu_builder/admin/view/javascript/preview-panel.js?v={{ preview_version }}" defer></script>
+<script src="../extension/ocn_theme_ai_simple/admin/view/javascript/settings-history.js?v={{ settings_history_version }}" defer></script>
+{{ footer }}

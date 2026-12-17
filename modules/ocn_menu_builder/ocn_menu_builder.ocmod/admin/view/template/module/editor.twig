@@ -1,0 +1,86 @@
+{% macro actions(up, down, remove) %}
+  <div class="btn-group flex-shrink-0">
+    <button type="button" class="btn btn-light" data-move="-1" aria-label="{{ up }}" title="{{ up }}"><i class="fa-solid fa-arrow-up"></i></button>
+    <button type="button" class="btn btn-light" data-move="1" aria-label="{{ down }}" title="{{ down }}"><i class="fa-solid fa-arrow-down"></i></button>
+    <button type="button" class="btn btn-outline-danger" data-remove aria-label="{{ remove }}" title="{{ remove }}"><i class="fa-solid fa-trash-can"></i></button>
+  </div>
+{% endmacro %}
+<fieldset data-menu-builder-editor data-url="{{ product_tabs_search }}" data-names="{{ menu_builder_names|e('html_attr') }}" data-thumbs="{{ menu_builder_thumbs|e('html_attr') }}"
+          data-empty="{{ text_menu_builder_empty|e }}" data-error="{{ error_tab_request|e }}">
+  <legend>{{ text_menu_builder }}</legend>
+  <p class="form-text">{{ help_menu_builder }}</p>
+  <input type="hidden" name="module_menu_builder_sections" disabled value="{{ menu_builder_json|e('html_attr') }}">
+  <div class="alert alert-danger" id="error-menu-builder" role="alert" tabindex="-1" hidden></div>
+  <div data-sections></div>
+  <button type="button" class="btn btn-outline-primary" data-new-section disabled><i class="fa-solid fa-plus"></i> {{ button_menu_builder_add }}</button>
+  <template data-section-template>
+    <section class="border rounded-3 p-3 mb-3" data-section>
+      <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
+        <label class="flex-grow-1">{{ entry_menu_builder_root }}
+          <select class="form-select mt-1" data-root>
+            <option value="">—</option>
+            {% for item in menu_builder_roots %}<option value="{{ item.category_id }}">{{ item.name|e }}</option>{% endfor %}
+          </select>
+        </label>
+        <label class="form-check form-switch mb-2"><input type="checkbox" class="form-check-input" role="switch" data-enabled> {{ entry_status }}</label>
+        <button type="button" class="btn btn-outline-danger" data-remove-section><i class="fa-solid fa-trash-can"></i> {{ button_remove_top_link }}</button>
+      </div>
+      <div data-groups></div>
+      <button type="button" class="btn btn-light" data-new-group><i class="fa-solid fa-plus"></i> {{ button_menu_builder_group }}</button>
+    </section>
+  </template>
+  <template data-group-template>
+    <div class="border rounded-3 p-3 mb-3" data-group data-row>
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <strong>{{ text_menu_builder_group }} <span data-number></span></strong>
+        {{ _self.actions(button_menu_builder_up, button_menu_builder_down, button_remove_top_link) }}
+      </div>
+      <div class="menu_builder-media mb-3">
+        <div>
+          {% for language in notice_languages %}
+            <label class="d-block mb-2">{{ entry_menu_builder_heading }} · {{ language.name|e }}
+              <input class="form-control mt-1" data-heading="{{ language.language_id }}" maxlength="100">
+            </label>
+          {% endfor %}
+        </div>
+        <div>
+          <input type="hidden" data-image>
+          <div class="d-flex flex-wrap align-items-center gap-2">
+            <img width="100" height="64" class="border rounded object-fit-contain" alt="" data-thumb data-oc-placeholder="{{ back_top_placeholder }}">
+            <div class="d-grid gap-1">
+              <button type="button" data-oc-toggle="image" class="btn btn-outline-primary"><i class="fa-regular fa-image"></i> {{ button_back_top_pick }}</button>
+              <button type="button" data-clear-image class="btn btn-light">{{ button_back_top_clear }}</button>
+            </div>
+          </div>
+          <div class="form-text text-break" data-filename></div>
+        </div>
+      </div>
+      <label class="d-block">{{ text_tab_category }}
+        <input type="search" autocomplete="off" class="form-control mt-1" data-search placeholder="{{ entry_menu_builder_search }}">
+      </label>
+      <div class="list-group" data-results aria-live="polite"></div>
+      <div data-categories></div>
+      <div data-links></div>
+      <button type="button" class="btn btn-light mt-2" data-new-link><i class="fa-solid fa-plus"></i> {{ button_add_top_link }}</button>
+    </div>
+  </template>
+  <template data-category-template>
+    <div data-row class="d-flex align-items-center justify-content-between gap-2 mt-2">
+      <span data-label class="text-break"></span>
+      {{ _self.actions(button_menu_builder_up, button_menu_builder_down, button_remove_top_link) }}
+    </div>
+  </template>
+  <template data-link-template>
+    <div data-row class="row g-2 align-items-end border-top mt-3 pt-1">
+      {% for language in notice_languages %}
+        <label class="col-md">{{ entry_top_link_title }} · {{ language.name|e }}
+          <input class="form-control mt-1" data-name="{{ language.language_id }}" maxlength="100">
+        </label>
+      {% endfor %}
+      <label class="col-md">{{ entry_top_link_href }}
+        <input class="form-control mt-1" data-address maxlength="1024" placeholder="/faq">
+      </label>
+      <div class="col-md-auto">{{ _self.actions(button_menu_builder_up, button_menu_builder_down, button_remove_top_link) }}</div>
+    </div>
+  </template>
+</fieldset>

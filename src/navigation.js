@@ -88,6 +88,81 @@ function initPreferences(body, signal) {
   refresh()
 }
 
+function menuLevels(catalog, bs, signal) {
+  if (!catalog?.querySelector('[data-menu-builder]')) return () => {}
+  const body = catalog.querySelector('.drawer-body')
+  const root = body.querySelector('.navbar-nav')
+  const levels = []
+
+  function back(restore = true) {
+    const level = levels.pop()
+    if (!level) return
+    const { panel, placeholder, previous, trigger, scroll } = level
+    delete panel.dataset.menuCurrent
+    placeholder.replaceWith(panel)
+    trigger.setAttribute('aria-expanded', 'false')
+    previous.hidden = false
+    if (previous !== root) previous.dataset.menuCurrent = ''
+    body.scrollTop = scroll
+    if (restore) trigger.focus({ preventScroll: true })
+  }
+
+  function reset() {
+    while (levels.length) back(false)
+  }
+  catalog.addEventListener('hidden.bs.drawer', reset, { signal })
+  catalog.addEventListener('close', reset, { signal })
+  catalog.addEventListener('click', event => {
+    if (!phone.matches) return
+    if (event.target.closest('[data-menu-back]')) return back()
+    const trigger = event.target.closest('[data-menu-forward]')
+    if (!trigger) return
+    const panel = document.getElementById(trigger.getAttribute('aria-controls'))
+    const previous = levels.at(-1)?.panel || root
+    if (!panel || !previous.contains(panel)) return
+    // Move the actual links rather than duplicating them for mobile.
+    const placeholder = document.createComment('menu level')
+    levels.push({ panel, placeholder, previous, trigger, scroll: body.scrollTop })
+    trigger.setAttribute('aria-expanded', 'true')
+    panel.replaceWith(placeholder)
+    previous.hidden = true
+    delete previous.dataset.menuCurrent
+    panel.dataset.menuCurrent = ''
+    body.append(panel)
+    body.scrollTop = 0
+    panel.querySelector('[data-menu-back]').focus({ preventScroll: true })
+  }, { signal })
+
+  // Bootstrap Menu's arrow-key navigation only considers direct children.
+  // Intercept keys for the grouped layout before its delegated handler.
+  window.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return
+    if (phone.matches) {
+      if (levels.length && catalog.open && ['Escape', 'ArrowLeft'].includes(event.key)) {
+        event.preventDefault()
+        event.stopPropagation()
+        back()
+      }
+      return
+    }
+    const owner = event.target.closest?.('[data-menu-builder]')
+    if (!owner || !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
+    const trigger = owner.querySelector('[data-ocn-menu-parent]')
+    if (event.target === trigger && ['Home', 'End'].includes(event.key)) return
+    event.preventDefault()
+    event.stopPropagation()
+    const panel = owner.querySelector('.ocn-menu-panel')
+    bs.Menu.getOrCreateInstance(trigger).show()
+    const links = [...panel.querySelectorAll('a.menu-item')].filter(item => item.getClientRects().length)
+    const i = links.indexOf(event.target)
+    const reverse = event.key === 'ArrowUp'
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? -1 :
+      i < 0 ? (reverse ? -1 : 0) : (i + (reverse ? -1 : 1)) % links.length
+    links.at(next)?.focus()
+  }, { capture: true, signal })
+  return reset
+}
+
 export function initNavigation(bs) {
   // A page swap replaces the body. Retire observers and Bootstrap instances
   // belonging to the previous page before wiring up its replacement.
@@ -108,7 +183,8 @@ export function initNavigation(bs) {
   const count = tabs?.querySelector('.ocn-cart-count')
   const search = body.querySelector('#ocn-search-offcanvas')
   const parents = body.querySelectorAll('[data-ocn-menu-parent]')
-  const buttons = body.querySelectorAll('.ocn-submenu-toggle')
+  const buttons = body.querySelectorAll('.ocn-submenu-toggle:not([data-menu-forward])')
+  const resetLevels = menuLevels(catalog, bs, signal)
 
   const compactAccount = window.matchMedia('(width < 768px)')
   for (const panel of body.querySelectorAll('.ocn-account-menu')) {
@@ -167,6 +243,7 @@ export function initNavigation(bs) {
       else desktopBrand.append(logo)
     }
     if (!catalog || !menu) return
+    resetLevels()
     // A mobile drawer must live outside the desktop navbar's stacking context.
     if (phone.matches) {
       body.append(catalog)
@@ -181,6 +258,7 @@ export function initNavigation(bs) {
         link.removeAttribute('data-bs-toggle')
         link.removeAttribute('aria-expanded')
         link.classList.remove('show')
+        link.parentElement.classList.remove('show')
         link.parentElement.querySelector('.menu').classList.remove('show')
       } else {
         link.dataset.bsToggle = 'menu'

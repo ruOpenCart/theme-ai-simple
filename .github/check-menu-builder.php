@@ -1,0 +1,166 @@
+<?php
+namespace Opencart\System\Engine;
+
+use Opencart\Admin\Model\Extension\OcnMenuBuilder\MenuBuilder as AdminMenu;
+use Opencart\Catalog\Model\Extension\OcnMenuBuilder\Catalog\MenuBuilder as StoreMenu;
+use InvalidArgumentException;
+use PDO;
+use RuntimeException;
+
+define('DB_PREFIX', 'oc_');
+define('DIR_IMAGE', sys_get_temp_dir() . '/ocn-menu-' . bin2hex(random_bytes(8)) . '/');
+$root = dirname(__DIR__) . '/modules/ocn_menu_builder/ocn_menu_builder.ocmod/';
+require dirname(__DIR__) . '/ocn_theme_ai_simple.ocmod/system/library/notice.php';
+require $root . 'admin/model/menu_builder.php';
+require $root . 'catalog/model/catalog/menu_builder.php';
+
+class Model {
+	public function __construct(public Fixture $db) {}
+	public function __get(string $name): Fixture { return $this->db; }
+}
+
+final class Fixture {
+	public int $queries = 0;
+	public array $stores = [];
+	public string $extension = 'ocn_theme_ai_simple';
+	public array $settings = ['config_language_id' => 1, 'config_language' => 'en-gb', 'config_store_id' => 0];
+	public PDO $pdo;
+
+	public function __construct() {
+		$this->pdo = new PDO('sqlite::memory:');
+		$this->pdo->exec(<<<'SQL'
+			CREATE TABLE oc_category(category_id INTEGER, parent_id INTEGER, status INTEGER, sort_order INTEGER);
+			CREATE TABLE oc_category_description(category_id INTEGER, language_id INTEGER, name TEXT);
+			CREATE TABLE oc_category_to_store(category_id INTEGER,store_id INTEGER);
+			CREATE TABLE oc_category_path(category_id INTEGER,path_id INTEGER);
+			INSERT INTO oc_category VALUES
+				(1,0,1,0),(2,0,1,1),(3,2,1,0),(4,3,1,2),(5,3,1,1),(6,3,0,3),(7,3,1,4),
+				(8,0,0,0),(9,8,1,0),(10,0,1,2),(11,4,1,0),(12,3,1,5);
+			INSERT INTO oc_category_to_store SELECT category_id,CASE WHEN category_id IN (7,10) THEN 2 ELSE 0 END FROM oc_category;
+			INSERT INTO oc_category_description SELECT category_id,1,'Label &amp; ' || category_id FROM oc_category WHERE category_id<>12;
+			INSERT INTO oc_category_description SELECT category_id,2,'RU ' || category_id FROM oc_category;
+			INSERT INTO oc_category_path SELECT category_id,category_id FROM oc_category;
+			INSERT INTO oc_category_path VALUES (3,2),(4,2),(4,3),(9,8),(11,2),(11,3),(11,4);
+		SQL);
+	}
+	public function get(string $key): mixed { return $this->settings[$key] ?? null; }
+	public function query(string $sql): object {
+		$this->queries++;
+		return (object)['rows' => $this->pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC)];
+	}
+	public function link(string $route, array $params): string { return $params['language'] . '/' . $params['path']; }
+	public function model(string $route): void {
+		if (!in_array($route, ['tool/image', 'setting/extension', 'setting/setting'], true)) throw new RuntimeException($route);
+	}
+	public function getExtensionByCode(string $type, string $code): array {
+		if ($type !== 'module' || $code !== 'menu_builder') throw new RuntimeException('Incorrect module code');
+		return $this->extension === '' ? [] : ['extension' => $this->extension];
+	}
+	public function getSetting(string $code, int $store): array {
+		if ($code !== 'module_menu_builder') throw new RuntimeException('Incorrect settings code');
+		return $this->stores[$store] ?? [];
+	}
+	public function resize(string $path, int $width, int $height): string { return $width . 'x' . $height . '/' . $path; }
+}
+
+function checkMenu(bool $ok, string $case): void {
+	if (!$ok) throw new RuntimeException($case);
+}
+
+$db = new Fixture();
+$admin = new AdminMenu($db);
+$store = new StoreMenu($db);
+$categories = [['category_id' => '1', 'children' => []], ['category_id' => 2, 'children' => [['name' => 'Default']]]];
+checkMenu($store->apply($categories) === $categories && !$db->queries, 'No queries without settings');
+$roots = $admin->getCategories(0);
+checkMenu(array_column($roots, 'category_id') === [1,2] && $roots[0]['name'] === 'Label & 1', 'Top level only');
+checkMenu(array_column($admin->getCategories(2), 'category_id') === [10], 'Current store');
+
+$image = 'catalog/item.png';
+mkdir(DIR_IMAGE . 'catalog', 0700, true);
+try {
+	file_put_contents(DIR_IMAGE . $image, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='));
+	file_put_contents(DIR_IMAGE . 'catalog/invalid.png', 'Not an image');
+	$group = [
+		'title' => [1 => '  Phones & tablets ', 2 => 'Телефоны'], 'image' => $image, 'categories' => [3,3,4],
+		'links' => [
+			['name' => [1 => 'More', 2 => 'Ещё'], 'href' => 'index.php?route=product/special#top'],
+			['name' => [1 => 'Keep language'], 'href' => 'index.php?route=product/search&language=fr-fr'],
+			['name' => [1 => 'Help'], 'href' => 'https://example.invalid/docs'],
+			['name' => [1 => 'Contacts'], 'href' => '/contact']
+		]
+	];
+	$entry = ['category_id' => 1, 'status' => 1, 'groups' => [$group]];
+	$settings = $admin->normalize([$entry], 0, [1,2]);
+	checkMenu($settings[0]['groups'][0]['categories'] === [3,4] && $admin->getThumb($image) === '100x64/' . $image, 'Deduplication and thumbnail');
+	$db->settings['module_menu_builder_sections'] = $settings;
+	$db->settings['module_menu_builder_status'] = 0;
+	checkMenu($store->apply($categories) === $categories, 'Disabled module ignores saved sections');
+	$db->settings['module_menu_builder_status'] = 1;
+	foreach (['', 'another_extension'] as $extension) {
+		$db->extension = $extension;
+		checkMenu($store->apply($categories) === $categories, 'Only the installed AI Simple module may change the menu');
+	}
+	$db->extension = 'ocn_theme_ai_simple';
+	$db->settings['config_store_id'] = 2;
+	checkMenu($store->apply($categories) === $categories, 'A second store does not inherit the default menu');
+	$other = [['category_id' => 10, 'children' => []]];
+	$db->stores[2] = [
+		'module_menu_builder_status' => 1,
+		'module_menu_builder_sections' => $admin->normalize([['category_id' => 10, 'status' => 1,
+			'groups' => [['links' => [['name' => [1 => 'Only here'], 'href' => '/store-two']]]]]], 2, [1])
+	];
+	checkMenu($store->apply($other)[0]['menu_groups'][0]['links'][0]['href'] === '/store-two', 'Read the selected store only');
+	$db->stores[2]['module_menu_builder_status'] = 0;
+	checkMenu($store->apply($other) === $other, 'Local status disables the menu');
+	$db->settings['config_store_id'] = 0;
+	$db->queries = 0;
+	$output = $store->apply($categories);
+	$menu = $output[0]['menu_groups'][0];
+	checkMenu($db->queries === 1 && $output[1] === $categories[1], 'One query; unrelated menu intact');
+	checkMenu($menu['title'] === 'Phones & tablets' && $menu['image'] === '160x100/' . $image, 'Title and image');
+	checkMenu($menu['categories'][0]['href'] === 'en-gb/2_3' && $menu['categories'][1]['children'][0]['href'] === 'en-gb/2_3_4_11', 'True path across roots');
+	checkMenu(array_column($menu['categories'][0]['children'], 'category_id') === [5,4], 'Children sorted, translated, published, store-scoped');
+	checkMenu(array_column($menu['links'], 'href') === ['index.php?route=product/special&language=en-gb#top',
+		'index.php?route=product/search&language=fr-fr', 'https://example.invalid/docs', '/contact'], 'Language and anchor preservation');
+	$db->settings['config_language_id'] = 2;
+	$db->settings['config_language'] = 'ru-ru';
+	$ru = $store->apply($categories)[0]['menu_groups'][0];
+	checkMenu($ru['title'] === 'Телефоны' && count($ru['links']) === 1 && $ru['links'][0]['href'] === 'index.php?route=product/special&language=ru-ru#top', 'Use only current translations');
+
+	$reject = static function (array $input, string $error) use ($admin): void {
+		try {
+			$admin->normalize($input, 0, [1,2]);
+			throw new RuntimeException('Invalid menu accepted');
+		} catch (InvalidArgumentException $e) {
+			checkMenu($e->getMessage() === $error, 'Expected ' . $error . ', got ' . $e->getMessage());
+		}
+	};
+	$reject([$entry,$entry], 'error_menu_builder_category');
+	$reject([['category_id' => 3] + $entry], 'error_menu_builder_category');
+	$reject([['groups' => []] + $entry], 'error_menu_builder');
+	$reject([['groups' => [['title' => [1 => 'Empty']]]] + $entry], 'error_menu_builder');
+	$reject([['groups' => array_fill(0, 9, $group)] + $entry], 'error_menu_builder');
+	$reject([['groups' => [['title' => [1 => '<b>Title</b>']] + $group]] + $entry], 'error_menu_builder');
+	foreach ([6,7,9,0,99,'1a',true] as $id) {
+		$reject([['groups' => [['categories' => [$id]] + $group]] + $entry], 'error_menu_builder_category');
+	}
+	foreach (['catalog/../item.png', 'catalog/invalid.png', 'catalog/nonexistent.jpg', 'https://example.invalid/photo.jpg', 'catalog/icon.svg'] as $path) {
+		checkMenu($admin->getThumb($path) === '', 'Invalid thumbnail');
+		$reject([['groups' => [['image' => $path] + $group]] + $entry], 'error_menu_builder_image');
+	}
+	foreach (['javascript:invalid','//example.invalid','https://user@example.invalid','index.php?language=en-gb','/a\\b'] as $href) {
+		$reject([['groups' => [['links' => [['name' => [1 => 'Bad'], 'href' => $href]]]]]+$entry], 'error_menu_builder_link');
+	}
+	$db->settings['module_menu_builder_sections'] = [['status' => 0] + $entry];
+	$db->queries = 0;
+	checkMenu($store->apply($categories) === $categories && !$db->queries, 'Disabled menu is a no-op');
+	$db->settings['module_menu_builder_sections'] = [['groups' => [['categories' => [9,7], 'links' => [['name' => [2 => 'Bad'], 'href' => 'javascript:invalid']]]]] + $entry];
+	checkMenu($store->apply($categories) === $categories, 'Invalid or hidden content must fall back to original menu');
+} finally {
+	unlink(DIR_IMAGE . $image);
+	unlink(DIR_IMAGE . 'catalog/invalid.png');
+	rmdir(DIR_IMAGE . 'catalog');
+	rmdir(DIR_IMAGE);
+}
+echo "Menu Builder checks passed\n";

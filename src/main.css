@@ -1,5 +1,6 @@
 @charset "UTF-8";
 @import './account.css';
+@import './menu-builder.css';
 @import './search.css';
 @import './profile.css';
 @import './history.css';
@@ -594,6 +595,7 @@ body:has(> .ocn-cookie:not([hidden])) .ocn-footer [data-ocn-powered] {
   .ocn-promo-slide { padding-bottom: .75rem; }
 }
 
+#navbar-menu,
 #common-home,
 #cms-blog,
 #cms-blog-list,

@@ -11,7 +11,45 @@
             <ul class="navbar-nav">
               {% for category in categories %}
                 {% set category_index = loop.index0 %}
-                {% if category.children %}
+                {% if category.menu_groups %}
+                  {% set owner = 'ocn-children-' ~ category_index %}
+                  <li class="nav-item" data-menu-builder="{{ category.category_id }}">
+                    <a href="{{ category.href }}" class="nav-link dropdown-toggle" data-bs-toggle="menu" id="ocn-parent-{{ category_index }}" data-ocn-menu-parent data-ocn-menu="{{ category_index }}" aria-expanded="false">{{ category.name }}</a>
+                    <button type="button" class="ocn-submenu-toggle" data-menu-forward aria-controls="{{ owner }}" aria-expanded="false" aria-labelledby="ocn-parent-{{ category_index }}"></button>
+                    <div class="menu ocn-menu-panel" id="{{ owner }}" aria-labelledby="ocn-parent-{{ category_index }}">
+                      <button type="button" data-menu-back><i class="fa-solid fa-arrow-left" aria-hidden="true"></i>{{ button_back|default(text_category) }}</button>
+                      <a href="{{ category.href }}" class="menu-item ocn-menu-overview">{{ category.name }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                      <div class="ocn-menu-columns">
+                        {% for group in category.menu_groups %}
+                          {% set group_id = owner ~ '-group-' ~ loop.index0 %}
+                          <div class="ocn-menu-group">
+                            {% if group.image %}<img src="{{ group.image|e }}" alt="" loading="lazy" width="160" height="100"/>{% endif %}
+                            {% if group.title %}<h3>{{ group.title|e }}</h3>{% endif %}
+                            {% for item in group.categories %}
+                              {% set branch = group_id ~ '-' ~ loop.index0 %}
+                              <div class="ocn-menu-row">
+                                <a href="{{ item.href }}" class="menu-item" id="{{ branch }}-link">{{ item.name }}</a>
+                                {% if item.children %}
+                                  <button type="button" class="ocn-submenu-toggle" data-menu-forward aria-controls="{{ branch }}" aria-expanded="false" aria-labelledby="{{ branch }}-link"></button>
+                                  <div class="ocn-menu-branch" id="{{ branch }}">
+                                    <button type="button" data-menu-back><i class="fa-solid fa-arrow-left" aria-hidden="true"></i>{{ button_back|default(text_category) }}</button>
+                                    <a href="{{ item.href }}" class="menu-item ocn-menu-overview">{{ item.name }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                                    {% for child in item.children %}
+                                      <a class="menu-item" href="{{ child.href }}">{{ child.name }}</a>
+                                    {% endfor %}
+                                  </div>
+                                {% endif %}
+                              </div>
+                            {% endfor %}
+                            {% for link in group.links %}
+                              <a class="menu-item ocn-menu-link" href="{{ link.href|e }}">{{ link.name|e }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                            {% endfor %}
+                          </div>
+                        {% endfor %}
+                      </div>
+                    </div>
+                  </li>
+                {% elseif category.children %}
                   <li class="nav-item">
                     <a href="{{ category.href }}" class="nav-link dropdown-toggle" data-bs-toggle="menu" id="ocn-parent-{{ category_index }}" data-ocn-menu-parent data-ocn-menu="{{ loop.index0 }}" aria-expanded="false">{{ category.name }}</a>
                     <button type="button" class="ocn-submenu-toggle" aria-expanded="false" aria-labelledby="ocn-parent-{{ category_index }}" aria-controls="ocn-children-{{ category_index }}"></button>

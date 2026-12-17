@@ -1,0 +1,148 @@
+#navbar-menu [data-menu-builder] {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+#navbar-menu .ocn-menu-panel {
+  max-width: calc(100vw - 2rem);
+  background: var(--ocn-panel);
+  color: var(--ocn-ink);
+  overflow-wrap: anywhere;
+}
+
+#navbar-menu .ocn-menu-panel .menu-item,
+#navbar-menu .ocn-menu-branch .menu-item {
+  min-width: 0;
+  white-space: normal;
+  color: var(--ocn-ink);
+  line-height: 1.4;
+}
+
+#navbar-menu .ocn-menu-group h3 {
+  font-size: 1rem;
+  color: var(--ocn-ink);
+  font-weight: 700;
+  margin: .65rem .8rem .375rem;
+}
+
+#navbar-menu .ocn-menu-group img {
+  background: white;
+  object-fit: contain;
+  max-width: 100%;
+  border-radius: .7rem;
+}
+
+#navbar-menu .ocn-menu-row > .menu-item,
+#navbar-menu .ocn-menu-overview { font-weight: 600; }
+#navbar-menu .menu-item:is(.ocn-menu-overview, .ocn-menu-link) {
+  color: var(--ocn-focus);
+  justify-content: space-between;
+  gap: .625rem;
+}
+#navbar-menu .ocn-menu-overview {
+  font-size: 1.05rem;
+  margin-bottom: .375rem;
+}
+#navbar-menu .ocn-menu-overview i,
+#navbar-menu .ocn-menu-link i { font-size: .8em; }
+
+#navbar-menu .ocn-menu-panel .menu-item:is(:focus-visible, :hover),
+#navbar-menu .ocn-menu-branch .menu-item:is(:focus-visible, :hover) {
+  color: var(--ocn-focus);
+  background: color-mix(in srgb, var(--ocn-blue) 10%, var(--ocn-panel));
+}
+
+#navbar-menu [data-menu-back],
+#navbar-menu .ocn-menu-branch > .ocn-menu-overview { display: none; }
+
+@media (width >= 1024px) {
+  #navbar-menu .ocn-menu-panel {
+    width: min(61rem, 100vw - 2rem);
+    max-height: min(72dvh, var(--bs-menu-available-height, 72dvh));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: .75rem;
+    box-shadow: 0 .75rem 2.5rem #081a3924;
+  }
+  /* Keep wide menus aligned with the navbar rather than the viewport edge. */
+  #navbar-menu .ocn-menu-panel:has(.ocn-menu-group:nth-child(3)) {
+    inset-inline: 0 !important;
+    width: 100%;
+    max-width: 100%;
+  }
+  #navbar-menu .ocn-menu-panel:not(:has(.ocn-menu-group:nth-child(3))) { width: 31rem; }
+  #navbar-menu .ocn-menu-panel:not(:has(.ocn-menu-group:nth-child(2))) { width: 17rem; }
+  #navbar-menu .ocn-menu-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(max(13rem, 22%), 1fr));
+    gap: 1rem .75rem;
+  }
+  #navbar-menu .ocn-menu-group {
+    padding-top: .75rem;
+    border-top: 1px solid var(--ocn-edge);
+  }
+  #navbar-menu .ocn-menu-group img { margin-inline-start: .8rem; max-width: calc(100% - 1.6rem); }
+  #navbar-menu .ocn-menu-branch .menu-item {
+    padding-inline-start: 1.5rem;
+    color: var(--ocn-muted);
+    font-size: .875rem;
+  }
+}
+
+@media (width < 1024px) {
+  #navbar-menu .drawer-body > [hidden],
+  #navbar-menu .ocn-menu-panel:not([data-menu-current]),
+  #navbar-menu .ocn-menu-branch:not([data-menu-current]) { display: none !important; }
+  #navbar-menu [data-menu-forward]::after { transform: rotate(-45deg); }
+  #navbar-menu .nav-item[data-menu-builder],
+  #navbar-menu .ocn-menu-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    overflow-wrap: anywhere;
+  }
+  #navbar-menu .drawer-body > [data-menu-current] {
+    display: block;
+    max-width: 100%;
+    width: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+  #navbar-menu [data-menu-current] > .ocn-menu-overview,
+  #navbar-menu [data-menu-current] > [data-menu-back] {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    border: 0;
+    border-radius: .625rem;
+    white-space: normal;
+    padding: .5rem .75rem;
+  }
+  #navbar-menu [data-menu-current] > [data-menu-back] {
+    gap: .625rem;
+    background: var(--bs-bg-1);
+    color: var(--ocn-focus);
+    font-weight: 600;
+    margin-bottom: .5rem;
+  }
+  #navbar-menu .ocn-menu-group {
+    padding-block: .625rem;
+    border-top: 1px solid var(--ocn-edge);
+  }
+  #navbar-menu .ocn-menu-group img {
+    width: 4rem;
+    height: 2.5rem;
+    margin-inline-start: .75rem;
+  }
+  #navbar-menu .ocn-menu-group:has(> img + h3) {
+    display: grid;
+    align-items: center;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  #navbar-menu .ocn-menu-group img + h3 { margin-block: .375rem; }
+  #navbar-menu .ocn-menu-group > :is(.ocn-menu-row, .ocn-menu-link) { grid-column: 1 / -1; }
+}

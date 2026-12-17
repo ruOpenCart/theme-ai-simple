@@ -41,6 +41,7 @@ $modules = [
 	'ocn_collections' => ['collections', 'module'],
 	'ocn_footer'   => ['footer', 'module'],
 	'ocn_feedback' => ['feedback', 'module'],
+	'ocn_menu_builder' => ['menu_builder', 'module'],
 	'ocn_wall'     => ['wall', 'module'],
 	'ocn_popular'  => ['popular', 'module'],
 	'ocn_security' => ['security', 'event'],
@@ -60,6 +61,13 @@ foreach ($modules as $code => [$name, $type]) {
 		'privacy' => ['admin/privacy/privacy', 'catalog/other/consent', 'catalog/other/cookie'],
 		default => ["admin/module/$name", "catalog/module/$name"],
 	};
+	// The builder decorates common/menu. It never renders a second layout block.
+	if ($code === 'ocn_menu_builder') {
+		$routes = ["admin/module/$name"];
+		foreach (['admin/model/menu_builder.php', 'catalog/model/catalog/menu_builder.php'] as $model) {
+			if (!is_file("$root/$model")) fail("Отсутствует $code/$model");
+		}
+	}
 	foreach ($routes as $route) {
 		[$side, $path] = explode('/', $route, 2);
 		$directories = $type === 'search' ? ['controller', 'model'] : ['controller', 'language/en-gb', 'language/ru-ru'];
