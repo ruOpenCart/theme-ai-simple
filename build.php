@@ -42,6 +42,7 @@ $modules = [
 	'ocn_footer'   => ['footer', 'module'],
 	'ocn_feedback' => ['feedback', 'module'],
 	'ocn_menu_builder' => ['menu_builder', 'module'],
+	'ocn_quick_order' => ['quick_order', 'module'],
 	'ocn_wall'     => ['wall', 'module'],
 	'ocn_popular'  => ['popular', 'module'],
 	'ocn_security' => ['security', 'event'],

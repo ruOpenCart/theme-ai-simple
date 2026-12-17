@@ -715,6 +715,9 @@ class Plain extends \Opencart\System\Engine\Controller {
 				}
 				$args['options'][$key]['product_option_value'] = $values;
 			}
+			if ($id && $args['ocn_quote_url'] && $this->config->get('module_quick_order_status')) {
+				$args['ocn_quick_order'] = $this->load->controller('extension/ocn_theme_ai_simple/module/quick_order', ['product_id' => $id]);
+			}
 			if ($id && $this->config->get('theme_ai_simple_restock_status')) {
 				$this->load->model('extension/ocn_theme_ai_simple/catalog/restock');
 				$args['ocn_restock'] = $this->model_extension_ocn_theme_ai_simple_catalog_restock->getForm($id);

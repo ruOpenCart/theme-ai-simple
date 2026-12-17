@@ -7,7 +7,8 @@ class SettingsHistory extends \Opencart\System\Engine\Model {
 		'ai_simple' => 'theme_ai_simple',
 		'privacy' => 'other_privacy',
 		'feedback' => 'module_feedback',
-		'menu_builder' => 'module_menu_builder'
+		'menu_builder' => 'module_menu_builder',
+		'quick_order' => 'module_quick_order'
 	];
 
 	private function setup(): void {
@@ -83,7 +84,7 @@ class SettingsHistory extends \Opencart\System\Engine\Model {
 		if (preg_match('/^(?:theme_ai_simple|other_privacy|ocn)_(history|backups)_enabled$/', $path, $match)) {
 			return $this->language->get('tab_settings_' . $match[1]);
 		}
-		$path = preg_replace('/^(theme_ai_simple_|other_privacy_|module_feedback_|module_menu_builder_)/', '', $path);
+		$path = preg_replace('/^(theme_ai_simple_|other_privacy_|module_feedback_|module_menu_builder_|module_quick_order_)/', '', $path);
 		$parts = explode('.', $path);
 		foreach ($parts as &$part) {
 			if (is_numeric($part)) continue;
@@ -121,7 +122,7 @@ class SettingsHistory extends \Opencart\System\Engine\Model {
 
 	private function valid(string $kind, int $id): bool {
 		if ($kind === 'privacy' || $kind === 'feedback') return !$id;
-		if ($kind === 'ai_simple' || $kind === 'menu_builder') return !$id || $this->db->query("SELECT store_id FROM " . DB_PREFIX . "store WHERE store_id=$id")->num_rows;
+		if (isset(self::GROUPS[$kind])) return !$id || $this->db->query("SELECT store_id FROM " . DB_PREFIX . "store WHERE store_id=$id")->num_rows;
 		$code = $kind === 'slider' ? 'ocn_slider.slider' : 'ocn_theme_ai_simple.' . $kind;
 		return $id && $this->db->query("SELECT module_id FROM " . DB_PREFIX . "module WHERE module_id=$id AND code='$code'")->num_rows;
 	}
@@ -188,6 +189,15 @@ class SettingsHistory extends \Opencart\System\Engine\Model {
 					if ($action === 'import') $data = $this->import($scope);
 					$data = $this->withoutSwitches($kind, $data);
 					if ($data !== $current) {
+						if ($kind === 'quick_order') {
+							// Order statuses and consent pages can change after a backup.
+							$this->load->model('extension/ocn_theme_ai_simple/quick_order');
+							$errors = $this->model_extension_ocn_theme_ai_simple_quick_order->validate($data, $id);
+							if ($errors) {
+								$this->response->setOutput(json_encode(['error' => implode(' ', $errors)]));
+								return;
+							}
+						}
 						$this->insert($scope, 'backup', $current);
 						if (isset(self::GROUPS[$kind])) {
 							if ($setDefault) $setDefault(!empty($data['theme_default']), $id);

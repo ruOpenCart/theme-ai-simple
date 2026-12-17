@@ -3136,6 +3136,96 @@ html:has(#ocn-quick[open]) { overflow: hidden; }
   #ocn-quick .ocn-quick-meta { margin-block: .25rem .5rem; }
 }
 
+.ocn-item-panel .btn.ocn-quick-order-open {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .6rem;
+  width: 100%;
+  min-height: 46px;
+  margin-top: .75rem;
+  border: 1px solid color-mix(in srgb, var(--ocn-focus) 55%, transparent);
+  background: color-mix(in srgb, var(--ocn-blue) 10%, transparent);
+  color: var(--ocn-focus);
+  font-weight: 650;
+  white-space: normal;
+}
+.ocn-item-panel .btn.ocn-quick-order-open:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--ocn-blue) 18%, transparent);
+  border-color: currentColor;
+}
+
+html:has(#ocn-quick-order[open]) { overflow: hidden; }
+#ocn-quick-order {
+  width: min(31rem, 100% - 1.25rem);
+  max-width: none;
+  max-height: calc(100dvh - 1.25rem);
+  margin: auto;
+  padding: 0;
+  background: var(--ocn-panel);
+  color: var(--ocn-ink);
+  border: 1px solid var(--ocn-edge);
+  border-radius: 1.25rem;
+  box-shadow: 0 18px 70px #0004;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  --qo-pad: clamp(.875rem, 4vw, 1.5rem);
+}
+#ocn-quick-order::backdrop { background: #08132799; backdrop-filter: blur(4px); }
+#ocn-quick-order [hidden] { display: none !important; }
+#ocn-quick-order :is(input, form, div) { min-width: 0; }
+#ocn-quick-order .ocn-qo-head, #ocn-quick-order .ocn-qo-totals {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+}
+#ocn-quick-order .ocn-qo-head {
+  padding: .7rem var(--qo-pad);
+  border-bottom: 1px solid var(--ocn-edge);
+}
+#ocn-quick-order h2 { font-size: 1.25rem; margin: 0; font-weight: 700; }
+#ocn-quick-order .btn { min-height: 44px; white-space: normal; }
+#ocn-quick-order [data-qo-close] { min-width: 44px; }
+#ocn-quick-order form, #ocn-quick-order [data-qo-success] {
+  display: grid;
+  gap: 1rem;
+  padding: var(--qo-pad);
+}
+#ocn-quick-order .ocn-qo-product {
+  background: color-mix(in srgb, var(--ocn-blue) 7%, var(--ocn-panel));
+  border: 1px solid var(--ocn-edge);
+  padding: .875rem;
+  border-radius: .875rem;
+}
+#ocn-quick-order .ocn-qo-totals { flex-wrap: wrap; margin-top: .75rem; }
+#ocn-quick-order .ocn-qo-total { flex: 1 1 7rem; text-align: end; }
+#ocn-quick-order .ocn-cart-stepper { display: flex; align-items: center; gap: .125rem; }
+#ocn-quick-order .ocn-cart-stepper input { width: 3.75rem; text-align: center; }
+#ocn-quick-order [data-qo-total] { font-size: 1.25rem; display: block; }
+#ocn-quick-order :is(small, [data-qo-options], .ocn-qo-note) { color: var(--ocn-muted); font-size: .875rem; }
+#ocn-quick-order [data-qo-options] { margin: .375rem 0 0; }
+#ocn-quick-order [data-qo-options] dt { display: inline; }
+#ocn-quick-order [data-qo-options] dd { display: inline; margin: 0; }
+#ocn-quick-order [data-qo-edit] { color: var(--ocn-focus); padding-inline: 0; font-weight: 600; }
+#ocn-quick-order .form-label { font-weight: 600; margin-bottom: .375rem; }
+#ocn-quick-order .form-control { min-height: 44px; background-color: var(--ocn-panel); color: var(--ocn-ink); border-color: var(--ocn-edge); }
+#ocn-quick-order .is-invalid { border-color: light-dark(#bd2130, #ff91a4); }
+#ocn-quick-order .ocn-qo-agree { display: flex; align-items: flex-start; gap: .6rem; cursor: pointer; }
+#ocn-quick-order .check { margin-top: .15rem; flex: none; }
+#ocn-quick-order .ocn-qo-note { display: flex; align-items: baseline; gap: .625rem; margin: 0; }
+#ocn-quick-order [type="submit"] { background: var(--ocn-blue); color: var(--ocn-on-accent, white); font-weight: 650; }
+#ocn-quick-order [type="submit"]:hover { background: var(--ocn-accent-hover); }
+#ocn-quick-order [data-qo-success] { text-align: center; }
+#ocn-quick-order [data-qo-success] > i { justify-self: center; color: light-dark(#08764b, #68dfa6); font-size: 2.5rem; }
+@media (max-height: 740px) {
+  #ocn-quick-order { --qo-pad: .8125rem; }
+  #ocn-quick-order .ocn-qo-head { padding-block: .375rem; }
+  #ocn-quick-order form { gap: .625rem; }
+  #ocn-quick-order .ocn-qo-product { padding: .625rem; }
+  #ocn-quick-order .ocn-qo-totals { margin-top: .375rem; }
+}
 .ocn-variants {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

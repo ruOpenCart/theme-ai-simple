@@ -75,6 +75,7 @@ jobs:
           php .github/check-bundles.php
           php .github/check-restock.php
           php .github/check-menu-builder.php
+          php .github/check-quick-order.php
       - uses: actions/upload-artifact@v7
         with:
           path: dist/ocn_theme_ai_simple.ocmod.zip

@@ -8,6 +8,7 @@ import { initNavigation } from './navigation.js'
 import { initSearch } from './search.js'
 import { initProductBundle } from './product-bundle.js'
 import { initRestock } from './restock.js'
+import { initQuickOrder, refreshQuickOrder } from './quick-order.js'
 import { initCompare } from './compare.js'
 import { initCompareGallery } from './compare-gallery.js'
 import { syncLists, toggleProduct, removedText } from './lists.js'
@@ -1285,6 +1286,7 @@ async function refreshStorefront(url, { currency = false, push = false, version,
   }
 
   if (currency && updatePrices(doc)) {
+    refreshQuickOrder(doc)
     initProductQuote(browserUrl)
     return
   }
@@ -2572,6 +2574,7 @@ async function bootPage(compareCategory) {
   initProductQuestions(browserUrl, showAlert)
   initProductBundle({ browserUrl, request, showAlert, refreshCart })
   initRestock({ browserUrl, request, showAlert })
+  initQuickOrder({ browserUrl, request })
   initProductQuote(browserUrl)
   initLoadMore({
     browserUrl,
