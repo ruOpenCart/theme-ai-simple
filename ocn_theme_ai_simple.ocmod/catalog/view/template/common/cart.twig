@@ -9,6 +9,7 @@
     </div>
     <div class="drawer-body">
       {% if products %}
+        {% if ocn_shipping_hint is defined %}<div role="status" data-ocn-price data-ocn-kind="free-shipping" data-ocn-shipping-hint>{{ ocn_shipping_hint }}</div>{% endif %}
         <ul class="ocn-mini-items list-unstyled">
           {% for product in products %}
             <li class="ocn-mini-item">

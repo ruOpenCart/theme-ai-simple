@@ -312,23 +312,20 @@
   })
   const settingFields = form.querySelectorAll('[data-notice-field], [data-loading-field], [data-product-field], [data-back-top-field]')
   const errorKey = input => input.dataset.noticeField || input.dataset.loadingField || input.dataset.productField || input.dataset.backTopField
-  for (const details of form.querySelectorAll('[data-product-editor]')) {
-    const toggle = details.parentElement.querySelector('input[type="checkbox"]')
-    toggle.addEventListener('change', () => { details.open = toggle.checked })
-  }
   for (const input of settingFields) {
     input.addEventListener('input', () => fieldError(input, ''))
   }
   searchLimit.addEventListener('change', () => fieldError(searchLimit, ''))
   filterMode.addEventListener('change', () => fieldError(filterMode, ''))
   function showErrors(errors) {
-    if (errors.variants) {
+    if (errors.product_tabs || errors.variants) {
       activate(document.getElementById('ai-tab-product'))
-      const alert = document.getElementById('error-variants')
-      alert.textContent = errors.variants
+      const alert = document.getElementById(errors.product_tabs ? 'error-product-tabs' : 'error-variants')
+      alert.textContent = errors.product_tabs || errors.variants
       alert.hidden = false
       message.hidden = true
       alert.focus()
+      alert.scrollIntoView({block:'center'})
       return
     }
     if (errors.back_top_image) backTop.querySelector('[data-back-top-image]').hidden = false

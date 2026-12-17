@@ -152,7 +152,20 @@
                     {{ review }}
                   {% endif %}
                 {% else %}
-                  <div class="ocn-custom-tab">{{ tab.text|e }}</div>
+                  {% if tab.text is not empty %}<div class="ocn-custom-tab">{{ tab.text|e }}</div>{% endif %}
+                  {% if tab.documents %}
+                    <ul class="ocn-product-documents">
+                      {% for document in tab.documents %}
+                        <li>
+                          <a href="{{ document.href|e }}" data-ocn-document="{{ document.external ? 'external' : 'file' }}"{% if document.external %} target="_blank" rel="noopener noreferrer"{% else %} download{% endif %}>
+                            <i class="fa-regular {{ document.external ? 'fa-file-lines' : 'fa-file-pdf' }}" aria-hidden="true"></i>
+                            <span>{{ document.label|e }}<small>{{ document.external ? text_ocn_document_external : text_ocn_document_download }}</small></span>
+                            <i class="fa-solid {{ document.external ? 'fa-arrow-up-right-from-square' : 'fa-download' }}" aria-hidden="true"></i>
+                          </a>
+                        </li>
+                      {% endfor %}
+                    </ul>
+                  {% endif %}
                 {% endif %}
               </div>
             {% endfor %}

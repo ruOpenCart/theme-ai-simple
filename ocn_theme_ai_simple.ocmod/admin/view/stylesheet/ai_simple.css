@@ -53,6 +53,7 @@
 .ai-toggle .form-text { display: block; font-weight: 400; }
 .ai-toggle .form-check { margin: 0; flex-shrink: 0; }
 .ai-search-limit { flex: 0 0 6rem; }
+.ai-tab-fields,
 .ai-variant-fields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
@@ -60,6 +61,12 @@
   gap: .75rem;
 }
 [data-variants] label { min-width: 0; margin: 0; font-weight: 600; }
+[data-extra-tab] summary { cursor: pointer; overflow-wrap: anywhere; }
+[data-extra-tab] label { min-width: 0; font-weight: 600; }
+[data-extra-tab] .btn, [data-document-message], [data-tab-matches] { white-space: normal; overflow-wrap: anywhere; }
+[data-tab-results] { max-height: 14rem; overflow-y: auto; }
+[data-tab-results] button { white-space: normal; overflow-wrap: anywhere; }
+#error-product-tabs { scroll-margin-top: 8rem; }
 [data-variant-results] { max-height: 14rem; overflow-y: auto; }
 [data-variant-results] button { white-space: normal; overflow-wrap: anywhere; }
 #error-variants { scroll-margin-top: 8rem; }

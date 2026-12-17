@@ -2,6 +2,8 @@
 namespace Opencart\Admin\Controller\Extension\OcnThemeAiSimple\Theme;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\Notice;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\LinkedVariants;
+use Opencart\System\Library\Extension\OcnThemeAiSimple\ProductTabs;
+use Opencart\System\Library\Extension\OcnThemeAiSimple\ProductDocuments;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\StyleSettings;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\ThemeRelease;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\ThemeVersion;
@@ -9,6 +11,7 @@ use Opencart\System\Library\Extension\OcnThemeAiSimple\ThemeVersion;
 require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/style_settings.php';
 require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/notice.php';
 require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/linked_variants.php';
+require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/product_tabs.php';
 require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/theme_version.php';
 class AiSimple extends \Opencart\System\Engine\Controller {
 	private const THEME_CODE = 'ai_simple';
@@ -119,18 +122,19 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$data['notice_languages'] = $this->model_localisation_language->getLanguages();
 		$data['product_settings'] = StyleSettings::product($setting_info['theme_ai_simple_product'] ?? []);
 		$data['product_progress_default'] = StyleSettings::PRODUCT_PROGRESS_COLOR;
-		$data['product_limits'] = StyleSettings::PRODUCT_LIMITS;
 		$variants = $setting_info['theme_ai_simple_variants'] ?? [];
 		$data['variants_json'] = json_encode($variants, JSON_UNESCAPED_UNICODE);
 		$data['variant_names'] = json_encode($this->variantNames($variants), JSON_UNESCAPED_UNICODE);
 		$data['variant_autocomplete'] = $this->url->link('catalog/product.autocomplete', 'user_token=' . $this->session->data['user_token']);
 		$data['variants_version'] = filemtime($view . 'javascript/linked-variants.js');
-		foreach ($data['product_settings']['tabs'] as $tab_id => $tab) {
-			foreach ($tab['description'] ?? [] as $language_id => $row) {
-				foreach ($row as $key => $value) {
-					$data['product_settings']['tabs'][$tab_id]['description'][$language_id][$key] = html_entity_decode($value, ENT_QUOTES, 'UTF-8');
-				}
-			}
+		$tabs = ProductTabs::read($setting_info['theme_ai_simple_tabs'] ?? null, $data['product_settings']);
+		$data['product_tabs_language'] = (int)$this->config->get('config_language_id');
+		$data['product_tabs_limit'] = floor(ProductDocuments::maxBytes() / 1048576 * 100) / 100;
+		$data['product_tabs_json'] = json_encode($tabs, JSON_UNESCAPED_UNICODE);
+		$data['product_tabs_names'] = json_encode($this->tabNames($store_id, $tabs), JSON_UNESCAPED_UNICODE);
+		$data['product_tabs_version'] = filemtime($view . 'javascript/product-tabs.js');
+		foreach (['search', 'matches', 'upload'] as $operation) {
+			$data['product_tabs_' . $operation] = $this->url->link(self::ROUTE . '.tab' . ucfirst($operation), $query . '&store_id=' . $store_id);
 		}
 		$notice = $setting_info['theme_ai_simple_notice'] ?? [];
 		$data['notice'] = (is_array($notice) ? $notice : []) + Notice::DEFAULTS;
@@ -271,6 +275,65 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		});
 	}
 
+	private function tabNames(int $store, array $tabs, bool $validate = false): array {
+		$targets = $names = [];
+		foreach ($tabs as $tab) {
+			foreach ($tab['ids'] as $id) $targets[$tab['scope']][$id] = $id;
+		}
+		$this->load->model('extension/ocn_theme_ai_simple/product_tabs');
+		foreach ($targets as $scope => $ids) {
+			$rows = $this->model_extension_ocn_theme_ai_simple_product_tabs->targets($store, $scope, '', $ids);
+			$names[$scope] = array_column($rows, 'name', 'id');
+			if ($validate && array_diff_key($ids, $names[$scope])) throw new \InvalidArgumentException('error_product_tabs_target');
+		}
+		return $names;
+	}
+
+	public function tabSearch(): void {
+		$this->tabRequest('search');
+	}
+
+	public function tabMatches(): void {
+		$this->tabRequest('matches');
+	}
+
+	public function tabUpload(): void {
+		$this->tabRequest('upload');
+	}
+
+	private function tabRequest(string $operation): void {
+		$this->load->language(self::ROUTE);
+		$get = $this->request->get;
+		$post = $this->request->post;
+		$token = $get['user_token'] ?? null;
+		$store = (int)($get['store_id'] ?? 0);
+		$scope = $operation === 'search' ? ($get['scope'] ?? '') : ($post['scope'] ?? '');
+		$this->response->addHeader('Content-Type: application/json');
+		$this->response->addHeader('Cache-Control: private, no-store');
+		$json = ['error' => $this->language->get('error_permission')];
+		if (is_string($token) && $token !== '' && hash_equals($this->session->data['user_token'] ?? '', $token)
+			&& $this->user->hasPermission('access', self::ROUTE) && $this->user->hasPermission('modify', self::ROUTE)
+			&& ($this->request->server['REQUEST_METHOD'] ?? '') === ($operation === 'search' ? 'GET' : 'POST')) {
+			$this->load->model('extension/ocn_theme_ai_simple/product_tabs');
+			$model = $this->model_extension_ocn_theme_ai_simple_product_tabs;
+			if ($operation === 'upload') {
+				try {
+					$json = ProductDocuments::receive($this->request->files['file'] ?? []);
+				} catch (\RuntimeException $e) {
+					$json = ['error' => $this->language->get('error_product_pdf')];
+				}
+			} elseif (in_array($scope, ProductTabs::SCOPES, true)) {
+				if ($operation === 'search' && is_string($get['q'] ?? '')) {
+					$json = ['items' => $model->targets($store, $scope, mb_substr($get['q'] ?? '', 0, 150))];
+				} else {
+					$ids = array_filter(array_map('intval', (array)($post['ids'] ?? [])));
+					$json = $model->matches($store, $scope, $ids);
+				}
+			}
+		}
+		$this->response->setOutput(json_encode($json));
+	}
+
 	public function save(): void {
 		$this->load->language('extension/ocn_theme_ai_simple/theme/ai_simple');
 
@@ -284,6 +347,17 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 
 		if (!$this->user->hasPermission('modify', 'extension/ocn_theme_ai_simple/theme/ai_simple')) {
 			$json['error'] = $this->language->get('error_permission');
+		}
+
+		if (!$json && array_key_exists('theme_ai_simple_tabs', $this->request->post)) {
+			try {
+				$value = $this->request->post['theme_ai_simple_tabs'];
+				if (!is_string($value) || !str_starts_with(ltrim($value), '[')) throw new \InvalidArgumentException('error_product_tabs');
+				$tabs = ProductTabs::normalize(json_decode(htmlspecialchars_decode($value, ENT_COMPAT), true));
+				$this->tabNames($store_id, $tabs, true);
+			} catch (\InvalidArgumentException $e) {
+				$json['error']['product_tabs'] = $this->language->get($e->getMessage());
+			}
 		}
 
 		if (!$json && array_key_exists('theme_ai_simple_variants', $this->request->post)) {
@@ -399,7 +473,11 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 			$settings = $this->model_setting_setting->getSetting('theme_ai_simple', $store_id);
 			unset($settings['theme_ai_simple_history_enabled'], $settings['theme_ai_simple_backups_enabled']);
 
+			if (isset($tabs)) $settings['theme_ai_simple_tabs'] = $tabs;
 			if (isset($product)) {
+				// Preserve existing translations even when the optional editor did not run.
+				$settings['theme_ai_simple_tabs'] ??= ProductTabs::read(null, StyleSettings::product($settings['theme_ai_simple_product'] ?? []));
+				$product['tabs'] = array_intersect_key($product['tabs'], array_flip(['description', 'specification', 'review']));
 				$settings['theme_ai_simple_product'] = $product;
 			}
 

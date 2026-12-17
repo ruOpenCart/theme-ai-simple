@@ -581,6 +581,12 @@ async function applyForm(form, json, action) {
     clearInvalid(form)
     applyErrors(form, json)
 
+    if (typeof json.ocn_shipping_hint === 'string') {
+      for (const slot of document.querySelectorAll('[data-ocn-shipping-hint]')) {
+        slot.innerHTML = json.ocn_shipping_hint
+      }
+    }
+
     if (json.shipping_methods) {
       methodModal({
         id: 'modal-shipping',

@@ -3,28 +3,37 @@ namespace Opencart\Catalog\Controller\Extension\OcnSearch\Module;
 
 class OcnSearch extends \Opencart\System\Engine\Controller {
 	public function index(): void {
-		$data = ['products' => [], 'categories' => [], 'manufacturers' => []];
+		$data = ['products' => [], 'categories' => [], 'manufacturers' => [], 'correction' => ''];
 		$input = $this->request->get['search'] ?? '';
 		$search = is_string($input) ? trim((string)preg_replace('/\s+/u', ' ', $input)) : '';
 		$length = oc_strlen($this->text($search));
 		$enabled = !$this->config->has('theme_ai_simple_search_status') || $this->config->get('theme_ai_simple_search_status');
 
-		if ($enabled && $length >= 2 && $length <= 128) {
+		$category = filter_var($this->request->get['category_id'] ?? 0, FILTER_VALIDATE_INT, ['options' => ['min_range' => 0]]);
+		if ($enabled && $category !== false && $length >= 2 && $length <= 128) {
 			$this->load->model('extension/ocn_search/module/ocn_search');
 			$this->load->model('tool/image');
 			$model = $this->model_extension_ocn_search_module_ocn_search;
 			$limit = $this->config->has('theme_ai_simple_search_limit') ? (int)$this->config->get('theme_ai_simple_search_limit') : 6;
 			$prices = $this->customer->isLogged() || !$this->config->get('config_customer_price');
 
-			foreach ($model->suggestProducts($search, max(1, min(10, $limit)), $prices) as $product) {
+			$filters = [
+				'filter_search' => $search,
+				'filter_category_id' => $category,
+				'filter_sub_category' => !empty($this->request->get['sub_category']),
+				'filter_description' => !empty($this->request->get['description'])
+			];
+			foreach ($model->suggestProducts($search, max(1, min(10, $limit)), $prices, $filters) as $product) {
 				$image = $this->text($product['image'] ?? '');
 				if (!$image || !is_file(DIR_IMAGE . $image)) {
 					$image = 'placeholder.png';
 				}
 
 				$data['products'][] = [
+					'product_id' => (int)$product['product_id'],
 					'name'    => $this->text($product['name']),
 					'model'   => $this->text($product['model']),
+					'sku'     => $this->text($product['matched_sku'] ?? ''),
 					'thumb'   => $this->model_tool_image->resize($image, 96, 96),
 					'price'   => $prices ? $this->price((float)($product['discount'] ?: $product['price']), (int)$product['tax_class_id']) : '',
 					'special' => $prices && (float)$product['special'] ? $this->price((float)$product['special'], (int)$product['tax_class_id']) : '',
@@ -33,14 +42,16 @@ class OcnSearch extends \Opencart\System\Engine\Controller {
 				];
 			}
 
-			foreach ($model->suggestCategories($search) as $category) {
+			$data['correction'] = $model->correction($filters);
+			$term = $data['correction'] !== '' ? htmlspecialchars($data['correction'], ENT_COMPAT, 'UTF-8') : $search;
+			foreach ($category ? [] : $model->suggestCategories($term) as $item) {
 				$data['categories'][] = [
-					'name' => $this->text($category['name']),
-					'href' => $this->link('product/category', 'path', $category['path'])
+					'name' => $this->text($item['name']),
+					'href' => $this->link('product/category', 'path', $item['path'])
 				];
 			}
 
-			foreach ($model->suggestManufacturers($search) as $manufacturer) {
+			foreach ($category ? [] : $model->suggestManufacturers($term) as $manufacturer) {
 				$data['manufacturers'][] = [
 					'name' => $this->text($manufacturer['name']),
 					'href' => $this->link('product/manufacturer.info', 'manufacturer_id', $manufacturer['manufacturer_id'])

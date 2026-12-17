@@ -1,0 +1,13 @@
+<div class="ocn-free-shipping" data-ocn-free-shipping="{{ available ? 'available' : 'remaining' }}">
+  <i class="fa-solid {{ available ? 'fa-circle-check' : 'fa-truck-fast' }}" aria-hidden="true"></i>
+  <div>
+    {% if available %}
+      <strong>{{ text_ocn_shipping_available }}</strong>
+    {% else %}
+      {{ text_ocn_shipping_left }} <strong data-ocn-shipping-left>{{ left }}</strong>
+    {% endif %}
+    {% if progress is not null %}
+      <progress max="100" value="{{ progress }}" aria-label="{{ text_ocn_shipping_progress|e }}">{{ progress }}%</progress>
+    {% endif %}
+  </div>
+</div>

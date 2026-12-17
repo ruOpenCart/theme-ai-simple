@@ -17,7 +17,9 @@
         <input type="hidden" name="route" value="product/search"/>
         <input type="hidden" name="language" value="{{ language }}"/>
         <div>
-          {% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/search.twig' with {id: 'input-search', value: search, label: entry_search, placeholder: text_keyword} only %}
+          <div class="ocn-search-field">
+            {% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/search.twig' with {id: 'input-search', value: search, label: entry_search, placeholder: text_keyword} only %}
+          </div>
           <label for="input-description" class="ocn-search-check">
             <input type="checkbox" name="description" value="1" id="input-description" class="check"{% if description %} checked{% endif %}/>
             {{ entry_description }}
@@ -44,6 +46,9 @@
         </div>
         <button type="submit" id="button-search" class="btn btn-solid theme-primary"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> {{ button_search }}</button>
       </form>
+      {% if ocn_search_correction %}
+        <p class="ocn-search-correction"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>{{ text_ocn_search_corrected }} <bdi>{{ ocn_search_correction|escape }}</bdi></span></p>
+      {% endif %}
       <h2 class="ocn-search-results">{{ text_search }}</h2>
       {% include 'extension/ocn_theme_ai_simple/catalog/view/template/product/catalogue.twig' with {listing: 'product/search'} %}
       {{ content_bottom }}

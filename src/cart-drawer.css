@@ -47,6 +47,45 @@
   margin: 0;
 }
 
+/* Shared by the drawer and the cart page. */
+.ocn-free-shipping {
+  --shipping-base: var(--ocn-surface, light-dark(#fff, #182336));
+  --shipping-color: var(--ocn-focus);
+  display: flex;
+  align-items: baseline;
+  gap: .75rem;
+  background: color-mix(in srgb, var(--shipping-color) 9%, var(--shipping-base));
+  color: var(--ocn-text, light-dark(#13243f, #eff5ff));
+  border-radius: .875rem;
+  padding: .875rem 1rem;
+  font-size: .9375rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.ocn-free-shipping[data-ocn-free-shipping="available"] {
+  --shipping-color: light-dark(#08754c, #6ce4af);
+}
+#cart-offcanvas .ocn-free-shipping { margin-top: 1rem; }
+#shopping-cart .ocn-free-shipping { margin-bottom: 1rem; }
+.ocn-free-shipping > div { flex: 1; min-width: 0; }
+.ocn-free-shipping > i { color: var(--shipping-color); }
+.ocn-free-shipping [data-ocn-shipping-left] { white-space: nowrap; }
+.ocn-free-shipping progress {
+  display: block;
+  width: 100%;
+  height: .375rem;
+  margin-top: .5rem;
+  border: 0;
+  border-radius: 1rem;
+  overflow: hidden;
+  appearance: none;
+  background: color-mix(in srgb, var(--shipping-color) 22%, var(--shipping-base));
+  accent-color: var(--shipping-color);
+}
+.ocn-free-shipping progress::-webkit-progress-bar { background: transparent; }
+.ocn-free-shipping progress::-webkit-progress-value { background: var(--shipping-color); }
+.ocn-free-shipping progress::-moz-progress-bar { background: var(--shipping-color); }
+
 .ocn-mini-item {
   display: grid;
   grid-template-columns: clamp(3.5rem, 20cqi, 5rem) minmax(0, 1fr) auto;

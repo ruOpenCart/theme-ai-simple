@@ -185,10 +185,10 @@
                           {% set field = 'theme_ai_simple_top_nav[' ~ item ~ '][' ~ device ~ ']' %}
                           <label class="form-check form-switch form-switch-lg">
                             <input type="hidden" name="{{ field }}" value="icon"/>
-                            <input class="form-check-input" type="checkbox" role="switch" name="{{ field }}" value="full" aria-label="{{ _context['text_top_' ~ item] }} — {{ _context['text_top_' ~ device] }} — {{ text_top_full }}"{% if devices[device] == 'full' %} checked{% endif %}/>
+                            <input class="form-check-input" type="checkbox" role="switch" name="{{ field }}" value="full" aria-label="{{ _context['text_top_' ~ item] }} вЂ” {{ _context['text_top_' ~ device] }} вЂ” {{ text_top_full }}"{% if devices[device] == 'full' %} checked{% endif %}/>
                           </label>
                         {% else %}
-                          <span aria-hidden="true">—</span><span class="visually-hidden">{{ text_top_unavailable }}</span>
+                          <span aria-hidden="true">вЂ”</span><span class="visually-hidden">{{ text_top_unavailable }}</span>
                         {% endif %}
                       </td>
                     {% endfor %}
@@ -397,8 +397,9 @@
             </div>
             <p class="form-text">{{ help_product_tabs }}</p>
             {% for id, tab in product_settings.tabs %}
+              {% if id in ['description', 'specification', 'review'] %}
               {% set name = 'theme_ai_simple_product[tabs][' ~ id ~ ']' %}
-              {% set label = tab.description is defined ? text_product_custom ~ ' ' ~ id|last : _context['text_product_' ~ id] %}
+              {% set label = _context['text_product_' ~ id] %}
               <div class="border rounded p-3 mb-2">
                 <div class="row g-2 align-items-center">
                   <div class="col-sm">
@@ -411,33 +412,73 @@
                     <div class="invalid-feedback" id="error-product-{{ id }}-sort"></div>
                   </div>
                 </div>
-                {% if tab.description is defined %}
-                  <details class="mt-2" data-product-editor{% if tab.status %} open{% endif %}>
-                    <summary class="fw-semibold">{{ text_product_content }}<span class="visually-hidden"> {{ label }}</span></summary>
-                    <p class="form-text">{{ help_product_content }}</p>
-                    <div class="row g-3">
-                      {% for language in notice_languages %}
-                        {% set lid = language.language_id %}
-                        <fieldset class="col-lg-6">
-                          <legend class="fs-6 fw-semibold">{{ language.name }}</legend>
-                          {% for key, limit in product_limits %}
-                            {% set field = 'product-' ~ id ~ '-' ~ key ~ '-' ~ lid %}
-                            {% set path = name ~ '[description][' ~ lid ~ '][' ~ key ~ ']' %}
-                            <label class="form-label mt-2" for="input-{{ field }}">{{ _context['entry_product_' ~ key] }}</label>
-                            {% if key == 'title' %}
-                              <input type="text" class="form-control" id="input-{{ field }}" name="{{ path }}" value="{{ tab.description[lid][key]|e }}" maxlength="{{ limit }}" data-product-field="{{ field|replace({'-':'_'}) }}" data-error="{{ error_product_title }}" aria-describedby="error-{{ field }}"/>
-                            {% else %}
-                              <textarea class="form-control" rows="4" id="input-{{ field }}" name="{{ path }}" maxlength="{{ limit }}" data-product-field="{{ field|replace({'-':'_'}) }}" data-error="{{ error_product_text }}" aria-describedby="error-{{ field }}">{{ tab.description[lid][key]|e }}</textarea>
-                            {% endif %}
-                            <div class="invalid-feedback" id="error-{{ field }}"></div>
-                          {% endfor %}
-                        </fieldset>
-                      {% endfor %}
-                    </div>
-                  </details>
-                {% endif %}
               </div>
+              {% endif %}
             {% endfor %}
+          </fieldset>
+          <fieldset data-product-tabs data-language="{{ product_tabs_language }}" data-names="{{ product_tabs_names|e('html_attr') }}" data-search="{{ product_tabs_search }}"
+                    data-matches="{{ product_tabs_matches }}" data-upload="{{ product_tabs_upload }}"
+                    data-empty="{{ text_tab_empty|e }}" data-count="{{ text_tab_matches|e }}" data-loading="{{ text_tab_loading|e }}"
+                    data-failed="{{ error_tab_request|e }}" data-uploading="{{ text_tab_uploading|e }}" data-invalid="{{ error_product_document|e }}"
+                    data-untitled="{{ text_product_custom|e }}" data-confirm="{{ text_tab_remove_confirm|e }}" data-file="{{ text_tab_pdf|e }}">
+            <legend>{{ text_product_extras }}</legend>
+            <p class="form-text">{{ help_product_extras }}</p>
+            <input type="hidden" name="theme_ai_simple_tabs" disabled value="{{ product_tabs_json|e('html_attr') }}"/>
+            <div id="error-product-tabs" class="alert alert-danger" role="alert" tabindex="-1" hidden></div>
+            <div data-extra-list></div>
+            <button type="button" class="btn btn-outline-primary" data-add-product-tab disabled><i class="fa-solid fa-plus"></i> {{ button_tab_add }}</button>
+            <template id="ai-extra-tab">
+              <details class="border rounded-3 mb-2" data-extra-tab>
+                <summary class="p-3 fw-semibold"><span data-tab-caption></span> <small class="text-muted fw-normal" data-tab-note></small></summary>
+                <div class="p-3 border-top">
+                  <div class="ai-tab-fields">
+                    <label class="form-check form-switch mb-2">
+                      <input type="checkbox" class="form-check-input" role="switch" data-tab-status/> {{ entry_status }}
+                    </label>
+                    <label>{{ entry_product_sort }}
+                      <input class="form-control mt-1" type="number" min="0" max="999" data-tab-sort/>
+                    </label>
+                    <label>{{ entry_tab_scope }}
+                      <select class="form-select mt-1" data-tab-scope>
+                        {% for code in ['all','product','category','manufacturer'] %}
+                          <option value="{{ code }}">{{ _context['text_tab_' ~ code] }}</option>
+                        {% endfor %}
+                      </select>
+                    </label>
+                  </div>
+                  <div data-tab-picker class="mt-3" hidden>
+                    <label class="d-block">{{ entry_tab_search }}<input class="form-control mt-1" type="search" autocomplete="off" data-tab-search/></label>
+                    <div class="list-group" data-tab-results aria-live="polite"></div>
+                    <div class="d-flex gap-2 flex-wrap mt-2" data-tab-targets></div>
+                  </div>
+                  <p class="form-text mt-2" data-tab-matches aria-live="polite"></p>
+                  {% for language in notice_languages %}
+                    <fieldset class="mt-3 border rounded p-3" data-tab-language="{{ language.language_id }}">
+                      <legend class="float-none w-auto px-1 fs-6">{{ language.name|e }}</legend>
+                      <label class="d-block mb-2">{{ entry_product_title }}<input class="form-control mt-1" maxlength="80" data-tab-title/></label>
+                      <label class="d-block mb-2">{{ entry_product_text }}<textarea class="form-control mt-1" maxlength="4000" rows="3" data-tab-text></textarea></label>
+                      <div data-tab-documents></div>
+                      <button class="btn btn-light" type="button" data-add-document><i class="fa-solid fa-paperclip"></i> {{ button_tab_document }}</button>
+                    </fieldset>
+                  {% endfor %}
+                  <button type="button" class="btn btn-outline-danger mt-3" data-remove-tab><i class="fa-solid fa-trash-can"></i> {{ button_tab_remove }}</button>
+                </div>
+              </details>
+            </template>
+            <template id="ai-extra-document">
+              <div class="border-top py-3" data-document>
+                <div class="ai-tab-fields">
+                  <label>{{ entry_document_label }}<input class="form-control mt-1" maxlength="120" data-document-label/></label>
+                  <label>{{ entry_document_url }}<input type="url" class="form-control mt-1" maxlength="2048" placeholder="https://" data-document-url/></label>
+                  <label>{{ entry_document_file }} ({{ text_product_pdf_limit|format(product_tabs_limit) }})<input type="file" class="form-control mt-1" accept=".pdf,application/pdf" data-document-file/></label>
+                </div>
+                <div class="d-flex gap-2 mt-2 align-items-center flex-wrap">
+                  <span class="form-text me-auto" role="status" data-document-message></span>
+                  <button type="button" class="btn btn-light" data-clear-file hidden>{{ button_clear_pdf }}</button>
+                  <button type="button" class="btn btn-outline-danger" data-remove-document>{{ button_remove_document }}</button>
+                </div>
+              </div>
+            </template>
           </fieldset>
           <fieldset data-variants data-url="{{ variant_autocomplete }}" data-names="{{ variant_names|e('html_attr') }}"
                     data-empty="{{ text_variants_empty|e }}" data-failed="{{ error_variants_search|e }}" data-missing="{{ error_variants_missing|e }}">
@@ -465,7 +506,7 @@
                 </div>
                 <div class="ai-variant-fields mt-2">
                   {% for language in notice_languages %}
-                    <label>{{ entry_variant_color }} · {{ language.name|e }}<input class="form-control mt-1" data-variant-color="{{ language.language_id }}" maxlength="50"/></label>
+                    <label>{{ entry_variant_color }} В· {{ language.name|e }}<input class="form-control mt-1" data-variant-color="{{ language.language_id }}" maxlength="50"/></label>
                   {% endfor %}
                   <div>
                     <span>HEX</span>
@@ -474,7 +515,7 @@
                       <input class="form-control font-monospace" data-variant-hex maxlength="7" aria-label="HEX"/>
                     </div>
                   </div>
-                  <label>{{ entry_variant_size }}<input class="form-control mt-1" data-variant-size maxlength="50" placeholder="S, XL, 13″"/></label>
+                  <label>{{ entry_variant_size }}<input class="form-control mt-1" data-variant-size maxlength="50" placeholder="S, XL, 13вЂі"/></label>
                 </div>
                 <div class="d-flex flex-wrap gap-2 justify-content-end mt-2">
                   <button type="button" class="btn btn-light" data-copy-variant><i class="fa-regular fa-copy"></i> {{ button_copy_variant }}</button>
@@ -521,7 +562,7 @@
                 <label class="form-label mt-2" for="input-loading-size">{{ entry_loading_spinner_size }}</label>
                 <select class="form-select" name="theme_ai_simple_loading[spinner_size]" id="input-loading-size" data-loading-field="loading_spinner_size" aria-describedby="error-loading-size" data-error="{{ error_loading_spinner_size }}" required>
                   {% for size, pixels in spinner_sizes %}
-                    <option value="{{ size }}"{% if loading.spinner_size == size %} selected{% endif %}>{{ _context['text_loading_' ~ size] }} · {{ pixels }} px</option>
+                    <option value="{{ size }}"{% if loading.spinner_size == size %} selected{% endif %}>{{ _context['text_loading_' ~ size] }} В· {{ pixels }} px</option>
                   {% endfor %}
                 </select>
                 <div class="invalid-feedback" id="error-loading-size"></div>
@@ -690,6 +731,7 @@
     </div>
   </div>
 </div>
+<script src="../extension/ocn_theme_ai_simple/admin/view/javascript/product-tabs.js?v={{ product_tabs_version }}" defer></script>
 <script src="../extension/ocn_theme_ai_simple/admin/view/javascript/linked-variants.js?v={{ variants_version }}" defer></script>
 <script src="../extension/ocn_theme_ai_simple/admin/view/javascript/palette.js?v={{ palette_version }}" defer></script>
 <script src="../extension/ocn_theme_ai_simple/admin/view/javascript/preview-panel.js?v={{ preview_version }}" defer></script>

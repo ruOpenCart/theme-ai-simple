@@ -12,6 +12,7 @@
     <div class="alert theme-info"><i class="fa-solid fa-circle-info"></i> {{ attention }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
   {% endif %}
   <h1>{{ heading_title }}{% if weight %} ({{ weight }}){% endif %}</h1>
+  {% if ocn_shipping_hint is defined %}<div role="status" data-ocn-price data-ocn-kind="free-shipping" data-ocn-shipping-hint>{{ ocn_shipping_hint }}</div>{% endif %}
   <div id="output-cart">
     <table class="table ocn-cart-table" aria-label="{{ heading_title }}">
       <thead>

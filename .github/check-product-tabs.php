@@ -1,0 +1,43 @@
+<?php
+use Opencart\System\Library\Extension\OcnThemeAiSimple\ProductTabs;
+use Opencart\System\Library\Extension\OcnThemeAiSimple\StyleSettings;
+
+$library = dirname(__DIR__) . '/build/staging/system/library/';
+require $library . 'style_settings.php';
+require $library . 'product_tabs.php';
+
+function checkTab(bool $ok, string $message): void {
+	if (!$ok) throw new RuntimeException($message);
+}
+
+$legacy = [];
+foreach (['custom1', 'custom2', 'custom3'] as $i => $key) {
+	$legacy['tabs'][$key] = [
+		'status' => $i % 2, 'sort_order' => 45 - $i,
+		'description' => [1 => ['title' => 'Terms', 'text' => 'Delivery &amp; pickup'], 2 => ['title' => 'Условия', 'text' => 'Доставка и самовывоз']]
+	];
+}
+$product = StyleSettings::product($legacy);
+$tabs = ProductTabs::normalize(ProductTabs::read(null, $product));
+checkTab(array_column($tabs, 'id') === array_keys($legacy['tabs']), 'Legacy IDs');
+checkTab(array_column($tabs, 'status') === [0, 1, 0] && array_column($tabs, 'sort_order') === [45, 44, 43], 'Legacy order and status');
+checkTab($tabs[0]['description'][1]['text'] === 'Delivery & pickup' && $tabs[2]['description'][2]['title'] === 'Условия', 'Translations');
+checkTab(ProductTabs::read([], $product) === [], 'Deleted tabs must stay deleted');
+
+$extra = [
+	'id' => 'extraGuide', 'scope' => 'product', 'status' => 1, 'sort_order' => 15, 'ids' => [43, 43, 44],
+	'description' => [1 => ['title' => 'Guide', 'documents' => [['label' => 'Instructions', 'url' => 'https://example.com/guide']]]]
+];
+$saved = ProductTabs::normalize([...$tabs, $extra]);
+checkTab(count($saved) === 4 && $saved[3]['ids'] === [43, 44], 'Multiple targets and more than three tabs');
+$unsafe = $extra;
+$unsafe['description'][1]['documents'][0]['url'] = 'javascript:invalid';
+foreach ([[$extra, $extra], [$unsafe], [array_replace($extra, ['ids' => []])], [array_replace($extra, ['id' => 'review'])]] as $bad) {
+	try {
+		ProductTabs::normalize($bad);
+		throw new RuntimeException('Unexpected valid tab configuration');
+	} catch (InvalidArgumentException $e) {
+		checkTab(str_starts_with($e->getMessage(), 'error_product_'), 'Expected translated validation error');
+	}
+}
+echo "Product tab checks passed.\n";

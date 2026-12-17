@@ -3012,7 +3012,7 @@ body:has(dialog[open], #ocn-notices .toast.show) .ocn-back-top { display: none; 
   padding-top: 1.5rem;
 }
 
-.ocn-product-section > h2 { font-size: 1.375rem; margin-bottom: 1rem; }
+.ocn-product-section > h2 { font-size: 1.375rem; margin-bottom: 1rem; overflow-wrap: anywhere; }
 
 @media (width >= 1024px) {
   @container item (width >= 45rem) {
@@ -3029,16 +3029,21 @@ body:has(dialog[open], #ocn-notices .toast.show) .ocn-back-top { display: none; 
   margin: 0;
 }
 
-#product-info .ocn-product-nav-sticky .ocn-item-tabs {
+#product-info .ocn-product-nav-sticky .ocn-item-tabs,
+#product-info .ocn-product-nav .ocn-item-tabs:has(> :nth-child(4)) {
   display: flex;
   flex-wrap: nowrap;
   overflow-x: auto;
   scrollbar-width: thin;
 }
-#product-info .ocn-product-nav-sticky .nav-item { flex: none; max-width: 90%; }
-#product-info .ocn-product-nav-sticky .ocn-item-tabs .nav-link { padding-inline: clamp(.625rem, 2.6cqi, 1rem); }
+#product-info .ocn-product-nav-sticky .nav-item,
+#product-info .ocn-item-tabs:has(> :nth-child(4)) .nav-item { flex: none; max-width: 90%; }
+#product-info .ocn-product-nav-sticky .ocn-item-tabs .nav-link,
+#product-info .ocn-item-tabs:has(> :nth-child(4)) .nav-link { padding-inline: clamp(.625rem, 2.6cqi, 1rem); }
 
 #product-info .ocn-item-tabs .nav-link {
+  white-space: normal;
+  overflow-wrap: anywhere;
   display: grid;
   place-items: center;
   min-height: 44px;

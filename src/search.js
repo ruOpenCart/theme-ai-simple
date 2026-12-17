@@ -1,8 +1,8 @@
 import { beginLoading } from './loading.js'
 
 const labels = {
-  ru: ['Недавние запросы', 'Очистить историю', 'Категории', 'Производители', 'Все результаты', 'Ничего не найдено', 'Товары'],
-  en: ['Recent searches', 'Clear history', 'Categories', 'Brands', 'All results', 'No matches', 'Products']
+  ru: ['Недавние запросы', 'Очистить историю', 'Категории', 'Производители', 'Все результаты', 'Ничего не найдено', 'Товары', 'Показаны результаты по запросу'],
+  en: ['Recent searches', 'Clear history', 'Categories', 'Brands', 'All results', 'No matches', 'Products', 'Showing results for']
 }
 
 function element(tag, text, cls) {
@@ -21,14 +21,16 @@ export function initSearch(route, browserUrl) {
   const { signal } = lifetime
   dispose = () => lifetime.abort()
   const history = drawer.dataset.quickSearch === 'history'
-  const forms = [drawer.previousElementSibling, drawer.querySelector('form')]
+  const advanced = document.getElementById('form-search')
+  const forms = [drawer.previousElementSibling, drawer.querySelector('form'), advanced]
   forms.forEach((form, index) => {
     const input = form?.querySelector('input[type=search]')
     if (!input) return
     const box = element('div', '', 'ocn-suggestions')
     box.id = 'ocn-results-' + index
     box.hidden = true
-    form.after(box)
+    const anchor = form === advanced ? input.closest('.form-adorn') : form
+    anchor.after(box)
     input.autocomplete = 'off'
     input.setAttribute('aria-controls', box.id)
     const language = () => document.documentElement.lang.toLowerCase().startsWith('ru') ? 'ru' : 'en'
@@ -54,7 +56,17 @@ export function initSearch(route, browserUrl) {
     signal.addEventListener('abort', () => { hide(); box.remove() })
     drawer.addEventListener('hidden.bs.drawer', hide, { signal })
     form.addEventListener('submit', () => { remember(input.value.trim()); hide() }, { signal })
-    const full = q => route('product/search', { search: q })
+    function params(search) {
+      const query = { search }
+      if (form === advanced) {
+        const fields = new FormData(form)
+        for (const key of ['category_id', 'sub_category', 'description']) {
+          if (fields.has(key)) query[key] = fields.get(key)
+        }
+      }
+      return query
+    }
+    const full = q => route('product/search', params(q))
     function link(text, href, q) {
       const a = element('a', text)
       a.href = browserUrl(href)
@@ -65,7 +77,7 @@ export function initSearch(route, browserUrl) {
     function show() {
       hide()
       const q = input.value.trim()
-      const [last, clear, categories, brands, all, empty, products] = labels[language()]
+      const [last, clear, categories, brands, all, empty, products, corrected] = labels[language()]
       if (!q && history) {
         const items = recent()
         if (!items.length) return
@@ -87,10 +99,20 @@ export function initSearch(route, browserUrl) {
       timer = setTimeout(async () => {
         const finish = beginLoading(null, box)
         try {
-          const response = await fetch(route('extension/ocn_theme_ai_simple/module/ocn_search', { search: q }), { signal: request, cache: 'no-store' })
+          const response = await fetch(route('extension/ocn_theme_ai_simple/module/ocn_search', params(q)), { signal: request, cache: 'no-store' })
           if (!response.ok) return
           const data = await response.json()
           if (request.aborted || input.value.trim() !== q || document.activeElement !== input) return
+          if (data.correction) {
+            const hint = element('div', '', 'ocn-search-correction')
+            hint.setAttribute('role', 'status')
+            const icon = element('i', '', 'fa-solid fa-wand-magic-sparkles')
+            icon.setAttribute('aria-hidden', 'true')
+            const text = element('span', corrected + ' ')
+            text.append(element('bdi', data.correction))
+            hint.append(icon, text)
+            box.append(hint)
+          }
           for (const [title, items] of [[products, data.products], [categories, data.categories], [brands, data.manufacturers]]) {
             if (!items?.length) continue
             box.append(element('strong', title))
@@ -103,7 +125,8 @@ export function initSearch(route, browserUrl) {
                 a.append(img)
               }
               const name = element('span', item.name)
-              name.append(element('small', [item.model, item.stock].filter(Boolean).join(' · ')))
+              const code = item.sku ? (language() === 'ru' ? 'Артикул ' : 'SKU ') + item.sku : item.model
+              name.append(element('small', [code, item.stock].filter(Boolean).join(' · ')))
               a.append(name)
               if (item.price) {
                 const price = element('b', item.special || item.price)
@@ -125,7 +148,7 @@ export function initSearch(route, browserUrl) {
     input.addEventListener('input', show, { signal })
     input.addEventListener('focus', event => { if (!box.contains(event.relatedTarget)) show() }, { signal })
     input.addEventListener('click', () => { if (box.hidden) show() }, { signal })
-    const inside = target => form.contains(target) || box.contains(target)
+    const inside = target => anchor.contains(target) || box.contains(target)
     for (const type of ['pointerdown', 'focusin']) {
       document.addEventListener(type, e => { if (!inside(e.target)) hide() }, { signal })
     }

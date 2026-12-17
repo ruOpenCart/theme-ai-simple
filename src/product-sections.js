@@ -12,7 +12,21 @@ export function initProductSections() {
   const progress = track?.querySelector('.ocn-reading-progress')
   const links = [...root.querySelectorAll('[data-ocn-section]')]
   const sticky = nav?.classList.contains('ocn-product-nav-sticky')
-  if (!sticky && !links.length && !progress && !options) return
+  const list = nav?.querySelector('.ocn-item-tabs')
+  if (!list && !progress && !options) return
+
+  // Keyboard navigation and the review shortcut can activate an off-screen tab.
+  function reveal(link) {
+    const item = link.getBoundingClientRect()
+    const box = list.getBoundingClientRect()
+    if (item.left < box.left || item.right > box.right) {
+      list.scrollLeft += item.left - box.left - (box.width - item.width) / 2
+    }
+  }
+  function shown(event) {
+    reveal(event.target)
+  }
+  list?.addEventListener('shown.bs.tab', shown)
 
   // OpenCart sets the document base to the store's home page.
   const sections = links.map(link => {
@@ -43,12 +57,7 @@ export function initProductSections() {
       if (i === index) link.setAttribute('aria-current', 'location')
       else link.removeAttribute('aria-current')
     }
-    const list = nav.querySelector('ul')
-    const item = links[index].getBoundingClientRect()
-    const box = list.getBoundingClientRect()
-    if (item.left < box.left || item.right > box.right) {
-      list.scrollLeft += item.left - box.left - (box.width - item.width) / 2
-    }
+    reveal(links[index])
   }
   function schedule() {
     if (!frame) frame = requestAnimationFrame(update)
@@ -70,6 +79,7 @@ export function initProductSections() {
   if (progress || links.length) window.addEventListener('scroll', schedule, { passive: true })
   measure()
   dispose = () => {
+    list?.removeEventListener('shown.bs.tab', shown)
     sizes.disconnect()
     attributes.disconnect()
     window.removeEventListener('resize', measure)
