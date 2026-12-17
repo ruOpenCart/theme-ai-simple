@@ -89,6 +89,13 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$data['theme_ai_simple_default'] = $this->model_setting_setting->getValue('config_theme', $store_id) === self::THEME_CODE;
 
 		$sticky = $setting_info['theme_ai_simple_menu_sticky'] ?? null;
+		$data['theme_ai_simple_menu_integration'] = (string)($setting_info['theme_ai_simple_menu_integration'] ?? '1') === '1';
+		$menu_route = 'extension/ocn_theme_ai_simple/module/menu_builder';
+		$this->load->model('setting/extension');
+		$menu = $this->model_setting_extension->getExtensionByCode('module', 'menu_builder');
+		if (($menu['extension'] ?? '') === 'ocn_theme_ai_simple' && $this->user->hasPermission('access', $menu_route)) {
+			$data['menu_builder_link'] = $this->url->link($menu_route, $query . '&store_id=' . $store_id);
+		}
 		$data['theme_ai_simple_show_preferences'] = (string)($setting_info['theme_ai_simple_show_preferences'] ?? '1') === '1';
 		$data['theme_ai_simple_menu_sticky'] = ($sticky === null || $sticky === '' || (string)$sticky === '1') ? '1' : '0';
 
@@ -549,7 +556,7 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 				$settings['theme_ai_simple_search_limit'] = (string)$search_limit;
 			}
 
-			foreach (['theme_ai_simple_status', 'theme_ai_simple_menu_sticky', 'theme_ai_simple_menu_full_width', 'theme_ai_simple_show_preferences', 'theme_ai_simple_search_status', 'theme_ai_simple_search_history', 'theme_ai_simple_restock_status'] as $key) {
+			foreach (['theme_ai_simple_status', 'theme_ai_simple_menu_integration', 'theme_ai_simple_menu_sticky', 'theme_ai_simple_menu_full_width', 'theme_ai_simple_show_preferences', 'theme_ai_simple_search_status', 'theme_ai_simple_search_history', 'theme_ai_simple_restock_status'] as $key) {
 				if (isset($post[$key])) {
 					$settings[$key] = in_array($post[$key], ['1', 1], true) ? '1' : '0';
 				}

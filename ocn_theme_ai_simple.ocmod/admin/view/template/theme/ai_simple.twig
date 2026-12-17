@@ -158,6 +158,11 @@
           </details>
         </section>
         <section id="theme-menu" role="tabpanel" tabindex="0" aria-labelledby="ai-tab-menu" hidden>
+          <input type="hidden" name="theme_ai_simple_menu_integration" value="0"/>
+          {{ _self.toggle('menu-integration', 'theme_ai_simple_menu_integration', '1', theme_ai_simple_menu_integration, entry_menu_integration, help_menu_integration) }}
+          {% if menu_builder_link %}
+            <a class="btn btn-outline-primary mb-3" href="{{ menu_builder_link }}" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square me-1" aria-hidden="true"></i> {{ button_menu_builder }}</a>
+          {% endif %}
           <input type="hidden" name="theme_ai_simple_show_preferences" value="0"/>
           {{ _self.toggle('show-preferences', 'theme_ai_simple_show_preferences', '1', theme_ai_simple_show_preferences, entry_show_preferences, help_show_preferences) }}
           <input type="hidden" name="theme_ai_simple_menu_sticky" value="0"/>
