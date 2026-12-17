@@ -127,6 +127,10 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$data['variant_names'] = json_encode($this->variantNames($variants), JSON_UNESCAPED_UNICODE);
 		$data['variant_autocomplete'] = $this->url->link('catalog/product.autocomplete', 'user_token=' . $this->session->data['user_token']);
 		$data['variants_version'] = filemtime($view . 'javascript/linked-variants.js');
+		$bundles = $setting_info['theme_ai_simple_bundles'] ?? [];
+		$data['bundles_json'] = json_encode($bundles);
+		$data['bundle_names'] = json_encode($this->bundleNames($store_id, $bundles), JSON_UNESCAPED_UNICODE);
+		$data['bundles_version'] = filemtime($view . 'javascript/bundles.js');
 		$tabs = ProductTabs::read($setting_info['theme_ai_simple_tabs'] ?? null, $data['product_settings']);
 		$data['product_tabs_language'] = (int)$this->config->get('config_language_id');
 		$data['product_tabs_limit'] = floor(ProductDocuments::maxBytes() / 1048576 * 100) / 100;
@@ -334,6 +338,42 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$this->response->setOutput(json_encode($json));
 	}
 
+	private function bundleNames(int $store, array $bundles): array {
+		$ids = [];
+		foreach ($bundles as $bundle) {
+			foreach ([$bundle['product_id'], ...$bundle['items']] as $id) $ids[$id] = $id;
+		}
+		if (!$ids) return [];
+		$this->load->model('extension/ocn_theme_ai_simple/product_tabs');
+		$targets = $this->model_extension_ocn_theme_ai_simple_product_tabs->targets($store, 'product', '', $ids);
+		return array_column($targets, 'name', 'id') + array_fill_keys($ids, null);
+	}
+
+	private function readBundles(int $store, mixed $value): array {
+		$groups = is_string($value) ? json_decode(htmlspecialchars_decode($value, ENT_COMPAT)) : null;
+		if (!is_array($groups) || count($groups) > 100) throw new \InvalidArgumentException('error_bundles');
+		$result = [];
+		foreach ($groups as $group) {
+			if (!is_object($group) || !in_array($group->status ?? null, [0, 1], true)
+				|| !is_int($group->discount ?? null) || $group->discount < 1 || $group->discount > 90
+				|| !is_array($group->items ?? null) || !$group->items || count($group->items) > 5) {
+				throw new \InvalidArgumentException('error_bundles');
+			}
+			$seen = [];
+			foreach ([$group->product_id ?? 0, ...$group->items] as $id) {
+				if (!is_int($id) || $id < 1 || isset($seen[$id])) throw new \InvalidArgumentException('error_bundles');
+				$seen[$id] = true;
+			}
+			if (isset($result[$group->product_id])) throw new \InvalidArgumentException('error_bundle_duplicate');
+			$result[$group->product_id] = [
+				'status' => $group->status, 'product_id' => $group->product_id,
+				'items' => $group->items, 'discount' => $group->discount
+			];
+		}
+		if (in_array(null, $this->bundleNames($store, $result), true)) throw new \InvalidArgumentException('error_variants_missing');
+		return array_values($result);
+	}
+
 	public function save(): void {
 		$this->load->language('extension/ocn_theme_ai_simple/theme/ai_simple');
 
@@ -347,6 +387,14 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 
 		if (!$this->user->hasPermission('modify', 'extension/ocn_theme_ai_simple/theme/ai_simple')) {
 			$json['error'] = $this->language->get('error_permission');
+		}
+
+		if (!$json && array_key_exists('theme_ai_simple_bundles', $this->request->post)) {
+			try {
+				$bundles = $this->readBundles($store_id, $this->request->post['theme_ai_simple_bundles']);
+			} catch (\InvalidArgumentException $e) {
+				$json['error']['bundles'] = $this->language->get($e->getMessage());
+			}
 		}
 
 		if (!$json && array_key_exists('theme_ai_simple_tabs', $this->request->post)) {
@@ -474,6 +522,7 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 			unset($settings['theme_ai_simple_history_enabled'], $settings['theme_ai_simple_backups_enabled']);
 
 			if (isset($tabs)) $settings['theme_ai_simple_tabs'] = $tabs;
+			if (isset($bundles)) $settings['theme_ai_simple_bundles'] = $bundles;
 			if (isset($product)) {
 				// Preserve existing translations even when the optional editor did not run.
 				$settings['theme_ai_simple_tabs'] ??= ProductTabs::read(null, StyleSettings::product($settings['theme_ai_simple_product'] ?? []));

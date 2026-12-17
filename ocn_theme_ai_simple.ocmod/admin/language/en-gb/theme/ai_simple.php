@@ -1,4 +1,14 @@
 <?php
+$_['text_bundles'] = 'Product bundles';
+$_['help_bundles'] = 'Choose a main product and one to five extras. The discount applies to the bundle while the cart contains the main product and at least one extra. Select, radio and checkbox options are supported. Products with subscriptions or other required fields are excluded.';
+$_['entry_bundle_discount'] = 'Discount, %';
+$_['entry_bundle_main'] = 'Main product';
+$_['entry_bundle_extra'] = 'Extra';
+$_['button_add_bundle'] = 'Add bundle';
+$_['button_delete_bundle'] = 'Delete bundle';
+$_['button_bundle_item'] = 'Add product';
+$_['error_bundles'] = 'Choose distinct products and a whole discount percentage from 1 to 90. You can create up to 100 bundles with 1 to 5 extras each.';
+$_['error_bundle_duplicate'] = 'Only one bundle per main product is allowed.';
 $_['text_product_pdf_limit'] = 'up to %s MB';
 $_['error_product_pdf'] = 'Could not upload the PDF. Check that the file is valid and within the size limit.';
 $_['text_product_extras'] = 'Additional tabs and documents';

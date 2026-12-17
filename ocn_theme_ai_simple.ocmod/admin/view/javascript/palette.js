@@ -318,10 +318,10 @@
   searchLimit.addEventListener('change', () => fieldError(searchLimit, ''))
   filterMode.addEventListener('change', () => fieldError(filterMode, ''))
   function showErrors(errors) {
-    if (errors.product_tabs || errors.variants) {
+    if (errors.product_tabs || errors.variants || errors.bundles) {
       activate(document.getElementById('ai-tab-product'))
-      const alert = document.getElementById(errors.product_tabs ? 'error-product-tabs' : 'error-variants')
-      alert.textContent = errors.product_tabs || errors.variants
+      const alert = document.getElementById(errors.product_tabs ? 'error-product-tabs' : errors.bundles ? 'error-bundles' : 'error-variants')
+      alert.textContent = errors.product_tabs || errors.bundles || errors.variants
       alert.hidden = false
       message.hidden = true
       alert.focus()

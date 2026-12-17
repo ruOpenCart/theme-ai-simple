@@ -480,6 +480,37 @@
               </div>
             </template>
           </fieldset>
+          <fieldset data-bundles data-url="{{ product_tabs_search }}" data-names="{{ bundle_names|e('html_attr') }}"
+                    data-empty="{{ text_variants_empty|e }}" data-failed="{{ error_variants_search|e }}" data-missing="{{ error_variants_missing|e }}">
+            <legend>{{ text_bundles }}</legend>
+            <p class="form-text">{{ help_bundles }}</p>
+            <input type="hidden" disabled name="theme_ai_simple_bundles" value="{{ bundles_json|e('html_attr') }}"/>
+            <div id="error-bundles" role="alert" tabindex="-1" class="alert alert-danger" hidden></div>
+            <div data-bundle-list></div>
+            <button type="button" class="btn btn-outline-primary" data-add-bundle disabled><i class="fa-solid fa-plus"></i> {{ button_add_bundle }}</button>
+            <template data-bundle-template>
+              <div data-bundle class="border rounded-3 p-3 mb-3">
+                <div class="d-flex flex-wrap gap-3 align-items-center mb-3">
+                  <label class="form-check form-switch mb-0"><input type="checkbox" class="form-check-input" data-enabled> {{ entry_status }}</label>
+                  <label class="d-flex gap-2 align-items-center">{{ entry_bundle_discount }}<input class="form-control w-auto" type="number" min="1" max="90" data-percent></label>
+                  <button type="button" class="btn btn-outline-danger ms-auto" data-delete-bundle><i class="fa-solid fa-trash-can"></i> {{ button_delete_bundle }}</button>
+                </div>
+                <div data-bundle-main></div>
+                <div data-bundle-items></div>
+                <button type="button" class="btn btn-outline-primary" data-add-item><i class="fa-solid fa-plus"></i> {{ button_bundle_item }}</button>
+              </div>
+            </template>
+            <template data-item-template>
+              <div class="mb-3" data-bundle-item>
+                <div class="d-flex align-items-end gap-2">
+                  <label class="flex-grow-1"><span data-main-label>{{ entry_bundle_main }}</span><span data-extra-label>{{ entry_bundle_extra }}</span>
+                    <input class="form-control mt-1" type="search" autocomplete="off" placeholder="{{ entry_variant_product }}" data-pick/></label>
+                  <button type="button" class="btn btn-outline-danger" data-delete-item aria-label="{{ button_remove_top_link }}"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="list-group" data-results aria-live="polite"></div>
+              </div>
+            </template>
+          </fieldset>
           <fieldset data-variants data-url="{{ variant_autocomplete }}" data-names="{{ variant_names|e('html_attr') }}"
                     data-empty="{{ text_variants_empty|e }}" data-failed="{{ error_variants_search|e }}" data-missing="{{ error_variants_missing|e }}">
             <legend>{{ text_variants }}</legend>
@@ -733,6 +764,7 @@
 </div>
 <script src="../extension/ocn_theme_ai_simple/admin/view/javascript/product-tabs.js?v={{ product_tabs_version }}" defer></script>
 <script src="../extension/ocn_theme_ai_simple/admin/view/javascript/linked-variants.js?v={{ variants_version }}" defer></script>
+<script src="../extension/ocn_theme_ai_simple/admin/view/javascript/bundles.js?v={{ bundles_version }}" defer></script>
 <script src="../extension/ocn_theme_ai_simple/admin/view/javascript/palette.js?v={{ palette_version }}" defer></script>
 <script src="../extension/ocn_theme_ai_simple/admin/view/javascript/preview-panel.js?v={{ preview_version }}" defer></script>
 <script src="../extension/ocn_theme_ai_simple/admin/view/javascript/settings-history.js?v={{ settings_history_version }}" defer></script>
