@@ -95,6 +95,9 @@
           </button>
         </div>
       {% endif %}
+      {% if ocn_bundle %}
+        {% include 'extension/ocn_theme_ai_simple/catalog/view/template/product/bundle.twig' %}
+      {% endif %}
       {% if ocn_product_tabs %}
         {% set sections = ocn_product_layout == 'sections' %}
         <div class="ocn-product-details">

@@ -52,13 +52,20 @@ export function initStickyBuy() {
   changes.observe(submit, { attributes: true, attributeFilter: ['aria-busy', 'disabled'] })
   if (price) changes.observe(price, { childList: true, characterData: true, subtree: true })
   const tabs = document.getElementById('ocn-tabbar')
+  const bundle = document.getElementById('form-bundle')
   let visibility
   function observe() {
     visibility?.disconnect()
-    visibility = new IntersectionObserver(([entry]) => {
-      panel.hidden = entry.isIntersecting
+    const visible = new Set()
+    visibility = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target)
+        else visible.delete(entry.target)
+      }
+      panel.hidden = visible.size > 0
     }, { rootMargin: '0px 0px -' + (tabs?.offsetHeight || 0) + 'px 0px' })
     visibility.observe(submit)
+    if (bundle) visibility.observe(bundle)
   }
   const resize = new ResizeObserver(observe)
   if (tabs) resize.observe(tabs)

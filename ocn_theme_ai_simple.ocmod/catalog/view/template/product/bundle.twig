@@ -1,0 +1,66 @@
+<section class="ocn-bundle" id="bundle" aria-labelledby="bundle-title">
+  <div class="ocn-bundle-heading">
+    <h2 id="bundle-title">{{ text_ocn_bundle_title }}</h2>
+    <span aria-label="{{ text_ocn_bundle_offer }} {{ ocn_bundle.discount }}%">−{{ ocn_bundle.discount }}%</span>
+  </div>
+  <form id="form-bundle" method="post" action="{{ ocn_bundle.add }}" data-bs-validate data-quote="{{ ocn_bundle.quote }}"
+        data-failure="{{ error_ocn_bundle_invalid|e }}" data-extra="{{ text_ocn_bundle_extra|e }}" data-options="{{ text_ocn_bundle_options|e }}">
+    <input type="hidden" name="product_id" value="{{ ocn_bundle.product_id }}">
+    <input type="hidden" name="bundle_token" value="{{ ocn_bundle.token }}">
+    <div class="ocn-bundle-items">
+      {% for row in ocn_bundle.products %}
+        <div class="ocn-bundle-item" data-bundle-row="{{ row.product_id }}">
+          <div class="ocn-bundle-choice">
+            {% if loop.first %}
+              <span><i class="fa-solid fa-check" aria-hidden="true"></i> {{ text_ocn_bundle_main }}</span>
+            {% elseif row.available %}
+              <label><input type="checkbox" class="check" name="items[]" value="{{ row.product_id }}" aria-label="{{ text_ocn_bundle_include }} {{ row.name }}" checked> {{ text_ocn_bundle_include }}</label>
+            {% else %}
+              <span>{{ text_ocn_bundle_unavailable }}</span>
+            {% endif %}
+          </div>
+          <a class="ocn-bundle-product" href="{{ row.href }}"><img src="{{ row.thumb }}" width="80" height="80" loading="lazy" alt=""><span>{{ row.name }}{% if row.minimum > 1 %} × {{ row.minimum }}{% endif %}</span></a>
+          {% if row.options and row.available %}
+            <fieldset class="ocn-bundle-options">
+              {% for option in row.options %}
+                {% set oid = 'bundle-' ~ row.product_id ~ '-' ~ option.product_option_id %}
+                {% set field = 'option[' ~ row.product_id ~ '][' ~ option.product_option_id ~ ']' %}
+                <div>
+                  <label id="label-{{ oid }}"{% if option.type == 'select' %} for="input-{{ oid }}"{% endif %}>{{ option.name }}{% if option.required %} <span aria-hidden="true">*</span>{% endif %}</label>
+                  {% if option.type == 'select' %}
+                    <select name="{{ field }}" id="input-{{ oid }}" class="form-control"{% if option.required %} required{% endif %}>
+                      <option value="">{{ text_ocn_bundle_select }}</option>
+                      {% for value in option.product_option_value %}
+                        <option value="{{ value.product_option_value_id }}"{% if value.disabled %} disabled{% endif %}>{{ value.name }}{% if value.disabled %} — {{ text_ocn_bundle_unavailable }}{% elseif value.price %} ({{ value.price_prefix }}{{ value.price }}){% endif %}</option>
+                      {% endfor %}
+                    </select>
+                  {% else %}
+                    <div id="input-{{ oid }}" role="{{ option.type == 'radio' ? 'radiogroup' : 'group' }}" aria-labelledby="label-{{ oid }}"{% if option.required %} data-ocn-required-group{% endif %}>
+                      {% for value in option.product_option_value %}
+                        <label><input type="{{ option.type }}" class="check" name="{{ field }}{% if option.type == 'checkbox' %}[]{% endif %}" value="{{ value.product_option_value_id }}"{% if value.disabled %} disabled{% endif %}>
+                          {{ value.name }}{% if value.disabled %} — {{ text_ocn_bundle_unavailable }}{% elseif value.price %} ({{ value.price_prefix }}{{ value.price }}){% endif %}
+                        </label>
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                  <div class="invalid-feedback" id="error-{{ oid }}"></div>
+                </div>
+              {% endfor %}
+            </fieldset>
+          {% endif %}
+          <strong data-bundle-price>{{ row.price }}</strong>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="ocn-bundle-summary" aria-label="{{ text_ocn_bundle_summary }}">
+      <dl aria-live="polite">
+        <div><dt>{{ text_ocn_bundle_subtotal }}</dt><dd data-subtotal>{{ ocn_bundle.subtotal }}</dd></div>
+        <div class="ocn-bundle-saving"><dt>{{ text_ocn_bundle_saving }}</dt><dd data-saving>{{ ocn_bundle.saving }}</dd></div>
+        <div><dt>{{ text_ocn_bundle_total }}</dt><dd data-total>{{ ocn_bundle.total }}</dd></div>
+      </dl>
+      <p data-fixed-tax{% if not ocn_bundle.fixed_tax %} hidden{% endif %}>{{ text_ocn_bundle_fixed_tax }}</p>
+      <p data-bundle-hint{% if ocn_bundle.ready %} hidden{% endif %}>{{ text_ocn_bundle_options }}</p>
+      <button class="btn btn-solid theme-primary" type="submit"><i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> {{ text_ocn_bundle_buy }}</button>
+    </div>
+  </form>
+</section>

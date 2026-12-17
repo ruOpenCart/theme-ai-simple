@@ -14,6 +14,8 @@ function refreshBasicCaptcha(doc) {
 }
 
 export function updatePrices(doc) {
+  // Restore the selected bundle options and re-quote them in the new currency.
+  if (document.querySelector('#form-bundle') || doc.querySelector('#form-bundle')) return false
   const current = document.querySelectorAll(priceSelector)
   const fresh = doc.querySelectorAll(priceSelector)
   // Don't pair prices by position if an extension or another cart changed

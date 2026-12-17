@@ -37,6 +37,9 @@ class Plain extends \Opencart\System\Engine\Controller {
 
 
 			$route = $this->request->get['route'] ?? '';
+			if ($this->config->get('theme_ai_simple_bundles')) {
+				$this->event->register('model/extension/opencart/total/sub_total.getTotal/after', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.bundleTotal'));
+			}
 			if ($route === 'extension/opencart/checkout/shipping.quote' && $this->config->get('shipping_free_status') && $this->config->get('shipping_free_geo_zone_id')) {
 				$this->event->register('controller/' . $route . '/after', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.shippingQuoteAfter'));
 			}
@@ -78,6 +81,11 @@ class Plain extends \Opencart\System\Engine\Controller {
 			$this->event->register('controller/common/language/save/before', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.currencySaveBefore'));
 			$this->event->register('controller/common/language/save/after', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.currencySaveAfter'));
 		}
+	}
+
+	public function bundleTotal(string &$route, array &$args, mixed &$output): void {
+		$this->load->model('extension/ocn_theme_ai_simple/total/ocn_bundle');
+		($this->model_extension_ocn_theme_ai_simple_total_ocn_bundle->getTotal)($args[0], $args[1], $args[2]);
 	}
 
 	public function searchProductsBefore(string &$route, array &$args): void {
@@ -706,6 +714,16 @@ class Plain extends \Opencart\System\Engine\Controller {
 					}
 				}
 				$args['options'][$key]['product_option_value'] = $values;
+			}
+			if ($id && $this->config->get('theme_ai_simple_bundles')) {
+				$this->load->model('extension/ocn_theme_ai_simple/catalog/bundle');
+				$args['ocn_bundle'] = $this->model_extension_ocn_theme_ai_simple_catalog_bundle->getBundle($id);
+				if ($args['ocn_bundle']) {
+					$this->load->language('extension/ocn_theme_ai_simple/theme/phone');
+					foreach ($this->language->all() as $key => $value) {
+						if (str_contains($key, '_ocn_bundle_')) $args[$key] = $value;
+					}
+				}
 			}
 			if ($id && ($this->request->get['route'] ?? '') === 'product/product') {
 				$store = (int)$this->config->get('config_store_id');
