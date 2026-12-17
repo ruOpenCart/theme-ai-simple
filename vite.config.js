@@ -239,6 +239,18 @@ function themeCssHmr(publish) {
   return {
     name: 'plain-theme-css-hmr',
     apply: 'serve',
+    configureServer(server) {
+      // A failed @import can stay unresolved even after the new file appears.
+      // Recreate the CSS resolver on additions only, keeping HMR for edits.
+      let timer
+      server.watcher.on('add', source => {
+        const file = path.normalize(source)
+        if (path.dirname(file) !== path.dirname(mainCss) || !file.endsWith('.css')) return
+        clearTimeout(timer)
+        timer = setTimeout(() => server.restart(), 150)
+      })
+      server.httpServer?.once('close', () => clearTimeout(timer))
+    },
     handleHotUpdate(ctx) {
       const file = path.normalize(ctx.file)
 
