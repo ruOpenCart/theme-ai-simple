@@ -3,8 +3,6 @@
     <article class="ocn-review">
       <div>
         <strong>{{ review.author }}</strong>
-        {% if review.ocn_mine %}<span class="ocn-review-mine">{{ text_ocn_my_review }}</span>{% endif %}
-        {% if review.ocn_verified %}<span class="ocn-review-verified"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> {{ text_ocn_verified_purchase }}</span>{% endif %}
         <span class="ocn-stars" role="img" aria-label="{{ review.rating }}/5">
           {% for i in 1..5 %}
             <i class="fa-{{ review.rating < i ? 'regular' : 'solid' }} fa-star" aria-hidden="true"></i>
@@ -13,42 +11,6 @@
         <small>{{ review.date_added }}</small>
       </div>
       <p>{{ review.text }}</p>
-      {% if review.ocn_media %}
-        <ul class="ocn-review-files ocn-review-published">
-          {% for file in review.ocn_media %}
-            <li>
-              {% if file.type == 'video' %}
-                <video controls playsinline preload="metadata" src="{{ file.url|e }}" aria-label="{{ text_ocn_review_video|e }} {{ loop.index }}"></video>
-              {% else %}
-                <a href="{{ file.url|e }}" data-review-zoom data-close="{{ text_ocn_review_close|e }}">
-                  <img src="{{ file.url|e }}" loading="lazy" alt="{{ text_ocn_review_photo|e }} {{ loop.index }}"/>
-                  <i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i>
-                </a>
-              {% endif %}
-            </li>
-          {% endfor %}
-        </ul>
-      {% endif %}
-      {% if review.ocn_votes %}
-        {% set can_vote = ocn_vote_url and review.ocn_vote_token and not review.ocn_mine %}
-        <div class="ocn-helpful" data-review-helpful="{{ review.review_id }}" role="group" aria-label="{{ text_ocn_review_helpful|e }}"
-          {% if can_vote %}data-url="{{ ocn_vote_url }}" data-token="{{ review.ocn_vote_token }}" data-failure="{{ text_ocn_review_vote_error|e }}"{% endif %}>
-          {% if can_vote %}<span>{{ text_ocn_review_helpful }}</span>{% endif %}
-          <span class="ocn-helpful-choices"{% if can_vote %} aria-live="polite" aria-atomic="true"{% endif %}>
-            {% for choice in [1, 0] %}
-              {% if can_vote %}
-                <button type="button" data-review-vote="{{ choice }}" aria-pressed="{{ review.ocn_votes.vote == choice ? 'true' : 'false' }}">
-              {% else %}
-                <span class="ocn-helpful-count">
-              {% endif %}
-                  <i class="fa-regular fa-thumbs-{{ choice ? 'up' : 'down' }}" aria-hidden="true"></i>
-                  {{ choice ? text_ocn_review_yes : text_ocn_review_no }} <strong data-vote-count="{{ choice }}">{{ choice ? review.ocn_votes.yes : review.ocn_votes.no }}</strong>
-              {% if can_vote %}</button>{% else %}</span>{% endif %}
-            {% endfor %}
-          </span>
-          {% if ocn_vote_login %}<a href="{{ ocn_vote_login }}" data-vote-login>{{ text_ocn_review_vote_login }}</a>{% endif %}
-        </div>
-      {% endif %}
     </article>
   {% endfor %}
   <div class="text-end">{{ pagination }}</div>

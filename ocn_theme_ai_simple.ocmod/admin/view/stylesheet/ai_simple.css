@@ -52,7 +52,6 @@
 }
 .ai-toggle .form-text { display: block; font-weight: 400; }
 .ai-toggle .form-check { margin: 0; flex-shrink: 0; }
-.ai-search-limit { flex: 0 0 6rem; }
 .ai-tab-fields,
 .ai-variant-fields {
   display: grid;

@@ -119,9 +119,6 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 
 		$full_width = $setting_info['theme_ai_simple_menu_full_width'] ?? null;
 		$data['theme_ai_simple_menu_full_width'] = ((string)$full_width === '1') ? '1' : '0';
-		$data['theme_ai_simple_search_status'] = (string)($setting_info['theme_ai_simple_search_status'] ?? '1') === '1';
-		$data['theme_ai_simple_search_history'] = (string)($setting_info['theme_ai_simple_search_history'] ?? '0') === '1';
-		$data['theme_ai_simple_search_limit'] = $this->searchLimit($setting_info['theme_ai_simple_search_limit'] ?? null) ?? 6;
 		$data['catalog_max_columns'] = StyleSettings::CATALOG_COLUMNS;
 		$data['catalog_columns'] = StyleSettings::catalogColumns($setting_info['theme_ai_simple_catalog_columns'] ?? []);
 		$data['catalog_pagination'] = ($setting_info['theme_ai_simple_catalog_pagination'] ?? '') === 'more' ? 'more' : 'pages';
@@ -203,17 +200,21 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$data = ['extracted' => []];
 
 		foreach ($model->pending() as $item) {
-			$message = sprintf($this->language->get('text_extracted_' . $item['state']), $this->language->get('text_extracted_' . $item['code']),
+			// Modules without instances wait for the package with their store settings and tables only.
+			$state = $item['instances'] || $item['layouts'] ? $item['state'] : 'store_' . $item['state'];
+			$message = sprintf($this->language->get('text_extracted_' . $state), $this->language->get('text_extracted_' . $item['code']),
 				$item['package'], $item['instances'], $item['layouts'], $installer, $modules);
 
 			if ($item['settings']) {
-				$message .= ' ' . $this->language->get('text_extracted_menu_settings');
+				$message .= ' ' . $this->language->get($item['code'] === 'menu_builder' ? 'text_extracted_menu_settings' : 'text_extracted_' . $item['code'] . '_settings');
 			}
 
 			$data['extracted'][] = $message;
 		}
 
 		$data['extracted_security'] = $model->securityInstalled() ? '' : sprintf($this->language->get('text_extracted_security'), $installer);
+		$data['extracted_search'] = $model->searchInstalled() ? '' : sprintf($this->language->get('text_extracted_search'), $installer,
+			$this->url->link('marketplace/extension', $query . '&type=other'));
 
 		return $data;
 	}
@@ -524,14 +525,6 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 			}
 		}
 
-		if (!$json && array_key_exists('theme_ai_simple_search_limit', $this->request->post)) {
-			$search_limit = $this->searchLimit($this->request->post['theme_ai_simple_search_limit']);
-
-			if ($search_limit === null) {
-				$json['error']['search_limit'] = $this->language->get('error_search_limit');
-			}
-		}
-
 		if (!$json && array_key_exists('theme_ai_simple_palette', $this->request->post)) {
 			$palette = $this->request->post['theme_ai_simple_palette'];
 
@@ -578,11 +571,7 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 				$settings['theme_ai_simple_notice'] = $notice;
 			}
 
-			if (isset($search_limit)) {
-				$settings['theme_ai_simple_search_limit'] = (string)$search_limit;
-			}
-
-			foreach (['theme_ai_simple_status', 'theme_ai_simple_menu_sticky', 'theme_ai_simple_menu_full_width', 'theme_ai_simple_show_preferences', 'theme_ai_simple_search_status', 'theme_ai_simple_search_history', 'theme_ai_simple_restock_status'] as $key) {
+			foreach (['theme_ai_simple_status', 'theme_ai_simple_menu_sticky', 'theme_ai_simple_menu_full_width', 'theme_ai_simple_show_preferences', 'theme_ai_simple_restock_status'] as $key) {
 				if (isset($post[$key])) {
 					$settings[$key] = in_array($post[$key], ['1', 1], true) ? '1' : '0';
 				}
@@ -763,14 +752,6 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		}
 
 		return $notice;
-	}
-
-	private function searchLimit(mixed $value): ?int {
-		if (!is_string($value) && !is_int($value)) {
-			return null;
-		}
-
-		return preg_match('/^(?:[1-9]|10)$/D', (string)$value) ? (int)$value : null;
 	}
 
 	private function palettePresets(): array {

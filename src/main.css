@@ -1,7 +1,6 @@
 @charset "UTF-8";
 @import './account.css';
 @import './menu-builder.css';
-@import './search.css';
 @import './profile.css';
 @import './history.css';
 @import './notifications.css';
@@ -19,13 +18,11 @@
 @import './loading.css';
 @import './load-more.css';
 @import './quick-view.css';
-@import './quick-order.css';
 @import './product-variants.css';
 @import './product-extras.css';
 @import './product-bundle.css';
 @import './restock.css';
 @import './product-reviews.css';
-@import './product-questions.css';
 
 [data-ocn-notice-hidden] aside.ocn-notice { display: none; }
 aside.ocn-notice .container {
@@ -3119,7 +3116,7 @@ body:has(dialog[open], #ocn-notices .toast.show) .ocn-back-top { display: none; 
   overflow-wrap: anywhere;
 }
 
-#form-review, #form-question, .ocn-review, .ocn-question, .ocn-reviews #review > p, .ocn-question-empty {
+#form-review, .ocn-review, .ocn-reviews #review > p {
   padding: clamp(1rem, 2.25cqi, 1.5rem);
   border: 1px solid var(--ocn-edge);
   border-radius: 1.125rem;

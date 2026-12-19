@@ -37,8 +37,7 @@
                 {% endfor %}
               </span>
               <a href="#tab-review" data-ocn-review-tab data-ocn-i18n="product/product.text_reviews">{{ text_reviews }}</a>
-              <a href="#tab-review" data-ocn-review-tab="write">{{ ocn_review_state ? text_ocn_my_review : text_write }}</a>
-              {% if ocn_questions %}<a href="#tab-review" data-ocn-review-tab="questions">{{ text_ocn_feedback_questions }}</a>{% endif %}
+              <a href="#tab-review" data-ocn-review-tab="write">{{ text_write }}</a>
             </div>
           {% endif %}
         </div>
@@ -79,7 +78,6 @@
           </ul>
           <div id="product">
             {% include 'extension/ocn_theme_ai_simple/catalog/view/template/product/purchase.twig' %}
-            {{ ocn_quick_order }}
             {% if ocn_restock %}
               {% include 'extension/ocn_theme_ai_simple/catalog/view/template/product/restock.twig' %}
             {% endif %}
@@ -147,16 +145,7 @@
                     </table>
                   </div>
                 {% elseif tab.id == 'review' %}
-                  {% if ocn_questions %}
-                    <div class="ocn-feedback-switch" role="group" aria-label="{{ tab.title|e }}">
-                      <button type="button" data-feedback-show="reviews" aria-controls="feedback-reviews" aria-pressed="true">{{ tab_review|e }}</button>
-                      <button type="button" data-feedback-show="questions" aria-controls="feedback-questions" aria-pressed="false">{{ text_ocn_feedback_questions }} <span data-question-count></span></button>
-                    </div>
-                    <div id="feedback-reviews">{{ review }}</div>
-                    <div id="feedback-questions" hidden>{{ ocn_questions }}</div>
-                  {% else %}
-                    {{ review }}
-                  {% endif %}
+                  {{ review }}
                 {% else %}
                   {% if tab.text is not empty %}<div class="ocn-custom-tab">{{ tab.text|e }}</div>{% endif %}
                   {% if tab.documents %}

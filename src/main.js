@@ -5,17 +5,14 @@ import { initLoadMore, disposeLoadMore, loadMoreUntil } from './load-more.js'
 import { notifyStore, clearNotices } from './notifications.js'
 import { initForms, disposeForms, formFocusTarget, uploadFeedback } from './forms.js'
 import { initNavigation } from './navigation.js'
-import { initSearch } from './search.js'
 import { initProductBundle } from './product-bundle.js'
 import { initRestock } from './restock.js'
-import { initQuickOrder, refreshQuickOrder } from './quick-order.js'
 import { initCompare } from './compare.js'
 import { initCompareGallery } from './compare-gallery.js'
 import { syncLists, toggleProduct, removedText } from './lists.js'
 import { initStickyBuy } from './sticky-buy.js'
 import { initProductSections } from './product-sections.js'
-import { initProductReviews, openProductReview, productReviewSent, selectFeedback } from './product-reviews.js'
-import { initProductQuestions } from './product-questions.js'
+import { initProductReviews, openProductReview } from './product-reviews.js'
 import { initQuickView, closeQuickView } from './quick-view.js'
 import { initProductQuote, refreshProductQuote } from './product-quote.js'
 import { initCartProduct, syncCartProduct } from './cart-product.js'
@@ -737,7 +734,6 @@ async function applyForm(form, json, action) {
         url.searchParams.set('_', Date.now())
         image.src = url.href
       }
-      productReviewSent(form)
     }
 
     if (form.id === 'form-comment') {
@@ -1286,7 +1282,6 @@ async function refreshStorefront(url, { currency = false, push = false, version,
   }
 
   if (currency && updatePrices(doc)) {
-    refreshQuickOrder(doc)
     initProductQuote(browserUrl)
     return
   }
@@ -1797,7 +1792,8 @@ document.addEventListener('click', (event) => {
     const section = tab.hasAttribute('data-ocn-section')
     const ready = section ? Promise.resolve() : bootstrap.Tab.getOrCreateInstance(tab).show()
     ready.then(() => {
-      selectFeedback(review.dataset.ocnReviewTab === 'questions' ? 'questions' : 'reviews')
+      // The ocn_feedback package keeps questions in the same tab: the rating links lead to the reviews.
+      document.querySelector('[data-feedback-show="reviews"][aria-pressed="false"]')?.click()
       const target = review.dataset.ocnReviewTab === 'write' && openProductReview()
       ;(target || (section ? document.getElementById('tab-review') : tab.closest('.ocn-product-details'))).scrollIntoView({ block: 'start' })
     })
@@ -2079,7 +2075,8 @@ document.addEventListener('click', (event) => {
 
   const pageLink = event.target.closest('#review .pagination a, #comment .pagination a, #history .pagination a, #order .pagination a')
 
-  if (pageLink) {
+  // The ocn_feedback package pages its own review list.
+  if (pageLink && !event.defaultPrevented) {
     event.preventDefault()
     const box = pageLink.closest('#review, #comment, #history, #order')
     chain(() => box.isConnected && fill(box, pageLink.href), pageLink, box)
@@ -2564,17 +2561,14 @@ document.addEventListener('click', event => {
 async function bootPage(compareCategory) {
   window.OcnSlider?.boot?.()
   initNavigation(window.bootstrap)
-  initSearch(route, browserUrl)
   initCompare({ browserUrl, chain, showAlert, switchError }, compareCategory)
   start()
   initProductGallery()
   initStickyBuy()
   initProductSections()
-  initProductReviews({ request, browserUrl, showAlert })
-  initProductQuestions(browserUrl, showAlert)
+  initProductReviews()
   initProductBundle({ browserUrl, request, showAlert, refreshCart })
   initRestock({ browserUrl, request, showAlert })
-  initQuickOrder({ browserUrl, request })
   initProductQuote(browserUrl)
   initLoadMore({
     browserUrl,

@@ -3,6 +3,8 @@
  * suit the standard theme, and loads its stylesheet after the theme. These rules keep the look AI Simple gave the
  * same blocks when they were part of the theme; #container outranks the single classes of the packages.
  * Wall, Popular and Slider: style-presets.css. Menu Builder trees: menu-builder.css (the package adds no styles here).
+ * The packages mark their buttons with Bootstrap 5 colour classes, which Bootstrap 6 of the theme does not have, so the
+ * colours of the theme's own buttons are set here.
  */
 
 /* OCN: Benefits (ocn_benefits). Cards on layouts and purchase terms under the buy button. */
@@ -69,4 +71,389 @@
 
 #container .ocn-collections__panel {
   padding-top: .75rem;
+}
+
+/* OCN: Quick Order (ocn_quick_order). The button under the purchase form and its dialog. */
+#container .ocn-item-panel .btn.ocn-quick-order-open {
+  --bs-btn-padding-y: var(--bs-btn-input-padding-y);
+  --bs-btn-padding-x: var(--bs-btn-input-padding-x);
+  --bs-btn-font-size: var(--bs-btn-input-font-size);
+  --bs-btn-line-height: var(--bs-btn-input-line-height);
+  --bs-btn-border-radius: var(--bs-radius-5);
+  border: 1px solid color-mix(in srgb, var(--ocn-focus) 55%, transparent);
+  background: color-mix(in srgb, var(--ocn-blue) 10%, transparent);
+  color: var(--ocn-focus);
+  font-weight: 650;
+}
+
+#container .ocn-item-panel .btn.ocn-quick-order-open:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--ocn-blue) 18%, transparent);
+  border-color: currentColor;
+}
+
+#container .ocn-quick-order-product {
+  background: color-mix(in srgb, var(--ocn-blue) 7%, var(--ocn-panel));
+}
+
+#container .ocn-quick-order-dialog :is(.ocn-quick-order-close, .ocn-quick-order-stepper .btn, .ocn-quick-order-success .btn) {
+  border-color: transparent;
+  background: var(--bs-secondary-bg-subtle);
+  color: var(--bs-secondary-fg);
+}
+
+#container .ocn-quick-order-dialog :is(.ocn-quick-order-close, .ocn-quick-order-stepper .btn, .ocn-quick-order-success .btn):hover {
+  background: color-mix(in oklch, var(--bs-secondary-bg-muted) 50%, var(--bs-secondary-bg-subtle));
+  color: var(--bs-secondary-fg-emphasis);
+}
+
+#container .ocn-quick-order-stepper {
+  display: flex;
+  align-items: center;
+  gap: .125rem;
+}
+
+#container .ocn-quick-order-stepper > * {
+  margin: 0;
+  border-radius: var(--bs-radius-5);
+}
+
+#container .ocn-quick-order-dialog .form-control {
+  background-color: var(--ocn-panel);
+  color: var(--ocn-ink);
+  border-color: var(--ocn-edge);
+}
+
+#container .ocn-quick-order-dialog .is-invalid {
+  border-color: light-dark(#bd2130, #ff91a4);
+}
+
+#container .ocn-quick-order-dialog .form-check-input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--ocn-blue);
+}
+
+#container .ocn-quick-order-submit {
+  --bs-btn-padding-y: var(--bs-btn-input-padding-y);
+  --bs-btn-padding-x: var(--bs-btn-input-padding-x);
+  --bs-btn-font-size: var(--bs-btn-input-font-size);
+  border-color: transparent;
+  background: var(--ocn-blue);
+  color: var(--ocn-on-accent, #fff);
+  font-weight: 650;
+}
+
+#container .ocn-quick-order-submit:hover {
+  background: var(--ocn-accent-hover, #0946a2);
+  color: var(--ocn-on-accent, #fff);
+}
+
+#container .ocn-quick-order-success > i {
+  color: light-dark(#08764b, #68dfa6);
+}
+
+/* OCN: Reviews and Questions (ocn_feedback). The review tab of the product page: cards, the form and the questions. */
+#container .ocn-feedback-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  width: auto;
+  margin-bottom: 1rem;
+}
+
+#container .ocn-feedback-switch > .btn {
+  flex: none;
+  margin: 0;
+  min-height: 44px;
+  padding: .5rem .875rem;
+  border: 1px solid var(--ocn-edge);
+  border-radius: .75rem;
+  background: var(--ocn-panel);
+  color: var(--ocn-ink);
+  font-weight: 600;
+}
+
+#container .ocn-feedback-switch > .btn[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--ocn-blue);
+  color: var(--ocn-on-accent, #fff);
+}
+
+#container .ocn-feedback-reviews {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1rem, 2cqi, 1.5rem);
+  align-items: start;
+  overflow-wrap: anywhere;
+}
+
+#container :is(.ocn-feedback-review, .ocn-feedback-question, .ocn-feedback-empty, #form-question, .ocn-feedback-reviews #review > p) {
+  padding: clamp(1rem, 2.25cqi, 1.5rem);
+  border: 1px solid var(--ocn-edge);
+  border-radius: 1.125rem;
+  background: var(--ocn-panel);
+  color: var(--ocn-ink);
+}
+
+#container .ocn-feedback-review {
+  margin: 0 0 .875rem;
+}
+
+#container .ocn-feedback-question {
+  margin: 0;
+}
+
+#container .ocn-feedback-review > div:first-child {
+  gap: .5rem .75rem;
+}
+
+#container .ocn-feedback-review > div:first-child > small {
+  color: var(--ocn-muted);
+}
+
+#container .ocn-feedback-review > p {
+  margin: .65rem 0 0;
+}
+
+#container .ocn-feedback-stars {
+  display: flex;
+  align-items: center;
+  gap: .15rem;
+  color: #e4960b;
+}
+
+#container :is(.ocn-feedback-state, .ocn-feedback-review .badge) {
+  border: 0;
+  border-radius: .875rem;
+  background: color-mix(in srgb, var(--ocn-blue) 12%, var(--ocn-panel));
+  color: var(--ocn-ink);
+  font-weight: 600;
+}
+
+#container .ocn-feedback-state {
+  padding: 1rem 1.25rem;
+  scroll-margin-top: calc(var(--ocn-section-inset, 4rem) + .875rem);
+}
+
+#container .ocn-feedback-review .badge {
+  padding: .25rem .625rem;
+  font-size: .875rem;
+}
+
+#container .ocn-feedback-verified {
+  color: var(--bs-success-text-emphasis, var(--ocn-ink));
+  font-size: .875rem;
+}
+
+#container .ocn-feedback-compose {
+  margin-bottom: 0;
+  scroll-margin-top: calc(var(--ocn-section-inset, 4rem) + .875rem);
+}
+
+#container .ocn-feedback-compose > summary.btn {
+  border-color: var(--bs-primary-bg);
+  background: var(--bs-primary-bg);
+  color: var(--bs-primary-contrast);
+}
+
+#container .ocn-feedback-compose > summary.btn:hover {
+  border-color: var(--ocn-accent-hover, var(--bs-primary-bg));
+  background: var(--ocn-accent-hover, var(--bs-primary-bg));
+}
+
+#container .ocn-feedback :is(#form-question button[type="submit"], .ocn-feedback-compose #button-review) {
+  min-height: 48px;
+  border: none;
+  background: var(--ocn-blue);
+  color: var(--ocn-on-accent, #fff);
+  font-weight: 650;
+  white-space: normal;
+}
+
+#container .ocn-feedback :is(#form-question button[type="submit"], .ocn-feedback-compose #button-review):hover {
+  background: var(--ocn-accent-hover, #0946a2);
+}
+
+#container .ocn-feedback #form-question :is(.form-control, button) {
+  min-height: 44px;
+  border-radius: .75rem;
+}
+
+/* The rating of the package form is a row of radio buttons. Draw them as the theme's stars. */
+#container .ocn-feedback-reviews #form-review #input-rating {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
+}
+
+#container .ocn-feedback-reviews #form-review #input-rating > span:not(.form-check) {
+  margin-inline: .5rem;
+}
+
+#container .ocn-feedback-reviews #form-review #input-rating > span:first-child {
+  margin-inline-start: 0;
+}
+
+#container .ocn-feedback-reviews #input-rating .form-check {
+  display: grid;
+  width: clamp(36px, 8cqi, 44px);
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  place-items: center;
+}
+
+#container .ocn-feedback-reviews #input-rating .form-check-input {
+  appearance: none;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  background-color: light-dark(#bac8db, #6780a6);
+  mask: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3e%3cpath d='M12 2.5l2.94 6.07 6.56.9-4.78 4.6 1.17 6.53L12 17.43 6.11 20.6l1.17-6.53-4.78-4.6 6.56-.9z'/%3e%3c/svg%3e") center / 1.4rem no-repeat;
+  cursor: pointer;
+}
+
+#container .ocn-feedback-reviews #input-rating .form-check:is(:has(:checked), :has(~ .form-check :checked)) .form-check-input {
+  background-color: #e4960b;
+}
+
+@media (hover: hover) {
+  #container .ocn-feedback-reviews #input-rating:has(.form-check:hover) .form-check .form-check-input {
+    background-color: light-dark(#bac8db, #6780a6);
+  }
+
+  #container .ocn-feedback-reviews #input-rating .form-check:is(:hover, :has(~ .form-check:hover)) .form-check-input {
+    background-color: #e4960b;
+  }
+}
+
+#container .ocn-feedback-reviews #input-rating .form-check:has(:focus-visible) {
+  outline: 2px solid var(--ocn-focus);
+  border-radius: .6rem;
+}
+
+#container .ocn-feedback-reviews #input-rating:is(.is-invalid, :has(.is-invalid)) .form-check-input {
+  background-color: var(--bs-danger-fg);
+}
+
+#container .ocn-feedback-add label.btn {
+  border-color: transparent;
+  background: var(--bs-primary-bg-subtle);
+  color: var(--bs-primary-fg);
+}
+
+#container .ocn-feedback-add label.btn:hover {
+  background: color-mix(in oklch, var(--bs-primary-bg-muted) 50%, var(--bs-primary-bg-subtle));
+}
+
+#container .ocn-feedback-add label:focus-within {
+  outline-color: var(--ocn-focus, var(--ocn-blue));
+}
+
+#container .ocn-feedback-attachments [data-review-skip] {
+  padding-inline: 0;
+}
+
+#container .ocn-feedback-files li {
+  border-color: var(--ocn-edge);
+  border-radius: .875rem;
+  background: var(--ocn-surface, var(--bs-bg-2));
+}
+
+#container .ocn-feedback-files li:has(video) {
+  background: #0b101a;
+}
+
+#container .ocn-feedback-helpful {
+  margin-top: .75rem;
+  color: var(--ocn-ink);
+}
+
+#container .ocn-feedback-helpful .btn {
+  --bs-btn-font-size: inherit;
+  min-height: 44px;
+  padding: .375rem .75rem;
+  border: 1px solid var(--ocn-edge);
+  border-radius: .75rem;
+  background: var(--ocn-panel);
+  color: inherit;
+}
+
+#container .ocn-feedback-helpful .btn:hover {
+  border-color: var(--ocn-blue);
+}
+
+#container .ocn-feedback-helpful .btn[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--ocn-blue);
+  color: var(--ocn-on-accent, #fff);
+}
+
+#container .ocn-feedback-helpful .btn[aria-pressed="true"] i {
+  font-weight: 900;
+}
+
+#container .ocn-feedback-question-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+#container .ocn-feedback-question time {
+  font-size: .875rem;
+  color: var(--ocn-muted);
+}
+
+#container .ocn-feedback-question > p {
+  margin: .25rem 0 0;
+}
+
+#container .ocn-feedback-answer {
+  margin-top: 1rem;
+  border-inline-start-color: var(--ocn-blue);
+  border-radius: .5rem;
+  background: color-mix(in srgb, var(--ocn-blue) 8%, transparent);
+}
+
+/* OCN: Search (ocn_search). Suggestions under the search field: the box lives in body or in the mobile search dialog. */
+html .ocn-search-suggest {
+  --ocn-surface: var(--bs-bg-1);
+  --ocn-text: var(--bs-fg-1, var(--bs-fg-body));
+  border-color: var(--bs-border-color);
+  border-radius: 1rem;
+  box-shadow: 0 .75rem 2rem #0002;
+}
+
+html .ocn-search-suggest :is(a, button, strong) {
+  border-radius: .65rem;
+}
+
+html .ocn-search-suggest :is(a, button):is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--ocn-focus) 12%, var(--bs-bg-1));
+  outline-color: var(--ocn-focus);
+}
+
+html .ocn-search-suggest :is(.ocn-search-reset, .ocn-search-all) {
+  color: var(--ocn-focus);
+}
+
+html .ocn-search-suggest .ocn-search-all {
+  border-top-color: var(--bs-border-color);
+  border-radius: 0;
+}
+
+html .ocn-search-suggest[aria-busy="true"]::after {
+  background: var(--ocn-focus);
+}
+
+html .ocn-search-correction {
+  border-radius: .65rem;
+  background: color-mix(in srgb, var(--ocn-focus) 10%, transparent);
+}
+
+html .ocn-search-correction i {
+  color: var(--ocn-focus);
 }

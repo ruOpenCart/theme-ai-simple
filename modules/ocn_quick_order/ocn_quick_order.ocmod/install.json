@@ -1,8 +1,0 @@
-{
-  "name": "OCN: Quick Order",
-  "description": "Заказ одного товара с выбранными опциями и подтверждением менеджером.",
-  "code": "ocn_quick_order",
-  "version": "4.1.6.0",
-  "author": "OCN",
-  "link": ""
-}

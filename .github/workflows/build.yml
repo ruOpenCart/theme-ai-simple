@@ -70,10 +70,8 @@ jobs:
           php .github/check-variants.php
           php .github/check-product-tabs.php
           php .github/check-free-shipping.php
-          php .github/check-search.php
           php .github/check-bundles.php
           php .github/check-restock.php
-          php .github/check-quick-order.php
       - uses: actions/upload-artifact@v7
         with:
           path: dist/ocn_theme_ai_simple.ocmod.zip

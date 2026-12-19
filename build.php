@@ -37,9 +37,6 @@ if (!is_dir($stagingDir) && !mkdir($stagingDir, 0777, true) && !is_dir($stagingD
 $copied = copyPackage($packageRoot, $stagingDir);
 // Keep the module sources portable. Only the staged copy belongs to the theme.
 $modules = [
-	'ocn_feedback' => ['feedback', 'module'],
-	'ocn_quick_order' => ['quick_order', 'module'],
-	'ocn_search'   => ['ocn_search', 'search'],
 	'ocn_privacy'  => ['privacy', 'privacy'],
 ];
 $moduleFiles = [];
@@ -50,14 +47,12 @@ foreach ($modules as $code => [$name, $type]) {
 		fail("Некорректный код модуля $code");
 	}
 	$routes = match ($type) {
-		'search' => ["catalog/module/$name"],
 		'privacy' => ['admin/privacy/privacy', 'catalog/other/consent', 'catalog/other/cookie'],
 		default => ["admin/module/$name", "catalog/module/$name"],
 	};
 	foreach ($routes as $route) {
 		[$side, $path] = explode('/', $route, 2);
-		$directories = $type === 'search' ? ['controller', 'model'] : ['controller', 'language/en-gb', 'language/ru-ru'];
-		foreach ($directories as $dir) {
+		foreach (['controller', 'language/en-gb', 'language/ru-ru'] as $dir) {
 			$file = "$side/$dir/$path.php";
 			if (!is_file("$root/$file")) {
 				fail("Отсутствует $code/$file");
@@ -434,18 +429,24 @@ function writeZip(string $stagingDir, string $zipPath): void {
 	$builder->save($zipPath);
 }
 
-/** Files of Slider, Wall, Popular, Security, Benefits, Collections, Footer and Menu Builder, which left the theme. */
+/**
+ * Files of Slider, Wall, Popular, Security, Benefits, Collections, Footer, Menu Builder, Reviews and Questions,
+ * Quick Order and Search, which left the theme.
+ */
 function extractedFile(string $name): bool {
-	$modules = 'wall|popular|slider|benefits|collections|footer|menu_builder';
+	$modules = 'wall|popular|slider|benefits|collections|footer|menu_builder|feedback|quick_order|ocn_search';
 
 	return (bool)preg_match('~^(?:admin|catalog)/(?:controller|model|language/[a-z-]+|view/template)/module/(?:' . $modules . ')\.(?:php|twig)$'
 		. '|^(?:admin|catalog)/view/(?:stylesheet|javascript)/(?:' . $modules . '|menu_tree)\.(?:css|js)$'
-		. '|^admin/model/(?:benefits|collections|footer|menu_builder|menu_tree)\.php$'
+		. '|^admin/model/(?:benefits|collections|footer|menu_builder|menu_tree|feedback|quick_order)\.php$'
 		. '|^admin/view/template/module/(?:editor|tree)\.twig$'
-		. '|^catalog/model/catalog/menu_builder\.php$'
-		. '|^catalog/controller/event/(?:security|viewed|footer|menu_builder)\.php$'
+		. '|^catalog/model/catalog/(?:menu_builder|product_review)\.php$'
+		. '|^catalog/model/module/(?:quick_order|ocn_search)\.php$'
+		. '|^catalog/model/(?:feedback|review|search)\.php$'
+		. '|^catalog/controller/(?:search|product/review_media)\.php$'
+		. '|^catalog/controller/event/(?:security|viewed|footer|menu_builder|review|button|search)\.php$'
 		. '|^catalog/language/[a-z-]+/event/security\.php$'
-		. '|^system/library/(?:benefits|footer_link)\.php$~', $name);
+		. '|^system/library/(?:benefits|footer_link|review_changes|review_media|search)\.php$~', $name);
 }
 
 function verifyZip(string $zipPath, string $version, array $moduleFiles): void {

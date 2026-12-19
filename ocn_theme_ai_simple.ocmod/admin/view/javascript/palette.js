@@ -296,7 +296,6 @@
     input.setAttribute('aria-invalid', String(Boolean(text)))
     document.getElementById(input.getAttribute('aria-errormessage') || input.getAttribute('aria-describedby')).textContent = text
   }
-  const searchLimit = document.getElementById('input-search-limit')
   const filterMode = document.getElementById('input-catalog-filter-mode')
   const progressColor = document.getElementById('input-product-progress-color')
   const progressPicker = document.getElementById('product-progress-picker')
@@ -315,7 +314,6 @@
   for (const input of settingFields) {
     input.addEventListener('input', () => fieldError(input, ''))
   }
-  searchLimit.addEventListener('change', () => fieldError(searchLimit, ''))
   filterMode.addEventListener('change', () => fieldError(filterMode, ''))
   function showErrors(errors) {
     if (errors.product_tabs || errors.variants || errors.bundles) {
@@ -342,12 +340,11 @@
       return
     }
     const settingError = Array.from(settingFields).find(input => errors[errorKey(input)])
-    notify(typeof errors === 'string' ? errors : errors.loading_spinner_style || errors.loading_bar_style || errors.catalog_filter_mode || errors.search_limit || errors.warning || (settingError && errors[errorKey(settingError)]) || form.dataset.errorPalette, 'danger')
+    notify(typeof errors === 'string' ? errors : errors.loading_spinner_style || errors.loading_bar_style || errors.catalog_filter_mode || errors.warning || (settingError && errors[errorKey(settingError)]) || form.dataset.errorPalette, 'danger')
     fieldError(filterMode, errors.catalog_filter_mode || '')
     for (const input of settingFields) fieldError(input, errors[errorKey(input)] || '')
-    fieldError(searchLimit, errors.search_limit || '')
     for (const input of fields) fieldError(input, errors['palette_' + input.dataset.color] || '')
-    const first = errors.catalog_filter_mode ? filterMode : errors.search_limit ? searchLimit : settingError || palette.querySelector('.is-invalid')
+    const first = errors.catalog_filter_mode ? filterMode : settingError || palette.querySelector('.is-invalid')
     if (first) {
       activate(document.getElementById(first.closest('[role="tabpanel"]').getAttribute('aria-labelledby')))
       const details = first.closest('details')
@@ -486,7 +483,6 @@
     if (saving || updating) return
     const errors = {}
     if (!filterMode.validity.valid) errors.catalog_filter_mode = filterMode.dataset.error
-    if (!searchLimit.validity.valid) errors.search_limit = searchLimit.dataset.error
     for (const input of settingFields) {
       if (!input.validity.valid) errors[errorKey(input)] = input.dataset.error
     }
