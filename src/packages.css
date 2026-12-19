@@ -1,0 +1,72 @@
+/*
+ * Blocks of the standalone OCN packages on AI Simple. Each package brings its layout and neutral defaults that also
+ * suit the standard theme, and loads its stylesheet after the theme. These rules keep the look AI Simple gave the
+ * same blocks when they were part of the theme; #container outranks the single classes of the packages.
+ * Wall, Popular and Slider: style-presets.css. Menu Builder trees: menu-builder.css (the package adds no styles here).
+ */
+
+/* OCN: Benefits (ocn_benefits). Cards on layouts and purchase terms under the buy button. */
+#container .ocn-benefits__title {
+  margin-bottom: clamp(.875rem, 1.5vw, 1.25rem);
+}
+
+#container .ocn-benefits__link {
+  border-radius: var(--ocn-radius, 1rem);
+}
+
+#container .ocn-benefits--product .ocn-benefits__title {
+  margin-bottom: .75rem;
+  letter-spacing: -.03em;
+}
+
+#container .ocn-benefits--product .ocn-benefits__link {
+  border-radius: .25rem;
+}
+
+/* OCN: Product collections (ocn_collections). Tabs as one group of pills, as with the Bootstrap nav of the theme. */
+#container .ocn-collections {
+  margin-block: 1.5rem;
+}
+
+#container .ocn-collections__title {
+  margin-bottom: clamp(.875rem, 1.5vw, 1.25rem);
+}
+
+#container .ocn-collections__tabs {
+  display: inline-flex;
+  max-width: 100%;
+  gap: .375rem;
+  margin-bottom: .5rem;
+  padding: .25rem;
+  border-radius: var(--ocn-radius, 1rem);
+  background: var(--bs-bg-1);
+}
+
+#container .ocn-collections__tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  min-height: 0;
+  padding: .375rem .75rem;
+  border: var(--bs-border-width, 1px) solid transparent;
+  border-radius: 3rem;
+  background: transparent;
+  color: var(--bs-fg-2);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  transition: color .15s ease-in-out, background-color .15s ease-in-out;
+}
+
+#container .ocn-collections__tab:hover {
+  color: var(--bs-fg-1);
+}
+
+#container .ocn-collections__tab[aria-selected="true"] {
+  background: var(--bs-primary-bg);
+  color: var(--bs-primary-contrast);
+}
+
+#container .ocn-collections__panel {
+  padding-top: .75rem;
+}
