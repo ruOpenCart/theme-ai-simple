@@ -2,7 +2,7 @@
   "name": "OCN: Reviews and questions",
   "description": "Вопросы покупателей и ответы магазина в карточке товара.",
   "code": "ocn_feedback",
-  "version": "4.1.5.0",
+  "version": "4.1.6.0",
   "author": "OCN",
   "link": ""
 }

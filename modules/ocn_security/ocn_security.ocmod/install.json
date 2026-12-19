@@ -2,7 +2,7 @@
   "name": "OCN: Security",
   "description": "Защита восстановления пароля",
   "code": "ocn_security",
-  "version": "4.1.5.0",
+  "version": "4.1.6.0",
   "author": "OCN",
   "link": ""
 }

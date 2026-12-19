@@ -3,7 +3,7 @@
 	<name>OCN: AI Simple page data</name>
 	<description>Обновляет цены и тексты на витрине при смене валюты и языка без перезагрузки страницы.</description>
 	<code>ocn_theme_ai_simple</code>
-	<version>4.1.5.0</version>
+	<version>4.1.6.0</version>
 	<author>OCN</author>
 	<link></link>
 	<file path="system/engine/loader.php">

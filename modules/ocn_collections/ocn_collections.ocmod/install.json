@@ -2,7 +2,7 @@
   "name": "OCN: Product collections",
   "description": "Товарные подборки с вкладками и недавно просмотренными товарами.",
   "code": "ocn_collections",
-  "version": "4.1.5.0",
+  "version": "4.1.6.0",
   "author": "OCN",
   "link": ""
 }

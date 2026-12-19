@@ -1,19 +1,29 @@
-[OCN] AI Simple v4.1.2.0 Beta for OpenCart 4.1
+OCN: AI Simple 4.1.6.0 Beta for OpenCart 4.1
 
-AI Simple is an open-source, responsive storefront theme with English and Russian interfaces. Preview five styles in the admin panel, set the store's default appearance and choose which settings shoppers can change. For example, you can keep the category menu visible on desktop, label the icons on mobile and let shoppers pick from a shortlist of accent colours.
+AI Simple is an open-source, responsive storefront theme with English and Russian interfaces. Preview five styles in the admin panel, set the store's default appearance and choose which settings shoppers can change.
 
-Requires OpenCart 4.1 and PHP 8.1 or later. PHP 8.3 or later is recommended. Tested on stock OpenCart 4.1.0.4 with PHP 8.2.36. Checking GitHub releases requires PHP cURL. This is a beta release. Test your OpenCart build and third-party extensions on a staging copy before deploying to a live store.
+Requires OpenCart 4.1 and PHP 8.1 or later. PHP 8.3 or later is recommended. Tested on stock OpenCart 4.1.0.4. Checking GitHub releases requires PHP cURL. This is a beta release. Test your OpenCart build and third-party extensions on a staging copy before deploying to a live store.
 
-NEW IN 4.1.2.0 BETA
+NEW IN 4.1.6.0 BETA
 
-Quick search by name, model and SKU with prices, availability, categories and brands. Set the product limit and enable optional local history.
+OCN: Menu Builder
+Create separate menus for the header, the Catalogue button and store layouts. Drag categories, brands, pages, links, banners and products into place. A selection can include up to eight products. Target items by device, page, category or manufacturer. On mobile, choose an accordion or navigation that opens one level at a time.
+
+OCN: Quick Order
+Shoppers can order a single product directly from its page. They review options, quantity and total, enter a name and phone number and confirm consent. The order receives a number and appears under Sales > Orders. The shopper's cart stays intact. A manager calls to arrange payment and delivery. The form takes no online payment and excludes delivery charges.
+
+ALSO ADDED SINCE 4.1.2.0
+
+- Filter chips, mobile filters, configurable grid columns, a Load more button and loading indicators. Search handles typos and incorrect keyboard layouts.
+- Quick view for simple options, linked products by colour and size, live prices, discounted bundles, targeted product tabs and PDF documents. Show progress towards free shipping in the cart.
+- Product questions, reviews with photos and videos, and back-in-stock alerts for selected options. Alerts require configured store email and an hourly OpenCart scheduler.
+- Store benefits, product collections, recently viewed products, scheduled notices, a footer editor, settings history and backups.
 
 FEATURES
 
 - Compare Classic, Compact, Minimal, Soft and Showcase in a live preview before saving.
 - Choose from ten accent colours or enter your own. Set page, card and text colours separately for light and dark mode.
 - Control which palettes shoppers can choose, show or hide the settings button and manage icon labels separately for desktop and mobile.
-- The package includes two category modules and a privacy extension.
 - The Version tab lets you check GitHub releases, read release notes and confirm installation of eligible updates.
 
 SHOPPING EXPERIENCE
@@ -32,15 +42,19 @@ INSTALLATION
 
 1. Back up your files and database. Start with a staging copy.
 2. Use the installation package named ocn_theme_ai_simple.ocmod.zip. Keep this filename because OpenCart uses it to identify the extension. On GitHub, select the packaged ZIP under Assets for the intended release. The Source code downloads require a separate build.
-3. Upload and install the ZIP in Extensions > Installer. Open Extensions > Extensions, select Themes and install [OCN] AI Simple.
+3. Upload and install the ZIP in Extensions > Installer. Open Extensions > Extensions, select Themes and install OCN: AI Simple.
 4. Open OCN > AI Simple, enable the theme, set it as the default and save.
 5. Check a product page, add items to the cart and place a test order. To return to the stock theme, clear the default theme option in AI Simple and save.
 
 OPTIONAL MODULES
 
-Install the category modules you want under Extensions > Extensions > Modules. Create and enable instances, then assign them to layouts. The theme leaves existing layouts unchanged. If you already use standalone editions of these modules, check your layout assignments on staging because the routes and instance codes differ.
+The theme ZIP includes the module files. After installing or upgrading the theme, go to Extensions > Extensions > Modules. Install each module you want separately, configure it for your store and enable it. No additional ZIP files are needed. Create instances of content blocks such as Popular Categories, Category Wall and Product Collections and assign them to layouts. If you use standalone editions of these modules, verify layout assignments on staging because routes and instance codes may differ.
 
-Consent collection is off by default. Before enabling it, select your consent and privacy policy pages under OCN > Privacy. If the standalone ocn_privacy extension is already installed, the theme uses it.
+In Menu Builder, create and save a menu, then choose where to display it. You can switch off header integration under OCN > AI Simple > Menu and keep existing menus and layout assignments.
+
+For Quick Order, choose a published consent page and an order status for orders awaiting confirmation. Guests need guest checkout and public prices. Supported option types are select, radio, checkbox and date. Use standard checkout for subscriptions, downloadable products, other option types and third-party order total extensions. The button is also hidden if stock falls below the minimum order quantity.
+
+The separate Privacy extension collects consent only when enabled. Before enabling it, select your consent and privacy policy pages under OCN > Privacy. If the standalone ocn_privacy extension is already installed, the theme uses it.
 
 UPGRADING
 
