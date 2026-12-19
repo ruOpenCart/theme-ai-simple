@@ -66,13 +66,17 @@
       </div>
       <label>{{ entry_type }}
         <select class="form-select" data-node-type>
-          {% for key in ['link','category','information','manufacturer','group'] %}<option value="{{ key }}">{{ tree_labels[key] }}</option>{% endfor %}
+          {% for key in ['link','category','information','manufacturer','group','product','selection','banner'] %}<option value="{{ key }}">{{ tree_labels[key] }}</option>{% endfor %}
         </select>
       </label>
       <label data-link-field>{{ entry_href }}<input class="form-control" data-href maxlength="1024" placeholder="/faq"></label>
       <div data-target-picker>
         <label><span data-target-label></span><input type="search" class="form-control" data-target-search placeholder="{{ tree_ui_choose }}" autocomplete="off"></label>
         <div class="list-group" data-targets></div>
+        <div data-selection hidden>
+          <div class="form-text">{{ help_tree_selection }}</div>
+          <div data-products></div>
+        </div>
         <button type="button" class="btn btn-outline-primary mt-2" data-generate>{{ tree_ui_import }}</button>
         <div class="mt-2" data-generated hidden>
           <strong>{{ tree_ui_preview }}</strong>
@@ -85,6 +89,37 @@
         <label>{{ entry_labels }} · {{ language.name|e }}<input class="form-control" data-node-label="{{ language.language_id }}" maxlength="100"></label>
       {% endfor %}
       <div class="form-text" data-target-hint>{{ text_target_hint }}</div>
+      <div data-banner-hint class="form-text" hidden>{{ help_tree_banner }}</div>
+      <details data-node-conditions>
+        <summary>{{ text_tree_conditions }} <span data-condition-count></span></summary>
+        <div class="tree-decor">
+          <span class="form-text">{{ help_tree_conditions }}</span>
+          <label>{{ entry_tree_device }}
+            <select class="form-select" data-node-device>
+              <option value="">{{ text_tree_any }}</option>
+              <option value="desktop">{{ entry_tree_display }}</option>
+              <option value="mobile">{{ entry_tree_mobile }}</option>
+            </select>
+          </label>
+          <label>{{ entry_tree_page }}
+            <select class="form-select" data-node-page>
+              <option value="">{{ text_tree_any }}</option>
+              {% for page in ['home','category','product','manufacturer','information','search'] %}
+                <option value="{{ page }}">{{ _context['text_tree_page_' ~ page] }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          {% for scope in ['category','manufacturer'] %}
+            <div>
+              <label>{{ tree_labels[scope] }}
+                <input type="search" class="form-control" autocomplete="off" data-condition-search="{{ scope }}" placeholder="{{ tree_ui_choose }}">
+              </label>
+              <div class="list-group" data-condition-results="{{ scope }}" aria-live="polite"></div>
+            </div>
+          {% endfor %}
+          <button type="button" class="btn btn-light" data-conditions-reset><i class="fa-solid fa-rotate-left"></i> {{ button_tree_reset }}</button>
+        </div>
+      </details>
       <details data-node-appearance>
         <summary>{{ text_tree_appearance }}</summary>
         <div class="tree-decor">
@@ -99,16 +134,18 @@
               </select>
             </span>
           </label>
+          {% for image in ['logo','hover'] %}
           <div>
-            <strong>{{ entry_node_logo }}</strong>
+            <strong>{{ image == 'logo' ? entry_node_logo : entry_node_hover }}</strong>
             <div class="tree-logo">
-              <input type="hidden" data-node-logo id="input-node-logo">
-              <img data-node-logo-thumb id="thumb-node-logo" width="52" height="52" alt="" src="{{ tree_placeholder }}" data-oc-placeholder="{{ tree_placeholder }}">
-              <button type="button" data-node-logo-pick data-oc-toggle="image" data-oc-target="#input-node-logo" data-oc-thumb="#thumb-node-logo" class="btn btn-outline-primary"><i class="fa-regular fa-image" aria-hidden="true"></i> {{ button_back_top_pick }}</button>
-              <button type="button" data-node-logo-clear class="btn btn-outline-danger" disabled aria-label="{{ button_back_top_clear }}" title="{{ button_back_top_clear }}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
+              <input type="hidden" data-node-{{ image }} id="input-node-{{ image }}">
+              <img data-node-{{ image }}-thumb id="thumb-node-{{ image }}" width="52" height="52" alt="" src="{{ tree_placeholder }}" data-oc-placeholder="{{ tree_placeholder }}">
+              <button type="button" data-node-{{ image }}-pick data-oc-toggle="image" data-oc-target="#input-node-{{ image }}" data-oc-thumb="#thumb-node-{{ image }}" class="btn btn-outline-primary"><i class="fa-regular fa-image" aria-hidden="true"></i> {{ button_back_top_pick }}</button>
+              <button type="button" data-node-{{ image }}-clear class="btn btn-outline-danger" disabled aria-label="{{ button_back_top_clear }}" title="{{ button_back_top_clear }}"><i class="fa-solid fa-trash-can" aria-hidden="true"></i></button>
             </div>
-            <div class="form-text">{{ help_node_logo }}</div>
+            <div class="form-text">{{ image == 'logo' ? help_node_logo : help_node_hover }}</div>
           </div>
+          {% endfor %}
           <label>{{ entry_node_tone }}
             <select class="form-select" data-node-tone>
               {% for tone in ['primary', 'success', 'danger', 'warning'] %}

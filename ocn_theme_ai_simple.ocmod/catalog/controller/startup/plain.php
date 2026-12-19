@@ -1213,7 +1213,12 @@ class Plain extends \Opencart\System\Engine\Controller {
 
 	private function headerTree(int $id, bool $button = false): array {
 		// A header can use the same tree for the bar and the catalogue button.
-		$key = $this->config->get('config_store_id') . ':' . $this->config->get('config_language_id') . ':' . $id;
+		// Keep priced trees local to this request and the current pricing context.
+		$key = implode(':', [
+			$id, $this->config->get('config_store_id'), $this->config->get('config_language_id'),
+			$this->config->get('config_customer_group_id'), $this->session->data['currency'] ?? '',
+			(int)($this->config->get('config_customer_price') && !$this->customer->isLogged())
+		]);
 		if (!isset($this->headerTrees[$key])) {
 			$this->load->model('extension/ocn_theme_ai_simple/catalog/menu_builder');
 			$this->headerTrees[$key] = $this->model_extension_ocn_theme_ai_simple_catalog_menu_builder->header($id);

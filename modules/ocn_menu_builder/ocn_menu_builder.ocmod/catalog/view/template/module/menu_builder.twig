@@ -1,12 +1,23 @@
 {% macro label(item) %}
-  {% if item.logo %}<img class="ocn-tree-logo" src="{{ item.logo|e }}" loading="lazy" alt="" width="64" height="36">
+  {% if item.logo %}
+    <img class="ocn-tree-logo" src="{{ item.logo|e }}" loading="lazy" decoding="async" alt=""
+         {% if item.hover and item.hover != item.logo %}data-tree-hover="{{ item.hover|e }}"{% endif %}
+         {% if item.type == 'banner' %}width="640" height="320"{% elseif item.type == 'product' %}width="112" height="112"{% else %}width="64" height="36"{% endif %}>
   {% elseif item.icon %}<i class="ocn-tree-icon fa-solid fa-{{ item.icon|e }}" aria-hidden="true"></i>{% endif %}
-  <span class="ocn-tree-label"><span>{{ item.name|e }}</span>{% if item.caption %}<small>{{ item.caption|e }}</small>{% endif %}</span>
+  <span class="ocn-tree-label">
+    <span>{{ item.name|e }}</span>
+    {% if item.caption %}<small>{{ item.caption|e }}</small>{% endif %}
+    {% if item.price is not empty %}
+      <span class="ocn-tree-price">
+        {% if item.special is not empty %}<strong>{{ item.special|e }}</strong> <del>{{ item.price|e }}</del>{% else %}{{ item.price|e }}{% endif %}
+      </span>
+    {% endif %}
+  </span>
   {% if item.badge %}<span class="ocn-tree-badge" data-tone="{{ item.tone|e }}">{{ item.badge|e }}</span>{% endif %}
 {% endmacro %}
 {% macro items(nodes, level, overview, back, expand) %}
   {% for item in nodes %}
-    <li>
+    <li data-tree-type="{{ item.type|e }}"{% if item.device %} data-tree-device="{{ item.device|e }}"{% endif %}>
       {% if item.children %}
         <details{% if expand %} open{% endif %}>
           <summary>{{ _self.label(item) }}<i class="ocn-tree-angle fa-solid fa-chevron-down" aria-hidden="true"></i></summary>

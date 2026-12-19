@@ -23,17 +23,29 @@ window.ocnMenuTree = function (form, preview, changed) {
   )
   const icon = el('node-icon')
   const tone = el('node-tone')
-  const logo = el('node-logo')
-  const thumb = el('node-logo-thumb')
-  const clearLogo = el('node-logo-clear')
+  const pictures = ['logo','hover'].map(key => ({
+    key, thumbKey:key === 'hover' ? 'hover_thumb' : 'thumb',
+    file:el('node-' + key), thumb:el('node-' + key + '-thumb'),
+    clear:el('node-' + key + '-clear'), picker:el('node-' + key + '-pick')
+  }))
   const placements = form.elements.namedItem('placements')
-  const icons = {link:'link', group:'folder', category:'layer-group', information:'file-lines', manufacturer:'tag'}
+  const icons = {link:'link', group:'folder', category:'layer-group', information:'file-lines', manufacturer:'tag', product:'box', selection:'boxes-stacked', banner:'image'}
+  const leaf = type => ['product','selection','banner'].includes(type)
+  const conditions = ['category','manufacturer']
+  const selectors = ['device','page']
+  const conditionsOf = item => [
+    ...selectors.map(key => item[key] && [...el('node-'+key).options].find(option => option.value === item[key])?.textContent),
+    ...conditions.map(key => item[key+'_id'] && (item[key+'_name'] || '#' + item[key+'_id']))
+  ].filter(Boolean)
   const nodes = JSON.parse(field.value)
   const collapsed = new WeakSet()
   const rows = new Map()
   let selected = nodes[0], timer, request, generated = []
-  const empty = type => ({type, labels:{}, status:1, icon:'', logo:'', badge:{}, caption:{}, tone:'primary', children:[]})
-  const targetType = item => ['category','manufacturer','information'].includes(item.type)
+  const empty = type => ({
+    type, labels:{}, status:1, icon:'', logo:'', hover:'', badge:{}, caption:{}, tone:'primary', children:[],
+    device:'', page:'', category_id:0, manufacturer_id:0
+  })
+  const targetType = item => ['category','manufacturer','information','product'].includes(item.type)
   const title = (item, lang = language) => item.labels[lang] || item.target || (item.id ? labels.unavailable : Object.values(item.labels).find(Boolean)) || labels.empty
   const height = item => 1 + Math.max(0, ...item.children.map(height))
   function message(text = '') {
@@ -46,7 +58,7 @@ window.ocnMenuTree = function (form, preview, changed) {
   function sync() {
     const title = Object.fromEntries(titles.map(input => [input.dataset.treeTitle, input.value]))
     field.value = JSON.stringify({name:name.value, title, ...options(), nodes}, (key, value) =>
-      key === 'target' || key === 'thumb' ? undefined : value
+      ['target','thumb','hover_thumb','product_names','category_name','manufacturer_name'].includes(key) ? undefined : value
     )
     if (placements) {
       placements.value = JSON.stringify([...el('placement-list').children].map(row => ({
@@ -125,7 +137,11 @@ window.ocnMenuTree = function (form, preview, changed) {
     const mode = small ? mobile || 'accordion' : display
     grid.dataset.treeView = mode
     grid.style.setProperty('--tree-columns', columns ? 'repeat(' + columns + ', minmax(0,1fr))' : 'repeat(auto-fit,minmax(min(200px,100%),1fr))')
-    const visible = item => item.status && (item.labels[lang] || targetType(item) || !Object.values(item.labels).some(Boolean))
+    const visible = item => item.status && (!item.device || item.device === (small ? 'mobile' : 'desktop')) &&
+      (item.labels[lang] || targetType(item) || !Object.values(item.labels).some(Boolean))
+    const childrenOf = item => item.type === 'selection'
+      ? (item.products || []).map(id => ({...empty('product'), id, target:item.product_names?.[id] || '#' + id}))
+      : item.children.filter(visible)
     const roots = nodes.filter(visible)
     const make = (tag, parent, cls = '') => {
       const node = document.createElement(tag)
@@ -136,15 +152,25 @@ window.ocnMenuTree = function (form, preview, changed) {
     }
     function line(item, parent, tag = 'div') {
       const label = make(tag, parent, 'tree-line')
+      if (item.type === 'banner') label.classList.add('tree-banner')
       if (item.icon || item.thumb) label.append(graphic(item))
+      if (item.hover_thumb) {
+        label.classList.add('tree-swap')
+        if (tag === 'div') label.tabIndex = 0
+        const image = make('img', label, 'tree-hover-image')
+        image.alt = ''
+        image.src = item.hover_thumb
+      }
       const copy = make('span', label)
       copy.append(item.labels[lang] || item.target || labels.empty)
       if (item.badge[lang]) copy.append(badge(item, lang))
       if (item.caption[lang]) make('small', copy).textContent = item.caption[lang]
+      const note = conditionsOf(item)
+      if (note.length) make('small', copy, 'tree-condition-note').textContent = note.join(' · ')
       return label
     }
     function branch(item, parent) {
-      const children = item.children.filter(visible)
+      const children = childrenOf(item)
       const fold = children.length && (mode === 'accordion' || mode === 'vertical')
       const group = make(fold ? 'details' : 'section', parent, 'tree-branch')
       line(item, group, fold ? 'summary' : 'div')
@@ -159,7 +185,7 @@ window.ocnMenuTree = function (form, preview, changed) {
         back.onclick = () => levels(path.at(-1), path.slice(0,-1))
       }
       for (const item of items) {
-        const children = item.children.filter(visible)
+        const children = childrenOf(item)
         const row = line(item, grid, children.length ? 'button' : 'div')
         if (children.length) {
           make('span', row).textContent = '›'
@@ -181,7 +207,7 @@ window.ocnMenuTree = function (form, preview, changed) {
         items.forEach(item => branch(item, panel))
       }
       for (const item of roots.slice(0, limit)) {
-        const children = item.children.filter(visible)
+        const children = childrenOf(item)
         const row = line(item, nav, children.length ? 'button' : 'div')
         if (children.length) {
           make('span', row).textContent = '⌄'
@@ -242,7 +268,8 @@ window.ocnMenuTree = function (form, preview, changed) {
         pick.querySelector('i').replaceWith(graphic(item, icons[item.type]))
         pick.querySelector('strong').textContent = title(item)
         if (item.badge[language]) pick.querySelector('strong').after(badge(item, language))
-        pick.querySelector('small').textContent = labels[item.type] + (item.children.length ? ' · ' + item.children.length : '')
+        const count = item.type === 'selection' ? item.products?.length : item.children.length
+        pick.querySelector('small').textContent = [labels[item.type], count, conditionsOf(item).length && labels.conditions].filter(Boolean).join(' · ')
         pick.onclick = () => {
           choose(item)
           if (inspector.getBoundingClientRect().top >= innerHeight) inspector.scrollIntoView({block:'center'})
@@ -289,10 +316,16 @@ window.ocnMenuTree = function (form, preview, changed) {
     if (!selected) return
     el('caption').textContent = title(selected)
     el('node-type').value = selected.type
+    for (const option of el('node-type').options) option.disabled = !!selected.children.length && leaf(option.value)
     el('node-status').checked = !!selected.status
     el('href').value = selected.href || ''
-    el('link-field').hidden = selected.type !== 'link'
-    el('target-picker').hidden = el('target-hint').hidden = !targetType(selected)
+    el('link-field').hidden = !['link','banner'].includes(selected.type)
+    el('target-hint').hidden = !targetType(selected)
+    el('selection').hidden = selected.type !== 'selection'
+    el('target-picker').hidden = !targetType(selected) && selected.type !== 'selection'
+    el('banner-hint').hidden = selected.type !== 'banner'
+    drawProducts()
+    inspectConditions()
     el('target-label').textContent = labels[selected.type]
     el('generate').hidden = selected.type !== 'category' || !selected.id
     search.value = selected.target || ''
@@ -301,17 +334,20 @@ window.ocnMenuTree = function (form, preview, changed) {
     tone.value = selected.tone || 'primary'
     icon.value = selected.icon || ''
     showIcon()
-    logo.value = selected.logo || ''
-    thumb.src = selected.thumb || thumb.dataset.ocPlaceholder
-    clearLogo.disabled = !logo.value
-    logoObserver.observe(logo, {attributes:true, attributeFilter:['value']})
-    logoObserver.observe(thumb, {attributes:true, attributeFilter:['src']})
+    for (const {file,thumb,clear,key,thumbKey} of pictures) {
+      file.value = selected[key] || ''
+      thumb.src = selected[thumbKey] || thumb.dataset.ocPlaceholder
+      clear.disabled = !file.value
+      logoObserver.observe(file, {attributes:true, attributeFilter:['value']})
+      logoObserver.observe(thumb, {attributes:true, attributeFilter:['src']})
+    }
     const {items,index,depth} = locate(selected)
-    const blocked = {up:index===0, down:index===items.length-1, inside:!index || depth+height(selected)>=4, out:!depth, add:depth>=3}
+    const blocked = {up:index===0, down:index===items.length-1, inside:!index || leaf(items[index-1].type) || depth+height(selected)>=4, out:!depth, add:depth>=3 || leaf(selected.type)}
     inspector.querySelectorAll('[data-operation]').forEach(b=>b.disabled=!!blocked[b.dataset.operation])
   }
   function move(item, target, mode) {
     if (!target || target === item || entries(item.children).some(e=>e.item===target)) return
+    if (mode === 'inside' && leaf(target.type)) return message(labels.leaf)
     const from = locate(item)
     const to = locate(target)
     if (to.depth+height(item)+(mode==='inside'?1:0)>4) return message(labels.limit)
@@ -324,6 +360,7 @@ window.ocnMenuTree = function (form, preview, changed) {
     message(labels.moved)
   }
   function add(parent) {
+    if (parent && leaf(parent.type)) return message(labels.leaf)
     if (entries().length>=100 || (parent && locate(parent).depth>=3)) return message(labels.limit)
     selected = empty('link')
     if (parent) { parent.children.push(selected); collapsed.delete(parent) }
@@ -365,6 +402,7 @@ window.ocnMenuTree = function (form, preview, changed) {
       const box=row.getBoundingClientRect()
       const ratio=(y-box.top)/box.height
       mode=ratio<.26?'before':ratio>.74?'after':'inside'
+      if (mode==='inside' && leaf(target.type)) {target=null;return}
       row.dataset.drop=mode
     }
     function scroll() {
@@ -403,10 +441,17 @@ window.ocnMenuTree = function (form, preview, changed) {
   el('tree-add').onclick=()=>add()
   for(const button of inspector.querySelectorAll('[data-operation]')) button.onclick=()=>operate(button.dataset.operation)
   el('node-type').onchange=e=>{
+    if (selected.children.length && leaf(e.target.value)) {
+      e.target.value=selected.type
+      return message(labels.leaf)
+    }
     selected.type=e.target.value
     delete selected.id;delete selected.href;delete selected.target
+    delete selected.products;delete selected.product_names
+    if (selected.type==='selection') selected.products=[]
+    if (selected.type==='banner') el('node-appearance').open=true
     update(true)
-    if (targetType(selected)) search.focus()
+    if (targetType(selected) || selected.type==='selection') search.focus()
   }
   el('node-status').onchange=e=>{selected.status=Number(e.target.checked);update(true)}
   for (const key of style) el('tree-' + key).onchange = () => update()
@@ -431,16 +476,20 @@ window.ocnMenuTree = function (form, preview, changed) {
     update()
   }
   const logoObserver = new MutationObserver(() => {
-    selected.logo = logo.value
-    selected.thumb = logo.value ? thumb.getAttribute('src') : ''
-    clearLogo.disabled = !selected.logo
+    for (const {file,thumb,clear,key,thumbKey} of pictures) {
+      selected[key] = file.value
+      selected[thumbKey] = file.value ? thumb.getAttribute('src') : ''
+      clear.disabled = !file.value
+    }
     draw()
     update()
   })
-  clearLogo.onclick = () => {
-    logo.value = ''
-    thumb.src = thumb.dataset.ocPlaceholder
-    el('node-logo-pick').focus()
+  for (const {file,thumb,clear,picker} of pictures) {
+    clear.onclick = () => {
+      file.value = ''
+      thumb.src = thumb.dataset.ocPlaceholder
+      picker.focus()
+    }
   }
   el('href').oninput=e=>{selected.href=e.target.value.trim();update()}
   for(const input of [name,...titles]) input.oninput=()=>update()
@@ -449,19 +498,156 @@ window.ocnMenuTree = function (form, preview, changed) {
     el('caption').textContent=title(selected)
     draw();update()
   }
+  function drawProducts(focusIndex, action) {
+    const container = el('products')
+    container.replaceChildren()
+    const ids = selected.type === 'selection' ? selected.products : []
+    search.disabled = selected.type === 'selection' && ids.length >= 8
+    ids.forEach((id,index) => {
+      const row = document.createElement('div')
+      row.dataset.productId = id
+      const name = document.createElement('span')
+      name.textContent = (selected.product_names?.[id] || labels.unavailable) + ' · #' + id
+      const actions = document.createElement('div')
+      actions.className = 'btn-group'
+      row.append(name, actions)
+      container.append(row)
+      for (const [key, icon] of Object.entries({up:'arrow-up', down:'arrow-down', remove:'trash-can'})) {
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.className = key === 'remove' ? 'btn btn-outline-danger' : 'btn btn-light'
+        button.dataset.productAction = key
+        button.title = key === 'remove' ? labels.del : labels[key]
+        button.setAttribute('aria-label', button.title + ' · ' + name.textContent)
+        button.innerHTML = '<i aria-hidden="true" class="fa-solid fa-' + icon + '"></i>'
+        button.disabled = (key === 'up' && index === 0) || (key === 'down' && index === ids.length-1)
+        actions.append(button)
+        button.onclick = () => {
+          const next = key === 'remove' ? index : index + (key === 'up' ? -1 : 1)
+          ids.splice(index,1)
+          if (key !== 'remove') ids.splice(next,0,id)
+          drawProducts(Math.min(next,ids.length-1),key)
+          draw()
+          update()
+        }
+      }
+    })
+    if (action) {
+      const row = container.children[focusIndex]
+      const button = row?.querySelector('[data-product-action="' + action + '"]:enabled') || row?.querySelector('button:enabled')
+      ;(button || search).focus()
+    }
+  }
+
+  const conditionsSearch = conditions.map(scope => {
+    const input = root.querySelector('[data-condition-search="' + scope + '"]')
+    const output = root.querySelector('[data-condition-results="' + scope + '"]')
+    const key = scope + '_id'
+    const name = scope + '_name'
+    let controller, pending
+    function cancel() {
+      controller?.abort()
+      clearTimeout(pending)
+      output.replaceChildren()
+    }
+    function inspectField() {
+      cancel()
+      input.value = selected[key] ? selected[name] || '#' + selected[key] : ''
+    }
+    async function find() {
+      const item = selected
+      controller = new AbortController()
+      const {signal} = controller
+      try {
+        const items = await results(scope,input.value.trim(),signal)
+        if (signal.aborted || selected !== item) return
+        if (!items.length) output.textContent = labels.none
+        for (const choice of items) {
+          const button = document.createElement('button')
+          button.type = 'button'
+          button.className = 'list-group-item list-group-item-action'
+          button.textContent = choice.name + ' · #' + choice.id
+          button.onclick = () => {
+            item[key] = Number(choice.id)
+            item[name] = choice.name
+            inspectField()
+            updateConditions()
+            input.focus()
+          }
+          output.append(button)
+        }
+      } catch { if (!signal.aborted) output.textContent = labels.error }
+    }
+    input.onfocus = () => { input.select(); if (!input.value) find() }
+    input.oninput = () => {
+      cancel()
+      if (!input.value.trim()) {
+        selected[key] = 0
+        delete selected[name]
+        updateConditions()
+      } else pending = setTimeout(find,200)
+    }
+    input.onkeydown = event => {
+      if (event.key === 'Escape') inspectField()
+      if (['Enter','ArrowDown'].includes(event.key)) {
+        event.preventDefault()
+        output.querySelector('button')?.focus()
+      }
+    }
+    output.addEventListener('mousedown', event => event.preventDefault())
+    input.parentElement.parentElement.addEventListener('focusout', event => {
+      if (selected && !event.currentTarget.contains(event.relatedTarget)) inspectField()
+    })
+    return inspectField
+  })
+  function countConditions() {
+    const count = conditionsOf(selected).length
+    el('condition-count').textContent = count ? '(' + count + ')' : ''
+    el('conditions-reset').disabled = !count
+  }
+  function updateConditions() {
+    countConditions()
+    draw()
+    update()
+  }
+  function inspectConditions() {
+    for (const key of selectors) el('node-' + key).value = selected[key] || ''
+    for (const reset of conditionsSearch) reset()
+    countConditions()
+  }
+  for (const key of selectors) el('node-' + key).onchange = event => {
+    selected[key] = event.target.value
+    updateConditions()
+  }
+  el('conditions-reset').onclick = () => {
+    for (const key of selectors) selected[key] = ''
+    for (const key of conditions) {
+      selected[key + '_id'] = 0
+      delete selected[key + '_name']
+    }
+    inspectConditions()
+    updateConditions()
+    el('node-device').focus()
+  }
+  async function results(scope,q,signal,parent) {
+    const url = new URL(root.dataset.searchUrl,document.baseURI)
+    url.searchParams.set('scope',scope)
+    url.searchParams.set('q',q)
+    if (parent) url.searchParams.set('parent',parent)
+    const response = await fetch(url,{signal})
+    const {items} = await response.json()
+    if (!Array.isArray(items)) throw new Error()
+    return items
+  }
   async function query(parent) {
     resetSearch()
     message()
     const item=selected
     request=new AbortController()
     const {signal}=request
-    const url=new URL(root.dataset.searchUrl,document.baseURI)
-    url.searchParams.set('scope',item.type)
-    url.searchParams.set('q',parent?'':search.value.trim())
-    if (parent) url.searchParams.set('parent',item.id)
+    const selection = item.type === 'selection'
     try {
-      const response=await fetch(url,{signal})
-      const {items}=await response.json()
+      const items=await results(selection ? 'product' : item.type,parent?'':search.value.trim(),signal,parent && item.id)
       if (signal.aborted || item!==selected) return
       if (!Array.isArray(items)) throw new Error()
       if (parent) {
@@ -478,18 +664,28 @@ window.ocnMenuTree = function (form, preview, changed) {
         el('generated').hidden=false
         return
       }
-      if (!items.length) el('targets').textContent=labels.none
       for (const choice of items) {
+        if (selection && item.products.includes(Number(choice.id))) continue
         const button=document.createElement('button')
         button.type='button'
         button.className='list-group-item list-group-item-action'
         button.textContent=choice.name+' · #'+choice.id
         button.onclick=()=>{
-          item.id=choice.id;item.target=choice.name
+          if (selection) {
+            const id = Number(choice.id)
+            if (item.products.length >= 8 || item.products.includes(id)) return
+            item.products.push(id)
+            item.product_names = {...item.product_names, [id]:choice.name}
+          } else {
+            item.id=Number(choice.id)
+            item.target=choice.name
+          }
           update(true)
+          if (selection && !search.disabled) search.focus()
         }
         el('targets').append(button)
       }
+      if (!el('targets').childElementCount) el('targets').textContent=labels.none
     } catch { if (!signal.aborted) el('targets').textContent=labels.error }
   }
   search.onfocus=()=>{search.select();if(!search.value) query(false)}

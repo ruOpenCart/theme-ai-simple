@@ -83,6 +83,103 @@ class MenuBuilder extends \Opencart\System\Engine\Model {
 		return $this->tree(json_decode($row['setting'] ?? '', true) ?: []);
 	}
 
+	// Match the actual route, never the category path a shopper followed to a product.
+	private function visibleNodes(array $nodes, int $store, int $language): array {
+		$get = $this->request->get ?? [];
+		$page = match ($get['route'] ?? '') {
+			'', 'common/home' => 'home',
+			'product/category' => 'category',
+			'product/product' => 'product',
+			'product/manufacturer', 'product/manufacturer.info' => 'manufacturer',
+			'information/information' => 'information',
+			'product/search' => 'search',
+			default => ''
+		};
+		$categories = [];
+		$manufacturer = 0;
+		$product = $page === 'product' ? (int)($get['product_id'] ?? 0) : 0;
+		if ($page === 'category' && is_string($get['path'] ?? null)) {
+			$parts = explode('_', $get['path']);
+			$categories[(int)end($parts)] = true;
+		}
+		if (($get['route'] ?? '') === 'product/manufacturer.info') $manufacturer = (int)($get['manufacturer_id'] ?? 0);
+		$filter = function (array $nodes, string $parent) use (&$filter, $page, &$product, &$categories, &$manufacturer, $store, $language): array {
+			$result = [];
+			foreach ($nodes as $node) {
+				if (empty($node['status']) || (!empty($node['page']) && $node['page'] !== $page)) continue;
+				$device = $node['device'] ?? '';
+				if ($parent && $device && $parent !== $device) continue;
+				$node['device'] = $device ?: $parent;
+				$category = $node['category_id'] ?? 0;
+				$brand = $node['manufacturer_id'] ?? 0;
+				if ($product && ($category || $brand)) {
+					$sql = "SELECT p.manufacturer_id,c.category_id FROM " . DB_PREFIX . "product p
+						JOIN " . DB_PREFIX . "product_to_store s ON p.product_id=s.product_id AND s.store_id=$store
+						JOIN " . DB_PREFIX . "product_description d ON p.product_id=d.product_id AND d.language_id=$language
+						LEFT JOIN " . DB_PREFIX . "product_to_category c ON p.product_id=c.product_id
+						WHERE p.product_id=$product AND p.status=1 AND p.date_available<=CURRENT_TIMESTAMP";
+					foreach ($this->db->query($sql)->rows as $row) {
+						$manufacturer = (int)$row['manufacturer_id'];
+						$categories[(int)$row['category_id']] = true;
+					}
+					$product = 0;
+				}
+				if (($brand && $brand !== $manufacturer) || ($category && !isset($categories[$category]))) continue;
+				if ($node['type'] === 'selection') {
+					$node['children'] = [];
+					foreach ($node['products'] as $id) $node['children'][] = ['type' => 'product', 'id' => $id, 'status' => 1, 'compact' => true];
+				}
+				$node['children'] = $filter($node['children'] ?? [], $node['device']);
+				$result[] = $node;
+			}
+			return $result;
+		};
+		return $filter($nodes, '');
+	}
+
+	// Resolve all selected products in one query, including both OC 4.1 price tiers for one unit.
+	private function products(array $ids, int $store, int $language): array {
+		$group = (int)$this->config->get('config_customer_group_id');
+		$visible = !$this->config->get('config_customer_price') || $this->customer->isLogged();
+		$prices = '';
+		if ($visible) {
+			$prices = ',p.price,p.tax_class_id';
+			foreach (['discount', 'special'] as $special => $field) {
+				$prices .= ",(SELECT CASE d.type WHEN 'P' THEN p.price - p.price * (d.price / 100.0)
+					WHEN 'S' THEN p.price - d.price ELSE d.price END FROM " . DB_PREFIX . "product_discount d
+					WHERE d.product_id=p.product_id AND d.customer_group_id=$group AND d.quantity=1 AND d.special=$special
+					AND (d.date_start='0000-00-00' OR d.date_start<CURRENT_TIMESTAMP)
+					AND (d.date_end='0000-00-00' OR d.date_end>CURRENT_TIMESTAMP)
+					ORDER BY d.priority,d.price LIMIT 1) AS $field";
+			}
+		}
+		$sql = "SELECT p.product_id,p.image,t.name$prices,
+			(SELECT pi.image FROM " . DB_PREFIX . "product_image pi WHERE pi.product_id=p.product_id
+				ORDER BY pi.sort_order,pi.product_image_id LIMIT 1) AS second_image
+			FROM " . DB_PREFIX . "product p
+			JOIN " . DB_PREFIX . "product_to_store s ON p.product_id=s.product_id AND s.store_id=$store
+			JOIN " . DB_PREFIX . "product_description t ON p.product_id=t.product_id AND t.language_id=$language
+			WHERE p.status=1 AND p.date_available<=CURRENT_TIMESTAMP AND TRIM(t.name)<>''
+			AND p.product_id IN (" . implode(',', $ids) . ")";
+		$result = [];
+		foreach ($this->db->query($sql)->rows as $row) {
+			$id = (int)$row['product_id'];
+			$price = $special = '';
+			if ($visible) {
+				$format = fn(float $amount): string => $this->currency->format(
+					$this->tax->calculate($amount, $row['tax_class_id'], $this->config->get('config_tax')), $this->session->data['currency']);
+				$price = $format($row['discount'] ?? $row['price']);
+				if ((float)$row['special']) $special = $format($row['special']);
+			}
+			$result[$id] = [
+				'name' => $row['name'], 'image' => $row['image'], 'price' => $price, 'special' => $special,
+				'second_image' => $row['second_image'] !== $row['image'] ? $row['second_image'] : '',
+				'href' => $this->url->link('product/product', ['language' => $this->config->get('config_language'), 'product_id' => $id])
+			];
+		}
+		return $result;
+	}
+
 	public function tree(array $settings): array {
 		$store = (int)$this->config->get('config_store_id');
 		if (empty($settings['status']) || ($settings['store_id'] ?? -1) !== $store || empty($settings['nodes'])) return [];
@@ -99,7 +196,9 @@ class MenuBuilder extends \Opencart\System\Engine\Model {
 				if ($node['children']) $collect($node['children']);
 			}
 		};
+		$settings['nodes'] = $this->visibleNodes($settings['nodes'], $store, $language);
 		$collect($settings['nodes']);
+		if (!empty($ids['product'])) $targets['product'] = $this->products($ids['product'], $store, $language);
 		if (!empty($ids['category'])) $targets['category'] = $this->items($ids['category'], $language);
 		foreach (['manufacturer','information'] as $type) {
 			if (empty($ids[$type])) continue;
@@ -121,24 +220,43 @@ class MenuBuilder extends \Opencart\System\Engine\Model {
 				if (empty($node['status'])) continue;
 				$label = $this->label($node['labels'] ?? [], $language);
 				$href = '';
+				$item = [];
 				if (isset($node['id'])) {
 					$item = $targets[$node['type']][$node['id']] ?? null;
 					if (!$item) continue;
 					if ($label === '') $label = html_entity_decode($item['name'], ENT_QUOTES, 'UTF-8');
 					$href = html_entity_decode($item['href'], ENT_QUOTES, 'UTF-8');
-				} elseif ($node['type'] === 'link') {
+				} elseif (in_array($node['type'], ['link','banner'], true)) {
 					$href = $this->href($node['href']);
 					if (!$href) continue;
 				}
 				if ($label === '') continue;
 				$children = $render($node['children']);
 				if (!$href && !$children) continue;
+				$device = $node['device'];
+				if (!$href) {
+					$devices = array_unique(array_column($children, 'device'));
+					if (count($devices) === 1) $device = reset($devices);
+				}
+				[$width, $height] = match ($node['type']) {
+					'banner' => [640, 320],
+					'product' => empty($node['compact']) ? [360, 360] : [112, 112],
+					default => [96, 64]
+				};
+				$logo = $this->image($node['logo'] ?? '', $width, $height);
+				if (!$logo && $node['type'] === 'banner') continue;
+				if (!$logo && !empty($item['image'])) $logo = $this->image($item['image'], $width, $height);
 				$icon = $node['icon'] ?? '';
 				$tone = $node['tone'] ?? 'primary';
+				$hover = $node['hover'] ?? '';
+				$defaultPhoto = $node['type'] === 'product' && empty($node['logo']);
+				if ($hover === '' && $defaultPhoto && $logo) $hover = $item['second_image'] ?? '';
 				$result[] = [
 					'name' => $label, 'href' => $href, 'children' => $children,
+					'hover' => $hover !== '' ? $this->image($hover, $width, $height) : '',
 					'icon' => in_array($icon, self::ICONS, true) ? $icon : '',
-					'logo' => $this->image($node['logo'] ?? '', 96, 64),
+					'type' => $node['type'], 'device' => $device, 'logo' => $logo,
+					'price' => $item['price'] ?? '', 'special' => $item['special'] ?? '',
 					'tone' => in_array($tone, ['primary', 'success', 'danger', 'warning'], true) ? $tone : 'primary',
 					'badge' => $this->label($node['badge'] ?? [], $language, 24),
 					'caption' => $this->label($node['caption'] ?? [], $language)

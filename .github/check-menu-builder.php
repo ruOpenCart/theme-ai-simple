@@ -23,6 +23,13 @@ class Model {
 
 final class Fixture {
 	public int $queries = 0;
+	public array $get = [];
+	public array $data = ['currency' => 'USD'];
+	public bool $logged = false;
+	public function isLogged(): bool { return $this->logged; }
+	public function escape(string $text): string { return str_replace("'", "''", $text); }
+	public function calculate(float $price, int $class, bool $tax): float { return $price + ($tax ? $class : 0); }
+	public function format(float $amount, string $code): string { return "$code $amount"; }
 	public array $stores = [];
 	public string $extension = 'ocn_theme_ai_simple';
 	public array $settings = ['config_language_id' => 1, 'config_language' => 'en-gb', 'config_store_id' => 0];
@@ -43,6 +50,24 @@ final class Fixture {
 			INSERT INTO oc_category_description SELECT category_id,2,'RU ' || category_id FROM oc_category;
 			INSERT INTO oc_category_path SELECT category_id,category_id FROM oc_category;
 			INSERT INTO oc_category_path VALUES (3,2),(4,2),(4,3),(9,8),(11,2),(11,3),(11,4);
+			CREATE TABLE oc_manufacturer(manufacturer_id INTEGER, name TEXT);
+			CREATE TABLE oc_manufacturer_to_store(manufacturer_id INTEGER, store_id INTEGER);
+			INSERT INTO oc_manufacturer VALUES(4,'Maker');
+			INSERT INTO oc_manufacturer_to_store VALUES(4,0);
+			CREATE TABLE oc_product(product_id INTEGER, manufacturer_id INTEGER, status INTEGER, date_available TEXT, price REAL, tax_class_id INTEGER, image TEXT, model TEXT);
+			CREATE TABLE oc_product_description(product_id INTEGER,language_id INTEGER,name TEXT);
+			CREATE TABLE oc_product_image(product_image_id INTEGER,product_id INTEGER,sort_order INTEGER,image TEXT);
+			INSERT INTO oc_product_image VALUES(1,20,1,'catalog/item.png'),(2,20,0,'catalog/second.png');
+			CREATE TABLE oc_product_to_store(product_id INTEGER,store_id INTEGER);
+			CREATE TABLE oc_product_to_category(product_id INTEGER,category_id INTEGER);
+			CREATE TABLE oc_product_discount(product_id INTEGER,customer_group_id INTEGER,quantity INTEGER,special INTEGER,type TEXT,price REAL,date_start TEXT,date_end TEXT,priority INTEGER);
+			INSERT INTO oc_product VALUES(20,4,1,'2000-01-01',100,2,'catalog/item.png','ABC'),
+				(21,4,1,'2000-01-01',200,1,'','DEF'),(22,4,1,'2099-01-01',10,1,'','GH');
+			INSERT INTO oc_product_description VALUES(20,1,'Phone'),(21,1,'Case'),(22,1,'Future');
+			INSERT INTO oc_product_to_store VALUES(20,0),(21,0),(22,0);
+			INSERT INTO oc_product_to_category VALUES(20,3);
+			INSERT INTO oc_product_discount VALUES(20,2,1,0,'S',5,'0000-00-00','0000-00-00',1),
+				(20,2,1,1,'P',25,'0000-00-00','0000-00-00',1);
 		SQL);
 	}
 	public function get(string $key): mixed { return $this->settings[$key] ?? null; }
@@ -50,7 +75,7 @@ final class Fixture {
 		$this->queries++;
 		return (object)['rows' => $this->pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC)];
 	}
-	public function link(string $route, array $params): string { return $params['language'] . '/' . $params['path']; }
+	public function link(string $route, array $params): string { return $params['language'] . '/' . ($params['path'] ?? $params['product_id']); }
 	public function model(string $route): void {
 		if (!in_array($route, ['tool/image', 'setting/extension', 'setting/setting', 'design/layout', 'extension/ocn_menu_builder/menu_builder'], true)) throw new RuntimeException($route);
 	}
@@ -85,7 +110,74 @@ mkdir(DIR_IMAGE . 'catalog', 0700, true);
 try {
 	file_put_contents(DIR_IMAGE . $image, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='));
 	file_put_contents(DIR_IMAGE . 'catalog/invalid.png', 'Not an image');
+	copy(DIR_IMAGE . $image, DIR_IMAGE . 'catalog/second.png');
 	$tree = new MenuTree($db);
+	$db->settings += ['config_tax' => true, 'config_customer_group_id' => 2];
+	$selection = ['type' => 'selection', 'labels' => [1 => 'Picks'], 'products' => [21,20], 'status' => 1,
+		'category_id' => 3, 'manufacturer_id' => 4, 'page' => 'product', 'device' => 'mobile'];
+	$product = ['type' => 'product', 'id' => 20, 'labels' => [1 => 'Custom'], 'status' => 1];
+	$banner = ['type' => 'banner', 'labels' => [1 => 'Info'], 'logo' => $image, 'href' => '/info', 'status' => 1];
+	$base = ['name' => 'Featured', 'status' => 1];
+	$menu = $tree->normalize($base + ['nodes' => [$selection,$product,$banner]], 0, [1]);
+	$editor = $tree->editorNodes($menu['nodes'], 0);
+	checkMenu($editor[0]['product_names'] === [21 => 'Case',20 => 'Phone'] && $editor[0]['category_name'] === 'Label & 3'
+		&& $editor[0]['manufacturer_name'] === 'Maker' && $editor[1]['target'] === 'Phone', 'Editor product and condition names');
+	checkMenu($tree->normalize(['nodes' => $editor] + $base, 0, [1]) === $menu, 'Editor names never stored');
+	checkMenu(array_column($tree->targets(0,'product','ABC'), 'id') === [20], 'Product model autocomplete');
+	checkMenu(array_column($store->tree($menu)['nodes'], 'type') === ['product','banner'], 'No product-only selection on home');
+	$db->get = ['route' => 'product/product','product_id' => '20','path' => '2_9'];
+	$db->queries = 0;
+	$items = $store->tree($menu)['nodes'];
+	checkMenu($items[1]['hover'] === '360x360/catalog/second.png' && $items[0]['children'][1]['hover'] === '112x112/catalog/second.png', 'Size the additional image for the card or selection');
+	checkMenu($db->queries === 2 && array_column($items[0]['children'],'name') === ['Case','Phone']
+		&& $items[0]['children'][1]['device'] === 'mobile', 'One context and one product query, selection order and inheritance');
+	checkMenu($items[1]['name'] === 'Custom' && $items[1]['price'] === 'USD 97' && $items[1]['special'] === 'USD 77'
+		&& $items[1]['logo'] === '360x360/' . $image && $items[2]['logo'] === '640x320/' . $image, 'Prices, group, taxes and images');
+	$custom = $tree->normalize($base + ['nodes' => [['logo' => $image] + $product, ['hover' => 'catalog/second.png'] + $banner]], 0, [1]);
+	$items = $store->tree($custom)['nodes'];
+	checkMenu($items[0]['hover'] === '' && $items[1]['hover'] === '640x320/catalog/second.png', 'Custom logo disables automatic image, banner supports explicit hover');
+	checkMenu($tree->editorNodes($custom['nodes'], 0)[1]['hover_thumb'] === '100x64/catalog/second.png', 'Editor hover preview');
+	$db->pdo->exec("UPDATE oc_product_image SET image='catalog/item.png' WHERE product_image_id=2");
+	checkMenu($store->tree($menu)['nodes'][1]['hover'] === '', 'Ignore duplicate additional image');
+	$db->settings['config_customer_price'] = 1;
+	$hidden = $store->tree($menu)['nodes'][1];
+	checkMenu($hidden['price'] === '' && $hidden['special'] === '', 'Guests cannot see specials or regular prices');
+	$db->logged = true;
+	$db->settings['config_customer_group_id'] = 1;
+	$db->data['currency'] = 'EUR';
+	$changed = $store->tree($menu)['nodes'][1];
+	checkMenu($changed['price'] === 'EUR 102' && $changed['special'] === '', 'Re-evaluate customer group and currency');
+	$db->get['product_id'] = '21';
+	checkMenu(count($store->tree($menu)['nodes']) === 2, 'Brand alone is insufficient');
+	$conditional = $tree->normalize($base + ['nodes' => [
+		['category_id' => 3, 'page' => 'category'] + $product,
+		['manufacturer_id' => 4, 'page' => 'manufacturer'] + $banner,
+		['type' => 'group', 'status' => 1, 'labels' => [1 => 'Shop'], 'children' => [['device' => 'desktop', 'page' => 'search'] + $product]]
+	]], 0, [1]);
+	$db->get = ['route' => 'product/category','path' => '2_3'];
+	checkMenu(array_column($store->tree($conditional)['nodes'], 'type') === ['product'], 'Match terminal category only');
+	$db->get = ['route' => 'product/manufacturer.info','manufacturer_id' => '4'];
+	checkMenu(array_column($store->tree($conditional)['nodes'], 'type') === ['banner'], 'Match manufacturer');
+	$db->get = ['route' => 'product/search'];
+	checkMenu($store->tree($conditional)['nodes'][0]['device'] === 'desktop', 'Hide empty groups on mobile');
+	$db->settings['config_language_id'] = 2;
+	checkMenu(!$store->tree($conditional), 'No untranslated products in group');
+	$db->settings['config_language_id'] = 1;
+	$db->pdo->exec('UPDATE oc_product SET status=0 WHERE product_id=20');
+	checkMenu(!$store->tree($conditional), 'No disabled products in group');
+	$db->pdo->exec('UPDATE oc_product SET status=1 WHERE product_id=20');
+	$db->settings['config_store_id'] = 2;
+	checkMenu(!$store->tree(['store_id' => 2] + $conditional), 'No products outside the store');
+	$db->settings['config_store_id'] = 0;
+	$db->get = [];
+	foreach ([['products' => []] + $selection, ['products' => [20,20]] + $selection, ['page' => 'invalid'] + $selection,
+		['products' => [22]] + $selection, ['children' => [$product]] + $selection, ['children' => [$banner]] + $product,
+		['logo' => ''] + $banner, ['hover' => 'catalog/../item.png'] + $banner, ['href' => 'javascript:test'] + $banner] as $bad) {
+		try {
+			$tree->normalize($base + ['nodes' => [$bad]], 0, [1]);
+			throw new RuntimeException('Accepted invalid menu item');
+		} catch (InvalidArgumentException) {}
+	}
 	checkMenu($tree->icons() === StoreMenu::ICONS && count($tree->icons()) === 48, 'Icon choices match on both sides');
 	$decorated = ['name' => 'Navigation', 'status' => 1, 'display' => 'horizontal', 'mobile' => 'accordion',
 		'columns' => '6', 'more' => '12', 'nodes' => [[
@@ -197,6 +289,7 @@ try {
 	checkMenu($store->apply($categories) === $categories, 'Invalid or hidden content must fall back to original menu');
 } finally {
 	unlink(DIR_IMAGE . $image);
+	unlink(DIR_IMAGE . 'catalog/second.png');
 	unlink(DIR_IMAGE . 'catalog/invalid.png');
 	rmdir(DIR_IMAGE . 'catalog');
 	rmdir(DIR_IMAGE);

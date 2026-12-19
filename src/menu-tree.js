@@ -5,8 +5,8 @@ export function initMenuTrees(body, phone, signal) {
     const catalog = tree.querySelector('.ocn-tree-catalog')
     const more = list.querySelector(':scope > .ocn-tree-more')
     const overflow = more?.querySelector('ul')
-    const items = [...list.children].filter(item => item !== more)
-    const max = Number(tree.dataset.more) || items.length
+    const roots = [...list.children].filter(item => item !== more)
+    const max = Number(tree.dataset.more) || roots.length
     const drawer = tree.closest('dialog')
     const isRow = () => more && !phone.matches
     const byLevel = () => phone.matches && tree.dataset.mobile === 'levels'
@@ -27,9 +27,11 @@ export function initMenuTrees(body, phone, signal) {
       if (!more || signal.aborted) return
       const focus = document.activeElement
       const wasInside = list.contains(focus)
-      if (overflow.childElementCount) more.before(...overflow.children)
+      // Keep the initial order even when hidden items occur between overflow links.
+      if (overflow.childElementCount) more.before(...roots)
       more.hidden = true
       if (isRow() && list.clientWidth) {
+        const items = roots.filter(visible)
         const gap = parseFloat(getComputedStyle(list).columnGap) || 0
         const widths = items.map(item => item.getBoundingClientRect().width)
         let used = widths.reduce((sum, width) => sum + width + gap, -gap)
@@ -43,18 +45,26 @@ export function initMenuTrees(body, phone, signal) {
       }
       if (more.hidden) more.firstElementChild.open = false
       if (wasInside && !visible(focus)) {
-        const next = more.hidden ? list.querySelector('summary,a') : more.querySelector('summary')
+        const next = more.hidden ? [...list.querySelectorAll('summary,a')].find(visible) : more.querySelector('summary')
         next?.focus({preventScroll:true})
       } else if (wasInside && focus !== document.activeElement) focus.focus({preventScroll:true})
     }
     function reset() {
       tree.toggleAttribute('data-levels', byLevel())
+      const device = phone.matches ? 'mobile' : 'desktop'
+      tree.hidden = !roots.some(item => !item.dataset.treeDevice || item.dataset.treeDevice === device)
+      if (drawer) {
+        const trigger = body.querySelector('#ocn-tabbar [aria-controls="navbar-menu"]')
+        if (trigger) trigger.hidden = tree.hidden
+        const bar = body.querySelector('.ocn-menu-sticky')
+        if (bar) bar.hidden = tree.hidden
+      }
       if (catalog) catalog.open = phone.matches
       fit()
       const expand = tree.dataset.layout === 'grid' && (!phone.matches || tree.dataset.mobile === 'auto')
       rootBranches().forEach(branch => {
         close(branch)
-        branch.open = expand
+        branch.open = expand && (!branch.parentElement.dataset.treeDevice || branch.parentElement.dataset.treeDevice === device)
       })
     }
     reset()
@@ -91,7 +101,10 @@ export function initMenuTrees(body, phone, signal) {
         }
       }
       if (isRow() && siblings === list && branch !== more.firstElementChild) {
-        for (const column of branch.querySelectorAll(':scope > .ocn-tree-panel > ul > li > details')) column.open = true
+        for (const column of branch.querySelectorAll(':scope > .ocn-tree-panel > ul > li > details')) {
+          const only = column.parentElement.dataset.treeDevice
+          if (only !== 'mobile') column.open = true
+        }
       }
       if (byLevel()) {
         event.preventDefault()
@@ -99,6 +112,26 @@ export function initMenuTrees(body, phone, signal) {
         branch.querySelector('.ocn-tree-back').focus()
       }
     }, {signal})
+    // Fetch the alternate image on first interaction only. Keep the original
+    // visible while decoding, including if the alternate file is missing.
+    for (const image of tree.querySelectorAll('img[data-tree-hover]')) {
+      const link = image.parentElement
+      const original = image.getAttribute('src')
+      let alternate, hovered = false, focused = false
+      const sync = () => {
+        if (!alternate && (hovered || focused)) {
+          alternate = new Image()
+          alternate.onload = sync
+          alternate.src = image.dataset.treeHover
+        }
+        const next = (hovered || focused) && alternate?.complete && alternate.naturalWidth ? image.dataset.treeHover : original
+        if (!signal.aborted && image.getAttribute('src') !== next) image.src = next
+      }
+      link.addEventListener('pointerenter', event => { hovered = event.pointerType !== 'touch'; sync() }, {signal})
+      link.addEventListener('pointerleave', () => { hovered = false; sync() }, {signal})
+      link.addEventListener('focus', () => { focused = true; sync() }, {signal})
+      link.addEventListener('blur', () => { focused = false; sync() }, {signal})
+    }
     tree.addEventListener('keydown', event => {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
       const key = event.key

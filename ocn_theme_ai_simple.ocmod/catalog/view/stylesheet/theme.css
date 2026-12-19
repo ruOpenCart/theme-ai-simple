@@ -482,6 +482,12 @@
 .ocn-tree .ocn-tree-list { padding: 0; margin: 0; list-style: none; }
 .ocn-tree li { min-width: 0; }
 .ocn-tree [hidden] { display: none !important; }
+@media (width >= 1024px) {
+  .ocn-tree [data-tree-device="mobile"] { display: none !important; }
+}
+@media (width < 1024px) {
+  .ocn-tree [data-tree-device="desktop"] { display: none !important; }
+}
 .ocn-tree-root { display: grid; gap: .375rem; align-items: start; position: relative; }
 .ocn-tree :is(summary, a, .ocn-tree-back) {
   display: flex;
@@ -577,7 +583,7 @@
   .ocn-tree[data-layout="horizontal"] .ocn-tree-root > li > details > .ocn-tree-panel > ul > li > details > summary {
     background: var(--tree-wash);
   }
-  .ocn-tree[data-layout="horizontal"] .ocn-tree-root > li > details > .ocn-tree-panel > ul > li .ocn-tree-logo { width: min(5rem, 30%); height: 3.2rem; }
+  .ocn-tree[data-layout="horizontal"] :where(.ocn-tree-root > li > details > .ocn-tree-panel > ul > li) > :is(a, details > summary) > .ocn-tree-logo { width: min(5rem, 30%); height: 3.2rem; }
   #menu:has(.ocn-header-tree) :is(.drawer-body, #navbar-menu) { width: 100%; min-width: 0; overflow: visible; }
   #menu .ocn-header-tree[data-layout="horizontal"] .ocn-tree-root > li > details > summary,
   #menu .ocn-header-tree[data-layout="horizontal"] .ocn-tree-root > li > a,
@@ -628,6 +634,65 @@
 @container (width < 20rem) {
   .ocn-tree :is(summary, a, .ocn-tree-back) { gap: .45rem; padding-inline: .5rem; }
   .ocn-tree .ocn-tree-badge { max-width: 32%; }
+}
+
+.ocn-tree-price {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .15rem .5rem;
+  margin-top: .25rem;
+  color: var(--ocn-ink);
+  font-size: .925rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.ocn-tree-price strong { color: light-dark(#be1545, #ff96ae); }
+.ocn-tree-price del { color: var(--ocn-muted); font-size: .825rem; font-weight: 400; align-self: center; }
+.ocn-tree [data-tree-type="product"] > a { font-weight: 600; }
+.ocn-tree-panel [data-tree-type="product"] > a > .ocn-tree-logo {
+  width: min(4.5rem, 30%);
+  height: 3.75rem;
+}
+.ocn-tree [data-tree-type="selection"] > details > .ocn-tree-panel { margin: 0; border: 0; }
+.ocn-tree [data-tree-type="selection"] .ocn-tree-list > li + li { border-top: 1px solid var(--ocn-edge); }
+.ocn-tree [data-tree-type="product"] .ocn-tree-badge { max-width: 24%; }
+@media (width < 1024px) {
+  .ocn-tree-panel li:is([data-tree-type="banner"], [data-tree-type="product"]) + li { margin-top: .4rem; }
+  .ocn-tree-panel [data-tree-type="selection"] li + li { margin-top: 0; }
+}
+@media (width >= 1024px) {
+  .ocn-tree[data-layout="horizontal"] .ocn-tree-root > li:not([data-tree-type="selection"]) > details > .ocn-tree-panel > ul > li:is([data-tree-type="product"], [data-tree-type="banner"]) {
+    align-self: stretch;
+    & > a { height: 100%; align-content: start; }
+  }
+}
+/* A banner occupies its column. A product inside a selection stays compact. */
+.ocn-tree .ocn-tree-panel [data-tree-type="banner"] > a,
+.ocn-tree[data-layout="vertical"] [data-tree-type="banner"] > a,
+.ocn-tree[data-layout="grid"] [data-tree-type="banner"] > a,
+.ocn-tree[data-layout="horizontal"] .ocn-tree-root > li:not([data-tree-type="selection"]) > details > .ocn-tree-panel > ul > [data-tree-type="product"] > a:has(img) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .8rem .5rem;
+  position: relative;
+  padding: .65rem;
+  background: var(--tree-wash);
+  font-weight: 650;
+  color: var(--tree-accent);
+  border-radius: .8rem;
+  & .ocn-tree-badge { position: absolute; top: 1.125rem; inset-inline-end: 1.125rem; max-width: 55%; }
+  & .ocn-tree-logo { grid-column: 1 / -1; width: 100%; height: auto; aspect-ratio: 2; padding: 0; }
+  &:is(:hover, :focus-visible) { box-shadow: inset 0 0 0 2px var(--tree-accent); }
+}
+@media (width >= 1024px) {
+  .ocn-header-tree[data-layout="horizontal"] .ocn-tree-root > [data-tree-type="product"] > a .ocn-tree-price {
+    color: inherit;
+    & :is(strong, del) { color: inherit; }
+  }
+}
+@media (width < 1024px) {
+  .ocn-tree .ocn-tree-root > [data-tree-type="banner"] > a { flex-wrap: wrap; }
+  .ocn-tree .ocn-tree-root > [data-tree-type="banner"] .ocn-tree-logo { width: 100%; height: auto; }
 }
 
 #navbar-menu [data-menu-builder] {

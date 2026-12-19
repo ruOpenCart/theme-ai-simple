@@ -61,7 +61,7 @@ class MenuTree extends \Opencart\System\Engine\Model {
 	}
 
 	public function targets(int $store, string $type, string $search = '', array $ids = [], ?int $parent = null): array {
-		if (!in_array($type, ['category','information','manufacturer'], true)) return [];
+		if (!in_array($type, ['category','information','manufacturer','product'], true)) return [];
 		$language = (int)$this->config->get('config_language_id');
 		$key = $type . '_id';
 		$name = match ($type) {
@@ -75,12 +75,15 @@ class MenuTree extends \Opencart\System\Engine\Model {
 			$sql .= " JOIN " . DB_PREFIX . "{$type}_description d ON t.$key=d.$key AND d.language_id=$language AND t.status=1";
 		}
 		$sql .= " WHERE TRIM($name)<>''";
+		if ($type === 'product') $sql .= " AND t.date_available<=CURRENT_TIMESTAMP";
 		if ($ids) {
 			$sql .= " AND t.$key IN (" . implode(',', array_map('intval', $ids)) . ")";
 		} elseif ($parent !== null && $type === 'category') {
 			$sql .= " AND t.parent_id=$parent ORDER BY t.sort_order, name, id LIMIT " . (self::LIMIT + 1);
 		} else {
-			$sql .= " AND ($name LIKE '%" . $this->db->escape($search) . "%' OR t.$key=" . (int)$search . ") ORDER BY name, id LIMIT 30";
+			$term = $this->db->escape($search);
+			$model = $type === 'product' ? " OR t.model LIKE '%$term%'" : '';
+			$sql .= " AND ($name LIKE '%$term%'$model OR t.$key=" . (int)$search . ") ORDER BY name, id LIMIT 30";
 		}
 		$items = [];
 		foreach ($this->db->query($sql)->rows as $row) {
@@ -94,14 +97,26 @@ class MenuTree extends \Opencart\System\Engine\Model {
 		$walk = function (array &$items, bool $fill) use (&$walk, &$ids, &$names): void {
 			foreach ($items as &$node) {
 				if ($fill) {
+					$node += ['device' => '', 'page' => '', 'category_id' => 0, 'manufacturer_id' => 0];
 					$node += ['icon' => '', 'logo' => '', 'tone' => 'primary', 'caption' => [], 'badge' => []];
 					$node['thumb'] = $this->thumb($node['logo']);
+					$node['hover'] ??= '';
+					$node['hover_thumb'] = $this->thumb($node['hover']);
 				}
 				if (isset($node['id'])) {
 					$type = $node['type'];
 					$id = $node['id'];
 					if ($fill) $node['target'] = $names[$type][$id] ?? '';
 					else $ids[$type][$id] = $id;
+				}
+				foreach (['category','manufacturer'] as $type) {
+					$id = $node[$type . '_id'] ?? 0;
+					if ($fill) $node[$type . '_name'] = $names[$type][$id] ?? '';
+					elseif ($id) $ids[$type][$id] = $id;
+				}
+				foreach ($node['products'] ?? [] as $id) {
+					if ($fill) $node['product_names'][$id] = $names['product'][$id] ?? '';
+					else $ids['product'][$id] = $id;
 				}
 				$walk($node['children'], $fill);
 			}
@@ -140,15 +155,39 @@ class MenuTree extends \Opencart\System\Engine\Model {
 				|| !in_array($tone, ['primary', 'success', 'danger', 'warning'], true)) throw new InvalidArgumentException('error_tree_decor');
 			if (!is_string($logo) || ($logo !== '' && $this->thumb($logo) === '')) throw new InvalidArgumentException('error_menu_builder_image');
 			$item += compact('icon', 'tone', 'logo');
+			$item['hover'] = $node['hover'] ?? '';
+			if (!is_string($item['hover']) || ($item['hover'] !== '' && $this->thumb($item['hover']) === '')) throw new InvalidArgumentException('error_menu_builder_image');
 			$item['badge'] = $this->labels($node['badge'] ?? [], $languages, 24, 'error_tree_decor');
 			$item['caption'] = $this->labels($node['caption'] ?? [], $languages, 100, 'error_tree_decor');
-			if (in_array($type, ['category', 'information', 'manufacturer'], true)) {
+			$item['page'] = $node['page'] ?? '';
+			$item['device'] = $node['device'] ?? '';
+			if (!in_array($item['page'], ['', 'home', 'category', 'product', 'manufacturer', 'information', 'search'], true)
+				|| !in_array($item['device'], ['', 'desktop', 'mobile'], true)) throw new InvalidArgumentException('error_tree_conditions');
+			foreach (['category', 'manufacturer'] as $scope) {
+				$id = $node[$scope . '_id'] ?? 0;
+				if (!is_int($id) || $id < 0 || $id > 2147483647) throw new InvalidArgumentException('error_tree_conditions');
+				$item[$scope . '_id'] = $id;
+				if ($id) $ids[$scope][$id] = $id;
+			}
+			if (in_array($type, ['selection','product','banner'], true) && !empty($node['children'])) throw new InvalidArgumentException('error_tree_leaf');
+			if (in_array($type, ['category', 'information', 'manufacturer', 'product'], true)) {
 				$id = $node['id'] ?? 0;
 				if (!is_int($id) || $id < 1 || $id > 2147483647) throw new InvalidArgumentException('error_target');
 				$ids[$type][$id] = $item['id'] = $id;
-			} elseif (in_array($type, ['group', 'link'], true)) {
+			} elseif (in_array($type, ['group', 'link', 'banner', 'selection'], true)) {
 				if (!$labels) throw new InvalidArgumentException('error_node_name');
-				if ($type === 'link') {
+				if ($type === 'selection') {
+					$products = $node['products'] ?? [];
+					if (!is_array($products) || !array_is_list($products) || !$products || count($products) > 8) throw new InvalidArgumentException('error_tree_selection');
+					$selected = [];
+					foreach ($products as $id) {
+						if (!is_int($id) || $id < 1 || $id > 2147483647 || isset($selected[$id])) throw new InvalidArgumentException('error_tree_selection');
+						$ids['product'][$id] = $selected[$id] = $id;
+					}
+					$item['products'] = $products;
+				}
+				if ($type === 'banner' && !$logo) throw new InvalidArgumentException('error_menu_builder_image');
+				if ($type === 'link' || $type === 'banner') {
 					$link = $node['href'] ?? '';
 					if (!is_string($link) || !$link || !Notice::validLink($link)
 						|| (str_starts_with($link, 'index.php?') && !str_starts_with($link, 'index.php?route='))) {
