@@ -319,7 +319,7 @@ $_['entry_default']    = 'Default';
 $_['entry_menu_sticky'] = 'Pin the menu';
 $_['entry_menu_full_width'] = 'Full-width menu';
 $_['entry_menu_integration'] = 'Use Menu Builder in the header';
-$_['help_menu_integration'] = 'Show groups from the enabled OCN: Menu Builder module in configured sections. Turn this off to restore the standard header menu and keep your groups.';
+$_['text_menu_builder'] = 'The header category menu and the catalogue button next to the search are set up in the standalone OCN: Menu Builder package (ocn_menu_builder). Without it the standard category menu is shown.';
 $_['button_menu_builder'] = 'Open Menu Builder';
 $_['entry_user_menu_sticky'] = 'Allow customers to change menu pinning';
 $_['entry_user_menu_full_width'] = 'Allow changing menu width';
@@ -409,6 +409,11 @@ $_['text_release_error'] = 'The store did not respond. Check the installed versi
 // Modules that left the theme for standalone packages. %1$s name, %2$s package code, %3$d instances, %4$d layout assignments, %5$s installer, %6$s modules.
 $_['text_extracted_wall'] = 'OCN: Category Wall';
 $_['text_extracted_popular'] = 'OCN: Popular Categories';
+$_['text_extracted_benefits'] = 'OCN: Benefits';
+$_['text_extracted_collections'] = 'OCN: Product collections';
+$_['text_extracted_footer'] = 'OCN: Footer';
+$_['text_extracted_menu_builder'] = 'OCN: Menu Builder';
+$_['text_extracted_menu_settings'] = 'The header menu, the catalogue button and the category groups are kept in the store settings and return once the package is installed. Do not uninstall Menu Builder in Extensions → Modules: that erases these settings.';
 $_['text_extracted_missing'] = 'The "%1$s" module moved to the OCN package %2$s. Instances: %3$d, layout assignments: %4$d. They are hidden on the storefront until the package is installed. Upload %2$s.ocmod.zip in the <a href="%5$s">Installer</a> and install the module in <a href="%6$s">Extensions → Modules</a>: instances, layout assignments and permissions are moved. The theme data is not deleted.';
 $_['text_extracted_uploaded'] = 'The %2$s package is uploaded. Install "%1$s" in <a href="%6$s">Extensions → Modules</a> to move %3$d instance(s) and %4$d layout assignment(s). Until then they are hidden on the storefront.';
 $_['text_extracted_installed'] = 'The %2$s package is installed, but %3$d instance(s) and %4$d layout assignment(s) still belong to the theme. Open "%1$s" in <a href="%6$s">Extensions → Modules</a> to move them. If another extension owns the module code, the move stops and writes to the error log.';

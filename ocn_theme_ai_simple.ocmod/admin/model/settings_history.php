@@ -7,7 +7,6 @@ class SettingsHistory extends \Opencart\System\Engine\Model {
 		'ai_simple' => 'theme_ai_simple',
 		'privacy' => 'other_privacy',
 		'feedback' => 'module_feedback',
-		'menu_builder' => 'module_menu_builder',
 		'quick_order' => 'module_quick_order'
 	];
 
@@ -84,7 +83,7 @@ class SettingsHistory extends \Opencart\System\Engine\Model {
 		if (preg_match('/^(?:theme_ai_simple|other_privacy|ocn)_(history|backups)_enabled$/', $path, $match)) {
 			return $this->language->get('tab_settings_' . $match[1]);
 		}
-		$path = preg_replace('/^(theme_ai_simple_|other_privacy_|module_feedback_|module_menu_builder_|module_quick_order_)/', '', $path);
+		$path = preg_replace('/^(theme_ai_simple_|other_privacy_|module_feedback_|module_quick_order_)/', '', $path);
 		$parts = explode('.', $path);
 		foreach ($parts as &$part) {
 			if (is_numeric($part)) continue;
@@ -123,10 +122,7 @@ class SettingsHistory extends \Opencart\System\Engine\Model {
 	private function valid(string $kind, int $id): bool {
 		if ($kind === 'privacy' || $kind === 'feedback') return !$id;
 		if (isset(self::GROUPS[$kind])) return !$id || $this->db->query("SELECT store_id FROM " . DB_PREFIX . "store WHERE store_id=$id")->num_rows;
-		$code = match ($kind) {
-			'menu_tree' => 'ocn_theme_ai_simple.menu_builder',
-			default => 'ocn_theme_ai_simple.' . $kind
-		};
+		$code = 'ocn_theme_ai_simple.' . $kind;
 		return $id && $this->db->query("SELECT module_id FROM " . DB_PREFIX . "module WHERE module_id=$id AND code='$code'")->num_rows;
 	}
 

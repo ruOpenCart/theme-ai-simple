@@ -164,8 +164,7 @@
           </details>
         </section>
         <section id="theme-menu" role="tabpanel" tabindex="0" aria-labelledby="ai-tab-menu" hidden>
-          <input type="hidden" name="theme_ai_simple_menu_integration" value="0"/>
-          {{ _self.toggle('menu-integration', 'theme_ai_simple_menu_integration', '1', theme_ai_simple_menu_integration, entry_menu_integration, help_menu_integration) }}
+          <p class="form-text">{{ text_menu_builder }}</p>
           {% if menu_builder_link %}
             <a class="btn btn-outline-primary mb-3" href="{{ menu_builder_link }}" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square me-1" aria-hidden="true"></i> {{ button_menu_builder }}</a>
           {% endif %}

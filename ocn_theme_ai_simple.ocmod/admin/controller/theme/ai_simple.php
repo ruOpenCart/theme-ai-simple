@@ -90,11 +90,11 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$data['theme_ai_simple_default'] = $this->model_setting_setting->getValue('config_theme', $store_id) === self::THEME_CODE;
 
 		$sticky = $setting_info['theme_ai_simple_menu_sticky'] ?? null;
-		$data['theme_ai_simple_menu_integration'] = (string)($setting_info['theme_ai_simple_menu_integration'] ?? '1') === '1';
-		$menu_route = 'extension/ocn_theme_ai_simple/module/menu_builder';
+		// The header menu and the catalogue button belong to the standalone ocn_menu_builder package.
+		$menu_route = 'extension/ocn_menu_builder/module/menu_builder';
 		$this->load->model('setting/extension');
 		$menu = $this->model_setting_extension->getExtensionByCode('module', 'menu_builder');
-		if (($menu['extension'] ?? '') === 'ocn_theme_ai_simple' && $this->user->hasPermission('access', $menu_route)) {
+		if (($menu['extension'] ?? '') === 'ocn_menu_builder' && $this->user->hasPermission('access', $menu_route)) {
 			$data['menu_builder_link'] = $this->url->link($menu_route, $query . '&store_id=' . $store_id);
 		}
 		$data['theme_ai_simple_show_preferences'] = (string)($setting_info['theme_ai_simple_show_preferences'] ?? '1') === '1';
@@ -193,7 +193,7 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$this->response->setOutput($this->load->view('extension/ocn_theme_ai_simple/theme/ai_simple', $data));
 	}
 
-	/** Wall, Popular and Security left the theme for standalone packages: say what is still waiting for them. */
+	/** Modules that left the theme for standalone packages: say what is still waiting for them. */
 	private function extracted(string $query): array {
 		$this->load->model('extension/ocn_theme_ai_simple/extracted');
 		$model = $this->model_extension_ocn_theme_ai_simple_extracted;
@@ -203,8 +203,14 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$data = ['extracted' => []];
 
 		foreach ($model->pending() as $item) {
-			$data['extracted'][] = sprintf($this->language->get('text_extracted_' . $item['state']), $this->language->get('text_extracted_' . $item['code']),
+			$message = sprintf($this->language->get('text_extracted_' . $item['state']), $this->language->get('text_extracted_' . $item['code']),
 				$item['package'], $item['instances'], $item['layouts'], $installer, $modules);
+
+			if ($item['settings']) {
+				$message .= ' ' . $this->language->get('text_extracted_menu_settings');
+			}
+
+			$data['extracted'][] = $message;
 		}
 
 		$data['extracted_security'] = $model->securityInstalled() ? '' : sprintf($this->language->get('text_extracted_security'), $installer);
@@ -576,7 +582,7 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 				$settings['theme_ai_simple_search_limit'] = (string)$search_limit;
 			}
 
-			foreach (['theme_ai_simple_status', 'theme_ai_simple_menu_integration', 'theme_ai_simple_menu_sticky', 'theme_ai_simple_menu_full_width', 'theme_ai_simple_show_preferences', 'theme_ai_simple_search_status', 'theme_ai_simple_search_history', 'theme_ai_simple_restock_status'] as $key) {
+			foreach (['theme_ai_simple_status', 'theme_ai_simple_menu_sticky', 'theme_ai_simple_menu_full_width', 'theme_ai_simple_show_preferences', 'theme_ai_simple_search_status', 'theme_ai_simple_search_history', 'theme_ai_simple_restock_status'] as $key) {
 				if (isset($post[$key])) {
 					$settings[$key] = in_array($post[$key], ['1', 1], true) ? '1' : '0';
 				}

@@ -11,7 +11,6 @@ class Plain extends \Opencart\System\Engine\Controller {
 	private const SHORT_OVERRIDES = ['opencart'];
 	// The model and view events share the same controller for the current request.
 	private array $subscriptionStatuses = [];
-	private array $headerTrees = [];
 	private ?array $categoryFilters = null;
 	private array $unavailableValues = [];
 	private int $productTaxClass = 0;
@@ -25,9 +24,9 @@ class Plain extends \Opencart\System\Engine\Controller {
 	private string $reviewFailure = 'error_ocn_review_edit';
 
 	public function index(): void {
-		// Wall and Popular moved to standalone packages. Layout placements that still name the theme render nothing
+		// These modules moved to standalone packages. Layout placements that still name the theme render nothing
 		// instead of the core's error text until the package moves them to its own code.
-		foreach (['wall', 'popular'] as $code) {
+		foreach (['wall', 'popular', 'benefits', 'collections', 'footer', 'menu_builder'] as $code) {
 			$this->event->register('controller/extension/ocn_theme_ai_simple/module/' . $code . '/before', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.extractedModule'));
 		}
 
@@ -648,7 +647,6 @@ class Plain extends \Opencart\System\Engine\Controller {
 			$args['ocn_has_options'] ??= false;
 		}
 		if (in_array($route, ['product/product', 'extension/ocn_theme_ai_simple/product/product'], true)) {
-			$args['ocn_product_benefits'] = $this->config->get('ocn_product_benefits');
 			// Only rendered product pages enter the current store's session history.
 			$id = (int)($args['product_id'] ?? 0);
 			$args['ocn_quote_url'] = '';
@@ -760,11 +758,6 @@ class Plain extends \Opencart\System\Engine\Controller {
 						if (str_contains($key, '_ocn_bundle_')) $args[$key] = $value;
 					}
 				}
-			}
-			if ($id && ($this->request->get['route'] ?? '') === 'product/product') {
-				$store = (int)$this->config->get('config_store_id');
-				$recent = $this->session->data['ocn_viewed'][$store] ?? [];
-				$this->session->data['ocn_viewed'][$store] = array_slice(array_unique([$id, ...array_values($recent)]), 0, 12);
 			}
 		}
 		if (in_array($route, ['common/search', 'extension/ocn_theme_ai_simple/common/search'], true)) {
@@ -943,10 +936,6 @@ class Plain extends \Opencart\System\Engine\Controller {
 				$this->applyPalette($args, in_array('palette', $allowed, true));
 				$args['ocn_store_id'] = (int)$this->config->get('config_store_id');
 				$args['ocn_notice'] = $this->storeNotice();
-				$catalog = (int)$this->config->get('module_menu_builder_catalog_id');
-				if ($catalog && $this->menuFlag('theme_ai_simple_menu_integration', true) && $this->config->get('module_menu_builder_status')) {
-					$args['ocn_catalog_tree'] = $this->headerTree($catalog, true);
-				}
 				$loading = StyleSettings::loading($this->config->get('theme_ai_simple_loading') ?? []);
 				$effects = array_filter(StyleSettings::LOADING_EFFECTS, static fn($key) => $loading[$key]);
 				$args['ocn_loading'] = $loading + ['mode' => implode(' ', $effects) ?: 'none'];
@@ -1225,43 +1214,9 @@ class Plain extends \Opencart\System\Engine\Controller {
 		return $text;
 	}
 
-	private function headerTree(int $id, bool $button = false): array {
-		// A header can use the same tree for the bar and the catalogue button.
-		// Keep priced trees local to this request and the current pricing context.
-		$key = implode(':', [
-			$id, $this->config->get('config_store_id'), $this->config->get('config_language_id'),
-			$this->config->get('config_customer_group_id'), $this->session->data['currency'] ?? '',
-			(int)($this->config->get('config_customer_price') && !$this->customer->isLogged())
-		]);
-		if (!isset($this->headerTrees[$key])) {
-			$this->load->model('extension/ocn_theme_ai_simple/catalog/menu_builder');
-			$this->headerTrees[$key] = $this->model_extension_ocn_theme_ai_simple_catalog_menu_builder->header($id);
-		}
-		$tree = $this->headerTrees[$key];
-		if (!$tree) return [];
-		$this->load->language('extension/ocn_theme_ai_simple/module/menu_builder');
-		$tree['header_mode'] = true;
-		$tree['button_mode'] = $button;
-		if ($button) {
-			$tree['display'] = 'vertical';
-			$tree['columns'] = 1;
-		}
-		foreach (['text_navigation', 'text_overview', 'text_tree_more', 'text_tree_back', 'text_tree_catalog'] as $label) {
-			$tree[$label] = $this->language->get($label);
-		}
-		return $tree;
-	}
-
+	// The header tree, the category groups and the catalogue button come from the ocn_menu_builder package. Its events
+	// run after the theme and fill ocn_header_tree, categories[].menu_groups and ocn_catalog_tree.
 	private function applyMenuBar(array &$args): void {
-		if ($this->menuFlag('theme_ai_simple_menu_integration', true) && $this->config->get('module_menu_builder_status')) {
-			$selected = (int)$this->config->get('module_menu_builder_header_id');
-			if ($selected) {
-				$args['ocn_header_tree'] = $this->headerTree($selected);
-			} elseif (!empty($args['categories'])) {
-				$this->load->model('extension/ocn_theme_ai_simple/catalog/menu_builder');
-				$args['categories'] = $this->model_extension_ocn_theme_ai_simple_catalog_menu_builder->apply($args['categories']);
-			}
-		}
 		$args['menu_sticky'] = $this->menuFlag('theme_ai_simple_menu_sticky', true);
 		$args['menu_full_width'] = $this->menuFlag('theme_ai_simple_menu_full_width', false);
 	}

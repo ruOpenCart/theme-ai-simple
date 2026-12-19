@@ -37,11 +37,7 @@ if (!is_dir($stagingDir) && !mkdir($stagingDir, 0777, true) && !is_dir($stagingD
 $copied = copyPackage($packageRoot, $stagingDir);
 // Keep the module sources portable. Only the staged copy belongs to the theme.
 $modules = [
-	'ocn_benefits' => ['benefits', 'module'],
-	'ocn_collections' => ['collections', 'module'],
-	'ocn_footer'   => ['footer', 'module'],
 	'ocn_feedback' => ['feedback', 'module'],
-	'ocn_menu_builder' => ['menu_builder', 'module'],
 	'ocn_quick_order' => ['quick_order', 'module'],
 	'ocn_search'   => ['ocn_search', 'search'],
 	'ocn_privacy'  => ['privacy', 'privacy'],
@@ -58,12 +54,6 @@ foreach ($modules as $code => [$name, $type]) {
 		'privacy' => ['admin/privacy/privacy', 'catalog/other/consent', 'catalog/other/cookie'],
 		default => ["admin/module/$name", "catalog/module/$name"],
 	};
-	// The header integration and instances on layouts use the same module.
-	if ($code === 'ocn_menu_builder') {
-		foreach (['admin/model/menu_builder.php', 'admin/model/menu_tree.php', 'catalog/model/catalog/menu_builder.php'] as $model) {
-			if (!is_file("$root/$model")) fail("Отсутствует $code/$model");
-		}
-	}
 	foreach ($routes as $route) {
 		[$side, $path] = explode('/', $route, 2);
 		$directories = $type === 'search' ? ['controller', 'model'] : ['controller', 'language/en-gb', 'language/ru-ru'];
@@ -73,12 +63,7 @@ foreach ($modules as $code => [$name, $type]) {
 				fail("Отсутствует $code/$file");
 			}
 		}
-		// Footer supplies data to the theme's shared footer instead of rendering a layout block.
-		if ($code === 'ocn_footer' && $side === 'catalog') {
-			if (!is_file("$packageRoot/catalog/view/template/common/footer_columns.twig")) {
-				fail('Отсутствует шаблон колонок футера');
-			}
-		} elseif ($type === 'module' && !is_file("$root/$side/view/template/module/$name.twig")) {
+		if ($type === 'module' && !is_file("$root/$side/view/template/module/$name.twig")) {
 			fail("Отсутствует шаблон $code/$side");
 		}
 	}
@@ -312,7 +297,7 @@ function copyPackage(string $packageRoot, string $stagingDir, array $bindings = 
 		if (file_exists($target)) {
 			fail('Конфликт файлов при сборке: ' . $relative);
 		}
-		if ($bindings && !preg_match('~^(admin|catalog)/~', $relative) && !in_array($relative, ['system/config/privacy.php', 'system/library/benefits.php', 'system/library/footer_link.php'], true)) {
+		if ($bindings && !preg_match('~^(admin|catalog)/~', $relative) && $relative !== 'system/config/privacy.php') {
 			fail('Неожиданный файл модуля: ' . $relative);
 		}
 		copyInto($stagingDir, $relative, $item->getPathname());
@@ -449,6 +434,20 @@ function writeZip(string $stagingDir, string $zipPath): void {
 	$builder->save($zipPath);
 }
 
+/** Files of Slider, Wall, Popular, Security, Benefits, Collections, Footer and Menu Builder, which left the theme. */
+function extractedFile(string $name): bool {
+	$modules = 'wall|popular|slider|benefits|collections|footer|menu_builder';
+
+	return (bool)preg_match('~^(?:admin|catalog)/(?:controller|model|language/[a-z-]+|view/template)/module/(?:' . $modules . ')\.(?:php|twig)$'
+		. '|^(?:admin|catalog)/view/(?:stylesheet|javascript)/(?:' . $modules . '|menu_tree)\.(?:css|js)$'
+		. '|^admin/model/(?:benefits|collections|footer|menu_builder|menu_tree)\.php$'
+		. '|^admin/view/template/module/(?:editor|tree)\.twig$'
+		. '|^catalog/model/catalog/menu_builder\.php$'
+		. '|^catalog/controller/event/(?:security|viewed|footer|menu_builder)\.php$'
+		. '|^catalog/language/[a-z-]+/event/security\.php$'
+		. '|^system/library/(?:benefits|footer_link)\.php$~', $name);
+}
+
 function verifyZip(string $zipPath, string $version, array $moduleFiles): void {
 	$required = [
 		'install.json',
@@ -487,7 +486,6 @@ function verifyZip(string $zipPath, string $version, array $moduleFiles): void {
 		'catalog/view/template/common/preferences.twig',
 		'catalog/view/template/common/footer.twig',
 		'catalog/view/template/common/footer_columns.twig',
-		'system/library/footer_link.php',
 		'catalog/view/template/common/home.twig',
 		'catalog/view/template/product/product.twig',
 		'catalog/view/template/product/category.twig',
@@ -496,8 +494,6 @@ function verifyZip(string $zipPath, string $version, array $moduleFiles): void {
 		'palettes.json',
 		'system/library/style_settings.php',
 		'system/library/notice.php',
-		'system/library/benefits.php',
-		'catalog/view/stylesheet/benefits.css',
 		'system/library/theme_version.php',
 		'system/library/theme_release.php',
 		'admin/model/theme/update.php',
@@ -532,8 +528,9 @@ function verifyZip(string $zipPath, string $version, array $moduleFiles): void {
 			}
 		}
 
-		// Slider, Wall, Popular and Security ship as standalone packages. A copy in the theme would own their module codes again.
-		if (preg_match('~^(?:admin|catalog)/(?:controller|model|language/[a-z-]+|view/template)/(?:module/(?:wall|popular|slider)|event/security)\.(?:php|twig)$|^(?:admin|catalog)/view/(?:stylesheet|javascript)/(?:wall|popular|slider)\.(?:css|js)$~', $normalized)) {
+		// Modules that ship as standalone packages. A copy in the theme would own their module codes again
+		// and stop the package from moving the data of the bundled module.
+		if (extractedFile($normalized)) {
 			fail('В zip попал файл выделенного модуля: ' . $name . '. Удалите его из ocn_theme_ai_simple.ocmod.');
 		}
 	}

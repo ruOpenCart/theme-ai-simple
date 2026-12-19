@@ -9,7 +9,7 @@
           </div>
           <div class="drawer-body">
             {% if ocn_header_tree %}
-              {% include 'extension/ocn_theme_ai_simple/catalog/view/template/module/menu_builder.twig' with ocn_header_tree only %}
+              {% include 'extension/ocn_menu_builder/catalog/view/template/module/menu_builder.twig' with ocn_header_tree only %}
             {% else %}
             <ul class="navbar-nav">
               {% for category in categories %}
