@@ -120,6 +120,9 @@
     {% if extracted_security %}
       <div class="alert alert-info"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> {{ extracted_security }}</div>
     {% endif %}
+    {% if extracted_privacy %}
+      <div class="alert alert-warning"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> {{ extracted_privacy }}</div>
+    {% endif %}
     {% if extracted_search %}
       <div class="alert alert-info"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> {{ extracted_search }}</div>
     {% endif %}

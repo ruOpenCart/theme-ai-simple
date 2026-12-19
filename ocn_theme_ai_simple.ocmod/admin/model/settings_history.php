@@ -4,8 +4,7 @@ namespace Opencart\Admin\Model\Extension\OcnThemeAiSimple;
 class SettingsHistory extends \Opencart\System\Engine\Model {
 	private const TABLE = DB_PREFIX . 'ocn_settings_history';
 	private const GROUPS = [
-		'ai_simple' => 'theme_ai_simple',
-		'privacy' => 'other_privacy'
+		'ai_simple' => 'theme_ai_simple'
 	];
 
 	private function setup(): void {
@@ -78,10 +77,10 @@ class SettingsHistory extends \Opencart\System\Engine\Model {
 	}
 
 	private function label(string $path): string {
-		if (preg_match('/^(?:theme_ai_simple|other_privacy|ocn)_(history|backups)_enabled$/', $path, $match)) {
+		if (preg_match('/^(?:theme_ai_simple|ocn)_(history|backups)_enabled$/', $path, $match)) {
 			return $this->language->get('tab_settings_' . $match[1]);
 		}
-		$path = preg_replace('/^(theme_ai_simple_|other_privacy_)/', '', $path);
+		$path = preg_replace('/^theme_ai_simple_/', '', $path);
 		$parts = explode('.', $path);
 		foreach ($parts as &$part) {
 			if (is_numeric($part)) continue;
@@ -118,7 +117,6 @@ class SettingsHistory extends \Opencart\System\Engine\Model {
 	}
 
 	private function valid(string $kind, int $id): bool {
-		if ($kind === 'privacy') return !$id;
 		if (isset(self::GROUPS[$kind])) return !$id || $this->db->query("SELECT store_id FROM " . DB_PREFIX . "store WHERE store_id=$id")->num_rows;
 		$code = 'ocn_theme_ai_simple.' . $kind;
 		return $id && $this->db->query("SELECT module_id FROM " . DB_PREFIX . "module WHERE module_id=$id AND code='$code'")->num_rows;
@@ -190,7 +188,6 @@ class SettingsHistory extends \Opencart\System\Engine\Model {
 						if (isset(self::GROUPS[$kind])) {
 							if ($setDefault) $setDefault(!empty($data['theme_default']), $id);
 							$this->model_setting_setting->editSetting(self::GROUPS[$kind], $data, $id);
-							if ($kind === 'privacy') $this->cache->delete('promotion');
 						} else {
 							$this->model_setting_module->editModule($id, $data);
 						}

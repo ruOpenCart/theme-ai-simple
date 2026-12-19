@@ -64,7 +64,6 @@ jobs:
         run: |
           php build.php
           find build/staging -type f -name '*.php' -print0 | xargs -0 -n 1 php -l
-          php .github/check-privacy.php
           php .github/check-releases.php
           php .github/check-upgrade.php
           php .github/check-variants.php

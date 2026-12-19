@@ -35,41 +35,8 @@ if (!is_dir($stagingDir) && !mkdir($stagingDir, 0777, true) && !is_dir($stagingD
 }
 
 $copied = copyPackage($packageRoot, $stagingDir);
-// Keep the module sources portable. Only the staged copy belongs to the theme.
-$modules = [
-	'ocn_privacy'  => ['privacy', 'privacy'],
-];
+// Modules that used to be built into the theme are standalone OCN packages now; extractedFile() keeps them out.
 $moduleFiles = [];
-foreach ($modules as $code => [$name, $type]) {
-	$root = $scriptDir . "/modules/$code/$code.ocmod";
-	$metadata = json_decode(file_get_contents($root . '/install.json'), true);
-	if (($metadata['code'] ?? '') !== $code) {
-		fail("Некорректный код модуля $code");
-	}
-	$routes = match ($type) {
-		'privacy' => ['admin/privacy/privacy', 'catalog/other/consent', 'catalog/other/cookie'],
-		default => ["admin/module/$name", "catalog/module/$name"],
-	};
-	foreach ($routes as $route) {
-		[$side, $path] = explode('/', $route, 2);
-		foreach (['controller', 'language/en-gb', 'language/ru-ru'] as $dir) {
-			$file = "$side/$dir/$path.php";
-			if (!is_file("$root/$file")) {
-				fail("Отсутствует $code/$file");
-			}
-		}
-		if ($type === 'module' && !is_file("$root/$side/view/template/module/$name.twig")) {
-			fail("Отсутствует шаблон $code/$side");
-		}
-	}
-	$namespace = str_replace('_', '', ucwords($code, '_'));
-	$copied += copyPackage($root, $stagingDir, [
-		'Extension\\' . $namespace => 'Extension\\OcnThemeAiSimple',
-		"extension/$code/" => 'extension/ocn_theme_ai_simple/',
-		"model_extension_{$code}_" => 'model_extension_ocn_theme_ai_simple_',
-		"$code.$name" => "ocn_theme_ai_simple.$name",
-	], $moduleFiles);
-}
 $install['version'] = $version;
 writeFile($stagingDir . DIRECTORY_SEPARATOR . 'install.json', encodeInstall([
 	'name'        => $install['name'],
@@ -292,7 +259,7 @@ function copyPackage(string $packageRoot, string $stagingDir, array $bindings = 
 		if (file_exists($target)) {
 			fail('Конфликт файлов при сборке: ' . $relative);
 		}
-		if ($bindings && !preg_match('~^(admin|catalog)/~', $relative) && $relative !== 'system/config/privacy.php') {
+		if ($bindings && !preg_match('~^(admin|catalog)/~', $relative)) {
 			fail('Неожиданный файл модуля: ' . $relative);
 		}
 		copyInto($stagingDir, $relative, $item->getPathname());
@@ -446,27 +413,20 @@ function extractedFile(string $name): bool {
 		. '|^catalog/controller/(?:search|product/review_media)\.php$'
 		. '|^catalog/controller/event/(?:security|viewed|footer|menu_builder|review|button|search)\.php$'
 		. '|^catalog/language/[a-z-]+/event/security\.php$'
-		. '|^system/library/(?:benefits|footer_link|review_changes|review_media|search)\.php$~', $name);
+		. '|^system/library/(?:benefits|footer_link|review_changes|review_media|search)\.php$'
+		. '|^admin/(?:model|language/[a-z-]+|view/template)/privacy/[a-z_]+\.(?:php|twig)$'
+		. '|^admin/view/(?:stylesheet|javascript)/privacy(?:-preview)?\.(?:css|js)$'
+		. '|^catalog/(?:controller|model|language/[a-z-]+)/other/(?:consent|cookie)\.php$'
+		. '|^catalog/view/template/other/consent\.twig$'
+		. '|^system/config/privacy\.php$~', $name);
 }
 
 function verifyZip(string $zipPath, string $version, array $moduleFiles): void {
 	$required = [
 		'install.json',
-		'system/config/privacy.php',
-		'admin/model/privacy/setup.php',
-		'admin/view/javascript/privacy.js',
-		'admin/view/javascript/privacy-preview.js',
-		'admin/view/stylesheet/privacy.css',
-		'admin/view/stylesheet/privacy-preview.css',
-		'admin/view/template/privacy/privacy_preview.twig',
 		'catalog/view/template/component/consent.twig',
-		'admin/model/privacy/privacy.php',
-		'admin/view/template/privacy/privacy.twig',
-		'admin/view/template/privacy/privacy_consent.twig',
-		'admin/view/template/privacy/privacy_notice.twig',
-		'admin/view/template/privacy/privacy_text.twig',
-		'catalog/model/other/consent.php',
-		'catalog/view/template/other/consent.twig',
+		// Redirect to the package; the updater of 4.1.6.0 refuses a package without it.
+		'admin/controller/privacy/privacy.php',
 		'admin/view/javascript/preview-panel.js',
 		'admin/view/stylesheet/preview-panel.css',
 		'admin/view/template/component/preview_panel.twig',

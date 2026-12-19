@@ -100,7 +100,7 @@ class Controller extends Model {
 	}
 
 	public function __get(string $key): Model {
-		if (in_array($key, ['model_extension_ocn_theme_ai_simple_privacy_setup', 'model_extension_ocn_theme_ai_simple_restock_setup'], true)) {
+		if (in_array($key, ['model_extension_ocn_theme_ai_simple_extracted', 'model_extension_ocn_theme_ai_simple_restock_setup'], true)) {
 			return new class($this->sql) extends Model {
 				public function uninstall(): void {}
 			};

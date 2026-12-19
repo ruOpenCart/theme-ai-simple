@@ -579,7 +579,7 @@ class Plain extends \Opencart\System\Engine\Controller {
 		if (in_array($route, ['checkout/confirm', 'extension/ocn_theme_ai_simple/checkout/confirm'], true)) {
 			$args['ocn_shipping_required'] = $this->cart->hasShipping();
 		}
-		if (in_array($route, ['extension/ocn_privacy/other/consent', 'extension/ocn_theme_ai_simple/other/consent'], true)) {
+		if ($route === 'extension/ocn_privacy/other/consent') {
 			$route = 'extension/ocn_theme_ai_simple/component/consent';
 			return;
 		}
@@ -601,7 +601,7 @@ class Plain extends \Opencart\System\Engine\Controller {
 			}
 		}
 
-		if (in_array($route, ['common/cookie', 'extension/ocn_theme_ai_simple/common/cookie'], true) && !$this->config->get('other_privacy_status')) {
+		if (in_array($route, ['common/cookie', 'extension/ocn_theme_ai_simple/common/cookie'], true) && (!$this->config->get('other_privacy_status') || !is_file(DIR_EXTENSION . 'ocn_privacy/catalog/controller/other/cookie.php'))) {
 			$this->load->language('extension/ocn_theme_ai_simple/theme/phone');
 			$policy = $this->url->link('information/information.info', 'language=' . $this->config->get('config_language') . '&information_id=' . (int)$this->config->get('config_cookie_id'));
 			$args['text_cookie'] = sprintf($this->language->get('text_ocn_cookie_notice'), $policy);

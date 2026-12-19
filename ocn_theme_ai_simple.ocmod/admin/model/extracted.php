@@ -31,6 +31,7 @@ class Extracted extends \Opencart\System\Engine\Model {
 	];
 	private const SECURITY = 'ocn_security';
 	private const SEARCH = 'ocn_search';
+	private const PRIVACY = 'ocn_privacy';
 
 	/**
 	 * Extensions > Modules counts a code as installed while any extension holds its row. The row left by the theme
@@ -119,6 +120,40 @@ class Extracted extends \Opencart\System\Engine\Model {
 	/** Suggestions, the smart results page and the search settings of the theme belong to ocn_search ("Other", code search). */
 	public function searchInstalled(): bool {
 		return $this->owner('other', 'search') === self::SEARCH;
+	}
+
+	/**
+	 * Privacy of 4.1.6.0 lived in the theme without a row in oc_extension: settings "other_privacy_*", the consent log
+	 * and events "ocn_privacy_*" with actions of the theme. The package keeps the same settings and tables and takes
+	 * the events over on installation. Null while there is nothing to warn about, otherwise the number of consents.
+	 */
+	public function privacyPending(): ?int {
+		if ($this->owner('other', 'privacy') === self::PRIVACY) {
+			return null;
+		}
+
+		$enabled = $this->db->query("SELECT 1 FROM `" . DB_PREFIX . "setting` WHERE `key` IN ('other_privacy_status', 'other_privacy_consent_status') AND `value` = '1' LIMIT 1")->num_rows;
+		$events = $this->db->query("SELECT 1 FROM `" . DB_PREFIX . "event` WHERE LEFT(`code`, 12) = 'ocn_privacy_' AND LEFT(`action`, " . strlen('extension/' . self::THEME . '/') . ") = 'extension/" . self::THEME . "/' LIMIT 1")->num_rows;
+
+		if (!$enabled && !$events) {
+			return null;
+		}
+
+		$consents = 0;
+
+		if ($this->db->query("SHOW TABLES LIKE '" . $this->db->escape(DB_PREFIX . 'ocn_consent') . "'")->num_rows) {
+			$consents = (int)$this->db->query("SELECT COUNT(*) AS `total` FROM `" . DB_PREFIX . "ocn_consent`")->row['total'];
+		}
+
+		return $consents;
+	}
+
+	/**
+	 * Theme uninstall: removes the events that the built-in Privacy of 4.1.6.0 registered. They have no controller in
+	 * the theme any more; events of the package have its own actions and stay. Settings and the consent log stay too.
+	 */
+	public function uninstall(): void {
+		$this->db->query("DELETE FROM `" . DB_PREFIX . "event` WHERE LEFT(`code`, 12) = 'ocn_privacy_' AND LEFT(`action`, " . strlen('extension/' . self::THEME . '/') . ") = 'extension/" . self::THEME . "/'");
 	}
 
 	/** The module is enabled in a store or customers have already left data in its tables. */

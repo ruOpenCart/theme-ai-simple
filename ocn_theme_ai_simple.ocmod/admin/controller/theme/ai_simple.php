@@ -213,6 +213,9 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		}
 
 		$data['extracted_security'] = $model->securityInstalled() ? '' : sprintf($this->language->get('text_extracted_security'), $installer);
+		$privacy = $model->privacyPending();
+		$data['extracted_privacy'] = $privacy === null ? '' : sprintf($this->language->get('text_extracted_privacy'), $privacy, $installer,
+			$this->url->link('marketplace/extension', $query . '&type=other'));
 		$data['extracted_search'] = $model->searchInstalled() ? '' : sprintf($this->language->get('text_extracted_search'), $installer,
 			$this->url->link('marketplace/extension', $query . '&type=other'));
 
@@ -647,9 +650,6 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 			// Upgrade existing installations without reinstalling the theme.
 			if ($this->user->hasPermission('modify', 'extension/theme')) {
 				$this->registerMenu();
-				if (!$store_id) {
-					$this->registerPrivacy();
-				}
 			}
 
 			$json['success'] = $this->language->get('text_success');
@@ -821,23 +821,12 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		}
 	}
 
+	/** Privacy is the standalone OCN package now: the OCN menu links to it once it is installed. */
 	private function privacyRoute(): string {
 		$this->load->model('setting/extension');
 		$owner = $this->model_setting_extension->getExtensionByCode('other', 'privacy');
-		if ($owner) {
-			return $owner['extension'] === 'ocn_privacy' ? 'extension/ocn_privacy/other/privacy' : '';
-		}
 
-		return 'extension/ocn_theme_ai_simple/privacy/privacy';
-	}
-
-	private function registerPrivacy(): void {
-		if (!$this->user->hasPermission('modify', 'extension/other') || $this->privacyRoute() !== 'extension/ocn_theme_ai_simple/privacy/privacy') {
-			return;
-		}
-
-		$this->load->model('extension/ocn_theme_ai_simple/privacy/setup');
-		$this->model_extension_ocn_theme_ai_simple_privacy_setup->install();
+		return ($owner['extension'] ?? '') === 'ocn_privacy' ? 'extension/ocn_privacy/other/privacy' : '';
 	}
 
 	public function menu(string &$route, array &$data): void {
@@ -880,7 +869,6 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 	public function install(): void {
 		if ($this->user->hasPermission('modify', 'extension/theme')) {
 			$this->registerMenu();
-			$this->registerPrivacy();
 			$startup_data = [
 				'code'        => 'ocn_theme_ai_simple',
 				'description' => 'OCN: AI Simple theme header override',
@@ -904,8 +892,9 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 
 			$this->load->model('setting/event');
 			$this->model_setting_event->deleteEventByCode(self::MENU_EVENT);
-			$this->load->model('extension/ocn_theme_ai_simple/privacy/setup');
-			$this->model_extension_ocn_theme_ai_simple_privacy_setup->uninstall();
+			// Stale events of the Privacy that 4.1.6.0 built into the theme; those of the package stay.
+			$this->load->model('extension/ocn_theme_ai_simple/extracted');
+			$this->model_extension_ocn_theme_ai_simple_extracted->uninstall();
 			$this->load->model('extension/ocn_theme_ai_simple/restock_setup');
 			$this->model_extension_ocn_theme_ai_simple_restock_setup->uninstall();
 
