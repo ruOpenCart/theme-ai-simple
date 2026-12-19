@@ -10,5 +10,3 @@
 # Пишет npm run dev и удаляет при остановке. Пока файл есть, витрина подключает Vite.
 /ocn_theme_ai_simple.ocmod/hot
 /ocn_theme_ai_simple.ocmod/dev.json
-/ocn_theme_ai_simple.ocmod/catalog/controller/event/security.php
-/ocn_theme_ai_simple.ocmod/catalog/language/*/event/security.php

@@ -17,7 +17,7 @@
   const bottom = panel.querySelector('[data-preview-bottom]')
   const positions = { drawer, pinned: pin, bottom }
   let canPin = layout.clientWidth >= 920
-  const key = panel.dataset.previewPanel === 'slider' ? 'ocn.slider.preview' : 'ocn.preview.' + panel.dataset.previewPanel
+  const key = 'ocn.preview.' + panel.dataset.previewPanel
 
   function preference(name, value) {
     try {
@@ -104,7 +104,7 @@
   const restore = available() !== 'drawer' && preference('open') === '1'
   display(restore ? preferred : 'closed', false)
 
-  // The slider renders its own iframe instead of scaling a local sample.
+  // A panel without a local sample has nothing to scale.
   if (!panel.querySelector('[data-preview-screen]')) return
 
   function appearance(mode) {

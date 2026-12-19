@@ -589,34 +589,6 @@ function decodeBody(body, headers) {
   return body
 }
 
-// Dev stores mount the source package instead of installing the assembled ZIP.
-function securityFiles(vanilla) {
-  const root = path.join(themeRoot, 'modules/ocn_security/ocn_security.ocmod')
-  const files = ['controller', 'language/ru-ru', 'language/en-gb']
-    .map(dir => path.join('catalog', dir, 'event/security.php'))
-  function sync(file) {
-    const target = path.join(packageRoot, file)
-    const code = fs.readFileSync(path.join(root, file), 'utf8')
-      .replaceAll('Extension\\OcnSecurity', 'Extension\\OcnThemeAiSimple')
-      .replaceAll('extension/ocn_security/', 'extension/ocn_theme_ai_simple/')
-    fs.mkdirSync(path.dirname(target), { recursive: true })
-    if (!fs.existsSync(target) || fs.readFileSync(target, 'utf8') !== code) {
-      fs.writeFileSync(target, code)
-    }
-    if (!vanilla) ensureHardlink(target, path.join(uploadRoot, file))
-  }
-  return {
-    name: 'ocn-security-dev',
-    configureServer(server) {
-      files.forEach(sync)
-      server.watcher.on('change', source => {
-        const file = path.relative(root, source)
-        if (files.includes(file)) sync(file)
-      })
-    },
-  }
-}
-
 export default defineConfig(({ mode, command }) => {
   const combined = mode === 'combined'
   const vanilla = command === 'serve' && mode === 'vanilla'
@@ -627,7 +599,6 @@ export default defineConfig(({ mode, command }) => {
     publicDir: false,
     define: { __OCN_STORE_ORIGIN__: JSON.stringify(new URL(upstream).origin) },
     plugins: [
-      !process.env.OCN_DOCKER_SERVICE && securityFiles(vanilla),
       cssCharset(),
       liveReload([
         'ocn_theme_ai_simple.ocmod/**/*.twig',

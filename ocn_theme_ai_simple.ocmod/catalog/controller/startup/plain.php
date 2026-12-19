@@ -23,6 +23,12 @@ class Plain extends \Opencart\System\Engine\Controller {
 	private string $reviewFailure = 'error_ocn_review_edit';
 
 	public function index(): void {
+		// Wall and Popular moved to standalone packages. Layout placements that still name the theme render nothing
+		// instead of the core's error text until the package moves them to its own code.
+		foreach (['wall', 'popular'] as $code) {
+			$this->event->register('controller/extension/ocn_theme_ai_simple/module/' . $code . '/before', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.extractedModule'));
+		}
+
 		if ($this->config->get('config_theme') == 'ai_simple' && $this->config->get('theme_ai_simple_status')) {
 			$ocn_loader_file = DIR_EXTENSION . 'ocmod/system/engine/loader.php';
 
@@ -47,9 +53,6 @@ class Plain extends \Opencart\System\Engine\Controller {
 			$this->event->register('controller/product/review.*/before', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.reviewBefore'), 100);
 			$this->event->register('controller/product/review.*/after', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.reviewAfter'), -100);
 			$this->event->register('model/catalog/review.getReviewsByProductId/before', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.reviewListBefore'));
-			if (is_string($route) && strcasecmp($route, 'account/forgotten.confirm') === 0) {
-				$this->event->register('controller/' . $route . '/before', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/event/security.before'));
-			}
 
 			if ($route === 'common/cart.remove' && !empty($this->request->post['ocn_checkout'])) {
 				$this->event->register('controller/common/cart.remove/after', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.checkoutRemoveAfter'));
@@ -82,6 +85,14 @@ class Plain extends \Opencart\System\Engine\Controller {
 			$this->event->register('controller/common/language/save/before', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.currencySaveBefore'));
 			$this->event->register('controller/common/language/save/after', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.currencySaveAfter'));
 		}
+	}
+
+	public function extractedModule(string &$route): void {
+		$route = 'extension/ocn_theme_ai_simple/startup/plain.extractedOutput';
+	}
+
+	public function extractedOutput(): string {
+		return '';
 	}
 
 	public function bundleTotal(string &$route, array &$args, mixed &$output): void {

@@ -114,6 +114,12 @@
       <button type="submit" form="form-theme" class="btn btn-primary" name="close" value="1"><i class="fa-solid fa-check" aria-hidden="true"></i> {{ button_save_close }}</button>
     </div>
     <div class="alert" role="status" tabindex="-1" data-message hidden></div>
+    {% for message in extracted %}
+      <div class="alert alert-warning"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> {{ message }}</div>
+    {% endfor %}
+    {% if extracted_security %}
+      <div class="alert alert-info"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> {{ extracted_security }}</div>
+    {% endif %}
     <div class="ai-layout">
       <form id="form-theme" class="card" action="{{ save }}" method="post" novalidate
             data-discard="{{ text_discard }}" data-saving="{{ text_saving }}" data-error-save="{{ error_save }}"

@@ -1,4 +1,4 @@
-:is(.ai-tabs, .wall-tabs, .popular-tabs, .privacy-tabs) {
+:is(.ai-tabs, .privacy-tabs) {
   display: flex;
   flex-wrap: wrap;
   gap: .25rem;
@@ -7,7 +7,7 @@
   border-bottom: 1px solid var(--bs-border-color, #dce2eb);
   border-radius: .875rem .875rem 0 0;
 }
-:is(.ai-tabs, .wall-tabs, .popular-tabs, .privacy-tabs) button {
+:is(.ai-tabs, .privacy-tabs) button {
   background: none;
   border: none;
   padding: .7rem 1.1rem;
@@ -15,11 +15,11 @@
   color: var(--bs-link-color, #126ad3);
   font-weight: 600;
 }
-:is(.ai-tabs, .wall-tabs, .popular-tabs, .privacy-tabs) button:hover { background: var(--bs-primary-bg-subtle, #e6f3fc); }
-:is(.ai-tabs, .wall-tabs, .popular-tabs, .privacy-tabs) button[aria-selected="true"] { color: white; background: var(--bs-primary, #126ad3); }
-:is(.ai-tabs, .wall-tabs, .popular-tabs, .privacy-tabs) button:focus-visible { outline: 2px solid var(--bs-primary, #126ad3); outline-offset: 2px; }
+:is(.ai-tabs, .privacy-tabs) button:hover { background: var(--bs-primary-bg-subtle, #e6f3fc); }
+:is(.ai-tabs, .privacy-tabs) button[aria-selected="true"] { color: white; background: var(--bs-primary, #126ad3); }
+:is(.ai-tabs, .privacy-tabs) button:focus-visible { outline: 2px solid var(--bs-primary, #126ad3); outline-offset: 2px; }
 @media (max-width: 680px) {
-  :is(.ai-tabs, .wall-tabs, .popular-tabs, .privacy-tabs) button { flex: 1 1 40%; padding-inline: .25rem; min-height: 44px; }
+  :is(.ai-tabs, .privacy-tabs) button { flex: 1 1 40%; padding-inline: .25rem; min-height: 44px; }
 }
 
 .btn-outline-success[data-preview-open] {
@@ -50,10 +50,10 @@
 .ocn-action-state .form-check-input { cursor: pointer; }
 
 /* The form occupies the whole editor unless the preview is pinned. */
-:is(.ai-layout, .wall-layout, .popular-layout, .privacy-layout):not(.ocn-preview-pinned) {
+:is(.ai-layout, .privacy-layout):not(.ocn-preview-pinned) {
   grid-template-columns: minmax(0, 1fr);
 }
-:is(.ai-layout, .wall-layout, .popular-layout, .privacy-layout).ocn-preview-pinned {
+:is(.ai-layout, .privacy-layout).ocn-preview-pinned {
   grid-template-columns: minmax(0, 1.4fr) minmax(22rem, 1fr);
 }
 #ocn-preview:not([open]) { display: none; }
@@ -153,30 +153,20 @@ html:has(#ocn-preview:modal) { overflow: hidden; }
   margin-inline: auto;
   transform-origin: top left;
 }
-#ocn-preview[data-appearance="dark"] :is(.wall-preview-screen, .popular-preview-screen) {
-  background: #080a0c;
-  color: #eff5ff;
-}
-#ocn-preview[data-appearance="dark"] :is(.wall-preview-card, .popular-preview-card, [data-preview-empty]) {
+#ocn-preview[data-appearance="dark"] [data-preview-empty] {
   background: #1e2a3c;
   border-color: #34455c;
   color: #eff5ff;
 }
-#ocn-preview[data-appearance="dark"] :is(.wall-preview-media, .wall-preview-card span, .popular-preview-card span) {
-  background: #293d57;
-  color: #c8e1ff;
-}
-#ocn-preview[data-appearance="dark"] .popular-preview-card small { color: #a6caff; }
-#ocn-preview[data-appearance="dark"] .wall-preview-media img { background: #fff; }
 @media (max-width: 680px) {
-  :is(.ai-actions, .popular-actions, .wall-actions, .privacy-actions):has([data-preview-open]) {
+  :is(.ai-actions, .privacy-actions):has([data-preview-open]) {
     display: grid;
     align-items: stretch;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: .5rem;
   }
-  :is(.ai-actions, .popular-actions, .wall-actions, .privacy-actions) [data-unsaved] { grid-column: 1 / -1; }
-  :is(.ai-actions, .popular-actions, .wall-actions, .privacy-actions) .btn {
+  :is(.ai-actions, .privacy-actions) [data-unsaved] { grid-column: 1 / -1; }
+  :is(.ai-actions, .privacy-actions) .btn {
     min-height: 44px;
     white-space: normal;
     padding-inline: .25rem;
@@ -186,7 +176,7 @@ html:has(#ocn-preview:modal) { overflow: hidden; }
     gap: .25rem;
     grid-column: auto;
   }
-  :is(.ai-actions, .popular-actions, .wall-actions, .privacy-actions):has([data-settings-reset]) [data-preview-open] {
+  :is(.ai-actions, .privacy-actions):has([data-settings-reset]) [data-preview-open] {
     grid-column: 1 / -1;
   }
   .ocn-preview-header, .ocn-preview-body { padding: .75rem; }

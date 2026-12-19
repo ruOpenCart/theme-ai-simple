@@ -405,3 +405,11 @@ $_['text_release_current'] = 'No updates available.';
 $_['text_release_available'] = 'A new version is available.';
 $_['text_release_manual'] = 'Automatic updates are unavailable.';
 $_['text_release_error'] = 'The store did not respond. Check the installed version and try again.';
+
+// Modules that left the theme for standalone packages. %1$s name, %2$s package code, %3$d instances, %4$d layout assignments, %5$s installer, %6$s modules.
+$_['text_extracted_wall'] = 'OCN: Category Wall';
+$_['text_extracted_popular'] = 'OCN: Popular Categories';
+$_['text_extracted_missing'] = 'The "%1$s" module moved to the OCN package %2$s. Instances: %3$d, layout assignments: %4$d. They are hidden on the storefront until the package is installed. Upload %2$s.ocmod.zip in the <a href="%5$s">Installer</a> and install the module in <a href="%6$s">Extensions → Modules</a>: instances, layout assignments and permissions are moved. The theme data is not deleted.';
+$_['text_extracted_uploaded'] = 'The %2$s package is uploaded. Install "%1$s" in <a href="%6$s">Extensions → Modules</a> to move %3$d instance(s) and %4$d layout assignment(s). Until then they are hidden on the storefront.';
+$_['text_extracted_installed'] = 'The %2$s package is installed, but %3$d instance(s) and %4$d layout assignment(s) still belong to the theme. Open "%1$s" in <a href="%6$s">Extensions → Modules</a> to move them. If another extension owns the module code, the move stops and writes to the error log.';
+$_['text_extracted_security'] = 'Password reset protection is no longer part of the theme. To hide whether a customer exists and limit requests, upload ocn_security.ocmod.zip in the <a href="%s">Installer</a> and install "OCN: Security" in Extensions → Other.';

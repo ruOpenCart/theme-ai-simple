@@ -124,7 +124,6 @@ class SettingsHistory extends \Opencart\System\Engine\Model {
 		if ($kind === 'privacy' || $kind === 'feedback') return !$id;
 		if (isset(self::GROUPS[$kind])) return !$id || $this->db->query("SELECT store_id FROM " . DB_PREFIX . "store WHERE store_id=$id")->num_rows;
 		$code = match ($kind) {
-			'slider' => 'ocn_slider.slider',
 			'menu_tree' => 'ocn_theme_ai_simple.menu_builder',
 			default => 'ocn_theme_ai_simple.' . $kind
 		};

@@ -168,7 +168,7 @@ class Update extends \Opencart\System\Engine\Model {
 				$this->check(!file_exists($file) && file_put_contents($file, $content) === $entry['size'], 'Cannot stage file');
 			}
 
-			foreach (['admin/controller/theme/ai_simple.php', 'admin/controller/module/popular.php', 'admin/controller/module/wall.php', 'admin/controller/privacy/privacy.php', 'admin/model/theme/update.php', 'system/library/theme_release.php', 'system/library/theme_version.php', 'catalog/controller/startup/plain.php', 'assets.json', 'palettes.json', 'catalog/view/stylesheet/theme.css', 'catalog/view/javascript/theme.js'] as $required) {
+			foreach (['admin/controller/theme/ai_simple.php', 'admin/controller/privacy/privacy.php', 'admin/model/theme/update.php', 'system/library/theme_release.php', 'system/library/theme_version.php', 'catalog/controller/startup/plain.php', 'assets.json', 'palettes.json', 'catalog/view/stylesheet/theme.css', 'catalog/view/javascript/theme.js'] as $required) {
 				$this->check(is_file($target . '/' . $required) && filesize($target . '/' . $required) > 0, 'Incomplete package');
 			}
 

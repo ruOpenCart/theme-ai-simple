@@ -48,6 +48,7 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$data['php_unsupported'] = version_compare(PHP_VERSION, $data['php_minimum'] . '.0', '<');
 		$query = 'user_token=' . $this->session->data['user_token'];
 		$data['check_update'] = $this->url->link(self::ROUTE . '.checkUpdate', $query);
+		$data += $this->extracted($query);
 		$data['apply_update'] = $this->url->link(self::ROUTE . '.applyUpdate', $query);
 
 		if (isset($this->request->get['store_id'])) {
@@ -190,6 +191,25 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$data['footer'] = $this->load->controller('common/footer');
 
 		$this->response->setOutput($this->load->view('extension/ocn_theme_ai_simple/theme/ai_simple', $data));
+	}
+
+	/** Wall, Popular and Security left the theme for standalone packages: say what is still waiting for them. */
+	private function extracted(string $query): array {
+		$this->load->model('extension/ocn_theme_ai_simple/extracted');
+		$model = $this->model_extension_ocn_theme_ai_simple_extracted;
+		$model->release();
+		$installer = $this->url->link('marketplace/installer', $query);
+		$modules = $this->url->link('marketplace/extension', $query . '&type=module');
+		$data = ['extracted' => []];
+
+		foreach ($model->pending() as $item) {
+			$data['extracted'][] = sprintf($this->language->get('text_extracted_' . $item['state']), $this->language->get('text_extracted_' . $item['code']),
+				$item['package'], $item['instances'], $item['layouts'], $installer, $modules);
+		}
+
+		$data['extracted_security'] = $model->securityInstalled() ? '' : sprintf($this->language->get('text_extracted_security'), $installer);
+
+		return $data;
 	}
 
 	public function checkUpdate(): void {
@@ -834,6 +854,10 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 	}
 
 	public function menu(string &$route, array &$data): void {
+		// Runs on every admin page, so Extensions > Modules never shows a package as installed under the theme's row.
+		$this->load->model('extension/ocn_theme_ai_simple/extracted');
+		$this->model_extension_ocn_theme_ai_simple_extracted->release();
+
 		$children = [];
 		$query = 'user_token=' . $this->session->data['user_token'];
 		if ($this->user->hasPermission('access', self::ROUTE)) {

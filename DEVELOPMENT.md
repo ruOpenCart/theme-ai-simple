@@ -25,7 +25,7 @@
 - PHP-классы темы: `Opencart\Catalog\Controller\Extension\OcnThemeAiSimple\...` и `Opencart\Admin\Controller\Extension\OcnThemeAiSimple\...`.
 - Свои шаблоны витрины — файлами в `ocn_theme_ai_simple.ocmod/catalog/view/template/`. Это не окмод и не правка ядра.
 - Свой слайдер живёт в `ocn/slider` (пакет `ocn_slider`). Модуль баннера OpenCart на карусели Bootstrap остаётся слайдером по умолчанию.
-- Стена категорий и популярные категории хранятся в [modules](modules/README.md) и собираются вместе с темой.
+- Стена категорий, популярные категории и защита восстановления пароля — самостоятельные пакеты `ocn/wall`, `ocn/popular` и `ocn/security`. Тема оформляет их классы `ocn-wall*` и `ocn-popular*` и не поставляет их файлы. Остальные модули из [modules](modules/README.md) пока собираются вместе с темой.
 - Поля форм хранятся в `catalog/view/template/component/`. Обработчики `src/forms.js` запускаются при первичной загрузке и после замены HTML. Для локальной проверки есть [демо](demo/README.md).
 
 ## Стили и скрипты
