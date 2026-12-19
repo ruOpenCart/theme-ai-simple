@@ -82,6 +82,7 @@ Refresh (админка → Extensions → Modifications, либо тот же �
 ## Когда что использовать
 
 - Шаблоны темы — файлы в расширении, не XML.
+- Шаблон другого расширения `extension/<пакет>/<путь>` тема переопределяет файлом `catalog/view/template/extension/<пакет>/<путь>.twig`. Так пакеты с одинаковым путём, например `module/wall`, не получают чужой шаблон. Прежний поиск `<путь>.twig` без имени пакета оставлен только для пакетов из `Plain::SHORT_OVERRIDES` в `catalog/controller/startup/plain.php`: сейчас это `opencart` (модули `account`, `banner`, `bestseller`, `blog`, `category`, `featured`, `filter`, `html`, `information`, `latest`, `special`, `store`, `topic`, капча `basic`, оплата `bank_transfer`, `cheque`, `cod`, `free_checkout` и `checkout/coupon`, `checkout/reward`, `checkout/shipping`). Новые переопределения кладите только в `extension/<пакет>/`. Согласие `ocn_privacy` тема заменяет отдельно на `component/consent`.
 - Событие — поведение по своему маршруту в коде темы, если хватает `view/.../before` и своих контроллеров. В `Loader::view` непустой `$output` после `view/<маршрут>/before` уже отменяет рендер Twig.
 - Окмод — точечная правка чужого PHP или Twig, когда события недостаточно. Не патчите каждый контроллер, если есть одна общая точка.
 

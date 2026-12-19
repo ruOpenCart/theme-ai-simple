@@ -7,6 +7,8 @@ use Opencart\System\Library\Extension\OcnThemeAiSimple\ReviewMedia;
 require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/style_settings.php';
 require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/notice.php';
 class Plain extends \Opencart\System\Engine\Controller {
+	// Packages whose templates the theme replaces at <path>.twig instead of extension/<package>/<path>.twig.
+	private const SHORT_OVERRIDES = ['opencart'];
 	// The model and view events share the same controller for the current request.
 	private array $subscriptionStatuses = [];
 	private array $headerTrees = [];
@@ -1009,16 +1011,17 @@ class Plain extends \Opencart\System\Engine\Controller {
 		}
 
 		if (str_starts_with($route, 'extension/')) {
-			if (!str_starts_with($route, 'extension/ocn_theme_ai_simple/')) {
-				$parts = explode('/', $route);
+			$parts = explode('/', $route, 3);
 
-				if (count($parts) >= 3) {
-					$relative = implode('/', array_slice($parts, 2));
-					$override = DIR_EXTENSION . 'ocn_theme_ai_simple/catalog/view/template/' . $relative . '.twig';
+			if (count($parts) === 3 && $parts[1] !== 'ocn_theme_ai_simple') {
+				$templates = DIR_EXTENSION . 'ocn_theme_ai_simple/catalog/view/template/';
 
-					if (is_file($override)) {
-						$route = 'extension/ocn_theme_ai_simple/' . $relative;
-					}
+				// An override of extension/<package>/<path> lives in extension/<package>/<path>.twig, so packages with the same
+				// path never pick up each other's template. The path without the package name stays for SHORT_OVERRIDES.
+				if (is_file($templates . $route . '.twig')) {
+					$route = 'extension/ocn_theme_ai_simple/' . $route;
+				} elseif (in_array($parts[1], self::SHORT_OVERRIDES, true) && is_file($templates . $parts[2] . '.twig')) {
+					$route = 'extension/ocn_theme_ai_simple/' . $parts[2];
 				}
 			}
 
