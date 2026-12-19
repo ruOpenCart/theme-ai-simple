@@ -39,6 +39,6 @@ Copy-Item dist/ocn_theme_ai_simple.ocmod.zip dist/ocn_theme_ai_simple-4.1.2.0.oc
 
 ## Новая версия
 
-1. Укажите одинаковую четырёхкомпонентную версию в `ocn_theme_ai_simple.ocmod/install.json`, `ocn_theme_ai_simple.ocmod/ocmod/ocn_theme_ai_simple.ocmod.xml`, `composer.json` и манифестах `modules/ocn_*/*.ocmod/install.json`. Запустите `node .github/check-version.mjs`. Статус Beta указывайте отдельно. В основном репозитории синхронизируйте манифест OCN Slider и соберите его архив с версией темы.
+1. Синхронизируйте версию темы в `ocn_theme_ai_simple.ocmod/install.json`, `ocn_theme_ai_simple.ocmod/ocmod/ocn_theme_ai_simple.ocmod.xml`, `composer.json` и манифестах ещё не выделенных модулей `modules/ocn_*/*.ocmod/install.json`. Запустите `node .github/check-version.mjs`. Статус Beta указывайте отдельно. Только до [выделения слайдера](modules/MIGRATION.md) синхронизируйте и его манифест в основном репозитории. Версии самостоятельных модулей при выпуске темы не меняются.
 2. В `CHANGELOG.md` используйте заголовок `## v4.1.2.0 Beta` для предварительного выпуска или `## v4.1.2.0` для стабильного. Подставьте номер новой версии. Обновите `README.md`, соберите тему, проверьте ZIP и зафиксируйте изменения.
 3. Отправьте `main` и проверьте сборку. Создайте аннотированный тег для коммита выпуска, например `git tag -a v4.1.2.0 -m "[OCN] AI Simple 4.1.2.0 Beta"`. Отправьте его отдельной командой `git push origin v4.1.2.0`. Номер тега должен совпадать с версией темы.
