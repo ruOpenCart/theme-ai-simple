@@ -56,6 +56,17 @@ if (!is_dir($stagingDir) && !mkdir($stagingDir, 0777, true) && !is_dir($stagingD
 }
 
 $copied = copyPackage($packageRoot, $stagingDir);
+// The theme and module updaters both allow this directory in standalone archives.
+$licenses = $stagingDir . '/system/library/licenses';
+if (!is_dir($licenses) && !mkdir($licenses, 0777, true) && !is_dir($licenses)) {
+	throw new RuntimeException('Не удалось создать каталог лицензий.');
+}
+foreach (['LICENSE', 'LICENSE.ru.txt'] as $license) {
+	if (!copy($scriptDir . '/' . $license, $licenses . '/' . $license)) {
+		throw new RuntimeException('Не удалось добавить ' . $license);
+	}
+	$copied++;
+}
 if ($version !== $install['version']) {
 	writeFile($stagingDir . '/' . MODIFIER, str_replace('<version>' . $install['version'] . '</version>', '<version>' . $version . '</version>', $xml));
 }
