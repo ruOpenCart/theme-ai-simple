@@ -1,74 +1,31 @@
-OCN: AI Simple 4.1.6.0 Beta for OpenCart 4.1
+OCN: AI Simple 1.0.0 for OpenCart 4.1.0.4
 
-AI Simple is an open-source, responsive storefront theme with English and Russian interfaces. Preview five styles in the admin panel, set the store's default appearance and choose which settings shoppers can change.
+AI Simple is a responsive storefront theme with English and Russian interfaces. Preview Classic, Compact, Minimal, Soft and Showcase before saving. Set colours for light and dark mode and choose which appearance settings shoppers can change.
 
-Requires OpenCart 4.1 and PHP 8.1 or later. PHP 8.3 or later is recommended. Tested on stock OpenCart 4.1.0.4. Checking GitHub releases requires PHP cURL. This is a beta release. Test your OpenCart build and third-party extensions on a staging copy before deploying to a live store.
+COMPATIBILITY
 
-NEW IN 4.1.6.0 BETA
+Minimum and tested OpenCart version: 4.1.0.4. Requires PHP 8.1 or later. The storefront runs without jQuery and uses Bootstrap 6.0.0-alpha.2, Font Awesome Free 7.3.1 and PhotoSwipe 5.4.4. The update checker uses PHP cURL. Installing updates also requires ZIP and DOM.
 
-OCN: Menu Builder
-Create separate menus for the header, the Catalogue button and store layouts. Drag categories, brands, pages, links, banners and products into place. A selection can include up to eight products. Target items by device, page, category or manufacturer. On mobile, choose an accordion or navigation that opens one level at a time.
+STOREFRONT
 
-OCN: Quick Order
-Shoppers can order a single product directly from its page. They review options, quantity and total, enter a name and phone number and confirm consent. The order receives a number and appears under Sales > Orders. The shopper's cart stays intact. A manager calls to arrange payment and delivery. The form takes no online payment and excludes delivery charges.
-
-ALSO ADDED SINCE 4.1.2.0
-
-- Filter chips, mobile filters, configurable grid columns, a Load more button and loading indicators. Search handles typos and incorrect keyboard layouts.
-- Quick view for simple options, linked products by colour and size, live prices, discounted bundles, targeted product tabs and PDF documents. Show progress towards free shipping in the cart.
-- Product questions, reviews with photos and videos, and back-in-stock alerts for selected options. Alerts require configured store email and an hourly OpenCart scheduler.
-- Store benefits, product collections, recently viewed products, scheduled notices, a footer editor, settings history and backups.
-
-FEATURES
-
-- Compare Classic, Compact, Minimal, Soft and Showcase in a live preview before saving.
-- Choose from ten accent colours or enter your own. Set page, card and text colours separately for light and dark mode.
-- Control which palettes shoppers can choose, show or hide the settings button and manage icon labels separately for desktop and mobile.
-- The Version tab lets you check GitHub releases, read release notes and confirm installation of eligible updates.
-
-SHOPPING EXPERIENCE
-
-- Mobile shoppers can open the catalogue from the bottom navigation bar. Cart items appear as cards with quantity controls that recalculate totals.
-- Shoppers can browse a grid or list and see which products are already on their wish list or comparison list.
-- The comparison page can filter products by category and show only differences. Shoppers can open a product gallery directly from the comparison table.
-- Checkout displays validation messages beside the relevant fields and supports guest checkout when enabled in the store.
-- Language and currency changes update the storefront without a full page reload and retain form entries.
-
-TECHNICAL NOTES
-
-The storefront uses Bootstrap 6.0.0-alpha.2, native JavaScript and PhotoSwipe. It runs without jQuery and requires no core file edits. Check any extensions that depend on jQuery or the default storefront markup, especially payment, shipping and CAPTCHA integrations. The packaged ZIP requires no local build tools.
+- The desktop category menu moves overflow items under More. Long category names wrap on mobile.
+- Shoppers can switch between grid and list views and compare only the features that differ.
+- Product pages offer galleries, linked colour and size variants, live prices and configurable product tabs.
+- Mobile cart cards recalculate totals when quantities change. Checkout displays validation messages beside the relevant fields.
 
 INSTALLATION
 
-1. Back up your files and database. Start with a staging copy.
-2. Use the installation package named ocn_theme_ai_simple.ocmod.zip. Keep this filename because OpenCart uses it to identify the extension. On GitHub, select the packaged ZIP under Assets for the intended release. The Source code downloads require a separate build.
-3. Upload and install the ZIP in Extensions > Installer. Open Extensions > Extensions, select Themes and install OCN: AI Simple.
-4. Open OCN > AI Simple, enable the theme, set it as the default and save.
-5. Check a product page, add items to the cart and place a test order. To return to the stock theme, clear the default theme option in AI Simple and save.
+1. Back up the store files and database. If you use the old AI Simple 4.1.x.y package, use a separate clean installation. Direct upgrades from that series are unsupported.
+2. Upload and install ocn_theme_ai_simple.ocmod.zip in Extensions > Installer.
+3. Open Extensions > Extensions, select Themes and install OCN: AI Simple.
+4. Open OCN > AI Simple, enable the theme, make it the default and save.
+5. Test product options, the cart, shipping and payment on a staging copy. To return to the stock theme, clear the default theme option in AI Simple and save.
 
 OPTIONAL MODULES
 
-The theme ZIP includes the module files. After installing or upgrading the theme, go to Extensions > Extensions > Modules. Install each module you want separately, configure it for your store and enable it. No additional ZIP files are needed. Create instances of content blocks such as Popular Categories, Category Wall and Product Collections and assign them to layouts. If you use standalone editions of these modules, verify layout assignments on staging because routes and instance codes may differ.
+The theme ZIP contains the theme only. Menu Builder, Slider, Quick Order, Filters, Promotions, Back-in-stock Alerts and other OCN extensions have separate installation ZIPs and independent versions. Install and enable only the extensions you need. For layout modules, create instances and assign them to layouts.
 
-In Menu Builder, create and save a menu, then choose where to display it. You can switch off header integration under OCN > AI Simple > Menu and keep existing menus and layout assignments.
-
-For Quick Order, choose a published consent page and an order status for orders awaiting confirmation. Guests need guest checkout and public prices. Supported option types are select, radio, checkbox and date. Use standard checkout for subscriptions, downloadable products, other option types and third-party order total extensions. The button is also hidden if stock falls below the minimum order quantity.
-
-The separate Privacy extension collects consent only when enabled. Before enabling it, select your consent and privacy policy pages under OCN > Privacy. If the standalone ocn_privacy extension is already installed, the theme uses it.
-
-UPGRADING
-
-Version 4.1.0.0 Beta has no built-in updater. Test the ZIP upgrade on staging and save the theme settings for the main store after installation. For subsequent updates through the Version tab, the server needs access to GitHub and the PHP ZIP and DOM extensions. Back up first because installing an update replaces theme files.
-
-PROJECT LINKS
+Quick Order requires a consent page and an order status for requests awaiting a call. Back-in-stock alerts require working store email and the OpenCart scheduler.
 
 Documentation and source code
 https://github.com/ruOpenCart/theme-ai-simple
-
-Releases
-https://github.com/ruOpenCart/theme-ai-simple/releases
-
-Issue reports
-https://github.com/ruOpenCart/theme-ai-simple/issues
-
-Please include your OpenCart, theme and PHP versions, browser, steps to reproduce and the expected result. Remove customer information and admin URLs from screenshots.
