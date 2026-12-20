@@ -1,5 +1,5 @@
 <?php
-// Run after packaging. Optionally pass a published 4.1.1.0 ZIP as the starting installation.
+// Run after packaging. Only temporary copies of the current ZIP are modified.
 namespace Opencart\System\Engine;
 
 use Opencart\Admin\Controller\Extension\OcnThemeAiSimple\Theme\AiSimple;
@@ -115,6 +115,7 @@ check(mkdir($tmp, 0700), 'Temporary directory unavailable');
 define('DIR_EXTENSION', $tmp . '/extension/');
 define('DIR_STORAGE', $tmp . '/storage/');
 define('DB_PREFIX', '');
+define('VERSION', '4.1.0.4');
 
 try {
 	$root = DIR_EXTENSION . CODE;
@@ -123,25 +124,30 @@ try {
 	$package = dirname(__DIR__) . '/dist/' . CODE . '.ocmod.zip';
 	mkdir(dirname($archive), 0700, true);
 	mkdir(DIR_EXTENSION, 0700);
-	check(copy($argv[1] ?? $package, $archive) && copy($package, $next), 'Missing ZIP');
+	check(copy($package, $archive) && copy($package, $next), 'Missing ZIP');
 
 	// Only edit disposable copies. Force different OCMOD XML even for a local rebuild.
-	foreach ([$archive => '4.1.1.0', $next => '4.1.2.0'] as $path => $version) {
+	foreach ([$archive => '1.0.0-beta.2', $next => '1.0.0-beta.10'] as $path => $version) {
 		$zip = new ZipArchive();
 		check($zip->open($path) === true, 'Cannot read fixture');
 		$meta = json_decode($zip->getFromName('install.json'), true, 16, JSON_THROW_ON_ERROR);
-		if ($path !== $archive || !isset($argv[1])) {
-			$meta['version'] = $version;
-			$zip->addFromString('install.json', json_encode($meta, JSON_THROW_ON_ERROR));
-			$zip->addFromString(XML, preg_replace('~<version>[^<]+</version>~', '<version>' . $version . '</version>', $zip->getFromName(XML)));
-		}
+		$meta['version'] = $version;
+		$zip->addFromString('install.json', json_encode($meta, JSON_THROW_ON_ERROR));
+		$zip->addFromString(XML, preg_replace('~<version>[^<]+</version>~', '<version>' . $version . '</version>', $zip->getFromName(XML)));
 		check($zip->close(), 'Cannot write fixture');
 	}
 
+	mkdir($root . '/system/library', 0700, true);
+	foreach (['theme_package.php', 'theme_version.php'] as $file) {
+		copy(SOURCE . 'system/library/' . $file, $root . '/system/library/' . $file);
+	}
 	require SOURCE . 'admin/model/theme/update.php';
+	foreach (['theme_package.php', 'theme_version.php'] as $file) {
+		unlink($root . '/system/library/' . $file);
+	}
 	$sql = new PDO('sqlite::memory:');
 	$sql->exec("CREATE TABLE extension_install(extension_install_id, status, version, name, description, author, link);
-		INSERT INTO extension_install VALUES(7, 1, '4.1.1.0', '', '', '', '');
+		INSERT INTO extension_install VALUES(7, 1, '1.0.0-beta.2', '', '', '', '');
 		CREATE TABLE extension_path(extension_install_id INTEGER, path TEXT UNIQUE);
 		CREATE TABLE modification(modification_id, extension_install_id, status, xml, name, description, author, link, version);
 		CREATE TABLE setting(setting_id INTEGER PRIMARY KEY, store_id INTEGER, code, key, value);
@@ -153,8 +159,8 @@ try {
 		INSERT INTO layout_module VALUES(1,'wall.4'),(1,'popular.5');");
 
 	$update = new Update($sql);
-	$original = (new \ReflectionMethod(Update::class, 'stage'))->invoke($update, $archive, $root, '4.1.1.0');
-	$sql->prepare("INSERT INTO modification VALUES(9,7,1,?,'','','','','4.1.1.0')")->execute([$original['mod']['xml']]);
+	$original = (new \ReflectionMethod(Update::class, 'stage'))->invoke($update, $archive, $root, '1.0.0-beta.2');
+	$sql->prepare("INSERT INTO modification VALUES(9,7,1,?,'','','','','1.0.0-beta.2')")->execute([$original['mod']['xml']]);
 	foreach ($original['paths'] as $path) {
 		$update->addPath(7, $path);
 	}
@@ -169,9 +175,57 @@ try {
 	$update->addPath(7, CODE . '/obsolete.txt');
 	check($update->canUpdate(), 'Cannot update a managed installation');
 
+	$sql->exec("UPDATE extension_install SET version = '4.1.6.0'");
+	check(!$update->canUpdate(), 'Legacy version treated as a SemVer installation');
+	$sql->exec("UPDATE extension_install SET version = '1.0.0-beta.2'");
+
+	$reject = static function (string $path, string $version, string $reason) use ($update, $archive, $before, $settings, $snapshot): void {
+		try {
+			$update->apply($path, $version);
+			throw new \RuntimeException('Accepted invalid update: ' . $reason);
+		} catch (\RuntimeException $e) {
+			check($e->getMessage() === $reason, $e->getMessage());
+		}
+		check($before === hash_file('sha256', $archive) && $settings === $snapshot() && $update->canUpdate(), 'Rejected update changed the installation');
+	};
+
+	$reject($next, '4.1.6.0', 'Invalid release version');
+	$reject($next, '1.0.0-beta.2', 'Unexpected update direction');
+	$reject($next, '1.0.0-beta.2+local', 'Unexpected update direction');
+	$invalid = $tmp . '/invalid.zip';
+	file_put_contents($invalid, 'broken ZIP');
+	$reject($invalid, '1.0.0-beta.10', 'Invalid archive');
+
+	foreach ([
+		['xml', 'OCMOD version mismatch'],
+		['module', 'Bundled module in theme archive'],
+		['missing', 'Incomplete package'],
+		['php', 'Incompatible or untested environment'],
+		['core', 'Incompatible or untested environment'],
+		['untested', 'Incompatible or untested environment'],
+		['metadata', 'Incompatible or untested environment']
+	] as [$case, $reason]) {
+		check(copy($next, $invalid), 'Missing fixture');
+		$zip = new ZipArchive();
+		check($zip->open($invalid) === true, 'Cannot open invalid fixture');
+		$meta = json_decode($zip->getFromName('install.json'), true, 16, JSON_THROW_ON_ERROR);
+		match ($case) {
+			'xml' => $zip->addFromString(XML, str_replace('1.0.0-beta.10', '1.0.0-beta.11', $zip->getFromName(XML))),
+			'module' => $zip->addFromString('admin/controller/module/wall.php', '<?php'),
+			'missing' => $zip->deleteName('system/library/theme_package.php'),
+			'php' => $meta['compatibility']['php_min'] = '99.0',
+			'core' => $meta['compatibility'] = ['opencart_min' => '4.1.0.5', 'opencart_tested' => ['4.1.0.5'], 'php_min' => '8.1'],
+			'untested' => $meta['compatibility']['opencart_tested'] = ['4.1.0.5'],
+			'metadata' => $meta['compatibility'] = []
+		};
+		$zip->addFromString('install.json', json_encode($meta, JSON_THROW_ON_ERROR));
+		check($zip->close(), 'Cannot write invalid fixture');
+		$reject($invalid, '1.0.0-beta.10', $reason);
+	}
+
 	$update->failRefresh = true;
 	try {
-		$update->apply($next, '4.1.2.0', false, '4.1.1.0');
+		$update->apply($next, '1.0.0-beta.10', false, '1.0.0-beta.2');
 		throw new \RuntimeException('Failed refresh accepted');
 	} catch (\RuntimeException $e) {
 		check($e->getMessage() === 'OCMOD refresh failed', $e->getMessage());
@@ -179,19 +233,19 @@ try {
 	check($before === hash_file('sha256', $archive) && is_file($root . '/obsolete.txt') && $update->canUpdate(), 'Failed rollback');
 	check($settings === $snapshot(), 'Failed update changed store settings');
 	$update->failRefresh = false;
-	$update->apply($next, '4.1.2.0', false, '4.1.1.0');
-	check($update->getInstallByCode(CODE)['version'] === '4.1.2.0' && $update->canUpdate(), 'Installer version or paths');
+	$update->apply($next, '1.0.0-beta.10', false, '1.0.0-beta.2');
+	check($update->getInstallByCode(CODE)['version'] === '1.0.0-beta.10' && $update->canUpdate(), 'Installer version or paths');
 	check(!file_exists($root . '/obsolete.txt') && hash_file('sha256', $next) === hash_file('sha256', $archive), 'Installer files');
 	check($before === hash_file('sha256', glob(dirname($archive) . '/*.backup.zip')[0]), 'Missing original archive');
 	check($settings === $snapshot(), 'Update changed settings, modules or layouts');
 	$sql->exec('UPDATE modification SET status = 0');
 	$update->failRefresh = true; // Refresh must not run for a disabled modification.
 	$backup = glob(dirname($archive) . '/*.backup.zip')[0];
-	$update->apply($backup, '4.1.1.0', true, '4.1.2.0');
-	$update->apply($next, '4.1.2.0', false, '4.1.1.0');
+	$update->apply($backup, '1.0.0-beta.2', true, '1.0.0-beta.10');
+	$update->apply($next, '1.0.0-beta.10', false, '1.0.0-beta.2');
 	check(!$update->getModificationByCode(CODE)['status'] && $settings === $snapshot(), 'Disabled OCMOD or store data changed');
 
-	// Load lifecycle code only from the checkout, never from an optional input archive.
+	// Load lifecycle helpers from the checkout.
 	foreach (['style_settings.php', 'theme_version.php'] as $file) {
 		copy(SOURCE . 'system/library/' . $file, $root . '/system/library/' . $file);
 	}

@@ -1,6 +1,12 @@
 <?php
 namespace Opencart\Admin\Model\Extension\OcnThemeAiSimple\Theme;
 
+use Opencart\System\Library\Extension\OcnThemeAiSimple\ThemePackage;
+use Opencart\System\Library\Extension\OcnThemeAiSimple\ThemeVersion;
+
+require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/theme_package.php';
+require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/theme_version.php';
+
 class Update extends \Opencart\System\Engine\Model {
 	private const CODE = 'ocn_theme_ai_simple';
 	private const XML = 'ocmod/' . self::CODE . '.ocmod.xml';
@@ -21,7 +27,7 @@ class Update extends \Opencart\System\Engine\Model {
 	public function apply(string $zipPath, string $version, bool $downgrade = false, string $expected = ''): void {
 		$this->permissions();
 		$this->check(stream_is_local($zipPath) && is_file($zipPath) && !is_link($zipPath), 'Invalid release file');
-		$this->check($this->validVersion($version), 'Invalid release version');
+		$this->check(ThemeVersion::valid($version), 'Invalid release version');
 
 		$lock = fopen(DIR_STORAGE . 'marketplace/.' . self::CODE . '.lock', 'c');
 		$this->check($lock !== false, 'Cannot open update lock');
@@ -30,8 +36,8 @@ class Update extends \Opencart\System\Engine\Model {
 			$this->check(flock($lock, LOCK_EX | LOCK_NB), 'Update already in progress');
 			$installed = $this->installation();
 			$this->check($expected === '' || $installed['version'] === $expected, 'Installed version changed');
-			$this->check(version_compare($version, $installed['version'], $downgrade ? '<' : '>'), 'Unexpected update direction');
-			$this->check(str_starts_with($version, '4.1.') && version_compare($version, '4.1.1.0', '>='), 'Incompatible module set');
+			$direction = ThemeVersion::compare($version, $installed['version']);
+			$this->check($downgrade ? $direction < 0 : $direction > 0, 'Unexpected update direction');
 
 			$id = bin2hex(random_bytes(10));
 			$work = DIR_EXTENSION . '.' . self::CODE . '-' . $id;
@@ -80,7 +86,7 @@ class Update extends \Opencart\System\Engine\Model {
 
 		$this->load->model('setting/extension');
 		$install = $this->model_setting_extension->getInstallByCode(self::CODE);
-		$this->check(!empty($install['status']) && $this->validVersion($install['version']), 'No installed release');
+		$this->check(!empty($install['status']) && ThemeVersion::valid($install['version']), 'No installed release');
 		$id = (int)$install['extension_install_id'];
 
 		$this->load->model('setting/modification');
@@ -115,10 +121,6 @@ class Update extends \Opencart\System\Engine\Model {
 		}
 	}
 
-	private function validVersion(string $version): bool {
-		return (bool)preg_match('/^4\.\d+\.\d+\.\d+$/D', $version);
-	}
-
 	private function stage(string $archive, string $target, string $version): array {
 		$zip = new \ZipArchive();
 		$this->check($zip->open($archive, \ZipArchive::RDONLY | \ZipArchive::CHECKCONS) === true, 'Invalid archive');
@@ -137,6 +139,7 @@ class Update extends \Opencart\System\Engine\Model {
 				$this->check($zip->getExternalAttributesIndex($i, $os, $attrs) && in_array(($attrs >> 16) & 0170000, [0, 0100000], true), 'Invalid ZIP entry type');
 				$this->check(!isset($seen[strtolower($name)]) && strlen($name) <= 230 && !preg_match('~\.(?:/|$)~D', $name), 'Duplicate or invalid path');
 				$seen[strtolower($name)] = true;
+				$this->check(!ThemePackage::extractedFile(strtolower($name)), 'Bundled module in theme archive');
 				$this->check($name === self::XML || in_array($name, ['install.json', 'assets.json', 'palettes.json', 'live.php'], true)
 					|| preg_match('~^(?:admin|catalog|system/(?:library|config))/(?:[a-zA-Z0-9_-][a-zA-Z0-9_.-]*/)*[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$~D', $name), 'Invalid package path');
 
@@ -145,12 +148,15 @@ class Update extends \Opencart\System\Engine\Model {
 
 				if ($name === self::XML) {
 					$mod = $this->modification($content);
+					$this->check($mod['version'] === $version, 'OCMOD version mismatch');
 					continue;
 				}
 
 				if ($name === 'install.json') {
 					$meta = json_decode($content, true, 16, JSON_THROW_ON_ERROR);
 					$this->check(($meta['code'] ?? '') === self::CODE && ($meta['version'] ?? '') === $version, 'Wrong release');
+					$compatibility = ThemePackage::compatibility($meta, VERSION, PHP_VERSION);
+					$this->check($compatibility['status'] === 'tested', 'Incompatible or untested environment');
 				}
 
 				$path = self::CODE;
@@ -168,7 +174,7 @@ class Update extends \Opencart\System\Engine\Model {
 				$this->check(!file_exists($file) && file_put_contents($file, $content) === $entry['size'], 'Cannot stage file');
 			}
 
-			foreach (['admin/controller/theme/ai_simple.php', 'admin/controller/privacy/privacy.php', 'admin/model/theme/update.php', 'system/library/theme_release.php', 'system/library/theme_version.php', 'catalog/controller/startup/plain.php', 'assets.json', 'palettes.json', 'catalog/view/stylesheet/theme.css', 'catalog/view/javascript/theme.js'] as $required) {
+			foreach (['admin/controller/theme/ai_simple.php', 'admin/controller/privacy/privacy.php', 'admin/model/theme/update.php', 'system/library/theme_release.php', 'system/library/theme_version.php', 'system/library/theme_package.php', 'catalog/controller/startup/plain.php', 'assets.json', 'palettes.json', 'catalog/view/stylesheet/theme.css', 'catalog/view/javascript/theme.js', 'catalog/view/stylesheet/combined.css', 'catalog/view/javascript/combined.js'] as $required) {
 				$this->check(is_file($target . '/' . $required) && filesize($target . '/' . $required) > 0, 'Incomplete package');
 			}
 

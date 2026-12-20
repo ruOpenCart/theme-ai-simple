@@ -5,6 +5,7 @@ use Opencart\System\Library\Extension\OcnThemeAiSimple\LinkedVariants;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\ProductTabs;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\ProductDocuments;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\StyleSettings;
+use Opencart\System\Library\Extension\OcnThemeAiSimple\ThemePackage;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\ThemeRelease;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\ThemeVersion;
 
@@ -13,6 +14,7 @@ require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/notice.php';
 require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/linked_variants.php';
 require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/product_tabs.php';
 require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/theme_version.php';
+require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/theme_package.php';
 class AiSimple extends \Opencart\System\Engine\Controller {
 	private const THEME_CODE = 'ai_simple';
 
@@ -43,9 +45,15 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$data['palette_version'] = filemtime($view . 'javascript/palette.js');
 		$data['theme_version'] = ThemeVersion::get();
 		$data['php_version'] = PHP_VERSION;
-		$data['php_minimum'] = '8.1';
+		$manifest = json_decode((string)file_get_contents(DIR_EXTENSION . 'ocn_theme_ai_simple/install.json'), true);
+		$compatibility = ThemePackage::compatibility(is_array($manifest) ? $manifest : [], VERSION, PHP_VERSION);
+		$data['opencart_version'] = VERSION;
+		$data['opencart_minimum'] = $compatibility['opencart_min'];
+		$data['opencart_tested'] = implode(', ', $compatibility['opencart_tested']);
+		$data['compatibility_status'] = $compatibility['status'];
+		$data['compatibility_message'] = $this->language->get('text_compatibility_' . $compatibility['status']);
+		$data['php_minimum'] = $compatibility['php_min'];
 		$data['php_recommended'] = '8.3+';
-		$data['php_unsupported'] = version_compare(PHP_VERSION, $data['php_minimum'] . '.0', '<');
 		$query = 'user_token=' . $this->session->data['user_token'];
 		$data['check_update'] = $this->url->link(self::ROUTE . '.checkUpdate', $query);
 		$data += $this->extracted($query);
@@ -276,7 +284,7 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 				'version' => $version,
 				'url' => $item['url'],
 				'beta' => $item['beta'],
-				'downgrade' => version_compare($version, $current, '<'),
+				'downgrade' => ThemeVersion::compare($version, $current) < 0,
 				'can_update' => $reason === '',
 				'reason' => $reason
 			];
@@ -293,7 +301,7 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 			return ['error' => $this->language->get('error_release_stale')];
 		}
 
-		$downgrade = version_compare($version, $current, '<');
+		$downgrade = ThemeVersion::compare($version, $current) < 0;
 		if ($downgrade && ($this->request->post['downgrade'] ?? '') !== '1') {
 			return ['error' => $this->language->get('error_release_request')];
 		}

@@ -409,8 +409,12 @@
     return row
   }
 
+  const number = /0|[1-9]\d*/
+  const identifier = /0|[1-9]\d*|\d*[a-zA-Z-][a-zA-Z0-9-]*/
+  const semver = new RegExp(String.raw`^(${number.source})\.(${number.source})\.(${number.source})(?:-(?:${identifier.source})(?:\.(?:${identifier.source}))*)?(?:\+[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*)?$`)
+
   function showReleases(json) {
-    if (!Array.isArray(json.releases) || !json.releases.every(item => typeof item?.version === 'string' && /^\d+\.\d+\.\d+\.\d+$/.test(item.version))) {
+    if (!Array.isArray(json.releases) || !json.releases.every(item => typeof item?.version === 'string' && semver.test(item.version))) {
       throw new Error(release.dataset.error)
     }
     const stable = json.releases.find(item => item.beta === false)

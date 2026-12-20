@@ -1,7 +1,10 @@
 <?php
 namespace Opencart\System\Library\Extension\OcnThemeAiSimple;
 
+require_once __DIR__ . '/theme_version.php';
+
 final class ThemeRelease {
+	private const FIRST = '1.0.0-beta.1';
 	private const REPO = 'ruOpenCart/theme-ai-simple';
 	private const ASSET = 'ocn_theme_ai_simple.ocmod.zip';
 
@@ -15,20 +18,7 @@ final class ThemeRelease {
 
 			// Atom is display-only. It lacks the API's asset digest and prerelease flag.
 			$xml = self::request('https://github.com/' . self::REPO . '/releases.atom', 4194304);
-			$feed = new \SimpleXMLElement($xml, LIBXML_NONET);
-			$list = [];
-			foreach ($feed->entry as $entry) {
-				$tag = basename((string)$entry->id);
-				$title = trim((string)$entry->title);
-				$name = 'OCN: AI Simple ' . substr($tag, 1);
-				$list[] = [
-					'draft' => false,
-					'tag_name' => $tag,
-					'prerelease' => preg_match('/\bBeta$/i', $title) ? true : ($title === $name ? false : null)
-				];
-			}
-
-			return ['limited' => true, 'releases' => self::select($list)];
+			return ['limited' => true, 'releases' => self::atom($xml)];
 		}
 
 		$list = json_decode($body, true, 32, JSON_THROW_ON_ERROR);
@@ -39,42 +29,66 @@ final class ThemeRelease {
 		return ['limited' => false, 'releases' => self::select($list)];
 	}
 
+	public static function atom(string $xml): array {
+		$feed = new \SimpleXMLElement($xml, LIBXML_NONET);
+		$list = [];
+		foreach ($feed->entry as $entry) {
+			$tag = rawurldecode(basename((string)$entry->id));
+			$list[] = [
+				'draft' => false,
+				'tag_name' => $tag,
+				// A prerelease suffix rules out stable; titles cannot prove stable status.
+				'prerelease' => self::preview($tag) ? true : null
+			];
+		}
+
+		return self::select($list);
+	}
+
+	private static function preview(string $version): bool {
+		return str_contains(explode('+', $version, 2)[0], '-');
+	}
+
 	public static function select(array $releases): array {
 		$versions = [];
 		foreach ($releases as $release) {
-			if (($release['draft'] ?? true) !== false || !preg_match('/^v(4\.1\.\d+\.\d+)$/D', $release['tag_name'] ?? '', $match)) {
+			$tag = $release['tag_name'] ?? '';
+			if (($release['draft'] ?? true) !== false || !is_string($tag) || !str_starts_with($tag, 'v') || !ThemeVersion::valid(substr($tag, 1))) {
 				continue;
 			}
 
-			$version = $match[1];
+			$version = substr($tag, 1);
 			$beta = $release['prerelease'] ?? null;
 			$versions[$version] = [
 				'version' => $version,
-				'url' => 'https://github.com/' . self::REPO . '/releases/tag/' . $match[0],
-				'beta' => is_bool($beta) ? $beta : null,
+				'url' => 'https://github.com/' . self::REPO . '/releases/tag/' . rawurlencode($tag),
+				'beta' => $beta === self::preview($version) ? $beta : null,
 				'digest' => ''
 			];
 
-			foreach ($release['assets'] ?? [] as $asset) {
-				if (($asset['name'] ?? '') === self::ASSET && ($asset['state'] ?? '') === 'uploaded' && preg_match('/^sha256:([a-f0-9]{64})$/D', $asset['digest'] ?? '', $hash)) {
+			if (!is_array($release['assets'] ?? null)) {
+				continue;
+			}
+			foreach ($release['assets'] as $asset) {
+				$digest = $asset['digest'] ?? '';
+				if (($asset['name'] ?? '') === self::ASSET && ($asset['state'] ?? '') === 'uploaded' && is_string($digest) && preg_match('/^sha256:([a-f0-9]{64})$/D', $digest, $hash)) {
 					$versions[$version]['digest'] = $hash[1];
 					break;
 				}
 			}
 		}
 
-		uksort($versions, static fn(string $a, string $b): int => version_compare($b, $a));
+		uksort($versions, static fn(string $a, string $b): int => ThemeVersion::compare($b, $a));
 
 		return $versions;
 	}
 
 	public static function reason(array $release, string $current, bool $limited, bool $modify, bool $writable): string {
 		return match (true) {
-			version_compare($release['version'], $current, '==') => 'current',
-			// Earlier packages omit modules registered by this theme.
-			version_compare($release['version'], '4.1.1.0', '<') => 'older',
+			ThemeVersion::compare($release['version'], $current) === 0 => 'current',
+			ThemeVersion::compare($release['version'], self::FIRST) < 0 => 'older',
 			$limited => 'limited',
-			!$release['digest'] || $release['beta'] === null => 'missing',
+			!$release['digest'] || $release['beta'] !== self::preview($release['version']) => 'missing',
 			!$modify => 'permissions',
 			!$writable => 'installation',
 			default => ''
@@ -82,7 +96,7 @@ final class ThemeRelease {
 	}
 
 	public static function download(array $release): string {
-		$url = 'https://github.com/' . self::REPO . '/releases/download/v' . $release['version'] . '/' . self::ASSET;
+		$url = 'https://github.com/' . self::REPO . '/releases/download/v' . rawurlencode($release['version']) . '/' . self::ASSET;
 		$zip = self::request($url, 33554432, true);
 
 		if (!hash_equals($release['digest'], hash('sha256', $zip))) {

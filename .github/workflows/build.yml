@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: 'Опубликовать существующий тег (например, v4.1.0.0). Пустое поле — только сборка.'
+        description: 'Опубликовать существующий тег (например, v1.0.0-beta.1). Пустое поле — только сборка.'
         required: false
         type: string
 
@@ -29,7 +29,7 @@ jobs:
     steps:
       - name: Validate release tag
         if: env.RELEASE_TAG != ''
-        run: '[[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]'
+        run: '[[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9a-zA-Z.-]+)?(\+[0-9a-zA-Z.-]+)?$ ]]'
       - uses: actions/checkout@v6
         with:
           ref: ${{ inputs.release_tag && format('refs/tags/{0}', inputs.release_tag) || '' }}
@@ -46,10 +46,10 @@ jobs:
         run: |
           version=$(node -p "require('./ocn_theme_ai_simple.ocmod/install.json').version")
           test "$RELEASE_TAG" = "v$version"
-          if grep -Fxq "## $RELEASE_TAG Beta" CHANGELOG.md; then
+          grep -Fxq "## $RELEASE_TAG" CHANGELOG.md
+          if [[ "${version%%+*}" == *-* ]]; then
             echo 'beta=true' >> "$GITHUB_OUTPUT"
           else
-            grep -Fxq "## $RELEASE_TAG" CHANGELOG.md
             echo 'beta=false' >> "$GITHUB_OUTPUT"
           fi
           echo "tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
@@ -57,7 +57,7 @@ jobs:
       - name: Check PHP syntax
         run: |
           php -l build.php
-          find ocn_theme_ai_simple.ocmod modules -type f -name '*.php' -print0 | xargs -0 -n 1 php -l
+          find ocn_theme_ai_simple.ocmod -type f -name '*.php' -print0 | xargs -0 -n 1 php -l
       - run: npm ci
       - run: npm run build:combined
       - name: Package and verify extension
@@ -101,10 +101,9 @@ jobs:
           file=ocn_theme_ai_simple.ocmod.zip
           test -s "$file"
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)" = "$COMMIT"
-          title="[OCN] AI Simple ${TAG#v}"
+          title="OCN: AI Simple ${TAG#v}"
           flags=()
           if [[ "$BETA" == true ]]; then
-            title+=" Beta"
             flags+=(--prerelease --latest=false)
           fi
           base="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$TAG"

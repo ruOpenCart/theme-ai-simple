@@ -7,6 +7,14 @@
  * Справка: php ocn/theme/build.php --help
  */
 
+use Opencart\System\Library\Extension\OcnThemeAiSimple\ThemePackage;
+use Opencart\System\Library\Extension\OcnThemeAiSimple\ThemeVersion;
+
+require_once __DIR__ . '/ocn_theme_ai_simple.ocmod/system/library/theme_package.php';
+require_once __DIR__ . '/ocn_theme_ai_simple.ocmod/system/library/theme_version.php';
+
+const MODIFIER = 'ocmod/ocn_theme_ai_simple.ocmod.xml';
+
 $scriptDir = realpath(__DIR__);
 
 if ($scriptDir === false) {
@@ -18,6 +26,19 @@ $requested = parseBuildArgs(scriptArgs());
 $packageRoot = $scriptDir . DIRECTORY_SEPARATOR . 'ocn_theme_ai_simple.ocmod';
 $install = readInstall($packageRoot . DIRECTORY_SEPARATOR . 'install.json');
 $version = $requested['version'] ?? $install['version'];
+
+if (!ThemeVersion::valid($install['version']) || !ThemeVersion::valid($version)) {
+	fail('Нужна версия SemVer, например 1.0.0-beta.1.');
+}
+
+if (ThemePackage::compatibility($install, '', PHP_VERSION)['status'] === 'invalid') {
+	fail('Проверьте требования OpenCart и PHP в install.json.');
+}
+
+$xml = file_get_contents($packageRoot . '/' . MODIFIER);
+if ($xml === false || !str_contains($xml, '<version>' . $install['version'] . '</version>')) {
+	fail('Версия OCMOD не совпадает с install.json.');
+}
 
 $buildRoot = $scriptDir . DIRECTORY_SEPARATOR . 'build';
 $stagingDir = $buildRoot . DIRECTORY_SEPARATOR . 'staging';
@@ -35,17 +56,12 @@ if (!is_dir($stagingDir) && !mkdir($stagingDir, 0777, true) && !is_dir($stagingD
 }
 
 $copied = copyPackage($packageRoot, $stagingDir);
-// Modules that used to be built into the theme are standalone OCN packages now; extractedFile() keeps them out.
-$moduleFiles = [];
+if ($version !== $install['version']) {
+	writeFile($stagingDir . '/' . MODIFIER, str_replace('<version>' . $install['version'] . '</version>', '<version>' . $version . '</version>', $xml));
+}
+
 $install['version'] = $version;
-writeFile($stagingDir . DIRECTORY_SEPARATOR . 'install.json', encodeInstall([
-	'name'        => $install['name'],
-	'description' => $install['description'],
-	'code'        => $install['code'],
-	'version'     => $version,
-	'author'      => $install['author'],
-	'link'        => $install['link'],
-]));
+writeFile($stagingDir . DIRECTORY_SEPARATOR . 'install.json', encodeInstall($install));
 
 if (!is_dir($distDir) && !mkdir($distDir, 0777, true) && !is_dir($distDir)) {
 	fail('Не удалось создать ' . $distDir);
@@ -56,7 +72,7 @@ if (is_file($zipPath)) {
 }
 
 writeZip($stagingDir, $zipPath);
-verifyZip($zipPath, $version, $moduleFiles);
+verifyZip($zipPath, $install);
 
 fwrite(STDOUT, 'Версия: ' . $version . PHP_EOL);
 fwrite(STDOUT, 'Файлов пакета: ' . $copied . PHP_EOL);
@@ -79,8 +95,8 @@ function buildUsage(): string {
 	return implode(PHP_EOL, [
 		'Сборка темы. Запуск из корня форка или из каталога скрипта:',
 		'  php ocn/theme/build.php',
-		'  php build.php 4.1.0.0',
-		'  php build.php --version=4.1.0.0',
+		'  php build.php 1.0.0-beta.1',
+		'  php build.php --version=1.0.0-beta.1',
 		'Без версии поле version берётся из ocn_theme_ai_simple.ocmod/install.json.',
 		'Рабочее дерево не меняется. Zip пишется в dist/.',
 	]);
@@ -234,7 +250,7 @@ function clearStagingDirectory(string $dir): void {
 	}
 }
 
-function copyPackage(string $packageRoot, string $stagingDir, array $bindings = [], array &$moduleFiles = []): int {
+function copyPackage(string $packageRoot, string $stagingDir): int {
 	if (!is_dir($packageRoot)) {
 		fail('Нет каталога пакета: ' . $packageRoot);
 	}
@@ -259,16 +275,7 @@ function copyPackage(string $packageRoot, string $stagingDir, array $bindings = 
 		if (file_exists($target)) {
 			fail('Конфликт файлов при сборке: ' . $relative);
 		}
-		if ($bindings && !preg_match('~^(admin|catalog)/~', $relative)) {
-			fail('Неожиданный файл модуля: ' . $relative);
-		}
 		copyInto($stagingDir, $relative, $item->getPathname());
-		if ($bindings) {
-			$moduleFiles[] = $relative;
-			if (preg_match('/[.](php|twig|js|css)$/', $relative)) {
-				writeFile($target, strtr(file_get_contents($target), $bindings));
-			}
-		}
 		$count++;
 	}
 
@@ -396,32 +403,7 @@ function writeZip(string $stagingDir, string $zipPath): void {
 	$builder->save($zipPath);
 }
 
-/**
- * Files of Slider, Wall, Popular, Security, Benefits, Collections, Footer, Menu Builder, Reviews and Questions,
- * Quick Order and Search, which left the theme.
- */
-function extractedFile(string $name): bool {
-	$modules = 'wall|popular|slider|benefits|collections|footer|menu_builder|feedback|quick_order|ocn_search';
-
-	return (bool)preg_match('~^(?:admin|catalog)/(?:controller|model|language/[a-z-]+|view/template)/module/(?:' . $modules . ')\.(?:php|twig)$'
-		. '|^(?:admin|catalog)/view/(?:stylesheet|javascript)/(?:' . $modules . '|menu_tree)\.(?:css|js)$'
-		. '|^admin/model/(?:benefits|collections|footer|menu_builder|menu_tree|feedback|quick_order)\.php$'
-		. '|^admin/view/template/module/(?:editor|tree)\.twig$'
-		. '|^catalog/model/catalog/(?:menu_builder|product_review)\.php$'
-		. '|^catalog/model/module/(?:quick_order|ocn_search)\.php$'
-		. '|^catalog/model/(?:feedback|review|search)\.php$'
-		. '|^catalog/controller/(?:search|product/review_media)\.php$'
-		. '|^catalog/controller/event/(?:security|viewed|footer|menu_builder|review|button|search)\.php$'
-		. '|^catalog/language/[a-z-]+/event/security\.php$'
-		. '|^system/library/(?:benefits|footer_link|review_changes|review_media|search)\.php$'
-		. '|^admin/(?:model|language/[a-z-]+|view/template)/privacy/[a-z_]+\.(?:php|twig)$'
-		. '|^admin/view/(?:stylesheet|javascript)/privacy(?:-preview)?\.(?:css|js)$'
-		. '|^catalog/(?:controller|model|language/[a-z-]+)/other/(?:consent|cookie)\.php$'
-		. '|^catalog/view/template/other/consent\.twig$'
-		. '|^system/config/privacy\.php$~', $name);
-}
-
-function verifyZip(string $zipPath, string $version, array $moduleFiles): void {
+function verifyZip(string $zipPath, array $install): void {
 	$required = [
 		'install.json',
 		'catalog/view/template/component/consent.twig',
@@ -456,6 +438,7 @@ function verifyZip(string $zipPath, string $version, array $moduleFiles): void {
 		'system/library/style_settings.php',
 		'system/library/notice.php',
 		'system/library/theme_version.php',
+		'system/library/theme_package.php',
 		'system/library/theme_release.php',
 		'admin/model/theme/update.php',
 		'catalog/view/javascript/appearance.js',
@@ -469,7 +452,7 @@ function verifyZip(string $zipPath, string $version, array $moduleFiles): void {
 	foreach (['field', 'input', 'checkbox', 'switch', 'combobox', 'search', 'password', 'otp', 'date'] as $component) {
 		$required[] = "catalog/view/template/component/$component.twig";
 	}
-	$required = array_merge($required, $moduleFiles);
+	$required[] = MODIFIER;
 	$entries = zipEntries($zipPath);
 
 	foreach ($entries as $name) {
@@ -491,7 +474,7 @@ function verifyZip(string $zipPath, string $version, array $moduleFiles): void {
 
 		// Modules that ship as standalone packages. A copy in the theme would own their module codes again
 		// and stop the package from moving the data of the bundled module.
-		if (extractedFile($normalized)) {
+		if (ThemePackage::extractedFile($normalized)) {
 			fail('В zip попал файл выделенного модуля: ' . $name . '. Удалите его из ocn_theme_ai_simple.ocmod.');
 		}
 	}
@@ -504,8 +487,12 @@ function verifyZip(string $zipPath, string $version, array $moduleFiles): void {
 
 	$decoded = json_decode(zipRead($zipPath, 'install.json'), true);
 
-	if (!is_array($decoded) || ($decoded['version'] ?? '') !== $version || ($decoded['code'] ?? '') !== 'ocn_theme_ai_simple') {
-		fail('install.json архива не содержит код ocn_theme_ai_simple и версию ' . $version);
+	if ($decoded !== $install || $decoded['code'] !== 'ocn_theme_ai_simple') {
+		fail('Манифест архива не совпадает с данными темы.');
+	}
+
+	if (!str_contains(zipRead($zipPath, MODIFIER), '<version>' . $install['version'] . '</version>')) {
+		fail('Версия OCMOD в архиве не совпадает с install.json.');
 	}
 
 	$header = zipRead($zipPath, 'catalog/view/template/common/header.twig');
