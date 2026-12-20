@@ -1,4 +1,7 @@
 <?php
+$_['text_ocn_menu_more'] = 'More';
+$_['text_ocn_menu_expand'] = 'Show more';
+$_['text_ocn_menu_collapse'] = 'Show less';
 $_['text_ocn_restock_title'] = 'Back-in-stock alert';
 $_['text_ocn_restock_hint'] = 'Select an out-of-stock option. We’ll email you when it becomes available.';
 $_['text_ocn_restock_sold'] = 'We’ll email you once when this product is back in stock.';

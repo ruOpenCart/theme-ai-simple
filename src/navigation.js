@@ -1,4 +1,5 @@
 import { initMenuTrees } from './menu-tree.js'
+import { initMenuOverflow } from './menu-overflow.js'
 
 const phone = window.matchMedia('(width < 1024px)')
 let currentBody
@@ -148,7 +149,7 @@ function menuLevels(catalog, bs, signal) {
       return
     }
     const owner = event.target.closest?.('[data-menu-builder]')
-    if (!owner || !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
+    if (!owner || owner.closest('#ocn-menu-overflow') || !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
     const trigger = owner.querySelector('[data-ocn-menu-parent]')
     if (event.target === trigger && ['Home', 'End'].includes(event.key)) return
     event.preventDefault()
@@ -270,6 +271,7 @@ export function initNavigation(bs) {
   }
   syncNavigation()
   phone.addEventListener('change', syncNavigation, { signal })
+  initMenuOverflow(catalog, phone, bs, signal)
   initMenuTrees(body, phone, signal)
 
   cleanup = () => {

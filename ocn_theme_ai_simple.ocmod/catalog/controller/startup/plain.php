@@ -1018,6 +1018,12 @@ class Plain extends \Opencart\System\Engine\Controller {
 	// The header tree, the category groups and the catalogue button come from the ocn_menu_builder package. Its events
 	// run after the theme and fill ocn_header_tree, categories[].menu_groups and ocn_catalog_tree.
 	private function applyMenuBar(array &$args): void {
+		$this->load->language('extension/ocn_theme_ai_simple/theme/phone');
+
+		foreach (['text_ocn_menu_more', 'text_ocn_menu_expand', 'text_ocn_menu_collapse'] as $key) {
+			$args[$key] = $this->language->get($key);
+		}
+
 		$args['menu_sticky'] = $this->menuFlag('theme_ai_simple_menu_sticky', true);
 		$args['menu_full_width'] = $this->menuFlag('theme_ai_simple_menu_full_width', false);
 	}

@@ -68,6 +68,15 @@
                   <li class="nav-item"><a href="{{ category.href }}" class="nav-link" data-ocn-menu="{{ loop.index0 }}">{{ category.name }}</a></li>
                 {% endif %}
               {% endfor %}
+              <li class="nav-item ocn-menu-more" hidden>
+                <button type="button" class="nav-link" aria-expanded="false" aria-controls="ocn-menu-overflow">
+                  <span class="ocn-more-desktop">{{ text_ocn_menu_more }}</span>
+                  <span class="ocn-more-mobile">{{ text_ocn_menu_expand }}</span>
+                  <span class="ocn-less-mobile">{{ text_ocn_menu_collapse }}</span>
+                  <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                </button>
+                <ul id="ocn-menu-overflow" hidden></ul>
+              </li>
             </ul>
             {% endif %}
           </div>
