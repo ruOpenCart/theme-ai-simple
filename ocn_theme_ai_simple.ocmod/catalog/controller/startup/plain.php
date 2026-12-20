@@ -538,25 +538,6 @@ class Plain extends \Opencart\System\Engine\Controller {
 				}
 				$args['options'][$key]['product_option_value'] = $values;
 			}
-			if ($id && $this->config->get('theme_ai_simple_restock_status')) {
-				$this->load->model('extension/ocn_theme_ai_simple/catalog/restock');
-				$args['ocn_restock'] = $this->model_extension_ocn_theme_ai_simple_catalog_restock->getForm($id);
-				if ($args['ocn_restock']) {
-					$this->load->language('extension/ocn_theme_ai_simple/theme/phone');
-					foreach ($this->language->all() as $key => $value) {
-						if (str_starts_with($key, 'text_ocn_restock_')) $args[$key] = $value;
-					}
-					$policy = (int)$this->config->get('other_privacy_policy_information_id');
-					if ($policy) {
-						$this->load->model('catalog/information');
-						if ($this->model_catalog_information->getInformation($policy)) {
-							$args['ocn_restock']['policy'] = $this->url->link('information/information', [
-								'language' => $this->config->get('config_language'), 'information_id' => $policy
-							]);
-						}
-					}
-				}
-			}
 			if ($id && $this->config->get('theme_ai_simple_bundles')) {
 				$this->load->model('extension/ocn_theme_ai_simple/catalog/bundle');
 				$args['ocn_bundle'] = $this->model_extension_ocn_theme_ai_simple_catalog_bundle->getBundle($id);

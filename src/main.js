@@ -6,7 +6,6 @@ import { notifyStore, clearNotices } from './notifications.js'
 import { initForms, disposeForms, formFocusTarget, uploadFeedback } from './forms.js'
 import { initNavigation } from './navigation.js'
 import { initProductBundle } from './product-bundle.js'
-import { initRestock } from './restock.js'
 import { initCompare } from './compare.js'
 import { initCompareGallery } from './compare-gallery.js'
 import { syncLists, toggleProduct, removedText } from './lists.js'
@@ -2568,7 +2567,6 @@ async function bootPage(compareCategory) {
   initProductSections()
   initProductReviews()
   initProductBundle({ browserUrl, request, showAlert, refreshCart })
-  initRestock({ browserUrl, request, showAlert })
   initProductQuote(browserUrl)
   initLoadMore({
     browserUrl,

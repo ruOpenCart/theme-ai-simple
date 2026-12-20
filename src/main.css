@@ -21,7 +21,6 @@
 @import './product-variants.css';
 @import './product-extras.css';
 @import './product-bundle.css';
-@import './restock.css';
 @import './product-reviews.css';
 
 [data-ocn-notice-hidden] aside.ocn-notice { display: none; }

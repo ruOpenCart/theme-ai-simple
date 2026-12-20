@@ -1,8 +1,4 @@
 <?php
-$_['entry_restock_status'] = 'Back-in-stock alerts';
-$_['help_restock_status'] = 'Customers confirm their email address and receive one alert when the selected variant is back in stock. Configure email and run the OpenCart scheduler hourly. Disabling pauses delivery. Uninstalling the theme deletes all requests.';
-$_['text_restock_cron'] = 'OCN: Back-in-stock alerts';
-$_['text_restock_mail_disabled'] = 'Store email is disabled. Select a mail engine in the store settings to show the subscription form on the storefront.';
 $_['text_bundles'] = 'Product bundles';
 $_['help_bundles'] = 'Choose a main product and one to five extras. The discount applies to the bundle while the cart contains the main product and at least one extra. Select, radio and checkbox options are supported. Products with subscriptions or other required fields are excluded.';
 $_['entry_bundle_discount'] = 'Discount, %';

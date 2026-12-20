@@ -78,9 +78,7 @@
           </ul>
           <div id="product">
             {% include 'extension/ocn_theme_ai_simple/catalog/view/template/product/purchase.twig' %}
-            {% if ocn_restock %}
-              {% include 'extension/ocn_theme_ai_simple/catalog/view/template/product/restock.twig' %}
-            {% endif %}
+            {{ ocn_restock_html }}
           </div>
         </div>
       </div>

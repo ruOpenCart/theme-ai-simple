@@ -35,17 +35,19 @@ final class ThemePackage {
 	}
 
 	public static function extractedFile(string $name): bool {
-		$modules = 'wall|popular|slider|benefits|collections|footer|menu_builder|feedback|quick_order|ocn_search';
+		$modules = 'wall|popular|slider|benefits|collections|footer|menu_builder|feedback|quick_order|ocn_search|restock';
 
 		return (bool)preg_match('~^(?:admin|catalog)/(?:controller|model|language/[a-z-]+|view/template)/module/(?:' . $modules . ')\.(?:php|twig)$'
 			. '|^(?:admin|catalog)/view/(?:stylesheet|javascript)/(?:' . $modules . '|menu_tree)\.(?:css|js)$'
-			. '|^admin/model/(?:benefits|collections|footer|menu_builder|menu_tree|feedback|quick_order)\.php$'
+			. '|^admin/model/(?:benefits|collections|footer|menu_builder|menu_tree|feedback|quick_order|restock_setup)\.php$'
 			. '|^admin/view/template/module/(?:editor|tree)\.twig$'
-			. '|^catalog/model/catalog/(?:menu_builder|product_review)\.php$'
+			. '|^catalog/model/catalog/(?:menu_builder|product_review|restock)\.php$'
 			. '|^catalog/model/module/(?:quick_order|ocn_search)\.php$'
 			. '|^catalog/model/(?:feedback|review|search)\.php$'
-			. '|^catalog/controller/(?:search|product/review_media)\.php$'
+			. '|^catalog/controller/(?:search|product/review_media|product/restock|cron/restock)\.php$'
 			. '|^catalog/controller/event/(?:security|viewed|footer|menu_builder|review|button|search)\.php$'
+			. '|^catalog/language/[a-z-]+/product/restock\.php$'
+			. '|^catalog/view/template/product/restock(?:_manage)?\.twig$'
 			. '|^catalog/language/[a-z-]+/event/security\.php$'
 			. '|^system/library/(?:benefits|footer_link|review_changes|review_media|search)\.php$'
 			. '|^admin/(?:model|language/[a-z-]+|view/template)/privacy/[a-z_]+\.(?:php|twig)$'
