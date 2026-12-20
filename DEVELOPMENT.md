@@ -6,7 +6,18 @@
 
 Без `ocn_search` страница `product/search` использует штатную модель OpenCart. Шаблон темы выводит исправленный запрос, если пакет передал `ocn_search_correction`. Скрипт и стили подсказок пакет добавляет в `<head>` событием `common/header`. Тема не выводит атрибут `data-ocn-search` и атрибут `data-quick-search` в строке поиска, иначе пакет решит, что тема ведёт поиск сама.
 
-В основном проекте Docker сервис `theme-vanilla` обслуживает http://localhost:5176/ поверх оригинального магазина на 8097. Сервис `theme-re` обслуживает http://localhost:5173/ поверх Russian Edition на 8088. Из корня родительского репозитория запустите `docker compose up -d theme-vanilla theme-re`. Нужны подготовленные тома демомагазина и собранный каталог `build/staging`. Подробности в `docker/theme/README.md` родительского репозитория.
+В форке перед первым запуском подготовьте `.env` по `docker/README.md` и [соберите тему](BUILD.md#локальная-сборка). Из корня форка выполните `docker compose up -d theme-vanilla modules-shop`. Compose запустит оба магазина и их базы. Сверяйте порты с локальным `.env`.
+
+| Проверка | Сервис | Витрина | Админка |
+| --- | --- | --- | --- |
+| Оригинал с AI Simple | `theme-vanilla` и `theme-shop` | [Vite](http://localhost:4125/) и [собранная тема](http://localhost:4120/) | [4120](http://localhost:4120/admin/) |
+| Пакеты OCN | `modules-shop` | [4130](http://localhost:4130/) | [4130](http://localhost:4130/admin/) |
+| Контрольный оригинал без пакетов | `vanilla-shop` | [4110](http://localhost:4110/) | [4110](http://localhost:4110/admin/) |
+| Russian Edition | `theme-re` и `opencart` | [Vite](http://localhost:4105/) и [магазин](http://localhost:4100/) | [4100](http://localhost:4100/admin/) |
+
+Контрольный магазин запускайте отдельно командой `docker compose up -d vanilla-shop`. На 4130 проверьте выбранную тему и список установленных расширений. Контейнер подключает каталоги самостоятельных пакетов, автоматически устанавливает пакеты из `MODULES_PACKAGES`. Сначала проверяйте их на штатной теме, затем с AI Simple. Для проверки чистой установки используйте отдельный проект `ocn/re/install-test.php` на паре портов в диапазоне 4140–4199. Сохраняйте тома постоянных стендов.
+
+После проверок оригинала запустите `docker compose up -d theme-re`. Для работы Vite на 4105 выберите AI Simple в RE. Оба сервиса Vite в Compose работают в режиме `vanilla`, адрес магазина задаёт `OCN_STORE_ORIGIN`. Подробности в `docker/theme/README.md` форка.
 
 Цена на странице товара обновляется через `extension/ocn_theme_ai_simple/product/quote`. Форма отправляет идентификаторы опций, количество и тариф подписки. Окончательная проверка выполняется при добавлении в корзину. Для срока доставки расширение может передать строку `ocn_delivery_time` либо `delivery_time` в представление `product/product`. При отсутствии строки блок скрыт.
 
@@ -14,18 +25,18 @@
 
 При включённой задержке добавьте к адресу страницы витрины параметр `ocn_preview=bar`, `block`, `overlay` или `none`. Режим действует для открытого документа, включая уход с него по ссылке. Следующий документ без этого параметра использует настройки магазина. Предпросмотр не меняет настройки в базе.
 
-Запуск витрины (`npm run dev`, http://localhost:5173/) описан в [README.md](README.md). Здесь только устройство пакета и окмоды.
+Запуск Vite вне Docker описан в [README.md](README.md#локальная-разработка).
 
 ## Пакет
 
-Состав ниже относится к 4.1.6.0 Beta. Порядок перехода к самостоятельным репозиториям, версии пакетов и проверка обновлений описаны в [плане выделения модулей](modules/MIGRATION.md).
+В текущих исходниках сохранён номер 4.1.6.0, но состав ZIP изменился после выделения [самостоятельных пакетов](modules/README.md). Перед переходом со старой бета-версии изучите [план миграции](modules/MIGRATION.md).
 
 - Каталог пакета: `ocn_theme_ai_simple.ocmod`. Код расширения: `ocn_theme_ai_simple`. Код темы: `ai_simple`.
 - Настройки: ключи `theme_ai_simple_*` (статус темы, `theme_ai_simple_combine` и дальше в том же префиксе).
 - PHP-классы темы: `Opencart\Catalog\Controller\Extension\OcnThemeAiSimple\...` и `Opencart\Admin\Controller\Extension\OcnThemeAiSimple\...`.
 - Свои шаблоны витрины — файлами в `ocn_theme_ai_simple.ocmod/catalog/view/template/`. Это не окмод и не правка ядра.
 - Свой слайдер живёт в `ocn/slider` (пакет `ocn_slider`). Модуль баннера OpenCart на карусели Bootstrap остаётся слайдером по умолчанию.
-- Стена категорий, популярные категории, преимущества, товарные подборки, футер, конструктор меню и защита восстановления пароля — самостоятельные пакеты `ocn/wall`, `ocn/popular`, `ocn/benefits`, `ocn/collections`, `ocn/footer`, `ocn/menu_builder` и `ocn/security`. Тема не поставляет их файлы и оформляет классы `ocn-wall*`, `ocn-popular*`, `ocn-benefits__*`, `ocn-collections__*` и `ocn-tree*`. Остальные модули из [modules](modules/README.md) пока собираются вместе с темой.
+- Стена категорий, популярные категории, преимущества, товарные подборки, футер, конструктор меню и защита восстановления пароля — самостоятельные пакеты `ocn/wall`, `ocn/popular`, `ocn/benefits`, `ocn/collections`, `ocn/footer`, `ocn/menu_builder` и `ocn/security`. Тема не поставляет их файлы и оформляет классы `ocn-wall*`, `ocn-popular*`, `ocn-benefits__*`, `ocn-collections__*` и `ocn-tree*`. Согласия и их журнал ведёт отдельный пакет `ocn_privacy`.
 - Меню шапки, группы категорий и кнопку «Каталог» тема не строит. События пакета `ocn_menu_builder` (порядок 50, после темы) кладут в `common/menu` переменные `ocn_header_tree` или `categories[].menu_groups`, а в `common/header` — `ocn_catalog_tree`. Шаблоны `common/menu.twig` и `common/header.twig` включают дерево из `extension/ocn_menu_builder/catalog/view/template/module/menu_builder.twig`. Без пакета переменных нет, и выводится обычное меню категорий. Стили и скрипт дерева (`src/menu-builder.css`, `src/menu-tree.js`) остаются в теме: на `ai_simple` пакет свои не подключает.
 - Подвал читает `config('ocn_footer')`. Ключ кладёт модуль `ocn_footer`, назначенный на макет. Условия покупки пакет `ocn_benefits` сам переносит в `#product`, а просмотренные товары записывает событие `ocn_collections`.
 - Поля форм хранятся в `catalog/view/template/component/`. Обработчики `src/forms.js` запускаются при первичной загрузке и после замены HTML. Для локальной проверки есть [демо](demo/README.md).
@@ -53,7 +64,7 @@
 
 ## Жёсткие ссылки
 
-Живая копия пакета — жёсткие ссылки в `upload/extension/ocn_theme_ai_simple`. Родительский `.gitignore` эту копию игнорирует. Правьте исходник в `ocn/theme`. Если ссылка сломалась, поправьте файл в пакете и заново свяжите его с копией в `upload/extension/ocn_theme_ai_simple`.
+В RE живая копия пакета в `upload/extension/ocn_theme_ai_simple` связана с исходниками жёсткими ссылками. Правьте исходники в `ocn/theme`. Для проверки из корня форка выполните `php ocn/dev/link.php --check ocn_theme_ai_simple`. Перед восстановлением ссылок сохраните локальные изменения в копии. Команда `php ocn/dev/link.php ocn_theme_ai_simple` удаляет из копии файлы, отсутствующие в пакете.
 
 Новый файл сам ссылкой не становится. Каталог `ocmod/` установщик в extension не копирует: XML живёт в пакете и в таблице `modification`.
 
@@ -141,8 +152,8 @@ Refresh (админка → Extensions → Modifications, либо тот же �
 	},
 	"texts": { "common/header": { "text_account": "Личный кабинет" } },
 	"links": {
-		"home": "http://localhost:8088/ru-ru",
-		"search": "http://localhost:8088/index.php?route=common/search.redirect&language=ru-ru"
+		"home": "http://localhost:4100/ru-ru",
+		"search": "http://localhost:4100/index.php?route=common/search.redirect&language=ru-ru"
 	},
 	"breadcrumbs": [],
 	"menu": [{ "name": "Компьютеры", "href": "/ru-ru/catalog/desktops", "children": [] }],
