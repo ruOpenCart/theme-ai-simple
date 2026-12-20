@@ -1,13 +1,13 @@
 {
   "name": "OCN: AI Simple",
-  "description": "Адаптивная тема для OpenCart 4.1 на Bootstrap 6 без jQuery на витрине. Бета-версия.",
+  "description": "Адаптивная тема для OpenCart 4.1 на Bootstrap 6 без jQuery на витрине.",
   "code": "ocn_theme_ai_simple",
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0",
   "compatibility": {
     "opencart_min": "4.1.0.4",
     "opencart_tested": ["4.1.0.4"],
     "php_min": "8.1"
   },
   "author": "OCN",
-  "link": ""
+  "link": "https://github.com/ruOpenCart/theme-ai-simple"
 }

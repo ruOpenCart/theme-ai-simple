@@ -2,7 +2,7 @@
 
 ## Локальная сборка
 
-Скрипт `build.php` собирает ZIP только из `ocn_theme_ai_simple.ocmod/`. Каталог [modules](modules/README.md) содержит документацию. У каждого самостоятельного пакета OCN свой установочный ZIP. Для проверки итоговой сборки установите архив темы на чистом стенде без модулей, затем проверьте совместную работу с нужными пакетами.
+Скрипт `build.php` собирает ZIP из `ocn_theme_ai_simple.ocmod/` и добавляет лицензии проекта. При обновлении зависимостей сверяйте тексты Bootstrap, Font Awesome Free и PhotoSwipe в `ocn_theme_ai_simple.ocmod/system/library/licenses/` с установленными версиями из `node_modules`. Каталог [modules](modules/README.md) содержит документацию. У каждого самостоятельного пакета OCN свой установочный ZIP. Для проверки итоговой сборки установите архив темы на чистом стенде без модулей, затем проверьте совместную работу с нужными пакетами.
 
 Из корня репозитория темы (`ocn/theme` в форке) выполните команды с Node.js 24 или новее, npm и PHP 8.3 или новее.
 
@@ -18,7 +18,7 @@ Vite собирает раздельные и объединённые CSS и Ja
 Установщик OpenCart определяет код по имени файла. Для установки используйте **ocn_theme_ai_simple.ocmod.zip**. Для хранения версии можно сохранить копию, например в PowerShell
 
 ```powershell
-Copy-Item dist/ocn_theme_ai_simple.ocmod.zip dist/ocn_theme_ai_simple-1.0.0-beta.1.ocmod.zip
+Copy-Item dist/ocn_theme_ai_simple.ocmod.zip dist/ocn_theme_ai_simple-1.0.0.ocmod.zip
 ```
 
 Для тестового архива допустим только номер SemVer. При обычной сборке номер берётся из манифеста темы.
