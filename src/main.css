@@ -335,6 +335,13 @@ body:has(> .ocn-cookie:not([hidden])) .ocn-footer [data-ocn-powered] {
   margin-block-end: clamp(1.25rem, 2.4vw, 1.75rem);
 }
 
+.ocn-banner .ocn-draggable {
+  cursor: grab;
+  user-select: none;
+}
+
+.ocn-banner .ocn-draggable.is-dragging { cursor: grabbing; }
+
 .ocn-banner-row {
   display: flex;
   flex-wrap: wrap;

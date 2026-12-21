@@ -11,8 +11,9 @@
 {% endfor %}
 {% set per_slide = brands and banners ? (banners|length / (banners|length / items)|round(0, 'ceil'))|round(0, 'ceil') : max(1, items) %}
 {% set slides = banners|batch(per_slide) %}
+{% set interval = interval ?? 5000 %}
 {% set autoplay = slides|length > 1 and interval > 0 %}
-<div id="carousel-banner-{{ module }}" class="carousel ocn-banner{% if promo %} ocn-promo{% elseif brands %} ocn-brands{% endif %}{% if effect == 'fade' %} carousel-fade{% endif %}"{% if autoplay %} data-bs-autoplay="true" data-bs-interval="{{ interval }}"{% endif %} role="group" aria-label="{{ text_banner_group }} {{ module + 1 }}">
+<div id="carousel-banner-{{ module }}" class="carousel ocn-banner{% if promo %} ocn-promo{% elseif brands %} ocn-brands{% endif %}{% if effect == 'fade' %} carousel-fade{% endif %}"{% if autoplay %} data-ocn-autoplay="true" data-bs-interval="{{ interval }}"{% endif %} role="group" aria-label="{{ text_banner_group }} {{ module + 1 }}">
   <div class="carousel-inner">
     {% for carousel in slides %}
       {% set offset = loop.index0 * per_slide %}

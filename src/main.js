@@ -934,6 +934,68 @@ function bindUpload(button) {
   input.click()
 }
 
+const bannerMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+function bannerPauseKey(node) {
+  return 'ocn:paused:' + node.id + ':' + node.querySelector('img')?.getAttribute('src')
+}
+
+function bannerAutoplay(node) {
+  if (node.dataset.ocnAutoplay !== 'true' || bannerMotion.matches) return false
+  try { return !sessionStorage.getItem(bannerPauseKey(node)) } catch { return true }
+}
+
+// Bootstrap handles the toggle in the capture phase. Only remember explicit choices.
+document.addEventListener('click', event => {
+  const button = event.target.closest('.ocn-banner .carousel-control-play-pause')
+  if (!button || !event.isTrusted) return
+  const key = bannerPauseKey(button.closest('.ocn-banner'))
+  try {
+    if (button.classList.contains('paused')) sessionStorage.setItem(key, '1')
+    else sessionStorage.removeItem(key)
+  } catch {}
+})
+
+bannerMotion.addEventListener('change', () => {
+  if (!bannerMotion.matches) return
+  document.querySelectorAll('.ocn-banner .carousel-control-play-pause:not(.paused)').forEach(button => button.click())
+})
+
+// Touch uses native scroll snap. Mouse gestures use Bootstrap navigation, including its loop.
+function enableBannerDrag(viewport) {
+  if (viewport.classList.contains('ocn-draggable')) return
+  viewport.classList.add('ocn-draggable')
+  let start
+  viewport.addEventListener('dragstart', event => event.preventDefault())
+  viewport.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'mouse' || event.button !== 0) return
+    start = { id: event.pointerId, x: event.clientX, y: event.clientY }
+    event.target.setPointerCapture(event.pointerId)
+  })
+  viewport.addEventListener('pointermove', event => {
+    if (event.pointerId !== start?.id || start.dragging) return
+    const dx = Math.abs(event.clientX - start.x)
+    if (dx < 8 || dx <= Math.abs(event.clientY - start.y)) return
+    start.dragging = true
+    // Retarget pointerup to the viewport so releasing over a link cannot activate it.
+    viewport.setPointerCapture(event.pointerId)
+    viewport.classList.add('is-dragging')
+  })
+  viewport.addEventListener('lostpointercapture', event => {
+    if (event.pointerId !== start?.id || (start.dragging && event.target !== viewport)) return
+    viewport.classList.remove('is-dragging')
+    start = null
+  })
+  viewport.addEventListener('pointerup', event => {
+    if (event.pointerId !== start?.id || !start.dragging) return
+    const dx = event.clientX - start.x
+    if (Math.abs(dx) < 32) return
+    const carousel = bootstrap.Carousel.getInstance(viewport.closest('.ocn-banner'))
+    if ((dx < 0) !== viewport.matches(':dir(rtl)')) carousel.next()
+    else carousel.prev()
+  })
+}
+
 function syncBanner(banner) {
   for (const item of banner.querySelectorAll('.carousel-item')) item.inert = !item.classList.contains('active')
   const dot = banner.querySelector('.carousel-indicators .active')
@@ -976,8 +1038,10 @@ function initComponents(root) {
     if (!node.matches('.ocn-banner')) return bootstrap.Carousel.getOrCreateInstance(node)
     if (!node.querySelector('.carousel-item + .carousel-item')) return
     bootstrap.Carousel.getOrCreateInstance(node, {
-      autoplay: node.dataset.bsAutoplay === 'true' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      autoplay: bannerAutoplay(node),
+      pause: node.classList.contains('ocn-brands') ? false : 'hover'
     })
+    if (node.querySelector('.ocn-banner-row')) enableBannerDrag(node.querySelector('.carousel-inner'))
     syncBanner(node)
   })
 }
