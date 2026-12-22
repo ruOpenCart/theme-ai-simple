@@ -12,6 +12,7 @@
 
   const editor = document.getElementById('ai-editor')
   const form = document.getElementById('form-theme')
+  const confirmRisk = message => window.ocnRiskText && message && window.confirm(message + '\n\n' + window.ocnRiskText)
   const status = document.getElementById('input-status')
   const primary = document.getElementById('input-default')
   const topLinks = form.querySelector('[data-top-links]')
@@ -116,6 +117,7 @@
     }
   })
   styleTab.querySelector('[data-style-reset]').addEventListener('click', () => {
+    if (!confirmRisk(form.dataset.riskReset)) return
     for (const select of styleTab.querySelectorAll('details select')) select.value = 'auto'
     previewStyle()
     changed()
@@ -247,6 +249,7 @@
   }
 
   document.getElementById('palette-reset').addEventListener('click', () => {
+    if (!confirmRisk(form.dataset.riskReset)) return
     custom.checked = true
     for (const input of fields) {
       input.value = input.dataset.default
@@ -280,7 +283,7 @@
     }
   })
   cancel.addEventListener('click', event => {
-    if (saving || (!unsaved.hidden && !window.confirm(form.dataset.discard))) {
+    if (saving || (!unsaved.hidden && !confirmRisk(form.dataset.discard))) {
       event.preventDefault()
       return
     }
@@ -305,7 +308,9 @@
     progressColor.dispatchEvent(new Event('input', { bubbles: true }))
   }
   progressPicker.addEventListener('input', () => setProgressColor(progressPicker.value))
-  progressReset.addEventListener('click', () => setProgressColor(progressReset.dataset.default))
+  progressReset.addEventListener('click', () => {
+    if (confirmRisk(form.dataset.riskReset)) setProgressColor(progressReset.dataset.default)
+  })
   progressColor.addEventListener('input', () => {
     if (progressColor.validity.valid) progressPicker.value = progressColor.value
   })
@@ -443,8 +448,8 @@
       const warnings = [release.dataset.confirm.replace('%s', item.version)]
       if (item.beta === true) warnings.push(release.dataset.confirmBeta)
       if (item.downgrade === true) warnings.push(release.dataset.confirmDowngrade)
-      if (!window.confirm(warnings.join('\n\n'))) return
-      body = new URLSearchParams({ version: item.version })
+      if (!confirmRisk(warnings.join('\n\n'))) return
+      body = new URLSearchParams({ version: item.version, ocn_risk_ack: '1' })
       if (item.downgrade === true) body.set('downgrade', '1')
     }
     updating = true
@@ -503,9 +508,18 @@
     lockActions(true)
     notify(form.dataset.saving, 'info')
     try {
-      const response = await fetch(form.action, { method: 'POST', body: new URLSearchParams(submitted) })
-      if (!response.ok) throw new Error()
-      const json = await response.json()
+      const body = new URLSearchParams(submitted)
+      const save = async () => {
+        const response = await fetch(form.action, { method: 'POST', body })
+        if (!response.ok) throw new Error()
+        return response.json()
+      }
+      let json = await save()
+      if (json.confirm) {
+        if (!confirmRisk(json.confirm)) return notify(json.error, 'warning')
+        body.set('ocn_risk_ack', '1')
+        json = await save()
+      }
       if (json.error) return showErrors(json.error)
       if (!json.success) throw new Error()
       saved = submitted

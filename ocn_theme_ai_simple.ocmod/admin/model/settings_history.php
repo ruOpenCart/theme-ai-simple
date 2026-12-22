@@ -144,12 +144,16 @@ class SettingsHistory extends \Opencart\System\Engine\Model {
 			$action = $post['action'] ?? '';
 			$id = filter_var($post['id'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 2147483647]]);
 			$route = explode('.', $this->request->get['route'])[0];
-			if (!$this->user->hasPermission('modify', $route) || $id === false || ($post['kind'] ?? '') !== $kind || !$this->valid($kind, $id)) {
+			if (($this->request->server['REQUEST_METHOD'] ?? '') !== 'POST' || !$this->user->hasPermission('modify', $route) || $id === false || ($post['kind'] ?? '') !== $kind || !$this->valid($kind, $id)) {
 				throw new \InvalidArgumentException();
 			}
 
 			$this->load->language($route);
 			$this->load->language('extension/ocn_theme_ai_simple/component/settings_history');
+			if (in_array($action, ['clear', 'delete', 'deleteAll', 'restore', 'import'], true) && ($post['ocn_risk_ack'] ?? null) !== '1') {
+				$this->response->setOutput(json_encode(['error' => $this->language->get('error_risk_ack')]));
+				return;
+			}
 			$current = $this->read($kind, $id);
 			$this->setup();
 			$scope = "$kind:$id";

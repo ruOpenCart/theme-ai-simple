@@ -252,7 +252,15 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$this->response->setOutput(json_encode($json));
 	}
 
+	private function riskAcknowledged(): bool {
+		return ($this->request->server['REQUEST_METHOD'] ?? '') === 'POST'
+			&& ($this->request->post['ocn_risk_ack'] ?? null) === '1';
+	}
+
 	private function releaseResult(bool $install): array {
+		if ($install && !$this->riskAcknowledged()) {
+			return ['error' => $this->language->get('error_risk_ack')];
+		}
 		require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/theme_release.php';
 		$current = ThemeVersion::get();
 		if (!$current) {
@@ -430,7 +438,7 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 
 		$json = [];
 
-		if (!$this->user->hasPermission('modify', 'extension/ocn_theme_ai_simple/theme/ai_simple')) {
+		if (($this->request->server['REQUEST_METHOD'] ?? '') !== 'POST' || !$this->user->hasPermission('modify', 'extension/ocn_theme_ai_simple/theme/ai_simple')) {
 			$json['error'] = $this->language->get('error_permission');
 		}
 
@@ -630,6 +638,21 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 
 			if (isset($post['theme_ai_simple_palette_allowed'])) {
 				$settings['theme_ai_simple_palette_allowed'] = $this->allowedValues($post['theme_ai_simple_palette_allowed'], array_keys($choices));
+			}
+
+			// Confirm before writing either the active theme or its replacement settings.
+			if (!$this->riskAcknowledged()) {
+				foreach (['tabs', 'bundles', 'variants', 'top_links'] as $key) {
+					$name = 'theme_ai_simple_' . $key;
+					if (!empty($before[$name]) && $before[$name] != ($settings[$name] ?? [])) {
+						$this->response->addHeader('Content-Type: application/json');
+						$this->response->setOutput(json_encode([
+							'error' => $this->language->get('error_risk_ack'),
+							'confirm' => $this->language->get('text_risk_replace')
+						]));
+						return;
+					}
+				}
 			}
 
 			if (isset($post['theme_default'])) {

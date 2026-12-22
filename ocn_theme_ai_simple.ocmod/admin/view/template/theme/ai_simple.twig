@@ -128,7 +128,7 @@
     {% endif %}
     <div class="ai-layout">
       <form id="form-theme" class="card" action="{{ save }}" method="post" novalidate
-            data-discard="{{ text_discard }}" data-saving="{{ text_saving }}" data-error-save="{{ error_save }}"
+            data-risk-reset="{{ text_risk_reset|e }}" data-discard="{{ text_discard }}" data-saving="{{ text_saving }}" data-error-save="{{ error_save }}"
             data-error-palette="{{ error_palette }}" data-error-color="{{ error_color }}">
         <div class="ai-tabs" role="tablist" aria-label="{{ text_edit }}">
           {% for id, caption in {general: tab_general, style: tab_style, palette: text_palette, menu: tab_menu, notice: tab_notice, catalog: tab_catalog, product: tab_product, loading: tab_loading, customers: tab_customers, settings_history: tab_settings_history, settings_backups: tab_settings_backups, version: tab_version} %}

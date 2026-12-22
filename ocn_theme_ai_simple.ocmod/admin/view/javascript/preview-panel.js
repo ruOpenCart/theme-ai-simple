@@ -6,7 +6,7 @@
   const layout = panel.parentElement
   const reset = document.querySelector('[data-settings-reset]')
   reset?.addEventListener('click', () => {
-    if (layout.querySelector('form[aria-busy="true"]') || !confirm(reset.dataset.confirm)) return
+    if (layout.querySelector('form[aria-busy="true"]') || !window.ocnRiskText || !window.confirm(reset.dataset.confirm + '\n\n' + window.ocnRiskText)) return
     layout.querySelector('[data-settings-history]')?.dispatchEvent(new Event('ocn:settings-reload'))
     location.reload()
   })
