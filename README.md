@@ -1,5 +1,13 @@
 # OCN: AI Simple для OpenCart
 
+> **Вы используете это ПО на свой страх и риск. Автор не несёт никакой ответственности**
+>
+> Сброс или восстановление темы может заменить оформление и настройки витрины. Сначала проверьте действие на тестовом магазине. Применяйте изменения в действующем магазине, только если понимаете последствия. Перед опасной операцией сделайте независимую резервную копию файлов и базы данных.
+>
+> **You use this software at your own risk. The author accepts no liability whatsoever.**
+>
+> Resetting or restoring the theme can overwrite storefront design and settings. Test the action on a test store first. Proceed on a live store only if you understand the consequences. Make an independent backup of the files and database before any destructive action.
+
 **[AI Simple 1.0.0](https://github.com/ruOpenCart/theme-ai-simple/releases/tag/v1.0.0)** — первая стабильная версия темы для OpenCart 4.1.0.4 и PHP от 8.1. Все 22 [расширения OCN](modules/README.md) устанавливаются отдельно.
 
 [Скачать ocn_theme_ai_simple.ocmod.zip](https://github.com/ruOpenCart/theme-ai-simple/releases/download/v1.0.0/ocn_theme_ai_simple.ocmod.zip) · [Проверка SHA-256](BUILD.md#проверка-архива-100)

@@ -2,13 +2,20 @@
   "name": "OCN: AI Simple",
   "description": "Адаптивная тема для OpenCart 4.1 на Bootstrap 6 без jQuery на витрине.",
   "code": "ocn_theme_ai_simple",
-  "version": "1.0.1-beta.1",
-  "ocn_schema": {"format": 1, "from": ["1.0.0"], "tables": []},
+  "version": "1.0.1-beta.2",
+  "ocn_schema": {"format": 1, "from": ["1.0.0", "1.0.1-beta.1"], "tables": []},
   "compatibility": {
     "opencart_min": "4.1.0.4",
     "opencart_tested": ["4.1.0.4"],
     "php_min": "8.1"
   },
   "author": "OCN",
-  "link": "https://github.com/ruOpenCart/theme-ai-simple"
+  "link": "https://github.com/ruOpenCart/theme-ai-simple",
+  "ocn": {
+    "notice_only": true,
+    "notice": {
+      "ru-ru": "Сброс или восстановление темы может заменить оформление и настройки витрины.",
+      "en-gb": "Resetting or restoring the theme can overwrite storefront design and settings."
+    }
+  }
 }
