@@ -1,4 +1,6 @@
-# OCN: AI Simple для OpenCart
+# <img src="images/icon.png" width="40" height="40" align="absmiddle" alt=""> OCN: AI Simple для OpenCart
+
+![OCN — AI Simple для OpenCart 4.1](images/banner.png)
 
 **[AI Simple 1.0.0](https://github.com/ruOpenCart/theme-ai-simple/releases/tag/v1.0.0)** — первая стабильная версия темы для OpenCart 4.1.0.4 и PHP от 8.1. Все 22 [расширения OCN](modules/README.md) устанавливаются отдельно.
 
