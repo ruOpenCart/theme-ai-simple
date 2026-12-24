@@ -357,6 +357,7 @@ $_['error_release_install'] = 'Could not update the theme. Check the store error
 $_['text_release_installed'] = 'Theme updated. Reload the page and check your modifications.';
 $_['error_release_stale'] = 'The release details have changed. Check for updates again.';
 $_['tab_version'] = 'Version';
+$_['text_release_forum'] = 'On the forum';
 $_['text_release_version'] = 'Theme version';
 $_['text_opencart_minimum'] = 'Minimum OpenCart version';
 $_['text_opencart_tested'] = 'Tested OpenCart versions';

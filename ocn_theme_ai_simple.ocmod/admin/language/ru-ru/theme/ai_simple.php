@@ -357,6 +357,7 @@ $_['error_release_install'] = 'Не удалось обновить тему. П
 $_['text_release_installed'] = 'Тема обновлена. Обновите страницу и проверьте модификаторы.';
 $_['error_release_stale'] = 'Сведения об обновлении изменились. Проверьте обновления ещё раз.';
 $_['tab_version'] = 'Версия';
+$_['text_release_forum'] = 'На форуме';
 $_['text_release_version'] = 'Версия темы';
 $_['text_opencart_minimum'] = 'Минимальная версия OpenCart';
 $_['text_opencart_tested'] = 'Проверенные версии OpenCart';
