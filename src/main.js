@@ -1,4 +1,6 @@
 import './bootstrap.js'
+import { initListingView, rememberListingProduct, restoreListingProduct } from './listing-view.js'
+import { initAdvancedFilters, legacyFilters } from './advanced-filters.js'
 import { beginLoading, isLoading } from './loading.js'
 import { initFilters, closeFilters, syncFilters } from './filters.js'
 import { initLoadMore, disposeLoadMore, loadMoreUntil } from './load-more.js'
@@ -1082,12 +1084,6 @@ function disposeComponents(root) {
   root.querySelectorAll('dialog.dialog').forEach(node => bootstrap.Dialog.getInstance(node)?.dispose())
 }
 
-function productView(mode) {
-  document.getElementById('product-list')?.classList.toggle('ocn-list', mode === 'list')
-  for (const view of ['grid', 'list']) {
-    document.getElementById('button-' + view)?.setAttribute('aria-pressed', String(mode === view))
-  }
-}
 
 function start() {
 
@@ -1104,11 +1100,8 @@ function start() {
     syncPlan()
   }
 
-  if (document.getElementById('button-list')) {
-    let mode = 'grid'
-    try { if (localStorage.getItem('display') === 'list') mode = 'list' } catch {}
-    productView(mode)
-  }
+  initListingView()
+  initAdvancedFilters(visitListing)
 
   const category = document.getElementById('input-category')
   const subCategory = document.getElementById('input-sub-category')
@@ -1342,6 +1335,10 @@ function switchError(control) {
 async function refreshStorefront(url, { currency = false, push = false, traverse = false, version, listingFocus = '', listingScroll }) {
   const next = new URL(browserUrl(url), location.href)
   if (next.origin !== location.origin) throw new Error('Unexpected store origin')
+  if (legacyFilters()) {
+    location.assign(next)
+    return
+  }
 
   const response = await fetch(next, {
     credentials: 'same-origin',
@@ -1363,7 +1360,7 @@ async function refreshStorefront(url, { currency = false, push = false, traverse
     throw new Error('Unexpected storefront route')
   }
 
-  if (currency && updatePrices(doc)) {
+  if (currency && !document.querySelector('[data-ocf]') && updatePrices(doc)) {
     syncSeo(doc)
     // The price-only path keeps the current body, including stale Offer data.
     document.body.querySelectorAll(structuredData).forEach(node => node.remove())
@@ -1378,7 +1375,7 @@ async function refreshStorefront(url, { currency = false, push = false, traverse
   transferPageState(doc, { listing: !!listingFocus })
   if (push && destination.href !== location.href) {
     if (listingFocus) history.replaceState({ ...history.state, listingFocus, listingScroll: scroll }, '')
-    history.pushState(listingFocus ? { listingFocus, listingScroll: scroll } : { plainLanguage: true }, '', destination)
+    history.pushState(listingFocus ? { listingFocus, listingScroll: scroll, ocnFolded: history.state?.ocnFolded } : { plainLanguage: true }, '', destination)
   } else if (traverse && response.redirected && destination.href !== location.href) {
     // A renamed SEO path can redirect on Back. Keep this entry and its scroll state.
     history.replaceState(history.state, '', destination)
@@ -1401,6 +1398,15 @@ async function refreshStorefront(url, { currency = false, push = false, traverse
       document.getElementById('input-sort'),
     ].find(node => node?.getClientRects().length)
     focus?.focus({ preventScroll: true })
+  }
+  if (!traverse && listingFocus === 'ocn-facets') {
+    const target = document.querySelector('.ocn-facet-chips, #display-control, .ocn-category-empty')
+    if (target) {
+      target.tabIndex = -1
+      target.focus({ preventScroll: true })
+      target.scrollIntoView({ block: 'start', behavior: 'instant' })
+      return
+    }
   }
   const [left, top] = listingScroll || scroll
   window.scrollTo({ left, top, behavior: 'instant' })
@@ -1996,15 +2002,6 @@ document.addEventListener('click', (event) => {
         location.href = redirectUrl(json.redirect)
       }
     }, confirmButton)
-    return
-  }
-
-  const view = event.target.closest('.ocn-product-view button')
-
-  if (view) {
-    const mode = view.id === 'button-list' ? 'list' : 'grid'
-    productView(mode)
-    try { localStorage.setItem('display', mode) } catch {}
     return
   }
 
@@ -2610,11 +2607,7 @@ function initProductGallery() {
 initCartProduct({ chain, request, refreshCart, showAlert })
 initCompareGallery({ browserUrl, productPhotoSize, syncPhotoSizes })
 
-document.addEventListener('click', event => {
-  const product = event.target.closest('#product-list [data-ocn-product-href], #ocn-quick [data-ocn-product-href]')
-  if (!product || !history.state?.listingPage || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
-  history.replaceState({ ...history.state, listingProduct: product.dataset.ocnProductHref, listingScroll: [scrollX, scrollY] }, '')
-})
+document.addEventListener('click', rememberListingProduct)
 
 async function bootPage(compareCategory) {
   window.OcnSlider?.boot?.()
@@ -2638,11 +2631,7 @@ async function bootPage(compareCategory) {
       }
     }
   })
-  const state = history.state
-  if (state?.listingPage && await loadMoreUntil(state.listingPage) && state.listingProduct) {
-    document.querySelector('#product-list [data-ocn-product-name="' + CSS.escape(state.listingProduct) + '"]')?.focus({ preventScroll: true })
-    if (state.listingScroll) window.scrollTo({ left: state.listingScroll[0], top: state.listingScroll[1], behavior: 'instant' })
-  }
+  await restoreListingProduct(loadMoreUntil)
 }
 
 window.addEventListener('popstate', event => {

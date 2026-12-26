@@ -3467,6 +3467,221 @@ html .ocn-search-correction i {
   border-top: 1px solid var(--bs-border-color);
   padding-block: .875rem max(.5rem, env(safe-area-inset-bottom));
 }
+/* The module stylesheet is independent of the active storefront. */
+#ocn-facets, .ocn-facet-chips {
+  --line: var(--ocn-edge, var(--bs-border-color));
+  --blue: var(--ocn-focus);
+  --ink: var(--ocn-ink);
+  --panel: var(--ocn-panel, var(--bs-bg-body));
+  --muted: var(--ocn-text, var(--ink));
+  scroll-margin-top: 7rem;
+}
+#ocn-facets { margin-bottom: 1rem; }
+#ocn-facets .ocf-form { border-radius: 1rem; }
+#ocn-facets .ocf-head, #ocn-facets .ocf-foot { padding: .75rem 1rem; }
+#ocn-facets .ocf-grid { padding: 1rem; gap: 1.25rem; }
+#ocn-facets .ocf-head strong { display: flex; align-items: center; gap: .25rem; font-size: 1rem; }
+#ocn-facets .ocf-summary, .ocn-facet-chips a:not(.ocf-reset) {
+  background: color-mix(in srgb, var(--ocn-blue) 10%, transparent);
+  color: var(--ocn-focus);
+}
+#ocn-facets .ocf-option[hidden] { display: none; }
+#ocn-facets .ocf-option small { font-variant-numeric: tabular-nums; opacity: .8; }
+#ocn-facets .ocf-open, #ocn-facets .ocf-apply {
+  background: var(--ocn-blue);
+  color: var(--ocn-on-accent, white);
+  min-height: 44px;
+}
+#ocn-facets :is(.ocf-open, .ocf-apply):hover { filter: brightness(.93); }
+#ocn-facets .ocf-reset, .ocn-facet-chips .ocf-reset { color: var(--ocn-focus); }
+.ocn-facet-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1rem; }
+.ocn-facet-chips a { min-height: 36px; max-width: 100%; }
+.ocf-chips.ocn-facet-chips .ocf-reset { display: inline-flex; padding: .375rem .5rem; font-weight: 600; }
+.ocn-facet-more, .ocn-facet-toggle { background: transparent; border: none; color: var(--ocn-focus); padding: .5rem; font-size: .875rem; }
+.ocn-facet-toggle::after {
+  content: ''; display: inline-block; width: .5rem; height: .5rem;
+  border: solid currentColor; border-width: 0 2px 2px 0; margin-inline-start: .6rem;
+  transform: rotate(225deg); vertical-align: middle;
+}
+.ocn-folded .ocn-facet-toggle::after { transform: rotate(45deg); vertical-align: .15em; }
+.ocn-folded > .ocf-form :is(.ocf-grid, .ocf-foot), #ocn-facets dialog .ocn-facet-toggle { display: none; }
+#ocn-facets.ocn-folded > .ocf-form .ocf-head { border: none; }
+.ocn-facet-find {
+  width: 100%; padding: .45rem .6rem; border: 1px solid var(--line);
+  border-radius: .5rem; margin-bottom: .5rem; background: transparent; color: inherit;
+}
+#ocn-facets dialog[open] {
+  position: fixed; inset: 0 0 0 auto; margin: 0; height: 100dvh; max-height: none;
+  width: min(26rem, 100vw); max-width: 100vw; border: none; border-radius: 1.25rem 0 0 1.25rem;
+}
+#ocn-facets dialog .ocf-form { height: 100%; max-height: none; border-radius: 0; }
+#ocn-facets dialog .ocf-grid { flex: 1; min-height: 0; }
+#ocn-facets dialog .ocf-values { max-height: none; }
+#ocn-facets dialog .ocf-foot { padding-bottom: max(.75rem, env(safe-area-inset-bottom)); }
+#ocn-facets dialog .ocf-apply { flex: 1; }
+#ocn-facets dialog .ocf-close { width: 44px; height: 44px; font-size: 1.1rem; }
+#ocn-facets dialog .ocf-option { min-height: 44px; font-size: 1rem; }
+#ocn-facets dialog .ocn-facet-find { font-size: 1rem; }
+#ocn-facets dialog .ocf-option input { width: 20px; height: 20px; }
+#ocn-facets dialog .ocf-head { padding: .5rem .5rem .5rem 1rem; }
+.ocn-catalogue :is(#display-control,.ocn-category-empty) { scroll-margin-top: 7rem; }
+.ocn-catalogue:has(.ocn-facet-chips) .ocn-category-empty a[data-ocn-href="continue"] { display: none; }
+@media (width < 768px) {
+  #ocn-facets[data-ready] > .ocf-form { display: none; }
+  #ocn-facets[data-ready] .ocf-open { display: flex; width: 100%; align-items: center; padding: .75rem 1rem; }
+  #ocn-facets .ocf-open span { margin-inline-start: auto; font-size: .8125rem; }
+  #ocn-facets dialog[open] { border-radius: 0; }
+  .ocn-facet-chips a { min-height: 42px; }
+}
+
+#ocn-facets > .ocf-form .ocn-first-groups > :nth-child(n+5),
+#ocn-facets dialog .ocn-facet-more { display: none; }
+#ocn-facets .ocn-facet-more { margin-inline-start: auto; font-weight: 600; }
+#ocn-facets .ocn-facet-more:hover, #ocn-facets .ocn-facet-toggle:hover { text-decoration: underline; }
+#ocn-facets > .ocf-form .ocf-values { max-height: 132px; }
+#ocn-facets > .ocf-form .ocf-values:has(:checked) { scrollbar-color: var(--ocn-blue) transparent; }
+@container (width >= 720px) {
+  #ocn-facets > .ocf-form .ocf-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
+}
+.ocn-view-switch {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--ocn-edge);
+  border-radius: .875rem;
+  background: var(--ocn-panel);
+}
+
+#display-control .ocn-view-switch button.btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: .625rem;
+  font-size: 1.0625rem;
+}
+
+#display-control .ocn-view-switch button[aria-pressed="false"] {
+  color: var(--ocn-muted);
+  background: transparent;
+}
+
+#display-control .ocn-view-switch button[aria-pressed="false"]:hover {
+  background: color-mix(in srgb, var(--ocn-blue) 10%, transparent);
+  color: var(--ocn-focus);
+}
+
+.ocn-compact-icon {
+  width: 1em;
+  height: .875em;
+  background: repeating-linear-gradient(currentColor 0 2px, transparent 2px 4px);
+}
+
+@container catalogue (width < 40rem) {
+  #display-control.ocn-product-controls {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  #display-control .ocn-product-view {
+    display: flex;
+  }
+  #display-control #compare-total { overflow-wrap: anywhere; }
+}
+
+@container catalogue (40rem <= width < 44rem) {
+  #display-control.ocn-product-controls {
+    grid-template-columns: minmax(0, 1fr) 12rem 6rem auto;
+    gap: .625rem;
+  }
+}
+
+/* Compact rows keep all store-enabled purchase controls in the normal flow. */
+#container #product-list.ocn-compact {
+  gap: .5rem;
+
+  & .card {
+    --list-inset: .625rem;
+    grid-template-columns: min(25%, 5rem) minmax(0, 1fr);
+    gap: .625rem;
+    border-radius: .875rem;
+  }
+
+  & .card > a { grid-row: 1; }
+  & .card-body { padding: 0; }
+  & .card-body h3 { font-size: 1rem; }
+  & .ocn-thumb-desc { display: none; }
+  & .ocn-card-price { font-size: 1.125rem; }
+  & .card-footer {
+    grid-column: 1 / -1;
+    width: 100%;
+    padding: 0;
+  }
+  @container catalogue (width < 40rem) {
+    & .card:has(.ocn-quick-trigger) .card-footer { padding-inline-start: calc(44px + .375rem); }
+  }
+  & .ocn-quick-trigger {
+    inset: auto;
+    inset-inline-start: var(--list-inset);
+    bottom: var(--list-inset);
+  }
+  & .card-footer .btn-group { gap: .375rem; }
+  & .card-footer button.btn:not(:first-child) {
+    flex: 0 0 44px;
+    position: static;
+    margin: 0;
+  }
+
+  @container catalogue (width < 23rem) {
+    & .card-footer .ocn-card-buy { display: none; }
+  }
+
+  @container catalogue (width >= 40rem) {
+    & .card {
+      grid-template-columns: 4rem minmax(0, 1fr) auto;
+      gap: .875rem;
+      padding-inline: .875rem;
+    }
+    & .card-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(7rem, 38%);
+      align-items: center;
+      column-gap: .625rem;
+      row-gap: .2rem;
+    }
+    & .card-body:not(:has(.ocn-card-price)) { grid-template-columns: 1fr; }
+    & .card-body > :is(h3, .ocn-badges, .ocn-card-rating) {
+      grid-column: 1;
+      margin: 0;
+    }
+    & .ocn-card-price {
+      grid-area: 1 / 2;
+      justify-content: end;
+      margin: 0;
+    }
+    & .ocn-card-tax {
+      grid-area: 2 / 2;
+      text-align: end;
+    }
+    & .card-footer {
+      grid-column: 3;
+      align-self: center;
+      width: auto;
+    }
+    & .card-body:has(.ocn-quick-trigger) {
+      position: relative;
+      min-height: 44px;
+      padding-inline-end: calc(44px + .875rem);
+    }
+    & .ocn-quick-trigger {
+      inset-inline: auto 0;
+      top: 50%;
+      bottom: auto;
+      transform: translateY(-50%);
+    }
+    & .card-footer button.btn:first-child { width: 44px; }
+    & .card-footer .ocn-card-buy { display: none; }
+  }
+}
 #ocn-progress,
 #ocn-loading-overlay {
   position: fixed;

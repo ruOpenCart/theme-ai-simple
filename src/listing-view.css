@@ -1,0 +1,139 @@
+.ocn-view-switch {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--ocn-edge);
+  border-radius: .875rem;
+  background: var(--ocn-panel);
+}
+
+#display-control .ocn-view-switch button.btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border-radius: .625rem;
+  font-size: 1.0625rem;
+}
+
+#display-control .ocn-view-switch button[aria-pressed="false"] {
+  color: var(--ocn-muted);
+  background: transparent;
+}
+
+#display-control .ocn-view-switch button[aria-pressed="false"]:hover {
+  background: color-mix(in srgb, var(--ocn-blue) 10%, transparent);
+  color: var(--ocn-focus);
+}
+
+.ocn-compact-icon {
+  width: 1em;
+  height: .875em;
+  background: repeating-linear-gradient(currentColor 0 2px, transparent 2px 4px);
+}
+
+@container catalogue (width < 40rem) {
+  #display-control.ocn-product-controls {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  #display-control .ocn-product-view {
+    display: flex;
+  }
+  #display-control #compare-total { overflow-wrap: anywhere; }
+}
+
+@container catalogue (40rem <= width < 44rem) {
+  #display-control.ocn-product-controls {
+    grid-template-columns: minmax(0, 1fr) 12rem 6rem auto;
+    gap: .625rem;
+  }
+}
+
+/* Compact rows keep all store-enabled purchase controls in the normal flow. */
+#container #product-list.ocn-compact {
+  gap: .5rem;
+
+  & .card {
+    --list-inset: .625rem;
+    grid-template-columns: min(25%, 5rem) minmax(0, 1fr);
+    gap: .625rem;
+    border-radius: .875rem;
+  }
+
+  & .card > a { grid-row: 1; }
+  & .card-body { padding: 0; }
+  & .card-body h3 { font-size: 1rem; }
+  & .ocn-thumb-desc { display: none; }
+  & .ocn-card-price { font-size: 1.125rem; }
+  & .card-footer {
+    grid-column: 1 / -1;
+    width: 100%;
+    padding: 0;
+  }
+  @container catalogue (width < 40rem) {
+    & .card:has(.ocn-quick-trigger) .card-footer { padding-inline-start: calc(44px + .375rem); }
+  }
+  & .ocn-quick-trigger {
+    inset: auto;
+    inset-inline-start: var(--list-inset);
+    bottom: var(--list-inset);
+  }
+  & .card-footer .btn-group { gap: .375rem; }
+  & .card-footer button.btn:not(:first-child) {
+    flex: 0 0 44px;
+    position: static;
+    margin: 0;
+  }
+
+  @container catalogue (width < 23rem) {
+    & .card-footer .ocn-card-buy { display: none; }
+  }
+
+  @container catalogue (width >= 40rem) {
+    & .card {
+      grid-template-columns: 4rem minmax(0, 1fr) auto;
+      gap: .875rem;
+      padding-inline: .875rem;
+    }
+    & .card-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(7rem, 38%);
+      align-items: center;
+      column-gap: .625rem;
+      row-gap: .2rem;
+    }
+    & .card-body:not(:has(.ocn-card-price)) { grid-template-columns: 1fr; }
+    & .card-body > :is(h3, .ocn-badges, .ocn-card-rating) {
+      grid-column: 1;
+      margin: 0;
+    }
+    & .ocn-card-price {
+      grid-area: 1 / 2;
+      justify-content: end;
+      margin: 0;
+    }
+    & .ocn-card-tax {
+      grid-area: 2 / 2;
+      text-align: end;
+    }
+    & .card-footer {
+      grid-column: 3;
+      align-self: center;
+      width: auto;
+    }
+    & .card-body:has(.ocn-quick-trigger) {
+      position: relative;
+      min-height: 44px;
+      padding-inline-end: calc(44px + .875rem);
+    }
+    & .ocn-quick-trigger {
+      inset-inline: auto 0;
+      top: 50%;
+      bottom: auto;
+      transform: translateY(-50%);
+    }
+    & .card-footer button.btn:first-child { width: 44px; }
+    & .card-footer .ocn-card-buy { display: none; }
+  }
+}

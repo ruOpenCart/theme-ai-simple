@@ -80,7 +80,8 @@ class Plain extends \Opencart\System\Engine\Controller {
 			$this->event->register('model/catalog/product.getProduct/after', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.productTaxAfter'));
 			$this->event->register('model/catalog/product.getOptions/after', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.optionsAfter'));
 			foreach (['getProducts', 'getSpecials', 'getRelated'] as $method) {
-				$this->event->register('model/catalog/product.' . $method . '/after', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.productListAfter'));
+				// Decorate the final page after OCN Filters replaces the original rows (priority 999).
+				$this->event->register('model/catalog/product.' . $method . '/after', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.productListAfter'), $method === 'getProducts' ? 1000 : 0);
 			}
 			$this->event->register('view/*/before', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.event'));
 			$this->event->register('controller/common/currency/save/before', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.currencySaveBefore'));
@@ -375,6 +376,8 @@ class Plain extends \Opencart\System\Engine\Controller {
 	}
 
 	public function productListAfter(string &$route, array &$args, mixed &$output): void {
+		// An empty state marks the module's internal batches, not visible cards.
+		if ($route === 'catalog/product.getProducts' && $this->config->get('ocf_listing') === []) return;
 		if (!is_array($output) || !$output) return;
 		if ($route === 'catalog/product.getSpecials') {
 			$this->load->model('extension/ocn_theme_ai_simple/catalog/quote');
@@ -1158,6 +1161,8 @@ class Plain extends \Opencart\System\Engine\Controller {
 			'text_ocn_all'      => $ru ? 'Все товары категории' : 'All products in this category',
 			'text_ocn_empty'    => $ru ? 'По выбранным фильтрам товаров нет.' : 'No products match the selected filters.',
 			'text_ocn_pages'    => $ru ? 'Страницы товаров' : 'Product pages',
+			'text_ocn_listing_view' => $ru ? 'Вид каталога' : 'Product layout',
+			'text_ocn_compact'  => $ru ? 'Компактный список' : 'Compact list',
 			'text_ocn_load_more' => $ru ? 'Показать ещё' : 'Show more',
 			'text_ocn_loading_products' => $ru ? 'Загружаем товары…' : 'Loading products…',
 			'text_ocn_shown_products' => $ru ? 'Показано товаров — %s' : 'Products shown — %s',
