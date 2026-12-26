@@ -10,7 +10,9 @@
 >
 > Resetting or restoring the theme can overwrite storefront design and settings. Test the action on a test store first. Proceed on a live store only if you understand the consequences. Make an independent backup of the files and database before any destructive action.
 
-**AI Simple 1.1.0** — [изменения](CHANGELOG.md#v110) и [проверка сборки](BUILD.md). Перед обновлением сохраните независимые копии базы, файлов и установочных архивов. Сначала проверьте переход на копии магазина. Тема не заменяет [расширения OCN](modules/README.md).
+**AI Simple 1.2.0-rc.1** — локальный кандидат для тестового магазина. [Изменения](CHANGELOG.md#v120-rc1) и [приёмка](BUILD.md). Проверьте на копии магазина сохранность настроек, отображение цен, вариантов товара, доставки и оплаты. Для параллельных заказов с журналом согласий проверьте также отдельное обновление OCN Privacy 1.0.2. Тема его не устанавливает.
+
+**Опубликованная AI Simple 1.1.0** — [изменения](CHANGELOG.md#v110) и [проверка сборки](BUILD.md). Перед обновлением сохраните независимые копии базы, файлов и установочных архивов. Сначала проверьте переход на копии магазина. Тема не заменяет [расширения OCN](modules/README.md).
 
 Для OpenCart 4.1.0.4 требуется PHP от 8.1. [Стабильные выпуски на GitHub](https://github.com/ruOpenCart/theme-ai-simple/releases/latest). Перед установкой сверьте номер версии и SHA-256 на странице выпуска.
 

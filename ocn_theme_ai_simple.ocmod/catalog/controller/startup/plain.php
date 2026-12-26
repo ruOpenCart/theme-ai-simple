@@ -1168,7 +1168,7 @@ class Plain extends \Opencart\System\Engine\Controller {
 			'text_ocn_empty'    => $ru ? 'По выбранным фильтрам товаров нет.' : 'No products match the selected filters.',
 			'text_ocn_pages'    => $ru ? 'Страницы товаров' : 'Product pages',
 			'text_ocn_listing_view' => $ru ? 'Вид каталога' : 'Product layout',
-			'text_ocn_compact'  => $ru ? 'Компактный список' : 'Compact list',
+			'text_ocn_compact_list' => $ru ? 'Компактный список' : 'Compact list',
 			'text_ocn_load_more' => $ru ? 'Показать ещё' : 'Show more',
 			'text_ocn_loading_products' => $ru ? 'Загружаем товары…' : 'Loading products…',
 			'text_ocn_shown_products' => $ru ? 'Показано товаров — %s' : 'Products shown — %s',
