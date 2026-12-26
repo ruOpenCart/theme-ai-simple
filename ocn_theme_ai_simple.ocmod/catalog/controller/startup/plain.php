@@ -612,6 +612,7 @@ class Plain extends \Opencart\System\Engine\Controller {
 
 		$is_footer = in_array($route, ['common/footer', 'extension/ocn_theme_ai_simple/common/footer'], true);
 		if ($is_footer) {
+			$args['ocn_footer_layout'] = StyleSettings::footerLayout($this->config->get('theme_ai_simple_footer_layout'));
 			$args['ocn_footer'] = $this->config->get('ocn_footer');
 			$top = StyleSettings::backTop($this->config->get('theme_ai_simple_back_top'));
 			if ($top['status']) {

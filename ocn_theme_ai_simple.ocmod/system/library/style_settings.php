@@ -2,6 +2,10 @@
 namespace Opencart\System\Library\Extension\OcnThemeAiSimple;
 
 final class StyleSettings {
+	public static function footerLayout(mixed $value): string {
+		return in_array($value, ['classic', 'dark', 'compact'], true) ? $value : 'classic';
+	}
+
 	public static function headerLayout(mixed $value): string {
 		return in_array($value, ['classic', 'wide', 'compact'], true) ? $value : 'classic';
 	}

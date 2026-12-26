@@ -166,6 +166,35 @@ function menuLevels(catalog, bs, signal) {
   return reset
 }
 
+function initFooter(body, signal) {
+  const links = body.querySelector('.ocn-footer[data-footer-layout="dark"] .ocn-footer-links')
+  if (!links) return
+  const phone = window.matchMedia('(width < 768px)')
+  for (const section of links.children) {
+    const list = section.querySelector('ul')
+    if (!list) continue
+    const heading = section.querySelector('h2')
+    const details = document.createElement('details')
+    const summary = document.createElement('summary')
+    details.append(summary)
+    const adapt = () => {
+      const focused = document.activeElement
+      if (phone.matches) {
+        section.append(details)
+        summary.append(heading)
+        details.append(list)
+        if (list.contains(focused)) details.open = true
+      } else if (details.isConnected) {
+        details.replaceWith(heading, list)
+      }
+      if (list.contains(focused)) focused.focus({ preventScroll: true })
+      else if (focused === summary) list.querySelector('a, button:not([hidden])')?.focus({ preventScroll: true })
+    }
+    adapt()
+    phone.addEventListener('change', adapt, { signal })
+  }
+}
+
 function initSearchScope(body, signal) {
   const forms = [...body.querySelectorAll('form[data-ocn-action="search"]:has(.ocn-scope)')]
   if (!forms.length) return
@@ -262,6 +291,7 @@ export function initNavigation(bs) {
   if (cookie) tabObserver.observe(cookie)
   if (purchase) tabObserver.observe(purchase)
   if (!catalog) tabs?.querySelector('[aria-controls="navbar-menu"]')?.remove()
+  initFooter(body, signal)
   initSearchScope(body, signal)
   // Escape in a native search input would otherwise erase the shared query.
   search?.addEventListener('keydown', event => {

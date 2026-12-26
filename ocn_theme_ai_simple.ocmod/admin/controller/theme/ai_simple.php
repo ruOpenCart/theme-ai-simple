@@ -107,6 +107,7 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 
 		$data['theme_ai_simple_default'] = $this->model_setting_setting->getValue('config_theme', $store_id) === self::THEME_CODE;
 
+		$data['theme_ai_simple_footer_layout'] = StyleSettings::footerLayout($setting_info['theme_ai_simple_footer_layout'] ?? null);
 		$data['theme_ai_simple_header_layout'] = StyleSettings::headerLayout($setting_info['theme_ai_simple_header_layout'] ?? null);
 		$sticky = $setting_info['theme_ai_simple_menu_sticky'] ?? null;
 		// The header menu and the catalogue button belong to the standalone ocn_menu_builder package.
@@ -608,6 +609,9 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 				}
 			}
 
+			if (isset($post['theme_ai_simple_footer_layout'])) {
+				$settings['theme_ai_simple_footer_layout'] = StyleSettings::footerLayout($post['theme_ai_simple_footer_layout']);
+			}
 			if (isset($post['theme_ai_simple_header_layout'])) {
 				$settings['theme_ai_simple_header_layout'] = StyleSettings::headerLayout($post['theme_ai_simple_header_layout']);
 			}

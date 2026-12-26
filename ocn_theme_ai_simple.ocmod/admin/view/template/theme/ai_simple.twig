@@ -132,7 +132,7 @@
             data-risk-reset="{{ text_risk_reset|e }}" data-discard="{{ text_discard }}" data-saving="{{ text_saving }}" data-error-save="{{ error_save }}"
             data-error-palette="{{ error_palette }}" data-error-color="{{ error_color }}">
         <div class="ai-tabs" role="tablist" aria-label="{{ text_edit }}">
-          {% for id, caption in {general: tab_general, style: tab_style, palette: text_palette, menu: tab_menu, notice: tab_notice, catalog: tab_catalog, product: tab_product, loading: tab_loading, customers: tab_customers, settings_history: tab_settings_history, settings_backups: tab_settings_backups, version: tab_version} %}
+          {% for id, caption in {general: tab_general, style: tab_style, palette: text_palette, menu: tab_menu, footer: tab_footer, notice: tab_notice, catalog: tab_catalog, product: tab_product, loading: tab_loading, customers: tab_customers, settings_history: tab_settings_history, settings_backups: tab_settings_backups, version: tab_version} %}
             <button type="button" id="ai-tab-{{ id }}" role="tab" aria-controls="theme-{{ id }}" aria-selected="{{ loop.first ? 'true' : 'false' }}"{% if not loop.first %} tabindex="-1"{% endif %}>{{ caption }}</button>
           {% endfor %}
         </div>
@@ -318,6 +318,23 @@
           {% endfor %}
           <div class="form-text">{{ help_palette }}</div>
           <button class="btn btn-light" type="button" id="palette-reset"><i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i> {{ button_palette_reset }}</button>
+        </section>
+        <section id="theme-footer" role="tabpanel" tabindex="0" aria-labelledby="ai-tab-footer" hidden>
+          <fieldset>
+            <legend>{{ entry_footer_layout }}</legend>
+            <div class="ai-headers">
+              {% for layout in ['classic', 'dark', 'compact'] %}
+                <label class="ai-header-choice">
+                  <span class="ai-footer-sketch" data-layout="{{ layout }}" aria-hidden="true">
+                    {% for column in 1..4 %}<span></span>{% endfor %}
+                  </span>
+                  <strong><input type="radio" class="form-check-input me-1" name="theme_ai_simple_footer_layout" value="{{ layout }}"{% if theme_ai_simple_footer_layout == layout %} checked{% endif %}/> {{ _context['text_footer_' ~ layout] }}</strong>
+                  <span class="form-text">{{ _context['help_footer_' ~ layout] }}</span>
+                </label>
+              {% endfor %}
+            </div>
+            <p class="form-text mt-3">{{ help_footer_layout }}</p>
+          </fieldset>
         </section>
         <section id="theme-notice" role="tabpanel" tabindex="0" aria-labelledby="ai-tab-notice" hidden>
           <input type="hidden" name="theme_ai_simple_notice[status]" value="0"/>

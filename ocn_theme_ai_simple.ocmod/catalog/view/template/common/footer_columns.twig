@@ -1,10 +1,14 @@
+{% macro heading(title, key, icon, layout) %}
+  <h2>{% if layout == 'dark' %}<i class="fa-solid fa-{{ icon }}" aria-hidden="true"></i>{% endif %}<span{% if key %} data-ocn-i18n="common/footer.text_{{ key }}"{% endif %}>{{ title }}</span></h2>
+{% endmacro %}
+
 {% set sections = ocn_footer ? ocn_footer.sections : ['information', 'service', 'extra', 'account'] %}
 {% if sections %}
 <div class="ocn-footer-links" style="--ocn-footer-count: {{ min(4, sections|length) }}">
   {% for section in sections %}
     {% if section == 'information' and (informations or blog) %}
       <div>
-        <h2 data-ocn-i18n="common/footer.text_information">{{ text_information }}</h2>
+        {{ _self.heading(text_information, 'information', 'circle-info', ocn_footer_layout) }}
         <ul class="list-unstyled">
           {% if blog %}
             <li><a href="{{ blog }}" data-ocn-footer="blog" data-ocn-i18n="common/footer.text_blog">{{ text_blog }}</a></li>
@@ -16,7 +20,7 @@
       </div>
     {% elseif section == 'service' %}
       <div>
-        <h2 data-ocn-i18n="common/footer.text_service">{{ text_service }}</h2>
+        {{ _self.heading(text_service, 'service', 'headset', ocn_footer_layout) }}
         <ul class="list-unstyled">
           <li><a href="{{ contact }}" data-ocn-footer="contact" data-ocn-i18n="common/footer.text_contact">{{ text_contact }}</a></li>
           <li><a href="{{ return }}" data-ocn-footer="return" data-ocn-i18n="common/footer.text_return">{{ text_return }}</a></li>
@@ -31,7 +35,7 @@
       </div>
     {% elseif section == 'extra' %}
       <div>
-        <h2 data-ocn-i18n="common/footer.text_extra">{{ text_extra }}</h2>
+        {{ _self.heading(text_extra, 'extra', 'gift', ocn_footer_layout) }}
         <ul class="list-unstyled">
           <li><a href="{{ manufacturer }}" data-ocn-footer="manufacturer" data-ocn-i18n="common/footer.text_manufacturer">{{ text_manufacturer }}</a></li>
           {% if affiliate %}
@@ -42,7 +46,7 @@
       </div>
     {% elseif section == 'account' %}
       <div>
-        <h2 data-ocn-i18n="common/footer.text_account">{{ text_account }}</h2>
+        {{ _self.heading(text_account, 'account', 'user', ocn_footer_layout) }}
         <ul class="list-unstyled">
           <li><a href="{{ account }}" data-ocn-footer="account" data-ocn-i18n="common/footer.text_account">{{ text_account }}</a></li>
           <li><a href="{{ order }}" data-ocn-footer="order" data-ocn-i18n="common/footer.text_order">{{ text_order }}</a></li>
@@ -55,13 +59,13 @@
         {% if ocn_footer.logo %}
           <img class="img-fluid mb-2" style="max-height: 3rem" src="{{ ocn_footer.logo|e }}" alt="" loading="lazy"/>
         {% endif %}
-        <h2>{{ ocn_footer.about_title|e }}</h2>
+        {{ _self.heading(ocn_footer.about_title|e, '', 'store', ocn_footer_layout) }}
         {% if ocn_footer.about %}<p class="mb-2" style="white-space: pre-line">{{ ocn_footer.about|e }}</p>{% endif %}
         {% if ocn_footer.link and ocn_footer.link_title %}<a href="{{ ocn_footer.link|e }}">{{ ocn_footer.link_title|e }}</a>{% endif %}
       </div>
     {% elseif section == 'contacts' %}
       <div class="ocn-footer-contacts">
-        <h2>{{ ocn_footer.contacts_title|e }}</h2>
+        {{ _self.heading(ocn_footer.contacts_title|e, '', 'phone', ocn_footer_layout) }}
         <ul class="list-unstyled">
           {% if ocn_footer.phone %}<li><a href="tel:{{ ocn_footer.phone|e }}">{{ ocn_footer.phone|e }}</a></li>{% endif %}
           {% if ocn_footer.email %}<li><a href="mailto:{{ ocn_footer.email|e }}">{{ ocn_footer.email|e }}</a></li>{% endif %}
