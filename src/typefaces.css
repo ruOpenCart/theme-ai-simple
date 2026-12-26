@@ -1,0 +1,9 @@
+[data-ocn-typeface="golos"] { --ocn-typeface: "Golos Text Variable", system-ui, sans-serif; }
+[data-ocn-typeface="manrope"] { --ocn-typeface: "Manrope Variable", system-ui, sans-serif; }
+[data-ocn-typeface="lora"] { --ocn-typeface: "Lora Variable", Georgia, serif; }
+html[data-ocn-typeface]:not([data-ocn-typeface="system"]) body {
+  --bs-body-font-family: var(--ocn-typeface);
+  font-family: var(--ocn-typeface);
+}
+.ai-preview[data-ocn-typeface] [data-preview],
+.ai-type-sample { font-family: var(--ocn-typeface, inherit); }

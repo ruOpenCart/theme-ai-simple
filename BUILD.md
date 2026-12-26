@@ -25,6 +25,8 @@ npm run build:combined
 php build.php
 ```
 
+При сборке Vite копирует из пакетов `@fontsource-variable` шрифты Golos Text, Manrope и Lora. Файлы WOFF2 и тексты лицензий SIL OFL 1.1 находятся в `catalog/view/webfonts/`, описания начертаний и диапазоны символов — в `catalog/view/stylesheet/typefaces.css`. Меняйте исходные правила в `src/typefaces.css`. После обновления зависимостей выполните `npm ci` и пересоберите ресурсы.
+
 Vite собирает раздельные и объединённые CSS и JavaScript. PHP копирует содержимое `ocn_theme_ai_simple.ocmod/` в `build/staging/`, создаёт и проверяет `dist/ocn_theme_ai_simple.ocmod.zip`. Перед копированием очищается только содержимое `build/staging/`. Сборка не требует установленного магазина.
 
 Установщик OpenCart определяет код по имени файла. Для установки используйте **ocn_theme_ai_simple.ocmod.zip**. Для хранения версии можно сохранить копию, например в PowerShell

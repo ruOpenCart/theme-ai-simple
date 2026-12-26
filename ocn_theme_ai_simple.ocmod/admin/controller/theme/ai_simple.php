@@ -37,6 +37,7 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 
 		$this->document->setTitle($this->language->get('heading_title'));
 		$view = DIR_EXTENSION . 'ocn_theme_ai_simple/admin/view/';
+		$this->document->addStyle('../extension/ocn_theme_ai_simple/catalog/view/stylesheet/typefaces.css?v=' . filemtime(DIR_EXTENSION . 'ocn_theme_ai_simple/catalog/view/stylesheet/typefaces.css'));
 		$this->document->addStyle('../extension/ocn_theme_ai_simple/admin/view/stylesheet/ai_simple.css?v=' . filemtime($view . 'stylesheet/ai_simple.css'));
 		$this->load->language('extension/ocn_theme_ai_simple/component/preview_panel');
 		$preview = dirname(__DIR__, 2) . '/view/';
@@ -557,6 +558,11 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 			}
 		}
 
+		$values = $this->request->post['theme_ai_simple_style_values'] ?? [];
+		if (!$json && ($values['width'] ?? '') === 'custom' && StyleSettings::customWidth($values['max_width'] ?? null) === null) {
+			$json['error']['max_width'] = $this->language->get('error_style_max_width');
+		}
+
 		if (!$json && array_key_exists('theme_ai_simple_palette', $this->request->post)) {
 			$palette = $this->request->post['theme_ai_simple_palette'];
 
@@ -614,6 +620,9 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 			}
 			if (isset($post['theme_ai_simple_header_layout'])) {
 				$settings['theme_ai_simple_header_layout'] = StyleSettings::headerLayout($post['theme_ai_simple_header_layout']);
+			}
+			if (isset($post['theme_ai_simple_style_values'])) {
+				$post['theme_ai_simple_style_values'] = (array)$post['theme_ai_simple_style_values'] + (array)($settings['theme_ai_simple_style_values'] ?? []);
 			}
 			$style = StyleSettings::read($post + $settings);
 			if (isset($post['theme_ai_simple_catalog_columns']) && is_array($post['theme_ai_simple_catalog_columns'])) {

@@ -1,5 +1,6 @@
 {% set text_style_choices = {
-  width: {auto: text_style_width_auto, narrow: text_style_width_narrow, normal: text_style_width_normal, wide: text_style_width_wide},
+  width: {auto: text_style_width_auto, narrow: text_style_width_narrow ~ ' · 1140 px', normal: text_style_width_normal, wide: text_style_width_wide ~ ' · 1680 px', custom: text_style_width_custom, fluid: text_style_width_fluid},
+  typeface: {system: text_style_system, golos: 'Golos Text', manrope: 'Manrope', lora: 'Lora'},
   radius: {auto: text_style_radius_auto, square: text_style_radius_square, normal: text_style_radius_normal, round: text_style_radius_round},
   shadow: {auto: text_style_shadow_auto, none: text_style_shadow_none, light: text_style_shadow_light, deep: text_style_shadow_deep},
   density: {auto: text_style_density_auto, compact: text_style_density_compact, normal: text_style_density_normal, airy: text_style_density_airy},
@@ -156,14 +157,24 @@
           </fieldset>
           <p class="form-text my-0">{{ help_style }}</p>
           <div class="ai-style-fields">
-            {% for key in ['mode', 'font'] %}
+            {% for key in ['mode', 'typeface', 'font', 'width'] %}
               {{ _self.style_field(key, _context['text_style_field_' ~ key], text_style_choices[key], ocn_style_values[key]) }}
             {% endfor %}
+            <label data-width-field{% if ocn_style_values.width != 'custom' %} hidden{% endif %}>
+              {{ text_style_max_width }}
+              <input class="form-control" name="theme_ai_simple_style_values[max_width]" value="{{ ocn_style_values.max_width }}" type="number" min="1024" max="2560" step="1" required data-style-field="max_width" data-error="{{ error_style_max_width }}" aria-describedby="error-max-width"{% if ocn_style_values.width != 'custom' %} disabled{% endif %}/>
+              <span class="invalid-feedback" id="error-max-width"></span>
+            </label>
           </div>
-          <details class="ai-fine-tune"{% if ocn_style_values.width != 'auto' or ocn_style_values.radius != 'auto' or ocn_style_values.shadow != 'auto' or ocn_style_values.density != 'auto' %} open{% endif %}>
+          <p class="form-text my-0">{{ help_style_width }}</p>
+          <div class="ai-type-sample">
+            <div><strong>{{ text_style_sample }}</strong><span>{{ text_style_caption }}</span></div>
+            <b>12 990 ₽</b>
+          </div>
+          <details class="ai-fine-tune"{% if ocn_style_values.radius != 'auto' or ocn_style_values.shadow != 'auto' or ocn_style_values.density != 'auto' %} open{% endif %}>
             <summary>{{ text_style_overrides }}</summary>
             <div class="ai-style-fields">
-              {% for key in ['width', 'radius', 'shadow', 'density'] %}
+              {% for key in ['radius', 'shadow', 'density'] %}
                 {{ _self.style_field(key, _context['text_style_field_' ~ key], text_style_choices[key], ocn_style_values[key]) }}
               {% endfor %}
             </div>

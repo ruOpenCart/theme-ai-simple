@@ -9,6 +9,9 @@
   {% set appearance = {store:ocn_store_id, presets:ocn_styles, style:ocn_style, styles:ocn_style_options, defaults:ocn_style_values, permissions:ocn_preferences|keys, colors:ocn_palette_options|keys, palette:ocn_palette_id, accent:ocn_palette.accent ? true : false, full:ocn_preferences.menu_full_width.default ? true : false, sticky:ocn_preferences.menu_sticky.default ? true : false} %}
   {% if ocn_notice.key %}{% set appearance = appearance|merge({notice:ocn_notice.key}) %}{% endif %}
   <script id="ocn-appearance" src="extension/ocn_theme_ai_simple/catalog/view/javascript/appearance.js?v={{ ocn_appearance_version }}" data-config="{{ appearance|json_encode|e('html_attr') }}"></script>
+  {% if ocn_style_values.typeface and ocn_style_values.typeface != 'system' %}
+    <link href="extension/ocn_theme_ai_simple/catalog/view/stylesheet/typefaces.css?v={{ ocn_appearance_version }}" rel="stylesheet"/>
+  {% endif %}
   {% if description %}
     <meta name="description" content="{{ description }}"/>
   {% endif %}

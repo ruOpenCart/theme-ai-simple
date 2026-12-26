@@ -46,6 +46,7 @@
       const preset = presets[style]
       const result = { ...defaults, style, palette: config.palette, menu_full_width: config.full ? '1' : '0', menu_sticky: config.sticky ? '1' : '0' }
       for (const key of Object.keys(preset)) {
+        if (key === 'width' && ['custom', 'fluid'].includes(defaults.width)) continue
         if (style !== config.style || defaults[key] === 'auto') result[key] = preset[key]
       }
       return result
@@ -63,6 +64,8 @@
       for (const key of ['style', 'width', 'radius', 'shadow', 'density', 'font']) {
         root.setAttribute('data-ocn-' + key, value[key])
       }
+      root.dataset.ocnTypeface = value.typeface || 'system'
+      root.style.setProperty('--ocn-max-width', value.max_width + 'px')
       root.dataset.bsTheme = value.mode === 'auto' ? (system.matches ? 'dark' : 'light') : value.mode
       if (value.palette !== config.palette) root.dataset.ocnAccent = value.palette
       else if (config.accent) root.dataset.ocnAccent = ''

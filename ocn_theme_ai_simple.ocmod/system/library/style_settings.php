@@ -247,13 +247,19 @@ final class StyleSettings {
 	];
 
 	private const VALUES = [
-		'width'   => ['auto', 'narrow', 'normal', 'wide'],
+		'width'   => ['auto', 'narrow', 'normal', 'wide', 'custom', 'fluid'],
+		'typeface' => ['system', 'golos', 'manrope', 'lora'],
 		'radius'  => ['auto', 'square', 'normal', 'round'],
 		'shadow'  => ['auto', 'none', 'light', 'deep'],
 		'density' => ['auto', 'compact', 'normal', 'airy'],
 		'font'    => ['normal', 'small', 'large'],
 		'mode'    => ['auto', 'light', 'dark']
 	];
+
+	public static function customWidth(mixed $width): ?int {
+		$value = filter_var($width, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1024, 'max_range' => 2560]]);
+		return $value === false ? null : $value;
+	}
 
 	public static function read(array $settings): array {
 		$style = $settings['theme_ai_simple_style'] ?? 'classic';
@@ -272,6 +278,7 @@ final class StyleSettings {
 			'ocn_user_settings' => self::select(['menu_sticky', 'menu_full_width', 'palette', 'style', 'density', 'font', 'mode'], $permissions)
 		];
 
+		$data['ocn_style_values']['max_width'] = self::customWidth($values['max_width'] ?? null) ?? 1440;
 		foreach (self::VALUES as $key => $choices) {
 			$value = $values[$key] ?? null;
 			$data['ocn_style_values'][$key] = in_array($value, $choices, true) ? $value : $choices[0];

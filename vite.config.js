@@ -32,6 +32,7 @@ const splitFiles = [
   'catalog/view/stylesheet/fontawesome.min.css',
   'catalog/view/stylesheet/photoswipe.css',
   'catalog/view/stylesheet/theme.css',
+  'catalog/view/stylesheet/typefaces.css',
   'catalog/view/javascript/bootstrap.bundle.min.js',
   'catalog/view/javascript/photoswipe.umd.min.js',
   'catalog/view/javascript/photoswipe-lightbox.umd.min.js',
@@ -145,6 +146,26 @@ function removeOldBundle() {
   }
 }
 
+// Ship local variable fonts with their OFL notices. Keep Fontsource's unicode ranges
+// so an English storefront does not download every available subset.
+function publishTypefaces(modules) {
+  const fonts = path.join(packageRoot, 'catalog/view/webfonts')
+  const styles = []
+  for (const family of ['golos-text', 'manrope', 'lora']) {
+    const source = path.join(modules, '@fontsource-variable', family)
+    const license = fs.readFileSync(path.join(source, 'LICENSE'), 'utf8')
+    fs.writeFileSync(path.join(fonts, family + '-OFL.txt'), license.replace(/[ \t]+$/gm, ''))
+    const css = fs.readFileSync(path.join(source, 'index.css'), 'utf8')
+    for (const face of css.match(/@font-face\s*\{[^}]+\}/g)) {
+      const name = face.match(/\.\/files\/([\w-]+\.woff2)/)[1]
+      fs.copyFileSync(path.join(source, 'files', name), path.join(fonts, name))
+      styles.push(face.replace('./files/', '../webfonts/'))
+    }
+  }
+  styles.push(fs.readFileSync(path.join(themeRoot, 'src/typefaces.css'), 'utf8'))
+  fs.writeFileSync(path.join(packageRoot, 'catalog/view/stylesheet/typefaces.css'), styles.join('\n'))
+}
+
 function publishPackages() {
   const modules = path.join(themeRoot, 'node_modules')
 
@@ -176,6 +197,7 @@ function publishPackages() {
     path.join(modules, '@fortawesome/fontawesome-free/webfonts'),
     path.join(packageRoot, 'catalog/view/webfonts'),
   )
+  publishTypefaces(modules)
   writeAssetsJson()
   removeOldBundle()
 

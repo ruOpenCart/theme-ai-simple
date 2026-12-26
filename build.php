@@ -456,12 +456,19 @@ function verifyZip(string $zipPath, array $install): void {
 		'catalog/view/stylesheet/bootstrap.min.css',
 		'catalog/view/stylesheet/fontawesome.min.css',
 		'catalog/view/stylesheet/theme.css',
+		'catalog/view/stylesheet/typefaces.css',
 		'catalog/view/javascript/bootstrap.bundle.min.js',
 		'catalog/view/javascript/theme.js',
 		'catalog/view/webfonts/fa-solid-900.woff2',
 	];
 	foreach (['field', 'input', 'checkbox', 'switch', 'combobox', 'search', 'password', 'otp', 'date'] as $component) {
 		$required[] = "catalog/view/template/component/$component.twig";
+	}
+	foreach (['golos-text', 'manrope', 'lora'] as $family) {
+		$required[] = "catalog/view/webfonts/$family-OFL.txt";
+		foreach (['cyrillic', 'latin'] as $subset) {
+			$required[] = "catalog/view/webfonts/$family-$subset-wght-normal.woff2";
+		}
 	}
 	$required[] = MODIFIER;
 	$entries = zipEntries($zipPath);

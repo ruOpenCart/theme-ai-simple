@@ -96,18 +96,29 @@
   const styleTab = document.getElementById('theme-style')
   const sample = editor.querySelector('.ai-preview')
   const systemDark = matchMedia('(prefers-color-scheme: dark)')
+  const widthChoice = styleTab.querySelector('[data-style-value="width"]')
+  const widthInput = styleTab.querySelector('[data-style-field="max_width"]')
+  const typeSample = styleTab.querySelector('.ai-type-sample')
   function previewStyle() {
     const selected = styleTab.querySelector('[data-style]:checked')
     if (!selected) return
     const preset = JSON.parse(selected.dataset.style)
     sample.dataset.preset = selected.value
+    widthInput.disabled = widthChoice.value !== 'custom'
+    widthInput.closest('label').hidden = widthInput.disabled
+    if (widthInput.disabled) fieldError(widthInput, '')
+    sample.style.setProperty('--ai-max-width', (widthInput.validity.valid ? widthInput.valueAsNumber : 1440) + 'px')
     for (const select of styleTab.querySelectorAll('[data-style-value]')) {
       const key = select.dataset.styleValue
-      if (key !== 'mode') {
+      if (key === 'typeface') {
+        typeSample.dataset.ocnTypeface = sample.dataset.ocnTypeface = select.value
+      } else if (key !== 'mode') {
         sample.dataset[key] = select.value === 'auto' ? preset[key] : select.value
       }
     }
+    typeSample.dataset.font = sample.dataset.font
   }
+  widthInput.addEventListener('input', previewStyle)
   styleTab.addEventListener('change', event => {
     previewStyle()
     if (event.target.dataset.styleValue === 'mode') {
@@ -118,6 +129,7 @@
   })
   styleTab.querySelector('[data-style-reset]').addEventListener('click', () => {
     if (!confirmRisk(form.dataset.riskReset)) return
+    widthChoice.value = 'auto'
     for (const select of styleTab.querySelectorAll('details select')) select.value = 'auto'
     previewStyle()
     changed()
@@ -314,8 +326,8 @@
   progressColor.addEventListener('input', () => {
     if (progressColor.validity.valid) progressPicker.value = progressColor.value
   })
-  const settingFields = form.querySelectorAll('[data-notice-field], [data-loading-field], [data-product-field], [data-back-top-field]')
-  const errorKey = input => input.dataset.noticeField || input.dataset.loadingField || input.dataset.productField || input.dataset.backTopField
+  const settingFields = form.querySelectorAll('[data-notice-field], [data-loading-field], [data-product-field], [data-back-top-field], [data-style-field]')
+  const errorKey = input => input.dataset.noticeField || input.dataset.loadingField || input.dataset.productField || input.dataset.backTopField || input.dataset.styleField
   for (const input of settingFields) {
     input.addEventListener('input', () => fieldError(input, ''))
   }

@@ -2754,6 +2754,11 @@
 html[data-ocn-font="small"] { font-size: 93.75%; }
 html[data-ocn-font="large"] { font-size: 112.5%; }
 
+@media (width >= 1024px) {
+  :root[data-ocn-width="custom"] #container .container { max-width: min(100%, var(--ocn-max-width, 1440px)); }
+  :root[data-ocn-width="fluid"] #container .container { max-width: 100%; }
+}
+
 @media (width >= 1200px) {
   :root[data-ocn-width="narrow"] #container .container { max-width: 1140px; }
   :root[data-ocn-width="wide"] #container .container { max-width: 1680px; }
