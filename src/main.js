@@ -996,6 +996,25 @@ function enableBannerDrag(viewport) {
   })
 }
 
+function prepareSlide(slide) {
+  const photo = slide?.querySelector('template[data-ocn-slide-photo]')
+  if (photo) photo.replaceWith(photo.content)
+}
+
+// A horizontal scroll container loads even native lazy images one screen away.
+// Prepare only the requested slide, including touch swipes and autoplay.
+document.addEventListener('slide.bs.carousel', event => {
+  if (event.target.matches('.ocn-promo')) prepareSlide(event.relatedTarget)
+})
+
+document.addEventListener('pointerdown', event => {
+  const banner = event.target.closest('.ocn-promo')
+  if (!banner) return
+  const active = banner.querySelector('.carousel-item.active')
+  prepareSlide(active?.nextElementSibling)
+  prepareSlide(active?.previousElementSibling)
+}, { passive: true })
+
 function syncBanner(banner) {
   for (const item of banner.querySelectorAll('.carousel-item')) item.inert = !item.classList.contains('active')
   const dot = banner.querySelector('.carousel-indicators .active')
@@ -1042,6 +1061,11 @@ function initComponents(root) {
       pause: node.classList.contains('ocn-brands') ? false : 'hover'
     })
     if (node.querySelector('.ocn-banner-row')) enableBannerDrag(node.querySelector('.carousel-inner'))
+    if (node.matches('.ocn-promo') && bannerAutoplay(node)) {
+      setTimeout(() => {
+        if (node.isConnected && bannerAutoplay(node)) prepareSlide(node.querySelector('.carousel-item.active + .carousel-item'))
+      }, Math.max(0, Number(node.dataset.bsInterval) - 1200))
+    }
     syncBanner(node)
   })
 }
@@ -2481,11 +2505,6 @@ function sizeFromPopupUrl(url) {
   return { width, height }
 }
 
-function setProductPhotoSize(link, size) {
-  link.dataset.pswpWidth = String(size.width)
-  link.dataset.pswpHeight = String(size.height)
-}
-
 function productPhotoSize(link) {
   const width = Number(link?.dataset.pswpWidth || 0)
   const height = Number(link?.dataset.pswpHeight || 0)
@@ -2524,6 +2543,8 @@ function writeSlideSize(content, size) {
 
   slide.width = size.width
   slide.height = size.height
+  // slideInit precedes append(), which performs the initial sizing and zoom.
+  if (!slide.holderElement) return
   slide.calculateSize()
 
   if (typeof slide.updateContentSize === 'function') {
@@ -2536,30 +2557,22 @@ function writeSlideSize(content, size) {
   }
 }
 
-function measureProductPhoto(link) {
-  const guessed = sizeFromPopupUrl(link.href)
-
-  if (guessed) {
-    setProductPhotoSize(link, guessed)
-  }
-
-  const img = new Image()
-
-  img.onload = () => {
-    if (img.naturalWidth < 1 || img.naturalHeight < 1) {
-      return
+function syncPhotoSizes(viewer) {
+  const measure = ({ slide }) => {
+    const content = slide.content
+    const img = content.element
+    if (!(img instanceof HTMLImageElement) || !img.naturalWidth || !img.naturalHeight) return
+    const link = content.data.element
+    if (link instanceof HTMLAnchorElement && link.href === content.data.src) {
+      link.dataset.pswpWidth = String(img.naturalWidth)
+      link.dataset.pswpHeight = String(img.naturalHeight)
     }
-
-    const size = { width: img.naturalWidth, height: img.naturalHeight }
-    setProductPhotoSize(link, size)
-    const current = globalThis.pswp?.currSlide?.content
-
-    if (current && current.data && current.data.src === link.href) {
-      writeSlideSize(current, size)
-    }
+    writeSlideSize(content, { width: img.naturalWidth, height: img.naturalHeight })
   }
-
-  img.src = link.href
+  // PhotoSwipe can finish a cached or preloaded image before a slide exists.
+  // Let it fetch the full image only once, after opening the viewer.
+  viewer.on('slideInit', measure)
+  viewer.on('loadComplete', measure)
 }
 
 function initProductGallery() {
@@ -2571,12 +2584,6 @@ function initProductGallery() {
   if (!(gallery instanceof HTMLElement) || typeof Lightbox !== 'function' || typeof PhotoSwipe !== 'function') {
     return
   }
-
-  gallery.querySelectorAll('a[href]').forEach((link) => {
-    if (link instanceof HTMLAnchorElement) {
-      measureProductPhoto(link)
-    }
-  })
 
   const lightbox = new Lightbox({
     gallery,
@@ -2595,23 +2602,13 @@ function initProductGallery() {
     return itemData
   })
 
-  lightbox.on('loadComplete', (event) => {
-    const content = event?.content
-    const img = content?.element
-
-    if (!(img instanceof HTMLImageElement) || img.naturalWidth < 1 || img.naturalHeight < 1) {
-      return
-    }
-
-    writeSlideSize(content, { width: img.naturalWidth, height: img.naturalHeight })
-  })
-
+  syncPhotoSizes(lightbox)
   lightbox.init()
   productLightbox = lightbox
 }
 
 initCartProduct({ chain, request, refreshCart, showAlert })
-initCompareGallery({ browserUrl, productPhotoSize, writeSlideSize })
+initCompareGallery({ browserUrl, productPhotoSize, syncPhotoSizes })
 
 document.addEventListener('click', event => {
   const product = event.target.closest('#product-list [data-ocn-product-href], #ocn-quick [data-ocn-product-href]')

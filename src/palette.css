@@ -31,7 +31,7 @@
 
 [data-ocn-mode][aria-pressed="false"] .fa-check { visibility: hidden; }
 @media (width < 390px) {
-  #top:has([data-ocn-mode-menu]) #logo img { max-width: 100%; }
+  #top:has([data-ocn-mode-menu]) #mobile-logo img { max-width: 100%; }
 }
 #ocn-preferences {
   --bs-drawer-width: 27rem;

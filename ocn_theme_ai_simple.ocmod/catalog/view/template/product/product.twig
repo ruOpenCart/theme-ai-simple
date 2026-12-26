@@ -45,12 +45,15 @@
           <div class="ocn-photo-panel">
             <div class="product-gallery">
               {% if thumb %}
-                <a class="ocn-photo-main" href="{{ popup }}" title="{{ heading_title }}" data-ocn-alt="heading_title"><img src="{{ thumb }}" title="{{ heading_title }}" alt="{{ heading_title }}" data-ocn-alt="heading_title" fetchpriority="high"/><i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i></a>
+                <a class="ocn-photo-main" href="{{ popup }}" title="{{ heading_title }}" data-ocn-alt="heading_title">
+                  <img src="{{ thumb }}"{% if ocn_photo.srcset %} srcset="{{ ocn_photo.srcset|e }}" sizes="{{ ocn_photo.sizes|e }}"{% endif %}{% if ocn_photo.width %} width="{{ ocn_photo.width }}" height="{{ ocn_photo.height }}"{% endif %} title="{{ heading_title }}" alt="{{ heading_title }}" data-ocn-alt="heading_title" fetchpriority="high"/>
+                  <i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i>
+                </a>
               {% endif %}
               {% if images %}
                 <div class="ocn-photo-strip">
                   {% for image in images %}
-                    <a href="{{ image.popup }}" title="{{ heading_title }}" data-ocn-alt="heading_title"><img src="{{ image.thumb }}" title="{{ heading_title }}" alt="{{ heading_title }}" data-ocn-alt="heading_title" loading="lazy"/></a>
+                    <a href="{{ image.popup }}" title="{{ heading_title }}" data-ocn-alt="heading_title"><img src="{{ image.thumb }}"{% if image.ocn_photo.width %} width="{{ image.ocn_photo.width }}" height="{{ image.ocn_photo.height }}"{% endif %} title="{{ heading_title }}" alt="{{ heading_title }}" data-ocn-alt="heading_title" loading="lazy"/></a>
                   {% endfor %}
                 </div>
               {% endif %}
@@ -84,7 +87,7 @@
       </div>
       {% if ocn_sticky_purchase or ocn_sticky_purchase_desktop %}
         <div class="ocn-sticky-buy{% if ocn_sticky_purchase %} ocn-buy-mobile{% endif %}{% if ocn_sticky_purchase_desktop %} ocn-buy-desktop{% endif %}" hidden>
-          {% if thumb %}<img src="{{ thumb }}" alt="" width="44" height="44"/>{% endif %}
+          {% if thumb %}<img src="{{ thumb }}"{% if ocn_photo.srcset %} srcset="{{ ocn_photo.srcset|e }}" sizes="{{ ocn_photo.sizes|e }}"{% endif %} alt="" width="44" height="44" loading="lazy"/>{% endif %}
           <div class="ocn-sticky-summary">
             <span>{{ heading_title }}</span>
             <strong data-sticky-price></strong>

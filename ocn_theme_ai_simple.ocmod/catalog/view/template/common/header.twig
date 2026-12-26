@@ -26,12 +26,19 @@
   {% if combine %}
     <link href="{{ css_combined }}" type="text/css" rel="stylesheet" media="screen"/>
   {% else %}
-    {% if not vite_dev %}<link rel="modulepreload" href="{{ js_bootstrap }}"/>{% endif %}
+    {# On narrow screens let the entry module request Bootstrap after first-screen styles and images. #}
+    {% if not vite_dev %}<link rel="modulepreload" media="(min-width: 992px)" href="{{ js_bootstrap }}"/>{% endif %}
     <link href="{{ css_bootstrap }}" type="text/css" rel="stylesheet" media="screen"/>
     <link href="{{ css_icons }}" type="text/css" rel="stylesheet" media="screen"/>
     <link href="{{ css_theme }}" type="text/css" rel="stylesheet" media="screen" data-plain-theme/>
   {% endif %}
-  <link href="{{ css_photoswipe }}" type="text/css" rel="stylesheet" media="screen"/>
+  {% if ocn_gallery_assets %}<link href="{{ css_photoswipe }}" type="text/css" rel="stylesheet" media="screen"/>{% endif %}
+  {# The small local fonts cover the storefront. Extension glyphs fall back to the full files. #}
+  <style>
+    @font-face{font-family:"OCN Store Icons";font-weight:900;font-display:swap;src:url("extension/ocn_theme_ai_simple/catalog/view/webfonts/ocn-solid.woff2?v={{ ocn_solid_version }}") format("woff2")}
+    @font-face{font-family:"OCN Store Icons";font-weight:400;font-display:swap;src:url("extension/ocn_theme_ai_simple/catalog/view/webfonts/ocn-regular.woff2?v={{ ocn_regular_version }}") format("woff2")}
+    :is(.fa-solid,.fas,.fa-regular,.far,.fa):not(.fab,.fa-brands){font-family:"OCN Store Icons",var(--_fa-family)}
+  </style>
   {% if ocn_palette or ocn_palette_options %}
     <style id="ocn-palette">
       {% if ocn_palette.accent %}
@@ -105,6 +112,14 @@
   {% endif %}
   <nav id="top" class="navbar navbar-expand bg-1 border-bottom py-0" data-ocn-compare-ids="{{ ocn_compare_ids|join(',') }}" data-ocn-wishlist-ids="{{ ocn_wishlist_ids|join(',') }}"{% if ocn_wishlist_remove %} data-ocn-wishlist-remove="{{ ocn_wishlist_remove }}"{% endif %}>
     <div class="container">
+      {# Reserve the mobile brand before the first paint, without moving the desktop node. #}
+      <div id="mobile-logo" class="d-flex lg:d-none align-items-center">
+        {% if logo %}
+          <a href="{{ home }}" data-ocn-href="home" class="d-inline-flex align-items-center"><img src="{{ logo }}" title="{{ name }}" alt="{{ name }}" data-ocn-store class="img-fluid"/></a>
+        {% else %}
+          <a href="{{ home }}" data-ocn-href="home" data-ocn-store>{{ name }}</a>
+        {% endif %}
+      </div>
       <ul class="navbar-nav flex-nowrap me-auto">
         {{ currency }}
         {{ language }}
@@ -176,7 +191,7 @@
     <div class="container">
       <div class="row align-items-center g-2 md:g-3">
         <div class="col-12 md:col-auto" data-ocn-brand>
-          <div id="logo" class="d-flex align-items-center justify-content-center md:justify-content-start">
+          <div id="logo" class="d-none lg:d-flex align-items-center justify-content-center md:justify-content-start">
             {% if logo %}
               <a href="{{ home }}" data-ocn-href="home" class="d-inline-flex align-items-center"><img src="{{ logo }}" title="{{ name }}" alt="{{ name }}" data-ocn-store class="img-fluid"/></a>
             {% else %}

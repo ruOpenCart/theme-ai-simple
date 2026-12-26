@@ -447,6 +447,10 @@ class Plain extends \Opencart\System\Engine\Controller {
 
 	public function event(string &$route, array &$args, mixed &$output): void {
 		$view = str_replace('extension/ocn_theme_ai_simple/', '', $route);
+		if ($view === 'product/thumb' || $view === 'product/product') {
+			require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/product_images.php';
+			\Opencart\System\Library\Extension\OcnThemeAiSimple\ProductImages::prepare($view, $args, $this->registry);
+		}
 		if ($view === 'product/review_list') {
 			$this->config->set('ai_simple_seo_reviews', $args['reviews'] ?? []);
 		}
@@ -800,6 +804,9 @@ class Plain extends \Opencart\System\Engine\Controller {
 			$args['vite_dev'] = $dev;
 			$args['vite_origin'] = $origin;
 			$args['combine'] = !$dev && $combine;
+			$args['ocn_gallery_assets'] = in_array($this->request->get['route'] ?? '', ['product/product', 'product/compare'], true);
+			$args['ocn_solid_version'] = $this->fileVersion('catalog/view/webfonts/ocn-solid.woff2');
+			$args['ocn_regular_version'] = $this->fileVersion('catalog/view/webfonts/ocn-regular.woff2');
 
 			if ($dev) {
 				$args['css_bootstrap'] = $this->versioned($origin . '/node_modules/bootstrap/dist/css/bootstrap.min.css', $versions['bootstrap']);

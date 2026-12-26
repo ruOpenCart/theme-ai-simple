@@ -460,6 +460,9 @@ function verifyZip(string $zipPath, array $install): void {
 		'catalog/view/javascript/bootstrap.bundle.min.js',
 		'catalog/view/javascript/theme.js',
 		'catalog/view/webfonts/fa-solid-900.woff2',
+		'catalog/view/webfonts/ocn-solid.woff2',
+		'catalog/view/webfonts/ocn-regular.woff2',
+		'system/library/product_images.php',
 	];
 	foreach (['field', 'input', 'checkbox', 'switch', 'combobox', 'search', 'password', 'otp', 'date'] as $component) {
 		$required[] = "catalog/view/template/component/$component.twig";

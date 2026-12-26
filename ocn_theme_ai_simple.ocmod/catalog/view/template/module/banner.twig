@@ -27,14 +27,19 @@
                 <a href="{{ banner.link }}" class="btn btn-solid theme-primary" data-ocn-banner-link="{{ module }}:{{ offset }}">{{ text_banner_view }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
               {% endif %}
             </div>
-            <img src="{{ banner.image }}" alt="" width="{{ width }}" height="{{ height }}" data-ocn-banner="{{ module }}:{{ offset }}"{% if loop.first %} fetchpriority="high"{% endif %}/>
+            {% if loop.first %}
+              <img src="{{ banner.image }}" alt="" width="{{ width }}" height="{{ height }}" data-ocn-banner="{{ module }}:{{ offset }}" fetchpriority="high"/>
+            {% else %}
+              <template data-ocn-slide-photo><img src="{{ banner.image }}" alt="" width="{{ width }}" height="{{ height }}" data-ocn-banner="{{ module }}:{{ offset }}" decoding="async"/></template>
+              <noscript><img src="{{ banner.image }}" alt="" width="{{ width }}" height="{{ height }}"/></noscript>
+            {% endif %}
           </div>
         {% else %}
           <div class="ocn-banner-row" style="--ocn-banner-count: {{ brands ? carousel|length : per_slide }}">
             {% for banner in carousel %}
               <div>
                 {% if banner.link %}<a href="{{ banner.link }}" data-ocn-banner-link="{{ module }}:{{ offset + loop.index0 }}">{% endif %}
-                <img src="{{ banner.image }}" alt="{{ banner.title }}" width="{{ width }}" height="{{ height }}" data-ocn-banner="{{ module }}:{{ offset + loop.index0 }}" class="img-fluid"/>
+                <img src="{{ banner.image }}" alt="{{ banner.title }}" width="{{ width }}" height="{{ height }}" data-ocn-banner="{{ module }}:{{ offset + loop.index0 }}" class="img-fluid"{% if brands or offset %} loading="lazy" decoding="async"{% endif %}/>
                 {% if banner.link %}</a>{% endif %}
               </div>
             {% endfor %}

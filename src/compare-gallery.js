@@ -20,18 +20,13 @@ async function fetchPhotos(url, signal, browserUrl) {
   return [...photos]
 }
 
-export function initCompareGallery({ browserUrl, productPhotoSize, writeSlideSize }) {
+export function initCompareGallery({ browserUrl, productPhotoSize, syncPhotoSizes }) {
   const { PhotoSwipeLightbox, PhotoSwipe } = globalThis
   if (!PhotoSwipeLightbox || !PhotoSwipe) return
 
   const photos = new WeakMap()
   const viewer = new PhotoSwipeLightbox({ pswpModule: PhotoSwipe, wheelToZoom: true })
-  viewer.on('loadComplete', ({ content }) => {
-    const img = content.element
-    if (img instanceof HTMLImageElement && img.naturalWidth && img.naturalHeight) {
-      writeSlideSize(content, { width: img.naturalWidth, height: img.naturalHeight })
-    }
-  })
+  syncPhotoSizes(viewer)
 
   let pending
   document.addEventListener('click', async event => {

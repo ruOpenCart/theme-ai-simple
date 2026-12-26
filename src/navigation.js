@@ -236,9 +236,6 @@ export function initNavigation(bs) {
   const events = new AbortController()
   const { signal } = events
   initPreferences(body, signal)
-  const top = body.querySelector('#top > .container')
-  const logo = body.querySelector('#logo')
-  const desktopBrand = body.querySelector('[data-ocn-brand]')
   const catalog = body.querySelector('#navbar-menu')
   const menu = body.querySelector('#menu')
   const tabs = body.querySelector('#ocn-tabbar')
@@ -313,10 +310,6 @@ export function initNavigation(bs) {
   }
 
   function syncNavigation() {
-    if (logo && top && desktopBrand) {
-      if (phone.matches) top.prepend(logo)
-      else desktopBrand.append(logo)
-    }
     if (!catalog || !menu) return
     resetLevels()
     // A mobile drawer must live outside the desktop navbar's stacking context.
