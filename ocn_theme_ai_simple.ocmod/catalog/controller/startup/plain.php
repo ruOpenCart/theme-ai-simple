@@ -679,6 +679,7 @@ class Plain extends \Opencart\System\Engine\Controller {
 			'product/review', 'extension/ocn_theme_ai_simple/product/review',
 			'product/product', 'extension/ocn_theme_ai_simple/product/product',
 			'common/menu', 'extension/ocn_theme_ai_simple/common/menu',
+			'common/search', 'extension/ocn_theme_ai_simple/common/search',
 			'extension/opencart/module/banner', 'extension/ocn_theme_ai_simple/module/banner',
 			'extension/opencart/module/filter', 'extension/ocn_theme_ai_simple/module/filter',
 			'product/category', 'extension/ocn_theme_ai_simple/product/category',

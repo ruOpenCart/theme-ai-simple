@@ -3987,8 +3987,8 @@ html:has(#ocn-quick[open]) { overflow: hidden; }
     align-items: center;
   }
   .ocn-sticky-buy button.ocn-buy-edit:not([hidden]) {
-    color: var(--ocn-blue);
-    background: var(--ocn-soft, #eef3fa);
+    color: var(--ocn-focus);
+    background: var(--ocn-accent-tint, light-dark(#eef3fa, #293d57));
     min-width: 44px;
     justify-content: center;
     padding: 0;
