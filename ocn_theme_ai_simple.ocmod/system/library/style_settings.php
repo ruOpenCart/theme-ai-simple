@@ -2,6 +2,10 @@
 namespace Opencart\System\Library\Extension\OcnThemeAiSimple;
 
 final class StyleSettings {
+	public static function headerLayout(mixed $value): string {
+		return in_array($value, ['classic', 'wide', 'compact'], true) ? $value : 'classic';
+	}
+
 	public const PRODUCT_TABS = ['description', 'specification', 'review', 'custom1', 'custom2', 'custom3'];
 	public const PRODUCT_LIMITS = ['title' => 80, 'text' => 4000];
 	public const PRODUCT_PROGRESS_COLOR = '#ffad14';

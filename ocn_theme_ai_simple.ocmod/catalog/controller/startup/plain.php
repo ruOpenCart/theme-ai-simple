@@ -568,6 +568,7 @@ class Plain extends \Opencart\System\Engine\Controller {
 			$this->categoryBranches($args);
 		}
 		if (in_array($route, ['common/header', 'common/currency', 'common/language', 'extension/ocn_theme_ai_simple/common/header', 'extension/ocn_theme_ai_simple/common/currency', 'extension/ocn_theme_ai_simple/common/language'], true)) {
+			$args['ocn_header_layout'] = StyleSettings::headerLayout($this->config->get('theme_ai_simple_header_layout'));
 			$args['ocn_top_nav'] = StyleSettings::topNav($this->config->get('theme_ai_simple_top_nav'));
 			if (str_ends_with($route, '/header')) {
 				$language_id = (int)$this->config->get('config_language_id');

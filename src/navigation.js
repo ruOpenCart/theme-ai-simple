@@ -274,6 +274,26 @@ export function initNavigation(bs) {
   initMenuOverflow(catalog, phone, bs, signal)
   initMenuTrees(body, phone, signal)
 
+  const toggle = body.querySelector('.ocn-header-catalog')
+  if (toggle && menu && catalog) {
+    const syncToggle = () => {
+      toggle.hidden = phone.matches || menu.closest('.ocn-menu-sticky')?.hidden
+      toggle.setAttribute('aria-expanded', 'false')
+    }
+    syncToggle()
+    phone.addEventListener('change', syncToggle, { signal })
+    toggle.addEventListener('click', () => {
+      const open = toggle.getAttribute('aria-expanded') !== 'true'
+      toggle.setAttribute('aria-expanded', String(open))
+      if (open && toggle.matches(':focus-visible')) menu.querySelector('a, summary, button')?.focus()
+    }, { signal })
+    menu.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || phone.matches || event.defaultPrevented || menu.querySelector('.show, details[open]')) return
+      toggle.setAttribute('aria-expanded', 'false')
+      toggle.focus()
+    }, { signal })
+  }
+
   cleanup = () => {
     events.abort()
     cartObserver.disconnect()

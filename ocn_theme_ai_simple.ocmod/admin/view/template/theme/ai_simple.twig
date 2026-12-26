@@ -171,6 +171,23 @@
           </details>
         </section>
         <section id="theme-menu" role="tabpanel" tabindex="0" aria-labelledby="ai-tab-menu" hidden>
+          <fieldset class="mb-4">
+            <legend>{{ entry_header_layout }}</legend>
+            <div class="ai-headers">
+              {% for layout in ['classic', 'wide', 'compact'] %}
+                <label class="ai-header-choice">
+                  <span class="ai-header-sketch" data-layout="{{ layout }}" aria-hidden="true">
+                    <i class="fa-solid fa-store"></i>
+                    {% if layout == 'wide' %}<i class="fa-solid fa-bars"></i>{% endif %}
+                    <span><i class="fa-solid fa-magnifying-glass"></i></span>
+                    <i class="fa-solid fa-cart-shopping"></i>
+                  </span>
+                  <strong><input type="radio" class="form-check-input me-1" name="theme_ai_simple_header_layout" value="{{ layout }}"{% if theme_ai_simple_header_layout == layout %} checked{% endif %}/> {{ _context['text_header_' ~ layout] }}</strong>
+                  <span class="form-text">{{ _context['help_header_' ~ layout] }}</span>
+                </label>
+              {% endfor %}
+            </div>
+          </fieldset>
           <p class="form-text">{{ text_menu_builder }}</p>
           {% if menu_builder_link %}
             <a class="btn btn-outline-primary mb-3" href="{{ menu_builder_link }}" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square me-1" aria-hidden="true"></i> {{ button_menu_builder }}</a>

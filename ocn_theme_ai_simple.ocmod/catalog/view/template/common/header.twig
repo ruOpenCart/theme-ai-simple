@@ -164,7 +164,7 @@
       </ul>
     </div>
   </nav>
-  <header>
+  <header data-header-layout="{{ ocn_header_layout|default('classic') }}">
     <div class="container">
       <div class="row align-items-center g-2 md:g-3">
         <div class="col-12 md:col-auto" data-ocn-brand>
@@ -177,11 +177,22 @@
           </div>
         </div>
         <div class="col-12 md:col">
-          <div class="d-flex flex-wrap align-items-stretch gap-2">
+          <div class="ocn-header-tools d-flex flex-wrap align-items-stretch gap-2">
             {% if ocn_catalog_tree %}
               {% include 'extension/ocn_menu_builder/catalog/view/template/module/menu_builder.twig' with ocn_catalog_tree only %}
+            {% elseif ocn_header_layout == 'wide' and menu|trim %}
+              <button type="button" class="btn ocn-header-catalog" aria-controls="menu" aria-expanded="false" hidden>
+                <i class="fa-solid fa-bars" aria-hidden="true"></i>
+                <span data-ocn-i18n="common/header.text_bar_catalog">{{ text_bar_catalog }}</span>
+              </button>
             {% endif %}
-            <div class="d-flex flex-grow-1">{{ search }}</div>
+            {% if ocn_header_layout == 'compact' %}
+              <button type="button" class="btn ocn-header-search" data-bs-toggle="drawer" data-bs-target="#ocn-search-offcanvas" aria-controls="ocn-search-offcanvas">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                <span data-ocn-i18n="common/header.text_bar_search">{{ text_bar_search }}</span>
+              </button>
+            {% endif %}
+            <div class="ocn-search-slot d-flex flex-grow-1">{{ search }}</div>
             <div id="cart" class="d-flex align-items-stretch">{{ cart }}</div>
           </div>
         </div>
