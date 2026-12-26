@@ -82,13 +82,14 @@
           </div>
         </div>
       </div>
-      {% if ocn_sticky_purchase %}
-        <div class="ocn-sticky-buy" hidden>
+      {% if ocn_sticky_purchase or ocn_sticky_purchase_desktop %}
+        <div class="ocn-sticky-buy{% if ocn_sticky_purchase %} ocn-buy-mobile{% endif %}{% if ocn_sticky_purchase_desktop %} ocn-buy-desktop{% endif %}" hidden>
           {% if thumb %}<img src="{{ thumb }}" alt="" width="44" height="44"/>{% endif %}
           <div class="ocn-sticky-summary">
             <span>{{ heading_title }}</span>
             <strong data-sticky-price></strong>
           </div>
+          <button type="button" class="btn ocn-buy-edit" aria-controls="form-product" title="{{ options ? text_option : entry_qty }}" aria-label="{{ options ? text_option : entry_qty }}"><i class="fa-solid fa-sliders" aria-hidden="true"></i></button>
           <button type="button" class="btn btn-solid theme-primary" aria-controls="form-product" data-choose="{{ text_ocn_choose }}" data-buy="{{ button_cart }}">
             <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i> <span>{{ button_cart }}</span>
           </button>
@@ -98,8 +99,8 @@
         {% include 'extension/ocn_theme_ai_simple/catalog/view/template/product/bundle.twig' %}
       {% endif %}
       {% if ocn_product_tabs %}
-        {% set sections = ocn_product_layout == 'sections' %}
-        <div class="ocn-product-details">
+        {% set sections = ocn_product_layout != 'tabs' %}
+        <div class="ocn-product-details{% if ocn_product_layout == 'sidebar' %} ocn-sections-left{% endif %}">
           <div class="ocn-product-nav{% if ocn_product_nav_sticky %} ocn-product-nav-sticky{% endif %}">
             <ul class="nav ocn-item-tabs"{% if not sections %} role="tablist"{% endif %}>
               {% for tab in ocn_product_tabs %}

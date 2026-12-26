@@ -18,6 +18,14 @@ foreach (['custom1', 'custom2', 'custom3'] as $i => $key) {
 	];
 }
 $product = StyleSettings::product($legacy);
+checkTab($product['layout'] === 'tabs' && !$product['sticky_desktop'] && $product['sticky'], 'Legacy purchase defaults');
+foreach (['tabs', 'sections', 'sidebar'] as $layout) {
+	$errors = [];
+	$choice = StyleSettings::product(['layout' => $layout, 'sticky' => '0', 'sticky_desktop' => '1'], $errors);
+	checkTab(!$errors && $choice['layout'] === $layout && !$choice['sticky'] && $choice['sticky_desktop'], 'Independent purchase settings');
+}
+$errors = [];
+checkTab(StyleSettings::product(['layout' => 'unknown'], $errors)['layout'] === 'tabs' && isset($errors['layout']), 'Invalid layout');
 checkTab($product['badge_order'] === 'sale,new,rated', 'Legacy badge order');
 $invalid = [];
 $fallback = StyleSettings::product(['badge_order' => 'sale,sale,new'], $invalid);

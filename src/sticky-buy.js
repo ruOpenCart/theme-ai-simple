@@ -12,7 +12,8 @@ export function initStickyBuy() {
   const submit = form.querySelector('#button-cart')
   const quantity = form.elements.namedItem('quantity')
   const price = document.querySelector('#product-info .ocn-item-panel .price-new')
-  const action = panel.querySelector('button')
+  const action = panel.querySelector('[data-buy]')
+  const edit = panel.querySelector('.ocn-buy-edit')
   const amount = panel.querySelector('[data-sticky-price]')
   const controller = new AbortController()
   const { signal } = controller
@@ -29,6 +30,7 @@ export function initStickyBuy() {
 
   function sync() {
     const choose = !!missingField()
+    edit.hidden = choose
     const count = quantity.valueAsNumber
     amount.textContent = price ? (count > 1 ? count + ' × ' : '') + price.textContent : ''
     action.querySelector('span').textContent = choose ? action.dataset.choose : action.dataset.buy
@@ -36,6 +38,12 @@ export function initStickyBuy() {
     action.disabled = submit.disabled || submit.getAttribute('aria-busy') === 'true'
   }
 
+  edit.addEventListener('click', () => {
+    const field = form.querySelector('.ocn-options :is(select, input:not([type=hidden]), textarea, button):enabled') || quantity
+    const target = formFocusTarget(field)
+    target.focus({ preventScroll: true })
+    target.scrollIntoView({ block: 'center' })
+  }, { signal })
   action.addEventListener('click', () => {
     const field = missingField()
     if (field) {
@@ -54,29 +62,29 @@ export function initStickyBuy() {
   const tabs = document.getElementById('ocn-tabbar')
   const bundle = document.getElementById('form-bundle')
   const restock = document.getElementById('restock')
-  let visibility
-  function observe() {
-    visibility?.disconnect()
-    const visible = new Set()
-    visibility = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) visible.add(entry.target)
-        else visible.delete(entry.target)
-      }
-      panel.hidden = visible.size > 0
-    }, { rootMargin: '0px 0px -' + (tabs?.offsetHeight || 0) + 'px 0px' })
-    visibility.observe(submit)
-    if (bundle) visibility.observe(bundle)
-    if (restock) visibility.observe(restock)
+  const alternatives = [bundle, restock].filter(Boolean)
+  let frame
+  function update() {
+    frame = null
+    const bottom = innerHeight - (tabs?.offsetHeight || 0)
+    panel.hidden = submit.getBoundingClientRect().bottom > 0 || alternatives.some(node => {
+      const box = node.getBoundingClientRect()
+      return box.height && box.bottom > 0 && box.top < bottom
+    })
   }
-  const resize = new ResizeObserver(observe)
-  if (tabs) resize.observe(tabs)
-  observe()
+  function schedule() {
+    if (!frame) frame = requestAnimationFrame(update)
+  }
+  const resize = new ResizeObserver(schedule)
+  for (const node of [document.body, form, tabs, ...alternatives]) if (node) resize.observe(node)
+  window.addEventListener('scroll', schedule, { passive: true, signal })
+  window.addEventListener('resize', schedule, { signal })
+  update()
   sync()
   cleanup = () => {
     controller.abort()
     resize.disconnect()
-    visibility.disconnect()
+    cancelAnimationFrame(frame)
     changes.disconnect()
   }
 }

@@ -19,6 +19,9 @@ export function initProductSections() {
   function reveal(link) {
     const item = link.getBoundingClientRect()
     const box = list.getBoundingClientRect()
+    if (item.top < box.top || item.bottom > box.bottom) {
+      list.scrollTop += item.top - box.top - (box.height - item.height) / 2
+    }
     if (item.left < box.left || item.right > box.right) {
       list.scrollLeft += item.left - box.left - (box.width - item.width) / 2
     }
@@ -65,7 +68,8 @@ export function initProductSections() {
   function measure() {
     menuPinned = menu && getComputedStyle(menu).position === 'sticky'
     const offset = (menuPinned ? menu.offsetHeight : 0) + (progress?.offsetHeight || 0)
-    inset = offset + (sticky ? nav.offsetHeight : 0)
+    const sidebar = nav && getComputedStyle(nav.parentElement).display === 'grid'
+    inset = offset + (sticky && !sidebar ? nav.offsetHeight : 0)
     root.style.setProperty('--ocn-product-offset', offset + 'px')
     root.style.setProperty('--ocn-section-inset', inset + 'px')
     options?.classList.toggle('ocn-options-fit', options.offsetHeight + offset + 32 < innerHeight)
@@ -78,6 +82,8 @@ export function initProductSections() {
   window.addEventListener('resize', measure)
   if (progress || links.length) window.addEventListener('scroll', schedule, { passive: true })
   measure()
+  const initial = sections.find(section => '#' + section.id === location.hash)
+  if (initial) initial.scrollIntoView({ block: 'start', behavior: 'instant' })
   dispose = () => {
     list?.removeEventListener('shown.bs.tab', shown)
     sizes.disconnect()

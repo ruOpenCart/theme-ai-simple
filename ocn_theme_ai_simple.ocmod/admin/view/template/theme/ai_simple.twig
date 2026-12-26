@@ -479,6 +479,7 @@
             <select class="form-select" id="input-product-layout" name="theme_ai_simple_product[layout]" required data-product-field="product_layout" data-error="{{ error_product_layout }}" aria-describedby="help-product-layout" aria-errormessage="error-product-layout">
               <option value="tabs"{% if product_settings.layout == 'tabs' %} selected{% endif %}>{{ text_product_layout_tabs }}</option>
               <option value="sections"{% if product_settings.layout == 'sections' %} selected{% endif %}>{{ text_product_layout_sections }}</option>
+              <option value="sidebar"{% if product_settings.layout == 'sidebar' %} selected{% endif %}>{{ text_product_layout_sidebar }}</option>
             </select>
             <div class="invalid-feedback" id="error-product-layout"></div>
             <p class="form-text" id="help-product-layout">{{ help_product_layout }}</p>

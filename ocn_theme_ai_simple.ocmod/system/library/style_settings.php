@@ -49,7 +49,7 @@ final class StyleSettings {
 		}
 		$result['progress_color'] = strtolower($color);
 		$result['layout'] = $settings['layout'] ?? 'tabs';
-		if (!in_array($result['layout'], ['tabs', 'sections'], true)) {
+		if (!in_array($result['layout'], ['tabs', 'sections', 'sidebar'], true)) {
 			$invalid['layout'] = 'layout';
 			$result['layout'] = 'tabs';
 		}
