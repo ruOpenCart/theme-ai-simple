@@ -10,6 +10,20 @@ final class StyleSettings {
 		return in_array($value, ['classic', 'wide', 'compact'], true) ? $value : 'classic';
 	}
 
+	public const BADGE_ORDERS = [
+		'sale,new,rated', 'sale,rated,new', 'new,sale,rated',
+		'new,rated,sale', 'rated,sale,new', 'rated,new,sale'
+	];
+
+	public static function orderedBadges(array $badges, string $order, bool $tile): array {
+		$result = [];
+		foreach (explode(',', $order) as $key) {
+			if (!empty($badges[$key])) $result[$key] = $badges[$key];
+			if ($tile && count($result) === 2) break;
+		}
+		return $result;
+	}
+
 	public const PRODUCT_TABS = ['description', 'specification', 'review', 'custom1', 'custom2', 'custom3'];
 	public const PRODUCT_LIMITS = ['title' => 80, 'text' => 4000];
 	public const PRODUCT_PROGRESS_COLOR = '#ffad14';
@@ -22,6 +36,12 @@ final class StyleSettings {
 			if (in_array($value, [0, 1, '0', '1'], true)) $result[$key] = (int)$value;
 			else $invalid['warning'] = 'settings';
 		}
+		$order = $settings['badge_order'] ?? self::BADGE_ORDERS[0];
+		if (!in_array($order, self::BADGE_ORDERS, true)) {
+			$invalid['badge_order'] = 'badge_order';
+			$order = self::BADGE_ORDERS[0];
+		}
+		$result['badge_order'] = $order;
 		$color = $settings['progress_color'] ?? self::PRODUCT_PROGRESS_COLOR;
 		if (!is_string($color) || !preg_match('/^#[0-9a-fA-F]{6}$/D', $color)) {
 			$invalid['progress_color'] = 'progress_color';

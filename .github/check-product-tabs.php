@@ -18,6 +18,20 @@ foreach (['custom1', 'custom2', 'custom3'] as $i => $key) {
 	];
 }
 $product = StyleSettings::product($legacy);
+checkTab($product['badge_order'] === 'sale,new,rated', 'Legacy badge order');
+$invalid = [];
+$fallback = StyleSettings::product(['badge_order' => 'sale,sale,new'], $invalid);
+checkTab(isset($invalid['badge_order']) && $fallback['badge_order'] === $product['badge_order'], 'Duplicate badge priority');
+foreach (StyleSettings::BADGE_ORDERS as $order) {
+	$keys = explode(',', $order);
+	$all = ['sale' => '−20%', 'new' => true, 'rated' => true];
+	for ($mask = 0; $mask < 8; $mask++) {
+		$badges = array_filter($all, static fn($key) => $mask & ['sale' => 1, 'new' => 2, 'rated' => 4][$key], ARRAY_FILTER_USE_KEY);
+		$expected = array_replace(array_flip(array_intersect($keys, array_keys($badges))), $badges);
+		checkTab(StyleSettings::orderedBadges($badges, $order, false) === $expected, 'Full badge order');
+		checkTab(StyleSettings::orderedBadges($badges, $order, true) === array_slice($expected, 0, 2, true), 'Card badge limit');
+	}
+}
 $tabs = ProductTabs::normalize(ProductTabs::read(null, $product));
 checkTab(array_column($tabs, 'id') === array_keys($legacy['tabs']), 'Legacy IDs');
 checkTab(array_column($tabs, 'status') === [0, 1, 0] && array_column($tabs, 'sort_order') === [45, 44, 43], 'Legacy order and status');

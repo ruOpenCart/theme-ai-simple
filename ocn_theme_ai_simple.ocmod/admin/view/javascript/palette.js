@@ -333,6 +333,24 @@
     document.getElementById(input.getAttribute('aria-errormessage') || input.getAttribute('aria-describedby')).textContent = text
   }
   const filterMode = document.getElementById('input-catalog-filter-mode')
+  const badgeOrder = document.getElementById('input-badge-order')
+  const badgeExample = form.querySelector('[data-badge-example]')
+  const badgeSwitches = new Map([...badgeExample.querySelectorAll('[data-badge]')].map(item =>
+    [item.dataset.badge, { item, toggle: document.getElementById('input-product-' + item.dataset.badge) }]))
+  function previewBadges() {
+    let count = 0
+    for (const key of badgeOrder.value.split(',')) {
+      const { item, toggle } = badgeSwitches.get(key)
+      item.hidden = !toggle.checked || count >= 2
+      if (!item.hidden) count++
+      badgeExample.append(item)
+    }
+    badgeExample.querySelector('small').hidden = count !== 0
+  }
+  badgeOrder.addEventListener('change', previewBadges)
+  for (const { toggle } of badgeSwitches.values()) toggle.addEventListener('change', previewBadges)
+  previewBadges()
+
   const progressColor = document.getElementById('input-product-progress-color')
   const progressPicker = document.getElementById('product-progress-picker')
   const progressReset = document.getElementById('product-progress-reset')

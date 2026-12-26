@@ -147,6 +147,7 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$data['catalog_filter_mode'] = ($setting_info['theme_ai_simple_catalog_filter_mode'] ?? '') === 'standard' ? 'standard' : 'combined';
 		$this->load->model('localisation/language');
 		$data['notice_languages'] = $this->model_localisation_language->getLanguages();
+		$data['badge_orders'] = StyleSettings::BADGE_ORDERS;
 		$data['product_settings'] = StyleSettings::product($setting_info['theme_ai_simple_product'] ?? []);
 		$data['product_progress_default'] = StyleSettings::PRODUCT_PROGRESS_COLOR;
 		$variants = $setting_info['theme_ai_simple_variants'] ?? [];

@@ -452,6 +452,10 @@ class Plain extends \Opencart\System\Engine\Controller {
 			'extension/ocn_theme_ai_simple/product/product', 'extension/ocn_theme_ai_simple/product/quick'], true)) {
 			$badges = $this->badgeData[(int)($args['product_id'] ?? 0)] ?? [];
 			if (empty($args['price']) || empty($args['special'])) unset($badges['sale']);
+			// Rank after price visibility checks so a hidden discount never takes a slot.
+			if ($badges) {
+				$badges = StyleSettings::orderedBadges($badges, $this->badgeSettings['badge_order'], str_ends_with($route, 'product/thumb'));
+			}
 			$args['ocn_badges'] = $badges;
 			if ($badges || str_ends_with($route, 'product/product')) {
 				$this->load->language('extension/ocn_theme_ai_simple/theme/phone');

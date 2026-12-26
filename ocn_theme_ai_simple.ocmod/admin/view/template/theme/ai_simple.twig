@@ -440,6 +440,27 @@
           {{ _self.toggle('product-sticky-desktop', 'theme_ai_simple_product[sticky_desktop]', '1', product_settings.sticky_desktop, entry_product_sticky_desktop, help_product_sticky_desktop) }}
           <fieldset class="mt-3">
             <legend>{{ text_product_badges }}</legend>
+            <div class="ai-badge-order mb-3">
+              <div>
+                <label class="form-label fw-semibold" for="input-badge-order">{{ entry_product_badge_order }}</label>
+                <select class="form-select" id="input-badge-order" name="theme_ai_simple_product[badge_order]" required data-product-field="product_badge_order" data-error="{{ error_product_badge_order }}" aria-describedby="help-badge-order" aria-errormessage="error-badge-order">
+                  {% for order in badge_orders %}
+                    <option value="{{ order }}"{% if order == product_settings.badge_order %} selected{% endif %}>{% for key in order|split(',') %}{{ _context['entry_product_' ~ key] }}{% if not loop.last %} → {% endif %}{% endfor %}</option>
+                  {% endfor %}
+                </select>
+                <div class="invalid-feedback" id="error-badge-order"></div>
+                <p class="form-text mb-0" id="help-badge-order">{{ help_product_badge_order }}</p>
+              </div>
+              <div class="ai-badge-example">
+                <div class="form-text mt-0">{{ text_product_badge_example }}</div>
+                <div data-badge-example role="status" aria-atomic="true">
+                  <span data-badge="sale" hidden>−20%</span>
+                  <span data-badge="new" hidden>{{ entry_product_new }}</span>
+                  <span data-badge="rated" hidden><i class="fa-solid fa-star" aria-hidden="true"></i> {{ entry_product_rated }}</span>
+                  <small hidden>{{ text_product_badge_empty }}</small>
+                </div>
+              </div>
+            </div>
             {% for key in ['sale', 'new', 'rated'] %}
               <input type="hidden" name="theme_ai_simple_product[{{ key }}]" value="0"/>
               {{ _self.toggle('product-' ~ key, 'theme_ai_simple_product[' ~ key ~ ']', '1', product_settings[key], _context['entry_product_' ~ key], _context['help_product_' ~ key]) }}

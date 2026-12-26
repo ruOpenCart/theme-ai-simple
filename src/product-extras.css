@@ -5,6 +5,9 @@
   margin-bottom: .5rem;
 }
 .ocn-badges > span {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
   display: inline-flex;
   align-items: center;
   gap: .3rem;
@@ -17,7 +20,7 @@
 .ocn-badge-sale { color: light-dark(#ac2142, #ffb8c4); background: light-dark(#ffebef, #582438); }
 .ocn-badge-new { color: light-dark(#076746, #8ee9ca); background: light-dark(#daf7eb, #123f38); }
 .ocn-badge-rated { color: light-dark(#834c00, #ffda85); background: light-dark(#fff1cf, #4b391f); }
-.ocn-badge-rated i { font-size: .7rem; }
+.ocn-badge-rated i { font-size: .7rem; flex: none; }
 .ocn-custom-tab {
   white-space: pre-line;
   overflow-wrap: anywhere;

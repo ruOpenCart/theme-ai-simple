@@ -246,6 +246,19 @@
 .ai-fine-tune { border-top: 1px solid var(--ai-border); padding-top: 1rem; }
 .ai-fine-tune summary { font-weight: 600; color: var(--ai-blue); }
 .ai-fine-tune[open] summary { margin-bottom: 1rem; }
+.ai-badge-order {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
+  align-items: center;
+  gap: 1rem;
+}
+.ai-badge-example { background: var(--ai-tint); padding: 1rem; border-radius: .75rem; }
+[data-badge-example] { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .65rem; }
+[data-badge-example] span { padding: .3rem .5rem; font-weight: 700; border-radius: .45rem; }
+[data-badge="sale"] { background: #ffebef; color: #ac2142; }
+[data-badge="new"] { background: #daf7eb; color: #076746; }
+[data-badge="rated"] { background: #fff1cf; color: #834c00; }
+[data-badge="rated"] i { font-size: .85em; }
 .ai-font-source {
   display: flex;
   flex-wrap: wrap;
