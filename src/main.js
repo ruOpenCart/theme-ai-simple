@@ -1315,7 +1315,7 @@ function switchError(control) {
   }
 }
 
-async function refreshStorefront(url, { currency = false, push = false, version, listingFocus = '', listingScroll }) {
+async function refreshStorefront(url, { currency = false, push = false, traverse = false, version, listingFocus = '', listingScroll }) {
   const next = new URL(browserUrl(url), location.href)
   if (next.origin !== location.origin) throw new Error('Unexpected store origin')
 
@@ -1329,6 +1329,9 @@ async function refreshStorefront(url, { currency = false, push = false, version,
   }
   const doc = new DOMParser().parseFromString(await response.text(), 'text/html')
   if (version !== navigationVersion) return
+  const destination = new URL(redirectUrl(response.url || next.href))
+  if (destination.origin !== location.origin) throw new Error('Unexpected storefront redirect')
+  destination.hash = location.hash
   const page = document.querySelector('main > .container[id]')
   const incoming = doc.querySelector('main > .container[id]')
   if (!doc.querySelector('#container #top') || (page && page.id !== incoming?.id) ||
@@ -1349,13 +1352,12 @@ async function refreshStorefront(url, { currency = false, push = false, version,
   const activeTabs = Array.from(document.querySelectorAll('[data-bs-toggle="tab"].active[id]'), node => node.id)
   closeFilters()
   transferPageState(doc, { listing: !!listingFocus })
-  if (push) {
-    const destination = new URL(response.url || next.href)
-    destination.hash = location.hash
-    if (destination.href !== location.href) {
-      if (listingFocus) history.replaceState({ ...history.state, listingFocus, listingScroll: scroll }, '')
-      history.pushState(listingFocus ? { listingFocus, listingScroll: scroll } : { plainLanguage: true }, '', destination)
-    }
+  if (push && destination.href !== location.href) {
+    if (listingFocus) history.replaceState({ ...history.state, listingFocus, listingScroll: scroll }, '')
+    history.pushState(listingFocus ? { listingFocus, listingScroll: scroll } : { plainLanguage: true }, '', destination)
+  } else if (traverse && response.redirected && destination.href !== location.href) {
+    // A renamed SEO path can redirect on Back. Keep this entry and its scroll state.
+    history.replaceState(history.state, '', destination)
   }
   const compareCategory = document.querySelector('[data-compare-category][aria-pressed="true"]')?.dataset.compareCategory
   takeDocument(doc)
@@ -2653,10 +2655,14 @@ window.addEventListener('popstate', event => {
   chain(async () => {
     if (version !== navigationVersion) return
     try {
-      await refreshStorefront(url, { version, listingFocus: event.state?.listingFocus, listingScroll: event.state?.listingScroll })
+      await refreshStorefront(url, { version, traverse: true, listingFocus: event.state?.listingFocus, listingScroll: event.state?.listingScroll })
     } catch (error) {
       console.warn(error)
-      if (version === navigationVersion) switchError()
+      if (version !== navigationVersion) return
+      // The browser already changed the URL. Let it render the actual response
+      // (including 404) rather than keeping a previous category and its metadata.
+      if (document.querySelector('.ocn-catalogue')) location.reload()
+      else switchError()
     }
   }, null, document.querySelector('#product-list, #content'))
 })

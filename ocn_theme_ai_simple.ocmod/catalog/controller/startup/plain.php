@@ -29,6 +29,10 @@ class Plain extends \Opencart\System\Engine\Controller {
 		if ($this->config->get('config_theme') == 'ai_simple' && $this->config->get('theme_ai_simple_status')) {
 			if ((string)$this->config->get('theme_ai_simple_seo') !== '0') {
 				// Run after page extensions, including OCN SEO's body JSON-LD.
+				$this->event->register('view/common/header/after', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/seo.header'), 999);
+				if ($this->config->get('config_seo_url') && !($this->config->get('other_seo_status') && $this->config->get('other_seo_router'))) {
+					$this->event->register('model/localisation/language.getLanguageByCode/after', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/seo.switchLanguage'));
+				}
 				foreach (['common/home', 'product/product', 'product/category', 'product/manufacturer_info', 'product/manufacturer_list', 'product/special', 'information/information', 'cms/blog', 'cms/blog_info'] as $view) {
 					$this->event->register('view/' . $view . '/after', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/seo.page'), 999);
 				}
