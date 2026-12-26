@@ -677,20 +677,58 @@
                  data-check="{{ check_update }}" data-apply="{{ apply_update }}"
                  data-checking="{{ text_release_checking }}" data-updating="{{ text_release_updating }}"
                    data-confirm-beta="{{ text_release_confirm_beta }}" data-confirm-downgrade="{{ text_release_confirm_downgrade }}"
-                   data-loaded="{{ text_release_loaded }}" data-empty="{{ text_release_empty }}"
+                   data-current="{{ ai_latest }}" data-newer="{{ ai_newer }}" data-limited="{{ text_release_limited }}" data-loaded="{{ text_release_loaded }}" data-empty="{{ text_release_empty }}"
                    data-no-stable="{{ text_release_no_stable }}"
                  data-error="{{ text_release_error }}" data-confirm="{{ text_release_confirm }}">
-          <table class="table table-bordered align-middle mb-0">
-            <tbody>
-              <tr><th scope="row" class="w-50">{{ text_release_version }}</th><td class="fw-semibold" data-release-installed>{{ theme_version|e }}</td></tr>
-              <tr><th scope="row">OpenCart</th><td>{{ opencart_version|e }}</td></tr>
-              <tr><th scope="row">{{ text_opencart_minimum }}</th><td>{{ opencart_minimum|e }}</td></tr>
-              <tr><th scope="row">{{ text_opencart_tested }}</th><td>{{ opencart_tested|e }}</td></tr>
-              <tr><th scope="row">{{ text_php_version }}</th><td class="fw-semibold">{{ php_version|e }}</td></tr>
-              <tr><th scope="row">{{ text_php_minimum }}</th><td class="fw-semibold">{{ php_minimum }}</td></tr>
-              <tr><th scope="row">{{ text_php_recommended }}</th><td class="fw-semibold">{{ php_recommended }}</td></tr>
-            </tbody>
-          </table>
+          {% set components = {
+            theme: {label:'AI Simple', help:ai_theme, version:theme_version, repo:'ruOpenCart/theme-ai-simple', docs:'https://opencart.name/projects/ai-simple'},
+            kit: {label:'OCN Kit', help:ai_kit, version:kit_version, repo:'ruOpenCart/ocn-kit', docs:'https://opencart.name/projects/ocn/kit'},
+            core: {label:'OpenCart', help:ai_core, version:opencart_version, min:opencart_minimum, status:core_status, repo:'opencart/opencart', docs:'https://opencart.name/'},
+            php: {label:'PHP', help:ai_help_php, version:php_version, min:php_minimum, status:php_status, repo:'php/php-src', docs:'https://www.php.net/manual/' ~ ai_text_php_docs ~ '/'}
+          } %}
+          {% set badges = {tested:'success', ok:'success', untested:'warning', below:'danger', unknown:'secondary'} %}
+          <div class="ai-components">
+            <table class="table table-bordered align-middle mb-0">
+              <thead><tr>
+                <th scope="col">{{ ai_column_name }}</th><th scope="col">{{ ai_column_version }}</th>
+                <th scope="col" class="text-center">GitHub</th><th scope="col" class="text-center">{{ ai_column_docs }}</th>
+                <th scope="col">{{ ai_column_update }}</th>
+              </tr></thead>
+              <tbody>
+                {% for key, row in components %}
+                  <tr data-component="{{ key }}">
+                    <th scope="row"><span class="ai-name" tabindex="0" data-bs-toggle="tooltip" title="{{ row.help|e }}">{{ row.label }}</span></th>
+                    <td>
+                      <strong{% if key == 'theme' %} data-release-installed{% endif %}>{{ row.version|default('—')|e }}</strong>
+                      {% if key == 'theme' %}<small data-release-prerelease{% if not theme_prerelease %} hidden{% endif %}>{{ text_release_beta }}</small>{% endif %}
+                      {% if row.min %}<small>{{ ai_text_minimum }} {{ row.min|e }}</small>{% endif %}
+                      {% if key == 'php' %}<small>{{ ai_recommended }} {{ php_recommended|e }}</small>{% endif %}
+                    </td>
+                    {% for link in [
+                      {href:'https://github.com/' ~ row.repo, label:ai_text_github|format(row.label), icon:'fa-brands fa-github'},
+                      {href:row.docs, label:ai_column_docs ~ ' — ' ~ row.label, icon:'fa-solid fa-book-open'}
+                    ] %}
+                      <td class="text-center">
+                        <a class="ai-link" href="{{ link.href|e }}" target="_blank" rel="noopener noreferrer" aria-label="{{ link.label|e }}" title="{{ link.label|e }}"><i class="{{ link.icon }}" aria-hidden="true"></i></a>
+                      </td>
+                    {% endfor %}
+                    <td>
+                      {% if key == 'theme' %}
+                        <div role="status" aria-live="polite" aria-atomic="true" data-release-status>{{ ai_text_unchecked }}</div>
+                        <button type="button" class="btn btn-outline-primary btn-sm mt-1" data-release-check>
+                          <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> {{ button_release_check }}
+                        </button>
+                      {% elseif key == 'kit' %}{{ ai_bundled }}
+                      {% else %}
+                        <span class="badge text-bg-{{ badges[row.status] }}">{{ _context['ai_text_status_' ~ row.status] }}</span>
+                        {% if key == 'core' and opencart_tested %}<small>{{ ai_text_tested }} {{ opencart_tested|e }}</small>{% endif %}
+                      {% endif %}
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
           <nav class="d-flex flex-wrap align-items-center gap-3" aria-label="{{ text_release_forum }}">
             <strong>{{ text_release_forum }}</strong>
             <a href="https://forum.opencart.name/resources/opencart-russian-edition.147/" target="_blank" rel="noopener noreferrer">
@@ -700,14 +738,7 @@
               <i class="fa-solid fa-comments" aria-hidden="true"></i> AI Simple
             </a>
           </nav>
-          <div class="ai-release-row">
-            <p class="form-text m-0">{{ help_release_check }}</p>
-            <button type="button" class="btn btn-outline-primary" data-release-check>
-              <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i> {{ button_release_check }}
-            </button>
-          </div>
-          <p class="alert {{ compatibility_status == 'tested' ? 'alert-success' : 'alert-warning' }} mb-0">{{ compatibility_message|e }}</p>
-          <div role="status" aria-live="polite" aria-atomic="true" data-release-status></div>
+          <p class="form-text m-0">{{ help_release_check }}</p>
           <div class="ai-release-result" data-release-result hidden>
             <p class="alert alert-warning mb-0" data-release-limited hidden>{{ text_release_limited }}</p>
             <p class="form-text m-0" data-release-action hidden><i class="fa-solid fa-circle-info" aria-hidden="true"></i> {{ help_release_apply }}</p>

@@ -371,7 +371,7 @@
   let updating = false
 
   function releaseMessage(text, type) {
-    report.className = 'alert alert-' + type
+    report.className = type === 'danger' ? 'text-danger' : type === 'success' ? 'text-success' : ''
     report.textContent = text
   }
 
@@ -437,8 +437,12 @@
     result.querySelector('[data-release-limited]').hidden = !json.limited
     result.querySelector('[data-release-action]').hidden = !result.querySelector('[data-release-apply]')
     result.hidden = !json.releases.length && !json.limited
-    const message = stable ? release.dataset.loaded : release.dataset.noStable
-    releaseMessage(json.releases.length ? message : release.dataset.empty, 'info')
+    let message = stable ? release.dataset.loaded : release.dataset.noStable
+    if (json.limited) message = release.dataset.limited
+    else if (!json.releases.length) message = release.dataset.empty
+    else if (json.has_newer === false) message = release.dataset.current
+    else if (json.has_newer === true) message = release.dataset.newer
+    releaseMessage(message, 'info')
   }
 
   async function requestRelease(item) {
@@ -472,6 +476,7 @@
         showReleases(json)
       } else if (typeof json.success === 'string' && json.success) {
         installed.textContent = json.version || item.version
+        release.querySelector('[data-release-prerelease]').hidden = !installed.textContent.split('+')[0].includes('-')
         releaseMessage(json.success, 'success')
       } else {
         throw new Error(release.dataset.error)

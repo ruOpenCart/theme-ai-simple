@@ -84,6 +84,7 @@ class Controller extends Model {
 	}
 	public array $get = ['store_id' => 0];
 	public array $post = [];
+	public array $server = ['REQUEST_METHOD' => 'POST'];
 	public array $settings = ['theme_ai_simple_status' => '1', 'theme_ai_simple_combine' => '1'];
 	public function language(string $route): void {}
 	public function get(string $key): string { return $key; }

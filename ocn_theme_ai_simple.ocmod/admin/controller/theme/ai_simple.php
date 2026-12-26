@@ -50,8 +50,18 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$data['opencart_version'] = VERSION;
 		$data['opencart_minimum'] = $compatibility['opencart_min'];
 		$data['opencart_tested'] = implode(', ', $compatibility['opencart_tested']);
-		$data['compatibility_status'] = $compatibility['status'];
-		$data['compatibility_message'] = $this->language->get('text_compatibility_' . $compatibility['status']);
+		$kit = json_decode((string)@file_get_contents(DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/kit/kit.json'), true);
+		$data['kit_version'] = $kit['version'] ?? '';
+		$data['theme_prerelease'] = str_contains(explode('+', $data['theme_version'])[0], '-');
+		$data['core_status'] = match (true) {
+			$compatibility['status'] === 'invalid' => 'unknown',
+			!preg_match('/^\d+\.\d+\.\d+\.\d+$/D', VERSION) => 'untested',
+			version_compare(VERSION, $compatibility['opencart_min'], '<') => 'below',
+			in_array(VERSION, $compatibility['opencart_tested'], true) => 'tested',
+			default => 'untested'
+		};
+		$data['php_status'] = $compatibility['status'] === 'invalid' ? 'unknown'
+			: (version_compare(PHP_VERSION, $compatibility['php_min'], '<') ? 'below' : 'ok');
 		$data['php_minimum'] = $compatibility['php_min'];
 		$data['php_recommended'] = '8.3+';
 		$query = 'user_token=' . $this->session->data['user_token'];
@@ -280,17 +290,20 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		unset($this->session->data['ocn_pending_releases']);
 		$rows = [];
 		$allowed = [];
+		$has_newer = false;
 		foreach ($catalog['releases'] as $version => $item) {
 			$reason = ThemeRelease::reason($item, $current, $catalog['limited'], $modify, $writable);
 			if ($reason === '') {
 				$allowed[$version] = [$current, $item['digest'], $item['beta']];
 			}
 
+			$order = ThemeVersion::compare($version, $current);
+			$has_newer = $has_newer || $order > 0;
 			$rows[] = [
 				'version' => $version,
 				'url' => $item['url'],
 				'beta' => $item['beta'],
-				'downgrade' => ThemeVersion::compare($version, $current) < 0,
+				'downgrade' => $order < 0,
 				'can_update' => $reason === '',
 				'reason' => $reason
 			];
@@ -299,7 +312,7 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		if (!$install) {
 			$this->session->data['ocn_pending_releases'] = $allowed;
 
-			return ['releases' => $rows, 'limited' => $catalog['limited']];
+			return ['releases' => $rows, 'limited' => $catalog['limited'], 'has_newer' => $has_newer];
 		}
 
 		$version = $this->request->post['version'] ?? '';
