@@ -427,6 +427,7 @@
   }
 
   function lockActions(busy) {
+    document.getElementById('ai-designs').disabled = busy
     check.disabled = busy
     for (const button of editor.querySelectorAll('button[type="submit"], [data-settings-reset], [data-release-apply]')) {
       button.disabled = busy
@@ -565,6 +566,10 @@
     notify(form.dataset.saving, 'info')
     try {
       const body = new URLSearchParams(submitted)
+      // A design also carries the inactive custom width and font source.
+      if (form.dataset.designPreview) {
+        for (const field of [widthInput, fontSource]) body.set(field.name, field.value)
+      }
       const save = async () => {
         const response = await fetch(form.action, { method: 'POST', body })
         if (!response.ok) throw new Error()
@@ -579,6 +584,7 @@
       if (json.error) return showErrors(json.error)
       if (!json.success) throw new Error()
       saved = submitted
+      form.dispatchEvent(new CustomEvent('ocn:design-saved', { detail: json.previous_design }))
       historyPanel.dispatchEvent(new Event('ocn:settings-saved'))
       changed()
       if (close && unsaved.hidden) window.location.assign(cancel.href)

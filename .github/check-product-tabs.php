@@ -1,13 +1,24 @@
 <?php
 use Opencart\System\Library\Extension\OcnThemeAiSimple\ProductTabs;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\StyleSettings;
+use Opencart\System\Library\Extension\OcnThemeAiSimple\DesignSettings;
 
 $library = dirname(__DIR__) . '/build/staging/system/library/';
 require $library . 'style_settings.php';
+require $library . 'design_settings.php';
 require $library . 'product_tabs.php';
 
 function checkTab(bool $ok, string $message): void {
 	if (!$ok) throw new RuntimeException($message);
+}
+
+$design = new DesignSettings(['accent' => '#1059c9'], ['blue' => '#1059c9', 'custom' => '#1059c9']);
+$values = $design->capture(['theme_ai_simple_status' => 1, 'theme_ai_simple_tabs' => ['secret'], 'theme_ai_simple_style_values' => ['width' => 'custom', 'max_width' => '1310']]);
+checkTab($design->valid($values) && $values['style_values[max_width]'] === '1310', 'Design round trip');
+checkTab(!str_contains(json_encode($values), 'secret') && !isset($values['status']), 'Exclude store content');
+checkTab(!$design->valid($values + ['status' => '0']) && !$design->valid(array_slice($values, 1)), 'Reject additional and missing fields');
+foreach (['style' => 'unknown', 'palette[accent]' => 'red', 'style_values[max_width]' => '999', 'mobile[order][cart]' => '-1', 'card[tax]' => true] as $key => $value) {
+	checkTab(!$design->valid(array_replace($values, [$key => $value])), 'Invalid design field ' . $key);
 }
 
 $legacy = [];

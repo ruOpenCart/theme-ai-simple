@@ -5,11 +5,13 @@ use Opencart\System\Library\Extension\OcnThemeAiSimple\LinkedVariants;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\ProductTabs;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\ProductDocuments;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\StyleSettings;
+use Opencart\System\Library\Extension\OcnThemeAiSimple\DesignSettings;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\ThemePackage;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\ThemeRelease;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\ThemeVersion;
 
 require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/style_settings.php';
+require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/design_settings.php';
 require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/notice.php';
 require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/linked_variants.php';
 require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/product_tabs.php';
@@ -100,6 +102,17 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$this->load->model('setting/setting');
 
 		$setting_info = $this->model_setting_setting->getSetting('theme_ai_simple', $store_id);
+		$design = $this->designSettings();
+		$data['design_labels'] = json_decode($this->language->get('design_ui'), true);
+		$data['design_url'] = $this->url->link(self::ROUTE . '.design', 'user_token=' . $this->session->data['user_token'] . '&store_id=' . $store_id);
+		$data['design_config'] = [
+			'format' => DesignSettings::FORMAT,
+			'version' => $data['theme_version'],
+			'rules' => $design->rules(),
+			'library' => $this->designLibrary($store_id),
+			'previous' => $setting_info['theme_ai_simple_previous_design'] ?? null
+		];
+		$data['design_js'] = filemtime($view . 'javascript/designs.js');
 
 		if (isset($setting_info['theme_ai_simple_status'])) {
 			$data['theme_ai_simple_status'] = $setting_info['theme_ai_simple_status'];
@@ -501,6 +514,58 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		return array_values($result);
 	}
 
+	private function designSettings(): DesignSettings {
+		return new DesignSettings(self::PALETTE, $this->palettePresets() + ['custom' => self::PALETTE['accent']]);
+	}
+
+	private function designLibrary(int $store): array {
+		$row = $this->model_setting_setting->getSetting('ocn_ai_designs', $store);
+		return $row['ocn_ai_designs'] ?? [];
+	}
+
+	// Saving a named design must never submit other edits or activate the theme.
+	public function design(): void {
+		$this->load->language(self::ROUTE);
+		$this->load->model('setting/setting');
+		$store = (int)($this->request->get['store_id'] ?? 0);
+		$post = $this->request->post;
+		$json = [];
+		if (($this->request->server['REQUEST_METHOD'] ?? '') !== 'POST' || !$this->user->hasPermission('modify', self::ROUTE)) {
+			$json['error'] = $this->language->get('error_permission');
+		} else {
+			$library = $this->designLibrary($store);
+			$name = is_string($post['name'] ?? null) ? trim($post['name']) : '';
+			$id = is_string($post['remove'] ?? null) ? $post['remove'] : '';
+			$design = $this->designSettings();
+			if ($id !== '') {
+				if (!$this->riskAcknowledged() || !isset($library[$id])) {
+					$json['error'] = $this->language->get('error_design');
+				} else {
+					unset($library[$id]);
+				}
+			} elseif (!preg_match('/^[\p{L}\p{N}][\p{L}\p{N} ._()–—-]{0,47}$/uD', $name) || in_array($name, array_column($library, 'name'), true)) {
+				$json['error'] = $this->language->get('error_design_name');
+			} elseif (count($library) >= DesignSettings::LIMIT) {
+				$json['error'] = $this->language->get('error_design_limit');
+			} else {
+				$raw = $post['values'] ?? '';
+				$values = is_string($raw) && strlen($raw) <= 65536 ? json_decode(html_entity_decode($raw, ENT_QUOTES, 'UTF-8'), true, 5) : null;
+				if (!$design->valid($values)) {
+					$json['error'] = $this->language->get('error_design');
+				} else {
+					$json['id'] = bin2hex(random_bytes(8));
+					$library[$json['id']] = ['name' => $name, 'values' => $values, 'format' => DesignSettings::FORMAT, 'version' => ThemeVersion::get()];
+				}
+			}
+			if (!$json || isset($json['id'])) {
+				$this->model_setting_setting->editSetting('ocn_ai_designs', ['ocn_ai_designs' => $library], $store);
+				$json['library'] = $library;
+			}
+		}
+		$this->response->addHeader('Content-Type: application/json');
+		$this->response->setOutput(json_encode($json));
+	}
+
 	public function save(): void {
 		$this->load->language('extension/ocn_theme_ai_simple/theme/ai_simple');
 
@@ -762,6 +827,12 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 				}
 			}
 
+			$design = $this->designSettings();
+			$previous = $design->capture($before);
+			if ($design->capture($settings) !== $previous) {
+				$settings['theme_ai_simple_previous_design'] = $previous;
+			}
+			$json['previous_design'] = $settings['theme_ai_simple_previous_design'] ?? null;
 			$this->model_setting_setting->editSetting('theme_ai_simple', $settings, $store_id);
 			$this->model_extension_ocn_theme_ai_simple_settings_history->record('ai_simple', $store_id, $before);
 

@@ -291,7 +291,7 @@ final class StyleSettings {
 		'showcase' => ['width' => 'normal', 'radius' => 'normal', 'shadow' => 'light', 'density' => 'airy']
 	];
 
-	private const VALUES = [
+	public const VALUES = [
 		'width'   => ['auto', 'narrow', 'normal', 'wide', 'custom', 'fluid'],
 		'typeface' => ['system', 'golos', 'manrope', 'lora'],
 		'font_source' => ['local', 'google'],

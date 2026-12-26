@@ -142,6 +142,33 @@
           {{ _self.toggle('default', 'theme_default', '1', theme_ai_simple_default, text_default_theme, help_default) }}
         </section>
         <section id="theme-style" role="tabpanel" tabindex="0" aria-labelledby="ai-tab-style" hidden>
+          {% set design_ui = design_labels %}
+          <fieldset id="ai-designs" class="mb-4" data-config="{{ design_config|json_encode|e('html_attr') }}" data-ui="{{ design_ui|json_encode|e('html_attr') }}" data-url="{{ design_url }}">
+            <legend>{{ design_ui.title }}</legend>
+            <p class="form-text mt-0">{{ design_ui.intro }}</p>
+            <div class="ai-design-line">
+              <label>{{ design_ui.name }}<input id="design-name" class="form-control mt-1" maxlength="48" autocomplete="off" placeholder="{{ design_ui.example }}"/></label>
+              <button type="button" class="btn btn-primary" data-design="create"><i class="fa-solid fa-plus" aria-hidden="true"></i> {{ design_ui.create }}</button>
+            </div>
+            <div class="ai-design-line">
+              <label>{{ design_ui.choose }}<select id="design-list" class="form-select mt-1"></select></label>
+              <button type="button" class="btn btn-outline-primary" data-design="apply">{{ design_ui.apply }}</button>
+              <button type="button" class="btn btn-outline-danger" data-design="remove">{{ design_ui.remove }}</button>
+            </div>
+            <div class="ai-design-summary mt-2" hidden>
+              <span class="ai-design-swatches" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+              <span data-design-summary></span>
+            </div>
+            <div class="ai-design-line">
+              <button type="button" class="btn btn-light" data-design="export"><i class="fa-solid fa-download" aria-hidden="true"></i> {{ design_ui.export }}</button>
+              <button type="button" class="btn btn-light" data-design="import"><i class="fa-solid fa-upload" aria-hidden="true"></i> {{ design_ui.import }}</button>
+              <input type="file" hidden accept=".json,application/json" id="design-file"/>
+              <button type="button" class="btn btn-outline-primary" data-design="undo" hidden>{{ design_ui.undo }}</button>
+              <button type="button" class="btn btn-light" data-design="previous" hidden><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> {{ design_ui.previous }}</button>
+            </div>
+            <p class="form-text mb-0">{{ design_ui.scope }}</p>
+            <div class="alert mt-2 mb-0" role="status" aria-live="polite" data-design-result hidden></div>
+          </fieldset>
           <fieldset>
             <legend>{{ entry_style }}</legend>
             <div class="ai-styles">
@@ -915,6 +942,7 @@
 <script src="../extension/ocn_theme_ai_simple/admin/view/javascript/linked-variants.js?v={{ variants_version }}" defer></script>
 <script src="../extension/ocn_theme_ai_simple/admin/view/javascript/bundles.js?v={{ bundles_version }}" defer></script>
 <script src="../extension/ocn_theme_ai_simple/admin/view/javascript/palette.js?v={{ palette_version }}" defer></script>
+<script src="../extension/ocn_theme_ai_simple/admin/view/javascript/designs.js?v={{ design_js }}" defer></script>
 <script src="../extension/ocn_theme_ai_simple/admin/view/javascript/preview-panel.js?v={{ preview_version }}" defer></script>
 <script src="../extension/ocn_theme_ai_simple/admin/view/javascript/settings-history.js?v={{ settings_history_version }}" defer></script>
 {{ footer }}
