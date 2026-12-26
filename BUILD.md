@@ -1,5 +1,11 @@
 # Сборка [OCN] AI Simple
 
+## Стабильный выпуск 1.1.0
+
+[Скачать установочный ZIP](https://github.com/ruOpenCart/theme-ai-simple/releases/download/v1.1.0/ocn_theme_ai_simple.ocmod.zip) · [Страница выпуска](https://github.com/ruOpenCart/theme-ai-simple/releases/tag/v1.1.0) · [Сборка GitHub Actions](https://github.com/ruOpenCart/theme-ai-simple/actions/runs/51944614824)
+
+Тег `v1.1.0` указывает на `581b0fd3bd379273d97f714a74833f3c1c698d66`. Размер публичного архива 1 381 412 байт. SHA-256 — `426e6b1637c15ca86fce3f66f813624634609c14e66c8a4f0e8d49da1654ed8f`. Сумма скачанного ZIP совпадает с GitHub API и описанием выпуска. Проверены CRC и состав архива. Из 242 файлов 163 совпадают с локальной сборкой побайтно, ещё 79 отличаются только окончаниями строк.
+
 ## Локальная приёмка 1.1.0
 
 Файл `dist/ocn_theme_ai_simple.ocmod.zip` весит 1 382 353 байта. SHA-256 проверенной локальной сборки — `9d3c20b3c67c85d56737d6d792047f675f634c95907c4b541c1a7de1f5c63093`. Рядом сохранён файл `.sha256`. После сборки на GitHub вычислите сумму опубликованного ZIP отдельно. Для RE используйте только подтверждённые реквизиты публичного архива.
