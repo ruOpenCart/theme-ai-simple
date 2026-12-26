@@ -3,7 +3,7 @@
 	<name>OCN: AI Simple page data</name>
 	<description>Обновляет цены и тексты на витрине при смене валюты и языка без перезагрузки страницы.</description>
 	<code>ocn_theme_ai_simple</code>
-	<version>1.1.0-rc.1</version>
+	<version>1.1.0</version>
 	<author>OCN</author>
 	<link></link>
 	<file path="system/engine/loader.php">
@@ -888,6 +888,11 @@
 			<search><![CDATA[$this->event->trigger('view/' . $trigger . '/before', [&$route, &$data, &$code, &$output]);]]></search>
 			<add position="after"><![CDATA[		if (!$output) {
 			$output = $this->ocnPageData($trigger, $data);
+
+			// A complete page-data response must not enter HTML view decorators.
+			if ($output !== '') {
+				return $output;
+			}
 		}
 ]]></add>
 		</operation>

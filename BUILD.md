@@ -1,5 +1,18 @@
 # Сборка [OCN] AI Simple
 
+## Локальная приёмка 1.1.0
+
+Файл `dist/ocn_theme_ai_simple.ocmod.zip` весит 1 382 353 байта. SHA-256 проверенной локальной сборки — `9d3c20b3c67c85d56737d6d792047f675f634c95907c4b541c1a7de1f5c63093`. Рядом сохранён файл `.sha256`. После сборки на GitHub вычислите сумму опубликованного ZIP отдельно. Для RE используйте только подтверждённые реквизиты публичного архива.
+
+Для проверки модификатора на демомагазине включите AI Simple и модификацию **OCN: AI Simple page data**, обновите кеш модификаций. Подставьте адрес своего локального магазина с доступным товаром 43. Для второй команды нужны включённые OCN SEO и разметка Product.
+
+```sh
+node .github/check-page-data.mjs http://localhost:4186/
+node .github/check-page-data.mjs http://localhost:4188/ --seo
+```
+
+Тест сравнивает обычную страницу товара и ответ с заголовком `X-OCN-Data: 1`. Во втором случае весь ответ должен разбираться как один объект JSON. На странице с SEO проверяется наличие Product в JSON-LD.
+
 ## Предварительный выпуск 1.1.0-rc.1
 
 [Скачать ZIP предварительного выпуска](https://github.com/ruOpenCart/theme-ai-simple/releases/download/v1.1.0-rc.1/ocn_theme_ai_simple.ocmod.zip) · [Страница выпуска](https://github.com/ruOpenCart/theme-ai-simple/releases/tag/v1.1.0-rc.1) · [Сборка GitHub Actions](https://github.com/ruOpenCart/theme-ai-simple/actions/runs/51940537784)
