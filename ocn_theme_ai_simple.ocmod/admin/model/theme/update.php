@@ -200,6 +200,21 @@ class Update extends \Opencart\System\Engine\Model {
 		return $data;
 	}
 
+	private function moveRelease(string $from, string $to): bool {
+		// Windows can briefly keep a directory locked after staging or rollback.
+		if (PHP_OS_FAMILY === 'Windows') {
+			foreach ([20000, 50000, 100000, 200000] as $delay) {
+				if (@rename($from, $to)) {
+					return true;
+				}
+
+				usleep($delay);
+			}
+		}
+
+		return rename($from, $to);
+	}
+
 	private function replace(array $installed, array $package, string $work, string $pending, string $backup): void {
 		$refresh = $installed['mod']['status'] && $installed['mod']['xml'] !== $package['mod']['xml'];
 		$cache = DIR_EXTENSION . 'ocmod';
@@ -211,7 +226,7 @@ class Update extends \Opencart\System\Engine\Model {
 		// Only rename on the same filesystem. Record the reverse operations as we go.
 		$undo = [];
 		$move = function (string $from, string $to) use (&$undo): void {
-			$this->check(rename($from, $to), 'Cannot switch release');
+			$this->check($this->moveRelease($from, $to), 'Cannot switch release');
 			$undo[$to] = $from;
 		};
 
@@ -245,7 +260,7 @@ class Update extends \Opencart\System\Engine\Model {
 
 			foreach (array_reverse($undo, true) as $from => $to) {
 				try {
-					if (!rename($from, $to)) {
+					if (!$this->moveRelease($from, $to)) {
 						$failed = true;
 					}
 				} catch (\Throwable $restoreError) {

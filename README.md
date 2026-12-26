@@ -10,7 +10,9 @@
 >
 > Resetting or restoring the theme can overwrite storefront design and settings. Test the action on a test store first. Proceed on a live store only if you understand the consequences. Make an independent backup of the files and database before any destructive action.
 
-**[AI Simple 1.0.0](https://github.com/ruOpenCart/theme-ai-simple/releases/tag/v1.0.0)** — первая стабильная версия темы для OpenCart 4.1.0.4 и PHP от 8.1. Все 22 [расширения OCN](modules/README.md) устанавливаются отдельно.
+**AI Simple 1.1.0-rc.1** — кандидат для тестового магазина. [Изменения](CHANGELOG.md#v110-rc1) и [проверка сборки](BUILD.md). Для обновления сохраните независимые копии базы, файлов и установочных архивов. Тема не заменяет [расширения OCN](modules/README.md).
+
+**[AI Simple 1.0.0](https://github.com/ruOpenCart/theme-ai-simple/releases/tag/v1.0.0)** — стабильная версия для OpenCart 4.1.0.4 и PHP от 8.1.
 
 [Скачать ocn_theme_ai_simple.ocmod.zip](https://github.com/ruOpenCart/theme-ai-simple/releases/download/v1.0.0/ocn_theme_ai_simple.ocmod.zip) · [Проверка SHA-256](BUILD.md#проверка-архива-100)
 
@@ -139,7 +141,7 @@
 
 ## Версии
 
-В разработке для 1.0.1 на вкладке **Версия** собраны AI Simple, встроенная библиотека OCN Kit, OpenCart и PHP. В строке темы можно проверить обновления. В строках OpenCart и PHP указаны минимальные версии и результат проверки совместимости.
+В 1.1.0-rc.1 на вкладке **Версия** собраны AI Simple, встроенная библиотека OCN Kit, OpenCart и PHP. В строке темы можно проверить обновления. В строках OpenCart и PHP указаны минимальные версии и результат проверки совместимости. Общий OCN Updater показывает только стабильные выпуски.
 
 На вкладке **Версия** в разделе **На форуме** можно открыть страницы [OpenCart Russian Edition](https://forum.opencart.name/resources/opencart-russian-edition.147/) и [AI Simple](https://forum.opencart.name/resources/ai-simple.146/). Обе ссылки открываются в новой вкладке без передачи адреса админки. Проверять обновления для этого не требуется.
 
