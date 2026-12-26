@@ -99,6 +99,24 @@
   const widthChoice = styleTab.querySelector('[data-style-value="width"]')
   const widthInput = styleTab.querySelector('[data-style-field="max_width"]')
   const typeSample = styleTab.querySelector('.ai-type-sample')
+  const fontSource = styleTab.querySelector('[data-font-source]')
+  const downloadFonts = styleTab.querySelector('[data-font-download]')
+  downloadFonts.addEventListener('click', async () => {
+    downloadFonts.disabled = true
+    try {
+      const response = await fetch(downloadFonts.dataset.fontDownload, { mode: 'same-origin', cache: 'no-store' })
+      if (!response.ok || !response.headers.get('content-type')?.startsWith('application/zip')) throw new Error()
+      const link = document.createElement('a')
+      link.href = URL.createObjectURL(await response.blob())
+      link.download = 'ai-simple-fonts.zip'
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+    } catch {
+      notify(downloadFonts.dataset.error, 'danger')
+    } finally {
+      downloadFonts.disabled = false
+    }
+  })
   function previewStyle() {
     const selected = styleTab.querySelector('[data-style]:checked')
     if (!selected) return
@@ -112,6 +130,9 @@
       const key = select.dataset.styleValue
       if (key === 'typeface') {
         typeSample.dataset.ocnTypeface = sample.dataset.ocnTypeface = select.value
+        fontSource.disabled = select.value === 'system'
+        const source = fontSource.disabled ? 'system' : fontSource.value
+        for (const hint of styleTab.querySelectorAll('[data-source-help]')) hint.hidden = hint.dataset.sourceHelp !== source
       } else if (key !== 'mode') {
         sample.dataset[key] = select.value === 'auto' ? preset[key] : select.value
       }

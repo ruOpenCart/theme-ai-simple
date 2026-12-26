@@ -10,7 +10,12 @@
   {% if ocn_notice.key %}{% set appearance = appearance|merge({notice:ocn_notice.key}) %}{% endif %}
   <script id="ocn-appearance" src="extension/ocn_theme_ai_simple/catalog/view/javascript/appearance.js?v={{ ocn_appearance_version }}" data-config="{{ appearance|json_encode|e('html_attr') }}"></script>
   {% if ocn_style_values.typeface and ocn_style_values.typeface != 'system' %}
-    <link href="extension/ocn_theme_ai_simple/catalog/view/stylesheet/typefaces.css?v={{ ocn_appearance_version }}" rel="stylesheet"/>
+    {% if ocn_style_values.font_source == 'google' %}
+      {% set families = {golos:'Golos+Text:wght@400..900', manrope:'Manrope:wght@200..800', lora:'Lora:wght@400..700'} %}
+      <link href="https://fonts.googleapis.com/css2?family={{ families[ocn_style_values.typeface] }}&amp;display=swap" rel="stylesheet" referrerpolicy="no-referrer"/>
+    {% else %}
+      <link href="extension/ocn_theme_ai_simple/catalog/view/stylesheet/typefaces.css?v={{ ocn_appearance_version }}" rel="stylesheet"/>
+    {% endif %}
   {% endif %}
   {% if description %}
     <meta name="description" content="{{ description }}"/>

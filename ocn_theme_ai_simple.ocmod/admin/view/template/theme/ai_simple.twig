@@ -167,6 +167,23 @@
             </label>
           </div>
           <p class="form-text my-0">{{ help_style_width }}</p>
+          <div class="ai-font-source">
+            <label>
+              <strong>{{ entry_font_source }}</strong>
+              <select class="form-select mt-1" name="theme_ai_simple_style_values[font_source]" data-font-source aria-describedby="font-source-help"{% if ocn_style_values.typeface == 'system' %} disabled{% endif %}>
+                <option value="local">{{ text_font_local }}</option>
+                <option value="google"{% if ocn_style_values.font_source == 'google' %} selected{% endif %}>Google Fonts</option>
+              </select>
+            </label>
+            <div id="font-source-help" class="form-text m-0" role="status">
+              <span data-source-help="system">{{ help_font_system }}</span>
+              <span data-source-help="local" hidden>{{ help_font_local }}</span>
+              <span data-source-help="google" hidden><i class="fa-solid fa-triangle-exclamation text-warning me-1" aria-hidden="true"></i>{{ help_font_google }}</span>
+            </div>
+            <button type="button" class="btn btn-outline-primary" data-font-download="{{ download_fonts }}" data-error="{{ error_download_fonts }}" title="{{ help_download_fonts }}">
+              <i class="fa-solid fa-download me-1" aria-hidden="true"></i>{{ button_download_fonts }}
+            </button>
+          </div>
           <div class="ai-type-sample">
             <div><strong>{{ text_style_sample }}</strong><span>{{ text_style_caption }}</span></div>
             <b>12 990 ₽</b>

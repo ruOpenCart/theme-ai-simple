@@ -249,6 +249,7 @@ final class StyleSettings {
 	private const VALUES = [
 		'width'   => ['auto', 'narrow', 'normal', 'wide', 'custom', 'fluid'],
 		'typeface' => ['system', 'golos', 'manrope', 'lora'],
+		'font_source' => ['local', 'google'],
 		'radius'  => ['auto', 'square', 'normal', 'round'],
 		'shadow'  => ['auto', 'none', 'light', 'deep'],
 		'density' => ['auto', 'compact', 'normal', 'airy'],

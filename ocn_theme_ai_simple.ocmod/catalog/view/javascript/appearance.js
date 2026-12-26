@@ -65,6 +65,7 @@
         root.setAttribute('data-ocn-' + key, value[key])
       }
       root.dataset.ocnTypeface = value.typeface || 'system'
+      root.dataset.ocnFontSource = value.font_source || 'local'
       root.style.setProperty('--ocn-max-width', value.max_width + 'px')
       root.dataset.bsTheme = value.mode === 'auto' ? (system.matches ? 'dark' : 'light') : value.mode
       if (value.palette !== config.palette) root.dataset.ocnAccent = value.palette

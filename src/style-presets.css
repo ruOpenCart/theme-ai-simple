@@ -1,4 +1,15 @@
 /* Store-wide choices, independent of the palette and light/dark mode. */
+/* Google Fonts and the bundled variable fonts use different family names. */
+html[data-ocn-font-source="google"][data-ocn-typeface="golos"] body {
+  --bs-body-font-family: "Golos Text", system-ui, sans-serif;
+}
+html[data-ocn-font-source="google"][data-ocn-typeface="manrope"] body {
+  --bs-body-font-family: "Manrope", system-ui, sans-serif;
+}
+html[data-ocn-font-source="google"][data-ocn-typeface="lora"] body {
+  --bs-body-font-family: "Lora", Georgia, serif;
+}
+
 html[data-ocn-font="small"] { font-size: 93.75%; }
 html[data-ocn-font="large"] { font-size: 112.5%; }
 

@@ -66,6 +66,7 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$data['php_minimum'] = $compatibility['php_min'];
 		$data['php_recommended'] = '8.3+';
 		$query = 'user_token=' . $this->session->data['user_token'];
+		$data['download_fonts'] = $this->url->link(self::ROUTE . '.downloadFonts', $query);
 		$data['check_update'] = $this->url->link(self::ROUTE . '.checkUpdate', $query);
 		$data += $this->extracted($query);
 		$data['apply_update'] = $this->url->link(self::ROUTE . '.applyUpdate', $query);
@@ -239,6 +240,59 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 			$this->url->link('marketplace/extension', $query . '&type=other'));
 
 		return $data;
+	}
+
+	public function downloadFonts(): void {
+		if (!$this->user->hasPermission('access', self::ROUTE)) {
+			$this->response->addHeader('HTTP/1.1 403 Forbidden');
+			$this->response->setOutput('Forbidden');
+			return;
+		}
+
+		$view = DIR_EXTENSION . 'ocn_theme_ai_simple/catalog/view/';
+		$path = null;
+		try {
+			if (!class_exists(\ZipArchive::class) || !is_writable(DIR_CACHE)) {
+				throw new \RuntimeException();
+			}
+			$path = tempnam(DIR_CACHE, 'ai-fonts-');
+			$zip = new \ZipArchive();
+			if (!$path || $zip->open($path, \ZipArchive::OVERWRITE) !== true) {
+				throw new \RuntimeException();
+			}
+
+			$css = 'stylesheet/typefaces.css';
+			$files = [$css];
+			foreach (['golos-text', 'manrope', 'lora'] as $family) {
+				$files[] = "webfonts/$family-OFL.txt";
+				foreach (['latin', 'cyrillic'] as $subset) {
+					$files[] = "webfonts/$family-$subset-wght-normal.woff2";
+				}
+			}
+			// Only include bundled subsets referenced by the stylesheet, never arbitrary paths.
+			preg_match_all('~\.\./(webfonts/(?:golos-text|manrope|lora)-[a-z-]+-wght-normal\.woff2)~', file_get_contents($view . $css), $matches);
+			foreach (array_unique(array_merge($files, $matches[1])) as $file) {
+				if (!is_file($view . $file) || !is_readable($view . $file) || !$zip->addFile($view . $file, $file)) {
+					throw new \RuntimeException();
+				}
+			}
+			if (!$zip->close() || !($content = file_get_contents($path))) {
+				throw new \RuntimeException();
+			}
+			$this->response->setCompression(0);
+			$this->response->addHeader('Content-Type: application/zip');
+			$this->response->addHeader('Content-Disposition: attachment; filename="ai-simple-fonts.zip"');
+			$this->response->addHeader('Cache-Control: private, no-store');
+			$this->response->setOutput($content);
+		} catch (\Throwable $e) {
+			$this->response->addHeader('HTTP/1.1 500 Internal Server Error');
+			$this->response->setOutput('Font archive unavailable');
+		} finally {
+			unset($zip);
+			if ($path && is_file($path)) {
+				unlink($path);
+			}
+		}
 	}
 
 	public function checkUpdate(): void {
