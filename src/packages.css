@@ -49,7 +49,8 @@
   align-items: center;
   justify-content: center;
   max-width: 100%;
-  min-height: 0;
+  min-height: 44px;
+  scroll-margin-block: .25rem calc(.25rem + var(--ocn-tabbar-height, 0px) + var(--ocn-purchase-height, 0px));
   padding: .375rem .75rem;
   border: var(--bs-border-width, 1px) solid transparent;
   border-radius: 3rem;
@@ -60,13 +61,19 @@
   transition: color .15s ease-in-out, background-color .15s ease-in-out;
 }
 
+@media (width >= 1024px) {
+  body:has(.ocn-menu-sticky[data-ocn-menu-sticky="1"]) #container .ocn-collections__tab {
+    scroll-margin-block-start: calc(var(--ocn-menu-height, 0px) + .25rem);
+  }
+}
+
 #container .ocn-collections__tab:hover {
   color: var(--bs-fg-1);
 }
 
 #container .ocn-collections__tab[aria-selected="true"] {
-  background: var(--bs-primary-bg);
-  color: var(--bs-primary-contrast);
+  background: var(--ocn-blue);
+  color: var(--ocn-on-accent, #fff);
 }
 
 #container .ocn-collections__panel {

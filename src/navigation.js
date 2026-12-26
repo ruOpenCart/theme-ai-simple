@@ -281,8 +281,10 @@ export function initNavigation(bs) {
 
   const cookie = body.querySelector(':scope > .ocn-cookie')
   const purchase = body.querySelector('.ocn-sticky-buy')
+  const menuBar = body.querySelector('.ocn-menu-sticky')
   initBackTop(body, signal)
   const tabObserver = new ResizeObserver(() => {
+    if (menuBar) body.style.setProperty('--ocn-menu-height', menuBar.offsetHeight + 'px')
     if (tabs) body.style.setProperty('--ocn-tabbar-height', tabs.offsetHeight + 'px')
     if (cookie) body.style.setProperty('--ocn-cookie-height', cookie.offsetHeight + 'px')
     if (purchase) body.style.setProperty('--ocn-purchase-height', purchase.offsetHeight + 'px')
@@ -290,6 +292,7 @@ export function initNavigation(bs) {
   if (tabs) tabObserver.observe(tabs)
   if (cookie) tabObserver.observe(cookie)
   if (purchase) tabObserver.observe(purchase)
+  if (menuBar) tabObserver.observe(menuBar)
   if (!catalog) tabs?.querySelector('[aria-controls="navbar-menu"]')?.remove()
   initFooter(body, signal)
   initSearchScope(body, signal)

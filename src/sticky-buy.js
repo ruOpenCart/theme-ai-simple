@@ -60,6 +60,7 @@ export function initStickyBuy() {
   changes.observe(submit, { attributes: true, attributeFilter: ['aria-busy', 'disabled'] })
   if (price) changes.observe(price, { childList: true, characterData: true, subtree: true })
   const tabs = document.getElementById('ocn-tabbar')
+  const menu = document.querySelector('.ocn-menu-sticky')
   const bundle = document.getElementById('form-bundle')
   const restock = document.getElementById('restock')
   const alternatives = [bundle, restock].filter(Boolean)
@@ -67,16 +68,24 @@ export function initStickyBuy() {
   function update() {
     frame = null
     const bottom = innerHeight - (tabs?.offsetHeight || 0)
-    panel.hidden = submit.getBoundingClientRect().bottom > 0 || alternatives.some(node => {
+    const bounds = menu?.getBoundingClientRect()
+    const top = bounds && bounds.top <= 0 && getComputedStyle(menu).position === 'sticky' ? Math.max(0, bounds.bottom) : 0
+    const hide = submit.getBoundingClientRect().bottom > top || alternatives.some(node => {
       const box = node.getBoundingClientRect()
-      return box.height && box.bottom > 0 && box.top < bottom
+      return box.height && box.bottom > top && box.top < bottom
     })
+    if (panel.hidden !== hide) panel.hidden = hide
   }
   function schedule() {
     if (!frame) frame = requestAnimationFrame(update)
   }
   const resize = new ResizeObserver(schedule)
-  for (const node of [document.body, form, tabs, ...alternatives]) if (node) resize.observe(node)
+  for (const node of [document.body, form, tabs, menu, ...alternatives]) if (node) resize.observe(node)
+  if (menu) {
+    const pin = new MutationObserver(schedule)
+    pin.observe(menu, { attributes: true, attributeFilter: ['data-ocn-menu-sticky'] })
+    signal.addEventListener('abort', () => pin.disconnect(), { once: true })
+  }
   window.addEventListener('scroll', schedule, { passive: true, signal })
   window.addEventListener('resize', schedule, { signal })
   update()
