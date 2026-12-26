@@ -1,4 +1,7 @@
 <?php
+$_['text_ocn_search_scope'] = 'Искать в категории и её подкатегориях';
+$_['text_ocn_search_all'] = 'Все категории';
+$_['text_ocn_search_clear'] = 'Сбросить категорию';
 $_['text_ocn_menu_more'] = 'Ещё';
 $_['text_ocn_menu_expand'] = 'Показать ещё';
 $_['text_ocn_menu_collapse'] = 'Свернуть';

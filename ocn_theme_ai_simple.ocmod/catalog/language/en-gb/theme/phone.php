@@ -1,4 +1,7 @@
 <?php
+$_['text_ocn_search_scope'] = 'Search in category and its subcategories';
+$_['text_ocn_search_all'] = 'All categories';
+$_['text_ocn_search_clear'] = 'Clear category';
 $_['text_ocn_menu_more'] = 'More';
 $_['text_ocn_menu_expand'] = 'Show more';
 $_['text_ocn_menu_collapse'] = 'Show less';

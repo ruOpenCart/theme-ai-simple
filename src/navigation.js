@@ -166,6 +166,37 @@ function menuLevels(catalog, bs, signal) {
   return reset
 }
 
+function initSearchScope(body, signal) {
+  const forms = [...body.querySelectorAll('form[data-ocn-action="search"]:has(.ocn-scope)')]
+  if (!forms.length) return
+
+  function sync(value) {
+    for (const form of forms) {
+      const category = form.elements.category_id
+      category.value = value
+      const active = value !== '0'
+      form.elements.sub_category.checked = active
+      const clear = form.elements.clear_scope
+      clear.hidden = !active
+      clear.firstElementChild.textContent = category.selectedOptions[0]?.textContent || ''
+      form.classList.toggle('ocn-scoped', active)
+    }
+  }
+
+  for (const form of forms) {
+    const input = form.elements.search
+    form.elements.category_id.addEventListener('change', event => sync(event.target.value), { signal })
+    form.elements.clear_scope.addEventListener('click', () => {
+      sync('0')
+      input.focus()
+    }, { signal })
+    input.addEventListener('input', () => {
+      for (const other of forms) if (other !== form) other.elements.search.value = input.value
+    }, { signal })
+  }
+  sync(forms[0].elements.category_id.value || '0')
+}
+
 export function initNavigation(bs) {
   // A page swap replaces the body. Retire observers and Bootstrap instances
   // belonging to the previous page before wiring up its replacement.
@@ -231,7 +262,15 @@ export function initNavigation(bs) {
   if (cookie) tabObserver.observe(cookie)
   if (purchase) tabObserver.observe(purchase)
   if (!catalog) tabs?.querySelector('[aria-controls="navbar-menu"]')?.remove()
-  search?.addEventListener('shown.bs.drawer', () => search.querySelector('input')?.focus(), { signal })
+  initSearchScope(body, signal)
+  // Escape in a native search input would otherwise erase the shared query.
+  search?.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing ||
+        !event.target.matches('#ocn-drawer-search input[name="search"]:not([aria-expanded="true"])')) return
+    event.preventDefault()
+    bs.Drawer.getInstance(search)?.hide()
+  }, { signal })
+  search?.addEventListener('shown.bs.drawer', () => search.querySelector('input[name="search"]')?.focus(), { signal })
 
   for (const button of buttons) {
     button.addEventListener('click', () => {

@@ -1,10 +1,11 @@
-{% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/search.twig' with {action: action, value: search, placeholder: text_search, submit: text_search, i18n: 'common/search.text_search'} only %}
+{% set search_fields = {action: action, value: search, placeholder: text_search, submit: text_search, i18n: 'common/search.text_search', scope: search_scope} %}
+{% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/search.twig' with search_fields|merge({form_id: 'ocn-header-search'}) only %}
 <dialog class="drawer drawer-top" id="ocn-search-offcanvas" aria-labelledby="ocn-search-title">
   <div class="drawer-header">
     <h2 class="drawer-title h5" id="ocn-search-title" data-ocn-i18n="common/search.text_search">{{ text_search }}</h2>
     <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="{{ text_search }}" data-ocn-i18n-aria="common/search.text_search"></button>
   </div>
   <div class="drawer-body">
-    {% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/search.twig' with {action: action, value: search, placeholder: text_search, submit: text_search, i18n: 'common/search.text_search'} only %}
+    {% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/search.twig' with search_fields|merge({form_id: 'ocn-drawer-search'}) only %}
   </div>
 </dialog>

@@ -567,6 +567,25 @@ class Plain extends \Opencart\System\Engine\Controller {
 		if (in_array($route, ['extension/opencart/module/category', 'extension/ocn_theme_ai_simple/module/category'], true)) {
 			$this->categoryBranches($args);
 		}
+		if (in_array($route, ['common/search', 'extension/ocn_theme_ai_simple/common/search'], true)
+			&& $this->config->get('theme_ai_simple_header_layout') === 'wide') {
+			$this->load->model('catalog/category');
+			$categories = array_column($this->model_catalog_category->getCategories(0), 'name', 'category_id');
+
+			if ($categories) {
+				$this->load->language('extension/ocn_theme_ai_simple/theme/phone');
+				$selected = (int)($this->request->get['category_id'] ?? 0);
+				$args['search_scope'] = [
+					'language' => $this->config->get('config_language'),
+					'categories' => array_map(static fn(string $name): string => html_entity_decode($name, ENT_QUOTES, 'UTF-8'), $categories),
+					'selected' => isset($categories[$selected]) ? $selected : 0,
+					'label' => $this->language->get('text_ocn_search_scope'),
+					'all' => $this->language->get('text_ocn_search_all'),
+					'clear' => $this->language->get('text_ocn_search_clear')
+				];
+			}
+		}
+
 		if (in_array($route, ['common/header', 'common/currency', 'common/language', 'extension/ocn_theme_ai_simple/common/header', 'extension/ocn_theme_ai_simple/common/currency', 'extension/ocn_theme_ai_simple/common/language'], true)) {
 			$args['ocn_header_layout'] = StyleSettings::headerLayout($this->config->get('theme_ai_simple_header_layout'));
 			$args['ocn_top_nav'] = StyleSettings::topNav($this->config->get('theme_ai_simple_top_nav'));

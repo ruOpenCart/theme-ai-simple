@@ -70,6 +70,86 @@ aside.ocn-notice button:hover { background: color-mix(in srgb, currentColor 12%,
 header .ocn-header-search { background: var(--ocn-accent-tint); color: var(--ocn-focus); }
 header .ocn-header-catalog { background: var(--ocn-blue); color: var(--ocn-on-accent, white); }
 header :is(.ocn-header-search, .ocn-header-catalog):hover { background: var(--ocn-accent-hover); color: var(--ocn-on-accent, white); }
+.ocn-scope {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-width: 0;
+  max-width: 36%;
+  color: var(--ocn-ink);
+  border-inline-end: 1px solid var(--bs-border-color);
+  font-size: .92rem;
+  font-weight: 550;
+  padding-inline: .85rem;
+  cursor: pointer;
+}
+.ocn-scope select {
+  appearance: none;
+  min-width: 0;
+  max-width: 13rem;
+  height: 100%;
+  padding-inline-end: 1.3rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.ocn-scope option { color: var(--ocn-ink); background: var(--bs-bg-body); }
+.ocn-scope .fa-chevron-down {
+  position: absolute;
+  inset-inline-end: .75rem;
+  font-size: .7rem;
+  pointer-events: none;
+}
+.ocn-scope .fa-filter, .ocn-scope-clear { display: none; }
+.ocn-scope:focus-within { outline: 2px solid var(--ocn-focus); outline-offset: -2px; }
+.ocn-scope select:focus { outline: none; }
+.ocn-scoped .ocn-scope, .ocn-scope:hover { color: var(--ocn-focus); }
+@media (width < 1024px) {
+  .ocn-search-slot:has(.ocn-scope) { flex-direction: column; }
+  .ocn-scope {
+    width: 44px;
+    flex: none;
+    padding: 0;
+    justify-content: center;
+    color: var(--ocn-focus);
+  }
+  .ocn-scope .fa-chevron-down { display: none; }
+  .ocn-scope .fa-filter { display: block; }
+  .ocn-scope select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    font-size: 1rem;
+  }
+  .ocn-scoped .ocn-scope {
+    background: var(--ocn-blue);
+    color: var(--ocn-on-accent, white);
+    border-radius: .6rem;
+  }
+  .ocn-scope-clear:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: .6rem;
+    max-width: 100%;
+    margin-top: .4rem;
+    padding: .35rem .8rem;
+    min-height: 36px;
+    background: color-mix(in srgb, var(--ocn-blue) 10%, transparent);
+    color: var(--ocn-focus);
+    font-size: .9rem;
+    font-weight: 550;
+    border-radius: 2rem;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
 #top + header[data-header-layout="wide"] .ocn-search-slot > form {
   border: 2px solid var(--ocn-blue);
   padding: 2px;
