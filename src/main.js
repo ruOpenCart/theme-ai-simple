@@ -1232,30 +1232,26 @@ function redirectUrl(value) {
   return location.origin + value.slice(storeOrigin.length)
 }
 
-function syncNamedMeta(doc, name) {
-  const incoming = doc.head ? doc.head.querySelector(`meta[name="${name}"]`) : null
-  const current = document.head.querySelector(`meta[name="${name}"]`)
+const structuredData = 'script[type="application/ld+json" i]:not([src])'
+const seoTags = [
+  'meta[name="description" i]', 'meta[name="keywords" i]', 'meta[name="robots" i]',
+  'meta[property^="og:" i]', 'meta[name^="og:" i]', 'meta[property^="product:" i]',
+  'meta[property^="article:" i]', 'meta[name^="twitter:" i]', 'meta[property^="twitter:" i]',
+  'link[rel~="canonical" i]', 'link[rel~="prev" i]', 'link[rel~="next" i]',
+  'link[rel~="alternate" i][hreflang]', structuredData,
+].join(',')
 
-  if (!incoming) {
-    current?.remove()
-    return
-  }
-
-  const node = current || document.createElement('meta')
-
-  if (!current) {
-    node.setAttribute('name', name)
-    document.head.append(node)
-  }
-
-  node.setAttribute('content', incoming.getAttribute('content') || '')
+// Replace the whole set, including tags absent from the new response. Multiple
+// images, languages and JSON-LD blocks must retain their server order.
+function syncSeo(doc) {
+  document.title = doc.title
+  document.head.querySelectorAll(seoTags).forEach(node => node.remove())
+  document.head.append(...doc.head.querySelectorAll(seoTags))
 }
 
 function takeDocument(doc) {
   closeQuickView()
-  if (doc.title) {
-    document.title = doc.title
-  }
+  syncSeo(doc)
 
   const lang = doc.documentElement.getAttribute('lang')
   const dir = doc.documentElement.getAttribute('dir')
@@ -1275,13 +1271,6 @@ function takeDocument(doc) {
     base.setAttribute('href', nextBase.getAttribute('href'))
   }
 
-  syncNamedMeta(doc, 'description')
-  syncNamedMeta(doc, 'keywords')
-  for (const rel of ['canonical', 'prev', 'next']) {
-    const selector = 'link[rel="' + rel + '"]'
-    document.head.querySelectorAll(selector).forEach(link => link.remove())
-    document.head.append(...doc.head.querySelectorAll(selector))
-  }
   const appearance = document.getElementById('ocn-appearance')
   const incoming = doc.getElementById('ocn-appearance')
   if (appearance && incoming) appearance.dataset.config = incoming.dataset.config
@@ -1294,7 +1283,10 @@ function takeDocument(doc) {
   } else oldPalette?.remove()
   if (doc.documentElement.hasAttribute('data-ocn-accent')) document.documentElement.dataset.ocnAccent = ''
   else document.documentElement.removeAttribute('data-ocn-accent')
-  doc.body.querySelectorAll('script').forEach((node) => node.remove())
+  // OCN SEO emits inert JSON-LD before </body>. Never adopt executable scripts.
+  doc.body.querySelectorAll('script').forEach(node => {
+    if (!node.matches(structuredData)) node.remove()
+  })
   closeProductGallery()
   disposeComponents(document.body)
   document.body.replaceWith(document.adoptNode(doc.body))
@@ -1345,6 +1337,10 @@ async function refreshStorefront(url, { currency = false, push = false, version,
   }
 
   if (currency && updatePrices(doc)) {
+    syncSeo(doc)
+    // The price-only path keeps the current body, including stale Offer data.
+    document.body.querySelectorAll(structuredData).forEach(node => node.remove())
+    document.body.append(...doc.body.querySelectorAll(structuredData))
     initProductQuote(browserUrl)
     return
   }

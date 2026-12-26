@@ -27,6 +27,12 @@ class Plain extends \Opencart\System\Engine\Controller {
 		}
 
 		if ($this->config->get('config_theme') == 'ai_simple' && $this->config->get('theme_ai_simple_status')) {
+			if ((string)$this->config->get('theme_ai_simple_seo') !== '0') {
+				// Run after page extensions, including OCN SEO's body JSON-LD.
+				foreach (['common/home', 'product/product', 'product/category', 'product/manufacturer_info', 'product/manufacturer_list', 'product/special', 'information/information', 'cms/blog', 'cms/blog_info'] as $view) {
+					$this->event->register('view/' . $view . '/after', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/seo.page'), 999);
+				}
+			}
 			$ocn_loader_file = DIR_EXTENSION . 'ocmod/system/engine/loader.php';
 
 			if (is_file($ocn_loader_file)) {
@@ -398,6 +404,9 @@ class Plain extends \Opencart\System\Engine\Controller {
 	}
 
 	public function productTaxAfter(string &$route, array &$args, mixed &$output): void {
+		if (!empty($output['product_id']) && (int)$output['product_id'] === (int)($this->request->get['product_id'] ?? 0)) {
+			$this->config->set('ai_simple_seo_product', $output);
+		}
 		if (is_array($output)) $this->rememberBadges($output);
 		if (($this->request->get['route'] ?? '') === 'product/product' && $this->config->get('config_tax')
 			&& (int)($output['product_id'] ?? 0) === (int)($this->request->get['product_id'] ?? 0)) {
@@ -434,6 +443,9 @@ class Plain extends \Opencart\System\Engine\Controller {
 
 	public function event(string &$route, array &$args, mixed &$output): void {
 		$view = str_replace('extension/ocn_theme_ai_simple/', '', $route);
+		if ($view === 'product/review_list') {
+			$this->config->set('ai_simple_seo_reviews', $args['reviews'] ?? []);
+		}
 		if (($view === 'common/cart' || $view === 'checkout/cart_list') && !empty($args['products']) && $this->config->get('shipping_free_status')) {
 			$args['ocn_shipping_hint'] = $this->shippingHint();
 		}

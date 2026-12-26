@@ -140,6 +140,8 @@
         <section id="theme-general" role="tabpanel" tabindex="0" aria-labelledby="ai-tab-general">
           <input type="hidden" name="theme_default" value="0"/>
           {{ _self.toggle('default', 'theme_default', '1', theme_ai_simple_default, text_default_theme, help_default) }}
+          <input type="hidden" name="theme_ai_simple_seo" value="0"/>
+          {{ _self.toggle('seo', 'theme_ai_simple_seo', '1', theme_ai_simple_seo, entry_seo, help_seo) }}
         </section>
         <section id="theme-style" role="tabpanel" tabindex="0" aria-labelledby="ai-tab-style" hidden>
           {% set design_ui = design_labels %}

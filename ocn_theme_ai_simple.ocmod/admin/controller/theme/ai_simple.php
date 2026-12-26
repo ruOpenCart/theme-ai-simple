@@ -121,6 +121,7 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		}
 
 		$data['theme_ai_simple_default'] = $this->model_setting_setting->getValue('config_theme', $store_id) === self::THEME_CODE;
+		$data['theme_ai_simple_seo'] = $setting_info['theme_ai_simple_seo'] ?? '1';
 
 		$data['theme_ai_simple_footer_layout'] = StyleSettings::footerLayout($setting_info['theme_ai_simple_footer_layout'] ?? null);
 		$data['theme_ai_simple_header_layout'] = StyleSettings::headerLayout($setting_info['theme_ai_simple_header_layout'] ?? null);
@@ -731,7 +732,7 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 				$settings['theme_ai_simple_notice'] = $notice;
 			}
 
-			foreach (['theme_ai_simple_status', 'theme_ai_simple_menu_sticky', 'theme_ai_simple_menu_full_width', 'theme_ai_simple_show_preferences'] as $key) {
+			foreach (['theme_ai_simple_status', 'theme_ai_simple_seo', 'theme_ai_simple_menu_sticky', 'theme_ai_simple_menu_full_width', 'theme_ai_simple_show_preferences'] as $key) {
 				if (isset($post[$key])) {
 					$settings[$key] = in_array($post[$key], ['1', 1], true) ? '1' : '0';
 				}
