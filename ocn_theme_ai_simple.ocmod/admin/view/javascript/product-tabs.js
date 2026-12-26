@@ -31,6 +31,7 @@
     return {
       id: tab.dataset.id,
       status: Number(find(tab,'tab-status').checked),
+      size_chart: Number(find(tab,'tab-chart').checked),
       sort_order: find(tab,'tab-sort').valueAsNumber,
       scope: find(tab,'tab-scope').value,
       ids: selected(tab), description
@@ -173,11 +174,42 @@
     }
   }
 
+  function preview(tab) {
+    for (const lang of tab.querySelectorAll('[data-tab-language]')) {
+      const host = find(lang,'tab-preview')
+      host.replaceChildren()
+      if (!find(tab,'tab-chart').checked) continue
+      const lines = find(lang,'tab-text').value.trim().split(/\r?\n/).filter(Boolean)
+      if (!lines.length) continue
+      const delimiter = lines[0].includes('\t') ? '\t' : '|'
+      const rows = lines.map(line => line.split(delimiter).map(cell => cell.trim()))
+      const width = rows[0].length
+      if (width < 2 || width > 16 || rows.length < 2 || rows[0].includes('') ||
+          rows.some(row => !row[0] || row.length !== width)) {
+        host.textContent = host.dataset.tabPreview
+        return
+      }
+      const table = document.createElement('table')
+      table.className = 'table table-sm table-bordered table-striped'
+      for (const [y, cells] of rows.entries()) {
+        const tr = table.insertRow()
+        for (const [x, value] of cells.entries()) {
+          const el = document.createElement(y && x ? 'td' : 'th')
+          if (!y || !x) el.scope = y ? 'row' : 'col'
+          el.textContent = value
+          tr.append(el)
+        }
+      }
+      host.append(table)
+    }
+  }
+
   function append(item) {
     const tab = clone('#ai-extra-tab')
     tab.dataset.id = item.id
     originalTranslations.set(tab,item.description)
     find(tab,'tab-status').checked = Number(item.status) === 1
+    find(tab,'tab-chart').checked = Number(item.size_chart) === 1
     find(tab,'tab-sort').value = item.sort_order
     find(tab,'tab-scope').value = item.scope
     for (const id of item.ids || []) find(tab,'tab-targets').append(target(id,names[item.scope]?.[id]))
@@ -188,6 +220,7 @@
       for (const doc of copy.documents || []) documentRow(lang,doc)
     }
     caption(tab)
+    preview(tab)
     tab.addEventListener('toggle', () => { if (tab.open) update(tab) })
     list.append(tab)
     return tab
@@ -234,6 +267,7 @@
   })
   list.addEventListener('input', ({target}) => {
     const tab = target.closest('[data-extra-tab]')
+    if (target.matches('[data-tab-chart], [data-tab-text]')) preview(tab)
     if (target.matches('[data-tab-search]')) return update(tab,true)
     if (target.matches('[data-document-file]')) return upload(target)
     if (target.matches('[data-tab-scope]')) {

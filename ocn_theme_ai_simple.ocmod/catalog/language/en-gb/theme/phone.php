@@ -135,3 +135,8 @@ $_['text_ocn_photo'] = 'Photo';
 $_['text_ocn_quick_close'] = 'Close';
 $_['text_ocn_badge_new'] = 'New';
 $_['text_ocn_badge_rated'] = 'Top rated';
+
+$_['text_ocn_spec_find'] = 'Search specifications';
+$_['text_ocn_no_match'] = 'No matches';
+$_['text_ocn_guide_close'] = 'Close';
+$_['text_ocn_specs_all'] = 'All specifications';

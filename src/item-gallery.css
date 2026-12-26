@@ -1,0 +1,78 @@
+.ocn-photo-frame { position: relative; }
+.ocn-photo-frame:has(.ocn-photo-step) .ocn-photo-main { touch-action: pan-y pinch-zoom; }
+.ocn-photo-frame .ocn-photo-main img { user-select: none; }
+
+.ocn-photo-counter, .ocn-photo-step {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  color: var(--ocn-ink);
+  background: var(--bs-bg-1);
+  border: 1px solid var(--ocn-edge);
+  box-shadow: 0 2px 10px #162c5210;
+}
+.ocn-photo-counter {
+  inset-inline-start: .625rem;
+  inset-block-end: .875rem;
+  padding: .25rem .625rem;
+  font-size: .8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border-radius: 2rem;
+  pointer-events: none;
+}
+.ocn-photo-step {
+  top: 50%;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  cursor: pointer;
+}
+.ocn-photo-prev { left: .5rem; }
+.ocn-photo-next { right: .5rem; }
+.ocn-photo-step::before {
+  content: '';
+  width: .625rem;
+  height: .625rem;
+  border: solid currentColor;
+  border-width: 2px 2px 0 0;
+  transform: translateX(-15%) rotate(45deg);
+}
+.ocn-photo-prev::before { transform: translateX(15%) rotate(-135deg); }
+.ocn-photo-step:is(:hover, :focus-visible) {
+  background: var(--ocn-blue);
+  color: var(--ocn-on-accent, #fff);
+}
+.product-gallery .ocn-photo-strip a[role=button] { cursor: pointer; }
+.ocn-photo-strip a[aria-pressed=true] {
+  border-color: var(--ocn-focus);
+  box-shadow: inset 0 0 0 1px var(--ocn-focus);
+}
+.ocn-photo-strip a:focus-visible { outline: 2px dashed var(--ocn-focus); outline-offset: -5px; }
+@container item (width < 30rem) {
+  .ocn-photo-frame .ocn-photo-step {
+    top: auto;
+    bottom: .5rem;
+    transform: none;
+  }
+  .ocn-photo-frame .ocn-photo-next { left: 6.5rem; }
+  .ocn-photo-frame .ocn-photo-counter {
+    left: 3.25rem;
+    width: 3.25rem;
+    text-align: center;
+    background: #fff;
+    color: #192944;
+    border: 0;
+    padding-inline: 0;
+    box-shadow: none;
+  }
+}
+
+/* Preserve legibility when zooming into a white product background. */
+.ocn-photo-viewer .pswp__top-bar {
+  background: linear-gradient(#0b172da8, transparent);
+  padding-bottom: .75rem;
+}
+.ocn-photo-viewer .pswp__counter { font-weight: 600; opacity: 1; }

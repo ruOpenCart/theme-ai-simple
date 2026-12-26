@@ -482,7 +482,7 @@ class Plain extends \Opencart\System\Engine\Controller {
 			$args['ocn_badges'] = $badges;
 			if ($badges || str_ends_with($route, 'product/product')) {
 				$this->load->language('extension/ocn_theme_ai_simple/theme/phone');
-				foreach (['text_ocn_badge_new', 'text_ocn_badge_rated', 'text_ocn_choose'] as $key) {
+				foreach (['text_ocn_badge_new', 'text_ocn_badge_rated', 'text_ocn_choose', 'text_ocn_spec_find', 'text_ocn_no_match', 'text_ocn_guide_close', 'text_ocn_specs_all'] as $key) {
 					$args[$key] = $this->language->get($key);
 				}
 			}

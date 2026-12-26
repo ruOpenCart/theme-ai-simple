@@ -135,3 +135,8 @@ $_['text_ocn_photo'] = 'Фото';
 $_['text_ocn_quick_close'] = 'Закрыть';
 $_['text_ocn_badge_new'] = 'Новинка';
 $_['text_ocn_badge_rated'] = 'Высокая оценка';
+
+$_['text_ocn_spec_find'] = 'Поиск по характеристикам';
+$_['text_ocn_no_match'] = 'Нет совпадений';
+$_['text_ocn_guide_close'] = 'Закрыть';
+$_['text_ocn_specs_all'] = 'Все характеристики';

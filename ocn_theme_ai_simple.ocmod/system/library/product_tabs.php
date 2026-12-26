@@ -57,6 +57,22 @@ final class ProductTabs {
 		return $documents;
 	}
 
+	// Tab-separated cells can be pasted directly from a spreadsheet.
+	public static function chart(string $text): array {
+		$lines = preg_split('/\R/u', trim($text), -1, PREG_SPLIT_NO_EMPTY);
+		if (!$lines || count($lines) < 2) return [];
+		$delimiter = str_contains($lines[0], "\t") ? "\t" : '|';
+		$rows = [];
+		foreach ($lines as $line) {
+			$cells = array_map('trim', explode($delimiter, $line));
+			if (count($cells) < 2 || count($cells) > 16 || $cells[0] === ''
+				|| (!$rows && in_array('', $cells, true))
+				|| ($rows && count($cells) !== count($rows[0]))) return [];
+			$rows[] = $cells;
+		}
+		return $rows;
+	}
+
 	public static function normalize(mixed $input): array {
 		if (!is_array($input) || !array_is_list($input)) throw new \InvalidArgumentException('error_product_tabs');
 		$result = [];
@@ -77,6 +93,8 @@ final class ProductTabs {
 				$ids[(int)$value] = (int)$value;
 			}
 			if (($scope === 'all') !== !$ids) throw new \InvalidArgumentException('error_product_tabs_target');
+			$chart = $tab['size_chart'] ?? 0;
+			if (!in_array($chart, [0, 1, '0', '1'], true)) throw new \InvalidArgumentException('error_size_chart');
 			$description = [];
 			foreach ($tab['description'] as $language => $row) {
 				if (!is_int($language) || $language < 1 || !is_array($row)) throw new \InvalidArgumentException('error_product_tabs');
@@ -85,12 +103,13 @@ final class ProductTabs {
 				$documents = self::documents($row['documents'] ?? []);
 				if ($title === '' && $text === '' && !$documents) continue;
 				if ($tab['status'] && ($title === '' || ($text === '' && !$documents))) throw new \InvalidArgumentException('error_product_tabs');
+				if ($chart && $tab['status'] && !self::chart($text)) throw new \InvalidArgumentException('error_size_chart');
 				$description[$language] = compact('title', 'text', 'documents');
 			}
 			if ($tab['status'] && !$description) throw new \InvalidArgumentException('error_product_tabs');
 			$result[$id] = [
 				'id' => $id, 'status' => (int)$tab['status'], 'sort_order' => $order,
-				'scope' => $scope, 'ids' => array_values($ids), 'description' => $description
+				'size_chart' => (int)$chart, 'scope' => $scope, 'ids' => array_values($ids), 'description' => $description
 			];
 		}
 		return array_values($result);

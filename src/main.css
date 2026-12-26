@@ -22,6 +22,9 @@
 @import './quick-view.css';
 @import './product-variants.css';
 @import './product-extras.css';
+@import './item-gallery.css';
+@import './item-options.css';
+@import './item-details.css';
 @import './product-bundle.css';
 @import './product-reviews.css';
 

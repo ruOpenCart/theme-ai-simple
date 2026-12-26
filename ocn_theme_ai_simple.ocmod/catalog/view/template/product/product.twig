@@ -44,15 +44,20 @@
         {% if thumb or images %}
           <div class="ocn-photo-panel">
             <div class="product-gallery">
-              {% if thumb %}
-                <a class="ocn-photo-main" href="{{ popup }}" title="{{ heading_title }}" data-ocn-alt="heading_title">
-                  <img src="{{ thumb }}"{% if ocn_photo.srcset %} srcset="{{ ocn_photo.srcset|e }}" sizes="{{ ocn_photo.sizes|e }}"{% endif %}{% if ocn_photo.width %} width="{{ ocn_photo.width }}" height="{{ ocn_photo.height }}"{% endif %} title="{{ heading_title }}" alt="{{ heading_title }}" data-ocn-alt="heading_title" fetchpriority="high"/>
+              <div class="ocn-photo-frame">
+                <a class="ocn-photo-main" href="{{ thumb ? popup : images[0].popup }}" title="{{ heading_title }}" data-ocn-alt="heading_title">
+                  {% if thumb %}
+                    <img src="{{ thumb }}"{% if ocn_photo.srcset %} srcset="{{ ocn_photo.srcset|e }}" sizes="{{ ocn_photo.sizes|e }}"{% endif %}{% if ocn_photo.width %} width="{{ ocn_photo.width }}" height="{{ ocn_photo.height }}"{% endif %} title="{{ heading_title }}" alt="{{ heading_title }}" data-ocn-alt="heading_title" fetchpriority="high"/>
+                  {% else %}
+                    <img src="{{ images[0].popup }}" title="{{ heading_title }}" alt="{{ heading_title }}" data-ocn-alt="heading_title" fetchpriority="high"/>
+                  {% endif %}
                   <i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i>
                 </a>
-              {% endif %}
-              {% if images %}
+              </div>
+              {% set other_photos = thumb ? images : images|slice(1) %}
+              {% if other_photos %}
                 <div class="ocn-photo-strip">
-                  {% for image in images %}
+                  {% for image in other_photos %}
                     <a href="{{ image.popup }}" title="{{ heading_title }}" data-ocn-alt="heading_title"><img src="{{ image.thumb }}"{% if image.ocn_photo.width %} width="{{ image.ocn_photo.width }}" height="{{ image.ocn_photo.height }}"{% endif %} title="{{ heading_title }}" alt="{{ heading_title }}" data-ocn-alt="heading_title" loading="lazy"/></a>
                   {% endfor %}
                 </div>
@@ -61,8 +66,23 @@
           </div>
         {% endif %}
         <div class="ocn-item-panel"{% if ocn_sticky_purchase_desktop %} data-sticky-options{% endif %}>
-          {% include 'extension/ocn_theme_ai_simple/catalog/view/template/product/price.twig' %}
+          <div class="ocn-buy-summary">
+            {% include 'extension/ocn_theme_ai_simple/catalog/view/template/product/price.twig' %}
+            <div class="ocn-stock"><span class="visually-hidden" data-ocn-i18n="product/product.text_stock">{{ text_stock }}</span> <span data-ocn-field="stock">{{ stock }}</span></div>
+          </div>
           {% include 'extension/ocn_theme_ai_simple/catalog/view/template/product/variants.twig' %}
+          {% for tab in ocn_product_tabs %}
+            {% if tab.chart %}
+              <button type="button" class="ocn-guide-link" data-guide="{{ tab.id|e }}" aria-haspopup="dialog" hidden>{{ tab.title|e }}</button>
+            {% endif %}
+          {% endfor %}
+          <div id="product">
+            {% include 'extension/ocn_theme_ai_simple/catalog/view/template/product/purchase.twig' %}
+            {{ ocn_restock_html }}
+            {% if 'specification' in ocn_product_tabs|map(tab => tab.id) %}
+              <button type="button" class="ocn-spec-jump" aria-controls="tab-specification" hidden>{{ text_ocn_specs_all }} <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+            {% endif %}
+          </div>
           <ul class="ocn-spec-list">
             {% if manufacturer %}
               <li><span data-ocn-i18n="product/product.text_manufacturer">{{ text_manufacturer }}</span> <a href="{{ manufacturers }}" data-ocn-href="manufacturers" data-ocn-field="manufacturer">{{ manufacturer }}</a></li>
@@ -74,17 +94,18 @@
             {% if reward %}
               <li><span data-ocn-i18n="product/product.text_reward">{{ text_reward }}</span> <span data-ocn-field="reward">{{ reward }}</span></li>
             {% endif %}
-            <li><span data-ocn-i18n="product/product.text_stock">{{ text_stock }}</span> <span data-ocn-field="stock">{{ stock }}</span></li>
             {% if ocn_delivery_time %}
               <li><span>{{ text_ocn_delivery_time }}</span> <span>{{ ocn_delivery_time|escape }}</span></li>
             {% endif %}
           </ul>
-          <div id="product">
-            {% include 'extension/ocn_theme_ai_simple/catalog/view/template/product/purchase.twig' %}
-            {{ ocn_restock_html }}
-          </div>
         </div>
       </div>
+      {% if ocn_product_tabs|filter(tab => tab.chart) %}
+        <dialog id="ocn-guide" aria-labelledby="ocn-guide-title">
+          <header><h2 id="ocn-guide-title"></h2><button type="button" class="btn-close" aria-label="{{ text_ocn_guide_close }}"></button></header>
+          <div class="ocn-guide-body"></div>
+        </dialog>
+      {% endif %}
       {% if ocn_sticky_purchase or ocn_sticky_purchase_desktop %}
         <div class="ocn-sticky-buy{% if ocn_sticky_purchase %} ocn-buy-mobile{% endif %}{% if ocn_sticky_purchase_desktop %} ocn-buy-desktop{% endif %}" hidden>
           {% if thumb %}<img src="{{ thumb }}"{% if ocn_photo.srcset %} srcset="{{ ocn_photo.srcset|e }}" sizes="{{ ocn_photo.sizes|e }}"{% endif %} alt="" width="44" height="44" loading="lazy"/>{% endif %}
@@ -127,29 +148,38 @@
                     </p>
                   {% endif %}
                 {% elseif tab.id == 'specification' %}
-                  <div class="table-responsive">
-                    <table class="table table-bordered">
-                      {% for attribute_group in attribute_groups %}
-                        <thead>
-                          <tr>
-                            <th colspan="2" scope="colgroup"><strong data-ocn-attr-group="{{ loop.index0 }}">{{ attribute_group.name }}</strong></th>
-                          </tr>
-                        </thead>
+                  <div class="ocn-specs">
+                    <input type="search" class="form-control" aria-label="{{ text_ocn_spec_find }}" placeholder="{{ text_ocn_spec_find }}" hidden/>
+                    {% for group in attribute_groups %}
+                      <table>
+                        <caption data-ocn-attr-group="{{ loop.index0 }}">{{ group.name }}</caption>
                         <tbody>
-                          {% for attribute in attribute_group.attribute %}
+                          {% for attribute in group.attribute %}
                             <tr>
                               <th scope="row" data-ocn-attr="{{ loop.parent.loop.index0 }}.{{ loop.index0 }}" data-ocn-attr-part="name">{{ attribute.name }}</th>
                               <td data-ocn-attr="{{ loop.parent.loop.index0 }}.{{ loop.index0 }}" data-ocn-attr-part="text">{{ attribute.text }}</td>
                             </tr>
                           {% endfor %}
                         </tbody>
-                      {% endfor %}
-                    </table>
+                      </table>
+                    {% endfor %}
+                    <p role="status" hidden>{{ text_ocn_no_match }}</p>
                   </div>
                 {% elseif tab.id == 'review' %}
                   {{ review }}
                 {% else %}
-                  {% if tab.text is not empty %}<div class="ocn-custom-tab">{{ tab.text|e }}</div>{% endif %}
+                  {% if tab.chart %}
+                    <div class="ocn-size-table" tabindex="0" role="region" aria-label="{{ tab.title|e }}">
+                      <table>
+                        <thead><tr>{% for cell in tab.chart[0] %}<th scope="col">{{ cell|e }}</th>{% endfor %}</tr></thead>
+                        <tbody>
+                          {% for row in tab.chart|slice(1) %}
+                            <tr><th scope="row">{{ row[0]|e }}</th>{% for cell in row|slice(1) %}<td>{{ cell|e }}</td>{% endfor %}</tr>
+                          {% endfor %}
+                        </tbody>
+                      </table>
+                    </div>
+                  {% elseif tab.text is not empty %}<div class="ocn-custom-tab">{{ tab.text|e }}</div>{% endif %}
                   {% if tab.documents %}
                     <ul class="ocn-product-documents">
                       {% for document in tab.documents %}

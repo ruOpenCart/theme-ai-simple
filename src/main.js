@@ -1,4 +1,7 @@
 import './bootstrap.js'
+import { initItemOptions } from './item-options.js'
+import { initItemDetails } from './item-details.js'
+import { initItemGallery } from './item-gallery.js'
 import { initListingView, rememberListingProduct, restoreListingProduct } from './listing-view.js'
 import { initAdvancedFilters, legacyFilters } from './advanced-filters.js'
 import { beginLoading, isLoading } from './loading.js'
@@ -2582,12 +2585,7 @@ function initProductGallery() {
     return
   }
 
-  const lightbox = new Lightbox({
-    gallery,
-    children: 'a[href]',
-    pswpModule: PhotoSwipe,
-    wheelToZoom: true,
-  })
+  const lightbox = initItemGallery(gallery, Lightbox, PhotoSwipe)
 
   lightbox.addFilter('domItemData', (itemData, element) => {
     const link = element instanceof HTMLAnchorElement ? element : element?.querySelector?.('a[href]')
@@ -2613,6 +2611,8 @@ async function bootPage(compareCategory) {
   window.OcnSlider?.boot?.()
   initNavigation(window.bootstrap)
   initCompare({ browserUrl, chain, showAlert, switchError }, compareCategory)
+  initItemOptions()
+  initItemDetails()
   start()
   initProductGallery()
   initStickyBuy()

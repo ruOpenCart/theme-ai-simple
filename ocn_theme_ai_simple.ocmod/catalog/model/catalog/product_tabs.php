@@ -43,6 +43,7 @@ class ProductTabs extends \Opencart\System\Engine\Model {
 			if ($matches) {
 				$result[] = [
 					'id' => $tab['id'], 'title' => $row['title'], 'text' => $row['text'] ?? '',
+					'chart' => !empty($tab['size_chart']) ? TabSettings::chart($row['text'] ?? '') : [],
 					'documents' => $row['documents'] ?? [], 'sort_order' => $tab['sort_order']
 				];
 			}

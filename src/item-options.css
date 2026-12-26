@@ -1,0 +1,78 @@
+#form-product .ocn-option[data-choice-kind] {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+}
+
+.ocn-choice-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 .875rem;
+  min-height: 44px;
+}
+.ocn-choice-heading .form-label { margin: 0; font-weight: 650; }
+.required > .ocn-choice-heading .form-label::after { content: ' *'; color: var(--bs-red-500); }
+.ocn-choice-clear {
+  border: 0;
+  background: none;
+  padding: 0;
+  margin-inline-start: auto;
+  font-size: .875rem;
+  color: var(--ocn-focus);
+}
+.ocn-choice-clear:hover { text-decoration: underline; }
+[data-choice-kind]:not(:has(input:checked)) .ocn-choice-clear { visibility: hidden; }
+
+#form-product [data-choice-kind] .ocn-option-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+#form-product [data-choice-kind] .ocn-option-choices > div {
+  position: relative;
+  padding: 0;
+  max-width: 100%;
+}
+#form-product [data-choice-kind] .ocn-option-choices input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+#form-product [data-choice-kind] .ocn-option-choices label {
+  justify-content: center;
+  min-width: 44px;
+  padding: .375rem .75rem;
+  gap: .4rem;
+  font-weight: 550;
+}
+#form-product [data-choice-kind] .ocn-option-choices > div:has(:checked) {
+  border-color: var(--ocn-blue);
+  box-shadow: inset 0 0 0 1px var(--ocn-blue);
+  background: color-mix(in srgb, var(--ocn-blue) 9%, var(--bs-bg-body));
+}
+#form-product [data-choice-kind] .ocn-option-choices > div:has(:focus-visible) {
+  outline: 2px solid var(--ocn-focus);
+  outline-offset: 2px;
+}
+#form-product [data-choice-kind] .ocn-option-choices > div:hover:has(:enabled) {
+  border-color: var(--ocn-focus);
+}
+[data-choice-kind] input:checked + label::after {
+  content: '';
+  position: absolute;
+  top: .3rem;
+  inset-inline-end: .4rem;
+  width: .3rem;
+  height: .55rem;
+  border: solid var(--ocn-focus);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.ocn-choice-tone {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #0003, 0 0 0 1px #fff5;
+}

@@ -4,7 +4,16 @@
     <div class="ocn-options">
       {% for option in options %}
 
-        {% if option.type == 'select' %}
+        {# Single choices keep the OpenCart option ID, value IDs and native validation. #}
+        {% set choice_kind = '' %}
+        {% if not quick_view and option.type in ['select', 'radio'] and option.product_option_value %}
+          {% if option.name|trim matches '/^(?:цвет|colou?r)$/iu' %}
+            {% set choice_kind = 'color' %}
+          {% elseif option.name|trim matches '/^(?:размер|size)$/iu' %}
+            {% set choice_kind = 'size' %}
+          {% endif %}
+        {% endif %}
+        {% if option.type == 'select' and not choice_kind %}
           <div class="ocn-option ocn-option-{{ option.type }}{% if option.required %} required{% endif %}">
             <label for="input-option-{{ option.product_option_id }}" class="form-label" data-ocn-option-group="{{ option.product_option_id }}">{{ option.name }}</label>
             <select aria-describedby="error-option-{{ option.product_option_id }}"{% if option.required %} required{% endif %} name="option[{{ option.product_option_id }}]" id="input-option-{{ option.product_option_id }}" class="form-control">
@@ -20,10 +29,16 @@
           </div>
         {% endif %}
 
-        {% if option.type == 'radio' %}
-          <div class="ocn-option ocn-option-{{ option.type }}{% if option.required %} required{% endif %}">
-            <label class="form-label" data-ocn-option-group="{{ option.product_option_id }}">{{ option.name }}</label>
-            <div class="ocn-option-choices" role="group" aria-label="{{ option.name }}" id="input-option-{{ option.product_option_id }}">
+        {% if option.type == 'radio' or choice_kind %}
+          <div class="ocn-option ocn-option-radio{% if option.required %} required{% endif %}"{% if choice_kind %} data-choice-kind="{{ choice_kind }}"{% endif %}>
+            {% if choice_kind %}
+              <div class="ocn-choice-heading">
+                <span class="form-label" data-ocn-option-group="{{ option.product_option_id }}">{{ option.name }}</span>
+              </div>
+            {% else %}
+              <label class="form-label" data-ocn-option-group="{{ option.product_option_id }}">{{ option.name }}</label>
+            {% endif %}
+            <div class="ocn-option-choices" role="radiogroup" aria-label="{{ option.name }}"{% if option.required %} aria-required="true"{% endif %} id="input-option-{{ option.product_option_id }}">
               {% for option_value in option.product_option_value %}
                 <div class="d-flex align-items-center gap-2">
                   <input type="radio" aria-describedby="error-option-{{ option.product_option_id }}"{% if option.required %} required{% endif %} name="option[{{ option.product_option_id }}]" value="{{ option_value.product_option_value_id }}" id="input-option-value-{{ option_value.product_option_value_id }}"{% if option_value.disabled %} disabled{% endif %} class="radio"/>
