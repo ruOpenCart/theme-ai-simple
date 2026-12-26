@@ -1,4 +1,26 @@
 <?php
+$_['text_card_parts'] = 'Product cards';
+$_['help_card_parts'] = 'Choose elements for grid and list views. Narrow screens may hide descriptions. Prices, reviews and quick view depend on store settings. The option selector stays available.';
+$_['entry_card_badges'] = 'Badges';
+$_['entry_card_description'] = 'Short description';
+$_['entry_card_tax'] = 'Price excluding tax';
+$_['entry_card_rating'] = 'Rating';
+$_['entry_card_quick'] = 'Quick view';
+$_['entry_card_wishlist'] = 'Wishlist';
+$_['entry_card_compare'] = 'Compare';
+$_['text_mobile_bar'] = 'Mobile bottom navigation';
+$_['help_mobile_bar'] = 'Smaller numbers come first. Ties follow the original order. Unless set to always show, wishlist and comparison appear after a product is added.';
+$_['entry_bar_labels'] = 'Show icon labels';
+$_['entry_bar_home'] = 'Show home link';
+$_['entry_bar_wishlist'] = 'Always show wishlist';
+$_['entry_bar_compare'] = 'Always show comparison';
+$_['text_bar_item_home'] = 'Home';
+$_['text_bar_item_catalog'] = 'Catalog';
+$_['text_bar_item_search'] = 'Search';
+$_['text_bar_item_wishlist'] = 'Wishlist';
+$_['text_bar_item_compare'] = 'Compare';
+$_['text_bar_item_cart'] = 'Cart';
+$_['text_bar_item_account'] = 'Account';
 $_['text_bundles'] = 'Product bundles';
 $_['help_bundles'] = 'Choose a main product and one to five extras. The discount applies to the bundle while the cart contains the main product and at least one extra. Select, radio and checkbox options are supported. Products with subscriptions or other required fields are excluded.';
 $_['entry_bundle_discount'] = 'Discount, %';

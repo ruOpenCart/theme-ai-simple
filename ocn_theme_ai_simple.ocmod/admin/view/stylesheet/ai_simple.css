@@ -95,6 +95,20 @@
 }
 #ai-editor .ai-preview { padding: clamp(.875rem, 2cqi, 1.5rem); }
 #ai-editor [role="tabpanel"] { display: grid; grid-template-columns: minmax(0, 1fr); padding: clamp(1rem, 1.6vw, 1.75rem); gap: 1.5rem; }
+.ai-part-grid, .ai-bar-order {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: .75rem;
+}
+.ai-part-grid > label.ai-toggle {
+  margin: 0;
+  padding: .625rem .875rem;
+  border: 1px solid var(--ai-border);
+  border-radius: .75rem;
+}
+.ai-bar-order { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
+.ai-bar-order label { display: grid; align-content: end; }
+
 .ai-toggle {
   display: flex;
   align-items: center;

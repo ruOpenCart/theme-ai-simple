@@ -902,6 +902,14 @@ body:has(> .ocn-cookie:not([hidden])) .ocn-footer [data-ocn-powered] {
   font-size: .85rem;
 }
 
+/* Align prices when only some products in a grid have reviews. */
+:is(#common-home, .ocn-catalogue, #product-info) .ocn-products:not(.ocn-list):has(.ocn-card-rating)
+  .ocn-product-card .card-body:has(.ocn-card-price):not(:has(.ocn-card-rating))::after {
+  content: "";
+  font-size: .85rem;
+  height: 1lh;
+}
+
 :is(#common-home, .ocn-catalogue, #product-info) .ocn-products .card-footer {
   padding: 0 var(--ocn-card-space) var(--ocn-card-space);
   border: none;
@@ -943,7 +951,7 @@ body:has(> .ocn-cookie:not([hidden])) .ocn-footer [data-ocn-powered] {
   color: #485d7b;
 }
 
-:is(#common-home, .ocn-catalogue, #product-info) .ocn-products .card-footer button:last-child {
+:is(#common-home, .ocn-catalogue, #product-info) .ocn-products .card-footer button[data-ocn-list="compare"] {
   inset-inline-start: .5rem;
   inset-inline-end: auto;
 }
@@ -992,7 +1000,7 @@ body:has(> .ocn-cookie:not([hidden])) .ocn-footer [data-ocn-powered] {
     background: transparent;
   }
 
-  :is(#common-home, .ocn-catalogue, #product-info) .ocn-products .card-footer button:last-child {
+  :is(#common-home, .ocn-catalogue, #product-info) .ocn-products .card-footer button[data-ocn-list="compare"] {
     inset-inline-start: .125rem;
     inset-inline-end: auto;
   }

@@ -43,6 +43,7 @@ $_['text_ocn_airy'] = 'Свободно';
 $_['text_ocn_small'] = 'Меньше';
 $_['text_ocn_large'] = 'Больше';
 // Text
+$_['text_bar_home']     = 'Главная';
 $_['text_bar_catalog']  = 'Каталог';
 $_['text_ocn_home'] = 'На главную';
 $_['text_ocn_review_send'] = 'Отправить отзыв';

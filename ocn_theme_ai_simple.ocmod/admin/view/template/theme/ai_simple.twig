@@ -216,6 +216,23 @@
               {% endfor %}
             </div>
           </fieldset>
+          <fieldset class="mb-4">
+            <legend>{{ text_mobile_bar }}</legend>
+            <p class="form-text">{{ help_mobile_bar }}</p>
+            <div class="ai-part-grid">
+              {% for key in ['labels', 'home', 'wishlist', 'compare'] %}
+                <input type="hidden" name="theme_ai_simple_mobile[{{ key }}]" value="0"/>
+                {{ _self.toggle('mobile-' ~ key, 'theme_ai_simple_mobile[' ~ key ~ ']', '1', mobile_nav[key], _context['entry_bar_' ~ key]) }}
+              {% endfor %}
+            </div>
+            <div class="ai-bar-order mt-3">
+              {% for key, position in mobile_nav.order %}
+                <label>{{ _context['text_bar_item_' ~ key] }}
+                  <input class="form-control mt-1" type="number" min="0" max="999" required name="theme_ai_simple_mobile[order][{{ key }}]" value="{{ position }}"/>
+                </label>
+              {% endfor %}
+            </div>
+          </fieldset>
           <p class="form-text">{{ text_menu_builder }}</p>
           {% if menu_builder_link %}
             <a class="btn btn-outline-primary mb-3" href="{{ menu_builder_link }}" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square me-1" aria-hidden="true"></i> {{ button_menu_builder }}</a>
@@ -398,6 +415,16 @@
           {{ _self.toggle('notice-dismissible', 'theme_ai_simple_notice[dismissible]', '1', notice.dismissible, entry_notice_dismissible) }}
         </section>
         <section id="theme-catalog" role="tabpanel" tabindex="0" aria-labelledby="ai-tab-catalog" hidden>
+          <fieldset class="mb-4">
+            <legend>{{ text_card_parts }}</legend>
+            <p class="form-text">{{ help_card_parts }}</p>
+            <div class="ai-part-grid">
+              {% for key, enabled in card_parts %}
+                <input type="hidden" name="theme_ai_simple_card[{{ key }}]" value="0"/>
+                {{ _self.toggle('card-' ~ key, 'theme_ai_simple_card[' ~ key ~ ']', '1', enabled, _context['entry_card_' ~ key]) }}
+              {% endfor %}
+            </div>
+          </fieldset>
           <fieldset>
             <legend>{{ entry_catalog_columns }}</legend>
             <p class="form-text">{{ help_catalog_columns }}</p>

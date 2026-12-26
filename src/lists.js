@@ -47,8 +47,8 @@ export function syncLists(data = readLists(document), root = document) {
   const wishlist = new Set(data.wishlist.map(String))
   top.dataset.ocnCompareIds = [...compare].join(',')
   top.dataset.ocnWishlistIds = [...wishlist].join(',')
-  for (const nav of document.querySelectorAll('.ocn-compare-nav')) nav.hidden = compare.size === 0
-  for (const nav of document.querySelectorAll('.ocn-wishlist-nav')) nav.hidden = wishlist.size === 0
+  for (const nav of document.querySelectorAll('.ocn-compare-nav')) nav.hidden = !nav.hasAttribute('data-always-visible') && compare.size === 0
+  for (const nav of document.querySelectorAll('.ocn-wishlist-nav')) nav.hidden = !nav.hasAttribute('data-always-visible') && wishlist.size === 0
   for (const count of document.querySelectorAll('[data-ocn-compare-count]')) count.textContent = compare.size
   updateCount('compare-total', compare.size)
   updateCount('wishlist-total', wishlist.size)

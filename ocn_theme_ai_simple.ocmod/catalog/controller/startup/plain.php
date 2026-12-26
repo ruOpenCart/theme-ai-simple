@@ -466,6 +466,7 @@ class Plain extends \Opencart\System\Engine\Controller {
 		}
 		if (in_array($route, ['product/thumb', 'extension/ocn_theme_ai_simple/product/thumb'], true)) {
 			$args['ocn_quick_enabled'] ??= false;
+			$args['ocn_card'] = StyleSettings::cardParts($this->config->get('theme_ai_simple_card'));
 			$args['ocn_has_options'] ??= false;
 		}
 		if (in_array($route, ['product/product', 'extension/ocn_theme_ai_simple/product/product'], true)) {
@@ -592,6 +593,7 @@ class Plain extends \Opencart\System\Engine\Controller {
 
 		if (in_array($route, ['common/header', 'common/currency', 'common/language', 'extension/ocn_theme_ai_simple/common/header', 'extension/ocn_theme_ai_simple/common/currency', 'extension/ocn_theme_ai_simple/common/language'], true)) {
 			$args['ocn_header_layout'] = StyleSettings::headerLayout($this->config->get('theme_ai_simple_header_layout'));
+			$args['ocn_mobile'] = StyleSettings::mobileNav($this->config->get('theme_ai_simple_mobile'));
 			$args['ocn_top_nav'] = StyleSettings::topNav($this->config->get('theme_ai_simple_top_nav'));
 			if (str_ends_with($route, '/header')) {
 				$language_id = (int)$this->config->get('config_language_id');
@@ -1083,6 +1085,7 @@ class Plain extends \Opencart\System\Engine\Controller {
 
 		$fallback = [
 			'text_bar_catalog'  => $ru ? 'Каталог' : 'Catalog',
+			'text_bar_home'     => $ru ? 'Главная' : 'Home',
 			'text_ocn_home' => $ru ? 'На главную' : 'Home',
 			'text_ocn_review_send' => $ru ? 'Отправить отзыв' : 'Submit review',
 			'text_ocn_review_hint' => $ru ? 'От 25 до 1000 символов, без HTML.' : 'Use 25 to 1,000 characters, without HTML.',

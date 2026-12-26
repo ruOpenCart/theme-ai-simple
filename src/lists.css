@@ -20,6 +20,16 @@
 }
 
 @media (width < 1024px) {
+  #ocn-tabbar .ocn-tabbar__item { min-width: 44px; overflow-wrap: anywhere; }
+  #ocn-tabbar.ocn-icons-only .ocn-tabbar__item { min-height: 52px; }
+  #ocn-tabbar.ocn-icons-only .ocn-tabbar__item > span:not(.ocn-cart-count) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   #top :is(.ocn-compare-nav, .ocn-wishlist-nav) {
     display: none;
   }

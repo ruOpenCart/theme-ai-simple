@@ -149,6 +149,8 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$data['notice_languages'] = $this->model_localisation_language->getLanguages();
 		$data['badge_orders'] = StyleSettings::BADGE_ORDERS;
 		$data['product_settings'] = StyleSettings::product($setting_info['theme_ai_simple_product'] ?? []);
+		$data['card_parts'] = StyleSettings::cardParts($setting_info['theme_ai_simple_card'] ?? []);
+		$data['mobile_nav'] = StyleSettings::mobileNav($setting_info['theme_ai_simple_mobile'] ?? []);
 		$data['product_progress_default'] = StyleSettings::PRODUCT_PROGRESS_COLOR;
 		$variants = $setting_info['theme_ai_simple_variants'] ?? [];
 		$data['variants_json'] = json_encode($variants, JSON_UNESCAPED_UNICODE);
@@ -690,6 +692,12 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 			}
 			if (isset($filter_mode)) {
 				$settings['theme_ai_simple_catalog_filter_mode'] = $filter_mode;
+			}
+			if (is_array($post['theme_ai_simple_card'] ?? null)) {
+				$settings['theme_ai_simple_card'] = StyleSettings::cardParts($post['theme_ai_simple_card']);
+			}
+			if (is_array($post['theme_ai_simple_mobile'] ?? null)) {
+				$settings['theme_ai_simple_mobile'] = StyleSettings::mobileNav($post['theme_ai_simple_mobile']);
 			}
 			if (isset($post['theme_ai_simple_top_nav'])) {
 				$settings['theme_ai_simple_top_nav'] = StyleSettings::topNav($post['theme_ai_simple_top_nav']);

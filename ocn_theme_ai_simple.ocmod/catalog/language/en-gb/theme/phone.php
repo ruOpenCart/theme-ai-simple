@@ -43,6 +43,7 @@ $_['text_ocn_airy'] = 'Spacious';
 $_['text_ocn_small'] = 'Smaller';
 $_['text_ocn_large'] = 'Larger';
 // Text
+$_['text_bar_home']     = 'Home';
 $_['text_bar_catalog']  = 'Catalog';
 $_['text_ocn_home'] = 'Home';
 $_['text_ocn_review_send'] = 'Submit review';

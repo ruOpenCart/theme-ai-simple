@@ -2,6 +2,31 @@
 namespace Opencart\System\Library\Extension\OcnThemeAiSimple;
 
 final class StyleSettings {
+	public const CARD_PARTS = ['badges', 'description', 'tax', 'rating', 'quick', 'wishlist', 'compare'];
+	public const MOBILE_ITEMS = ['home', 'catalog', 'search', 'wishlist', 'compare', 'cart', 'account'];
+
+	public static function cardParts(mixed $settings): array {
+		$result = [];
+		foreach (self::CARD_PARTS as $key) {
+			$result[$key] = !in_array($settings[$key] ?? 1, [0, '0', false], true);
+		}
+		return $result;
+	}
+
+	public static function mobileNav(mixed $settings): array {
+		$result = [];
+		foreach (['labels', 'home', 'wishlist', 'compare'] as $key) {
+			$value = $settings[$key] ?? null;
+			$result[$key] = in_array($value, [0, 1, '0', '1', true, false], true) ? (bool)$value : $key === 'labels';
+		}
+		foreach (self::MOBILE_ITEMS as $index => $key) {
+			$order = filter_var($settings['order'][$key] ?? null, FILTER_VALIDATE_INT);
+			$result['order'][$key] = $order !== false && $order >= 0 && $order <= 999 ? $order : ($index + 1) * 10;
+		}
+		asort($result['order'], SORT_NUMERIC);
+		return $result;
+	}
+
 	public static function footerLayout(mixed $value): string {
 		return in_array($value, ['classic', 'dark', 'compact'], true) ? $value : 'classic';
 	}
