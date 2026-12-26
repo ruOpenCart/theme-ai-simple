@@ -33,19 +33,23 @@
           <input type="text" name="lastname" value="" placeholder="{{ entry_lastname }}" id="input-shipping-lastname" required maxlength="32" aria-describedby="error-shipping-lastname" autocomplete="shipping family-name" class="form-control"/>
           <div id="error-shipping-lastname" class="invalid-feedback"></div>
         </div>
-        <div class="mb-3">
-          <label for="input-shipping-company" class="form-label">{{ entry_company }}</label>
-          <input type="text" name="company" value="" placeholder="{{ entry_company }}" id="input-shipping-company" autocomplete="shipping organization" class="form-control"/>
-        </div>
+        {% if (ocn_checkout_fields.company ?? true) %}
+          <div class="mb-3">
+            <label for="input-shipping-company" class="form-label">{{ entry_company }}</label>
+            <input type="text" name="company" value="" placeholder="{{ entry_company }}" id="input-shipping-company" autocomplete="shipping organization" class="form-control"/>
+          </div>
+        {% endif %}
         <div class="mb-3 required">
           <label for="input-shipping-address-1" class="form-label">{{ entry_address_1 }}</label>
           <input type="text" name="address_1" value="" placeholder="{{ entry_address_1 }}" id="input-shipping-address-1" required minlength="3" maxlength="128" aria-describedby="error-shipping-address-1" autocomplete="shipping address-line1" class="form-control"/>
           <div id="error-shipping-address-1" class="invalid-feedback"></div>
         </div>
-        <div class="mb-3">
-          <label for="input-shipping-address-2" class="form-label">{{ entry_address_2 }}</label>
-          <input type="text" name="address_2" value="" placeholder="{{ entry_address_2 }}" id="input-shipping-address-2" autocomplete="shipping address-line2" class="form-control"/>
-        </div>
+        {% if (ocn_checkout_fields.address_2 ?? true) %}
+          <div class="mb-3">
+            <label for="input-shipping-address-2" class="form-label">{{ entry_address_2 }}</label>
+            <input type="text" name="address_2" value="" placeholder="{{ entry_address_2 }}" id="input-shipping-address-2" autocomplete="shipping address-line2" class="form-control"/>
+          </div>
+        {% endif %}
         <div class="mb-3 required">
           <label for="input-shipping-city" class="form-label">{{ entry_city }}</label>
           <input type="text" name="city" value="" placeholder="{{ entry_city }}" id="input-shipping-city" required minlength="2" maxlength="128" aria-describedby="error-shipping-city" autocomplete="shipping address-level2" class="form-control"/>

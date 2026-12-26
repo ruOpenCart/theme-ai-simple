@@ -4,12 +4,14 @@ use Opencart\System\Library\Extension\OcnThemeAiSimple\Notice;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\LinkedVariants;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\ProductTabs;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\ProductDocuments;
+use Opencart\System\Library\Extension\OcnThemeAiSimple\CheckoutFields;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\StyleSettings;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\DesignSettings;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\ThemePackage;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\ThemeRelease;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\ThemeVersion;
 
+require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/checkout_fields.php';
 require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/style_settings.php';
 require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/design_settings.php';
 require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/notice.php';
@@ -157,6 +159,8 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$data['theme_ai_simple_menu_full_width'] = ((string)$full_width === '1') ? '1' : '0';
 		$data['catalog_max_columns'] = StyleSettings::CATALOG_COLUMNS;
 		$data['catalog_columns'] = StyleSettings::catalogColumns($setting_info['theme_ai_simple_catalog_columns'] ?? []);
+		$data['checkout_optional'] = CheckoutFields::OPTIONAL;
+		$data['checkout_fields'] = CheckoutFields::normalize($setting_info['theme_ai_simple_checkout'] ?? null);
 		$data['catalog_pagination'] = ($setting_info['theme_ai_simple_catalog_pagination'] ?? '') === 'more' ? 'more' : 'pages';
 		$data['catalog_filter_mode'] = ($setting_info['theme_ai_simple_catalog_filter_mode'] ?? '') === 'standard' ? 'standard' : 'combined';
 		$this->load->model('localisation/language');
@@ -753,6 +757,10 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 					$post['theme_ai_simple_catalog_columns'] + (array)($settings['theme_ai_simple_catalog_columns'] ?? [])
 				);
 			}
+			if (is_array($post['theme_ai_simple_checkout'] ?? null)) {
+				$settings['theme_ai_simple_checkout'] = CheckoutFields::normalize($post['theme_ai_simple_checkout']);
+			}
+
 			if (isset($post['theme_ai_simple_catalog_pagination'])) {
 				$settings['theme_ai_simple_catalog_pagination'] = $post['theme_ai_simple_catalog_pagination'] === 'more' ? 'more' : 'pages';
 			}

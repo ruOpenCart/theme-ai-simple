@@ -1,0 +1,30 @@
+.ocn-checkout-layout fieldset:has(.ocn-methods) .ocn-checkout-picker { display: none; }
+.ocn-checkout-layout [inert] { opacity: .65; }
+.ocn-methods [role="radiogroup"] { scroll-margin-top: 6rem; }
+.ocn-methods [role="radiogroup"] > p { margin-block: .65rem .25rem; }
+.ocn-methods [role="radiogroup"] > .d-flex {
+  align-items: center;
+  border: 1px solid var(--bs-border-color);
+  border-radius: .75rem;
+  padding-inline: .875rem;
+}
+.ocn-methods [role="radiogroup"] > .d-flex:has(:checked) {
+  border-color: var(--ocn-blue);
+  background: var(--ocn-accent-tint);
+}
+.ocn-checkout-layout .ocn-checkout-picker button {
+  background: var(--ocn-accent-tint);
+  color: var(--ocn-focus);
+  border: 1px solid var(--ocn-edge);
+}
+.ocn-checkout-layout .ocn-checkout-picker button:hover { border-color: currentColor; }
+.ocn-methods label { flex: 1; padding-block: .875rem; cursor: pointer; }
+.ocn-methods .text-end { margin-top: 1rem; }
+@container checkout (min-width: 56rem) {
+  .ocn-checkout-layout .ocn-checkout-order {
+    position: sticky;
+    top: 6rem;
+    max-height: calc(100dvh - 7rem);
+    overflow: auto;
+  }
+}

@@ -27,27 +27,31 @@
       </div>
     </div>
     <div class="ocn-checkout-fields">
-      <div class="mb-3 required">
-        <label for="input-firstname" class="form-label">{{ entry_firstname }}</label>
-        <input type="text" name="firstname" value="{{ firstname }}" placeholder="{{ entry_firstname }}" id="input-firstname" required maxlength="32" aria-describedby="error-firstname" autocomplete="given-name" class="form-control"/>
-        <div id="error-firstname" class="invalid-feedback"></div>
-      </div>
-      <div class="mb-3 required">
-        <label for="input-lastname" class="form-label">{{ entry_lastname }}</label>
-        <input type="text" name="lastname" value="{{ lastname }}" placeholder="{{ entry_lastname }}" id="input-lastname" required maxlength="32" aria-describedby="error-lastname" autocomplete="family-name" class="form-control"/>
-        <div id="error-lastname" class="invalid-feedback"></div>
-      </div>
+      {% set ocn_names %}
+        <div class="mb-3 required">
+          <label for="input-firstname" class="form-label">{{ entry_firstname }}</label>
+          <input type="text" name="firstname" value="{{ firstname }}" placeholder="{{ entry_firstname }}" id="input-firstname" required maxlength="32" aria-describedby="error-firstname" autocomplete="given-name" class="form-control"/>
+          <div id="error-firstname" class="invalid-feedback"></div>
+        </div>
+        <div class="mb-3 required">
+          <label for="input-lastname" class="form-label">{{ entry_lastname }}</label>
+          <input type="text" name="lastname" value="{{ lastname }}" placeholder="{{ entry_lastname }}" id="input-lastname" required maxlength="32" aria-describedby="error-lastname" autocomplete="family-name" class="form-control"/>
+          <div id="error-lastname" class="invalid-feedback"></div>
+        </div>
+      {% endset %}
+      {% if ocn_checkout_fields.order != 'contacts_first' %}{{ ocn_names }}{% endif %}
       <div class="mb-3 required">
         <label for="input-email" class="form-label">{{ entry_email }}</label>
         {% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/input.twig' with {id: 'input-email', name: 'email', type: 'email', autocomplete: 'email', required: true, maxlength: 96, placeholder: entry_email, value: email, group: false} only %}
       </div>
-      {% if config_telephone_display %}
+      {% if config_telephone_required or (config_telephone_display and ((ocn_checkout_fields.telephone ?? true) or telephone is not empty)) %}
         <div class="mb-3{% if config_telephone_required %} required{% endif %}">
           <label for="input-telephone" class="form-label">{{ entry_telephone }}</label>
           <input type="tel" name="telephone" value="{{ telephone }}" placeholder="{{ entry_telephone }}" id="input-telephone"{% if config_telephone_required %} required minlength="3" maxlength="32"{% endif %} aria-describedby="error-telephone" autocomplete="tel" class="form-control"/>
           <div id="error-telephone" class="invalid-feedback"></div>
         </div>
       {% endif %}
+      {% if ocn_checkout_fields.order == 'contacts_first' %}{{ ocn_names }}{% endif %}
       {% for custom_field in custom_fields %}
 
         {% if custom_field.location == 'account' %}
@@ -152,19 +156,23 @@
     <fieldset>
       <legend><i class="fa-solid fa-file-invoice" aria-hidden="true"></i>{{ text_payment_address }}</legend>
       <div class="ocn-checkout-fields">
-        <div class="mb-3">
-          <label for="input-payment-company" class="form-label">{{ entry_company }}</label>
-          <input type="text" name="payment_company" value="{{ payment_company }}" placeholder="{{ entry_company }}" id="input-payment-company" autocomplete="billing organization" class="form-control"/>
-        </div>
+        {% if (ocn_checkout_fields.company ?? true) or payment_company is not empty %}
+          <div class="mb-3">
+            <label for="input-payment-company" class="form-label">{{ entry_company }}</label>
+            <input type="text" name="payment_company" value="{{ payment_company }}" placeholder="{{ entry_company }}" id="input-payment-company" autocomplete="billing organization" class="form-control"/>
+          </div>
+        {% endif %}
         <div class="mb-3 required">
           <label for="input-payment-address-1" class="form-label">{{ entry_address_1 }}</label>
           <input type="text" name="payment_address_1" value="{{ payment_address_1 }}" placeholder="{{ entry_address_1 }}" id="input-payment-address-1" required minlength="3" maxlength="128" aria-describedby="error-payment-address-1" autocomplete="billing address-line1" class="form-control"/>
           <div id="error-payment-address-1" class="invalid-feedback"></div>
         </div>
-        <div class="mb-3">
-          <label for="input-payment-address-2" class="form-label">{{ entry_address_2 }}</label>
-          <input type="text" name="payment_address_2" value="{{ payment_address_2 }}" placeholder="{{ entry_address_2 }}" id="input-payment-address-2" autocomplete="billing address-line2" class="form-control"/>
-        </div>
+        {% if (ocn_checkout_fields.address_2 ?? true) or payment_address_2 is not empty %}
+          <div class="mb-3">
+            <label for="input-payment-address-2" class="form-label">{{ entry_address_2 }}</label>
+            <input type="text" name="payment_address_2" value="{{ payment_address_2 }}" placeholder="{{ entry_address_2 }}" id="input-payment-address-2" autocomplete="billing address-line2" class="form-control"/>
+          </div>
+        {% endif %}
         <div class="mb-3 required">
           <label for="input-payment-city" class="form-label">{{ entry_city }}</label>
           <input type="text" name="payment_city" value="{{ payment_city }}" placeholder="{{ entry_city }}" id="input-payment-city" required minlength="2" maxlength="128" aria-describedby="error-payment-city" autocomplete="billing address-level2" class="form-control"/>
@@ -312,19 +320,23 @@
           <div id="error-shipping-lastname" class="invalid-feedback"></div>
         </div>
       {% endif %}
-      <div class="mb-3">
-        <label for="input-shipping-company" class="form-label">{{ entry_company }}</label>
-        <input type="text" name="shipping_company" value="{{ shipping_company }}" placeholder="{{ entry_company }}" id="input-shipping-company" autocomplete="shipping organization" class="form-control"/>
-      </div>
+      {% if (ocn_checkout_fields.company ?? true) or shipping_company is not empty %}
+        <div class="mb-3">
+          <label for="input-shipping-company" class="form-label">{{ entry_company }}</label>
+          <input type="text" name="shipping_company" value="{{ shipping_company }}" placeholder="{{ entry_company }}" id="input-shipping-company" autocomplete="shipping organization" class="form-control"/>
+        </div>
+      {% endif %}
       <div class="mb-3 required">
         <label for="input-shipping-address-1" class="form-label">{{ entry_address_1 }}</label>
         <input type="text" name="shipping_address_1" value="{{ shipping_address_1 }}" placeholder="{{ entry_address_1 }}" id="input-shipping-address-1" required minlength="3" maxlength="128" aria-describedby="error-shipping-address-1" autocomplete="shipping address-line1" class="form-control"/>
         <div id="error-shipping-address-1" class="invalid-feedback"></div>
       </div>
-      <div class="mb-3">
-        <label for="input-shipping-address-2" class="form-label">{{ entry_address_2 }}</label>
-        <input type="text" name="shipping_address_2" value="{{ shipping_address_2 }}" placeholder="{{ entry_address_2 }}" id="input-shipping-address-2" autocomplete="shipping address-line2" class="form-control"/>
-      </div>
+      {% if (ocn_checkout_fields.address_2 ?? true) or shipping_address_2 is not empty %}
+        <div class="mb-3">
+          <label for="input-shipping-address-2" class="form-label">{{ entry_address_2 }}</label>
+          <input type="text" name="shipping_address_2" value="{{ shipping_address_2 }}" placeholder="{{ entry_address_2 }}" id="input-shipping-address-2" autocomplete="shipping address-line2" class="form-control"/>
+        </div>
+      {% endif %}
       <div class="mb-3 required">
         <label for="input-shipping-city" class="form-label">{{ entry_city }}</label>
         <input type="text" name="shipping_city" value="{{ shipping_city }}" placeholder="{{ entry_city }}" id="input-shipping-city" required minlength="2" maxlength="128" aria-describedby="error-shipping-city" autocomplete="shipping address-level2" class="form-control"/>
@@ -465,10 +477,12 @@
   <div class="ocn-checkout-consent">
       {{ captcha }}
       <!-- ocn-consent -->
-      <div class="d-flex align-items-center gap-2">
-        {% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/switch.twig' with {id: 'input-newsletter', name: 'newsletter', feedback: false, group: false} only %}
-        <label for="input-newsletter" class="form-label mb-0">{{ entry_newsletter }}</label>
-      </div>
+      {% if ocn_checkout_fields.newsletter ?? true %}
+        <div class="d-flex align-items-center gap-2">
+          {% include 'extension/ocn_theme_ai_simple/catalog/view/template/component/switch.twig' with {id: 'input-newsletter', name: 'newsletter', feedback: false, group: false} only %}
+          <label for="input-newsletter" class="form-label mb-0">{{ entry_newsletter }}</label>
+        </div>
+      {% endif %}
       {% if text_agree %}
         <div id="register-agree"{% if not account %} class="d-none"{% endif %}>
           <div class="d-flex align-items-center gap-2">

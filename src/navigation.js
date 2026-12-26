@@ -264,7 +264,7 @@ export function initNavigation(bs) {
     count.textContent = Number(quantity) > 99 ? '99+' : quantity
   }
 
-  // common/cart.info replaces the drawer, including any open dialog.
+  // Cart edits update the opener in place. A full refresh may replace the drawer.
   const cartObserver = new MutationObserver(records => {
     for (const record of records) {
       for (const node of record.removedNodes) {
@@ -273,7 +273,7 @@ export function initNavigation(bs) {
     }
     syncCartCount()
   })
-  if (cart) cartObserver.observe(cart, { childList: true })
+  if (cart) cartObserver.observe(cart, { childList: true, subtree: true, attributeFilter: ['data-ocn-cart-count'] })
   syncCartCount()
 
   const cookie = body.querySelector(':scope > .ocn-cookie')

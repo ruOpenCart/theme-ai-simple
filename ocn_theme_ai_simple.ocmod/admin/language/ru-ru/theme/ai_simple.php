@@ -243,6 +243,18 @@ $_['text_style_mode_auto'] = 'Как в системе';
 
 // Heading
 $_['heading_title']    = 'OCN: AI Simple';
+$_['tab_checkout'] = 'Оформление заказа';
+$_['text_checkout_fields'] = 'Необязательные поля';
+$_['help_checkout_fields'] = 'Отключайте только те поля, которые не нужны службам доставки и оплаты. Обязательные поля OpenCart и уже заполненные данные останутся видны. Телефон показывается с учётом настроек магазина.';
+$_['text_checkout_telephone'] = 'Телефон';
+$_['text_checkout_company'] = 'Компания';
+$_['text_checkout_address_2'] = 'Вторая строка адреса';
+$_['text_checkout_newsletter'] = 'Подписка на рассылку';
+$_['text_checkout_comment'] = 'Комментарий к заказу';
+$_['entry_checkout_order'] = 'Порядок полей для нового покупателя';
+$_['text_checkout_names_first'] = 'Сначала имя и фамилия';
+$_['text_checkout_contacts_first'] = 'Сначала электронная почта и телефон';
+
 $_['tab_loading'] = 'Загрузка';
 $_['tab_general'] = 'Основные';
 $_['tab_menu'] = 'Меню';

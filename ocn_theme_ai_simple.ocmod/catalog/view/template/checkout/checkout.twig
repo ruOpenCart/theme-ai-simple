@@ -12,24 +12,22 @@
     <div id="content" class="col">{{ content_top }}
       <h1>{{ heading_title }}</h1>
       <div class="ocn-checkout-layout">
-        {% if register or payment_address or shipping_address %}
-          <div class="ocn-checkout-customer">
-            {% if register %}
-              <div id="checkout-register">{{ register }}</div>
-            {% endif %}
-            {% if payment_address %}
-              <div id="checkout-payment-address">{{ payment_address }}</div>
-            {% endif %}
-            {% if shipping_address %}
-              <div id="checkout-shipping-address">{{ shipping_address }}</div>
-            {% endif %}
-          </div>
-        {% endif %}
-        <div class="ocn-checkout-order">
+        <div class="ocn-checkout-customer">
+          {% if register %}
+            <div id="checkout-register">{{ register }}</div>
+          {% endif %}
+          {% if payment_address %}
+            <div id="checkout-payment-address">{{ payment_address }}</div>
+          {% endif %}
+          {% if shipping_address %}
+            <div id="checkout-shipping-address">{{ shipping_address }}</div>
+          {% endif %}
           {% if shipping_method %}
             <div id="checkout-shipping-method">{{ shipping_method }}</div>
           {% endif %}
           <div id="checkout-payment-method">{{ payment_method }}</div>
+        </div>
+        <div class="ocn-checkout-order">
           <div id="checkout-confirm" aria-live="polite">{{ confirm }}</div>
         </div>
       </div>

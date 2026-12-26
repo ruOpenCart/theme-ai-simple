@@ -1774,6 +1774,36 @@
   }
 }
 
+.ocn-checkout-layout fieldset:has(.ocn-methods) .ocn-checkout-picker { display: none; }
+.ocn-checkout-layout [inert] { opacity: .65; }
+.ocn-methods [role="radiogroup"] { scroll-margin-top: 6rem; }
+.ocn-methods [role="radiogroup"] > p { margin-block: .65rem .25rem; }
+.ocn-methods [role="radiogroup"] > .d-flex {
+  align-items: center;
+  border: 1px solid var(--bs-border-color);
+  border-radius: .75rem;
+  padding-inline: .875rem;
+}
+.ocn-methods [role="radiogroup"] > .d-flex:has(:checked) {
+  border-color: var(--ocn-blue);
+  background: var(--ocn-accent-tint);
+}
+.ocn-checkout-layout .ocn-checkout-picker button {
+  background: var(--ocn-accent-tint);
+  color: var(--ocn-focus);
+  border: 1px solid var(--ocn-edge);
+}
+.ocn-checkout-layout .ocn-checkout-picker button:hover { border-color: currentColor; }
+.ocn-methods label { flex: 1; padding-block: .875rem; cursor: pointer; }
+.ocn-methods .text-end { margin-top: 1rem; }
+@container checkout (min-width: 56rem) {
+  .ocn-checkout-layout .ocn-checkout-order {
+    position: sticky;
+    top: 6rem;
+    max-height: calc(100dvh - 7rem);
+    overflow: auto;
+  }
+}
 #cart-offcanvas {
   --mini-ink: var(--ocn-text, light-dark(#13243f, #eff5ff));
   --mini-muted: light-dark(#536481, #b7c6db);
@@ -1945,8 +1975,55 @@
 
 .ocn-mini-cost {
   grid-column: 2 / -1;
+  align-items: center;
   font-size: .9rem;
   color: var(--mini-muted);
+}
+
+.ocn-mini-cost small {
+  width: 100%;
+  text-align: end;
+}
+
+.ocn-mini-qty {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--mini-edge);
+  border-radius: .875rem;
+  background: var(--mini-tint);
+  color: var(--mini-ink);
+}
+
+.ocn-mini-qty .btn {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  color: var(--ocn-focus);
+  font-size: 1.25rem;
+}
+
+.ocn-mini-qty [aria-disabled="true"] { opacity: .5; }
+
+.ocn-mini-qty input {
+  width: 3.875rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: .5rem;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 650;
+  color: inherit;
+  background: var(--bs-drawer-bg);
+  appearance: textfield;
+}
+
+.ocn-mini-qty input::-webkit-inner-spin-button,
+.ocn-mini-qty input::-webkit-outer-spin-button { appearance: none; }
+
+@container mini-cart (width < 25rem) {
+  .ocn-mini-photo { grid-row: span 1; }
+  .ocn-mini-cost { grid-column: 1 / -1; }
 }
 
 .ocn-mini-cost strong,

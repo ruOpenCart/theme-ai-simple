@@ -1,8 +1,10 @@
 <?php
 namespace Opencart\Catalog\Controller\Extension\OcnThemeAiSimple\Startup;
+use Opencart\System\Library\Extension\OcnThemeAiSimple\CheckoutFields;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\StyleSettings;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\Notice;
 
+require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/checkout_fields.php';
 require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/style_settings.php';
 require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/notice.php';
 class Plain extends \Opencart\System\Engine\Controller {
@@ -457,6 +459,10 @@ class Plain extends \Opencart\System\Engine\Controller {
 		if ($view === 'product/review_list') {
 			$this->config->set('ai_simple_seo_reviews', $args['reviews'] ?? []);
 		}
+		if (in_array($view, ['checkout/register', 'checkout/shipping_address', 'checkout/payment_address', 'checkout/payment_method'], true)) {
+			$args['ocn_checkout_fields'] = CheckoutFields::normalize($this->config->get('theme_ai_simple_checkout'));
+		}
+
 		if (($view === 'common/cart' || $view === 'checkout/cart_list') && !empty($args['products']) && $this->config->get('shipping_free_status')) {
 			$args['ocn_shipping_hint'] = $this->shippingHint();
 		}

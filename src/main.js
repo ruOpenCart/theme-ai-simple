@@ -20,6 +20,7 @@ import { initProductReviews, openProductReview } from './product-reviews.js'
 import { initQuickView, closeQuickView } from './quick-view.js'
 import { initProductQuote, refreshProductQuote } from './product-quote.js'
 import { initCartProduct, syncCartProduct } from './cart-product.js'
+import { initCartDrawer, updateCartDrawer, drawerPending } from './cart-drawer.js'
 import { transferPageState, updatePrices } from './storefront.js'
 
 globalThis.plainTheme = globalThis.plainTheme || {}
@@ -245,13 +246,13 @@ const totalsFragments = {
 }
 
 function totalsPending() {
-  return !!document.querySelector('[data-ocn-totals-pending]')
+  return drawerPending() || !!document.querySelector('[data-ocn-totals-pending]')
 }
 
 function syncPaymentLock() {
   const payment = document.getElementById('checkout-payment')
   if (!payment) return
-  const pending = totalsPending()
+  const pending = totalsPending() || !!document.querySelector('#checkout-payment-method[inert], .ocn-methods')
   payment.inert = pending
   const button = payment.querySelector('#button-confirm')
   if (pending && button && !button.disabled) {
@@ -324,7 +325,7 @@ async function fill(selector, url) {
     delete node.dataset.ocnTotalsPending
   }
   disposeComponents(node)
-  node.innerHTML = result.text
+  if (node.id !== 'cart' || !updateCartDrawer(node, result.text)) node.innerHTML = result.text
   initComponents(node)
   if (node.id === 'checkout-confirm') syncCheckoutShipping(node)
   if (expected) syncPaymentLock()
@@ -369,7 +370,7 @@ document.addEventListener('input', (event) => {
   }
 })
 
-async function refreshCart(refreshed) {
+async function refreshCart(refreshed, cartChanged = false) {
   if (refreshed !== '#cart') await fill('#cart', route('common/cart.info'))
 
   refreshProductQuote()
@@ -381,7 +382,12 @@ async function refreshCart(refreshed) {
       location.replace(route('checkout/cart'))
       return
     }
+    if (cartChanged) clearCheckoutMethods(true)
     await reloadConfirm()
+    if (cartChanged && checkoutReady() && !document.querySelector('#checkout-shipping-method[inert]')) {
+      lockCheckout(false)
+      nextMethod()
+    }
   }
 }
 
@@ -497,7 +503,34 @@ function addressOptions(placeholder, addresses) {
   return options.join('')
 }
 
+function checkoutReady() {
+  const register = document.getElementById('form-register')
+  return !register || register.dataset.saved === 'true'
+}
+
+function nextMethod() {
+  const kind = document.getElementById('checkout-shipping-method') ? 'shipping' : 'payment'
+  document.getElementById('button-' + kind + '-methods')?.click()
+}
+
+function lockCheckout(dirty) {
+  for (const block of document.querySelectorAll('#checkout-shipping-method, #checkout-payment-method')) {
+    block.inert = dirty
+  }
+  syncPaymentLock()
+}
+
+document.addEventListener('input', event => {
+  if (event.target.closest('#checkout-register, #form-shipping-address, #form-payment-address')) {
+    const register = document.getElementById('form-register')
+    if (register) register.dataset.saved = 'false'
+    lockCheckout(true)
+  }
+})
+
 function clearCheckoutMethods(paymentToo) {
+  document.getElementById('form-shipping-method')?.remove()
+  if (paymentToo) document.getElementById('form-payment-method')?.remove()
   const shipping = document.getElementById('input-shipping-method')
   const shippingCode = document.getElementById('input-shipping-code')
 
@@ -548,14 +581,17 @@ function methodModal({ id, formId, action, title, text, name, groups, groupKey, 
   let first = true
 
   for (const [groupId, group] of Object.entries(groups || {})) {
-    body += `<p><strong>${esc(group.name)}</strong></p>`
+    const choices = Object.entries(group[groupKey] || {})
+    if (group.error || choices.length !== 1 || choices[0][1].name !== group.name) {
+      body += `<p><strong>${esc(group.name)}</strong></p>`
+    }
 
     if (group.error) {
       body += `<div class="alert theme-danger" role="alert">${esc(group.error)}</div>`
       continue
     }
 
-    for (const [itemId, item] of Object.entries(group[groupKey] || {})) {
+    for (const [itemId, item] of choices) {
       const code = esc(groupId + '-' + String(itemId).replaceAll('_', '-'))
       const selected = item.code === current || (!current && first)
       first = first && !selected
@@ -569,6 +605,27 @@ function methodModal({ id, formId, action, title, text, name, groups, groupKey, 
     <div class="invalid-feedback" id="error-${formId}" role="alert"></div>
     <div class="text-end"><button type="submit" class="btn btn-solid theme-primary">${esc(buttonText)} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button></div></form></div></dialog>`
   const modal = wrap.firstElementChild
+  const picker = document.querySelector('#checkout-' + formId.slice(5) + ' .ocn-checkout-picker')
+  if (picker && formId.endsWith('-method')) {
+    const form = modal.querySelector('form')
+    form.classList.add('ocn-methods')
+    const group = form.querySelector('[role="radiogroup"]')
+    group.removeAttribute('aria-labelledby')
+    group.setAttribute('aria-label', title)
+    group.tabIndex = -1
+    form.querySelector('[type="submit"]').disabled = !group.querySelector('input')
+    if (formId === 'form-shipping-method') {
+      document.getElementById('form-payment-method')?.remove()
+      document.getElementById('checkout-payment-method').inert = true
+    }
+    document.getElementById(formId)?.remove()
+    picker.after(form)
+    initForms(form)
+    syncPaymentLock()
+    group.focus({ preventScroll: true })
+    form.scrollIntoView({ block: 'center' })
+    return
+  }
   document.body.append(modal)
   if (!modal.querySelector('input[type="radio"]')) modal.querySelector('[type="submit"]').disabled = true
   initForms(modal)
@@ -639,7 +696,6 @@ async function applyForm(form, json, action) {
     }
 
     if (json.success) {
-      showAlert('success', json.success)
       hideModal(document.getElementById(kind === 'shipping' ? 'modal-shipping' : 'modal-payment'))
       const picked = checkedLabel(kind + '_method')
       const input = document.getElementById('input-' + kind + '-method')
@@ -666,7 +722,14 @@ async function applyForm(form, json, action) {
         }
       }
 
+      form.remove()
       await refreshCart()
+      if (kind === 'shipping') {
+        document.getElementById('checkout-payment-method').inert = false
+        document.getElementById('button-payment-methods')?.click()
+      } else {
+        document.getElementById('checkout-confirm')?.scrollIntoView({ block: 'nearest' })
+      }
     }
 
     return
@@ -707,7 +770,7 @@ async function applyForm(form, json, action) {
 
   if (json.success) {
     form.closest('#ocn-quick')?.close()
-    showAlert('success', json.success)
+    if (!form.closest('.ocn-checkout-customer')) showAlert('success', json.success)
     if (json.ocn_lists) {
       syncLists(json.ocn_lists)
     } else if (json.total && /(?:wishlist|compare)\.add/.test(action)) {
@@ -796,9 +859,12 @@ async function applyForm(form, json, action) {
       document.getElementById('input-payment-existing')?.click()
       clearCheckoutMethods(true)
       await refreshCart()
+      lockCheckout(false)
+      nextMethod()
     }
 
     if (form.id === 'form-register' && document.getElementById('checkout-confirm')) {
+      form.dataset.saved = 'true'
       // OpenCart checks CAPTCHA again when a guest edits their address.
       const captcha = form.querySelector('#input-captcha')
       if (captcha && !form.querySelector('#input-guest:checked')) captcha.disabled = true
@@ -807,6 +873,8 @@ async function applyForm(form, json, action) {
       })
       clearCheckoutMethods(true)
       await refreshCart()
+      lockCheckout(false)
+      nextMethod()
     }
   }
 }
@@ -2360,6 +2428,8 @@ document.addEventListener('change', (event) => {
         showAlert('success', json.success)
         clearCheckoutMethods(true)
         await refreshCart()
+        lockCheckout(false)
+        nextMethod()
       }
     }), null, target.parentElement)
   }
@@ -2603,6 +2673,7 @@ function initProductGallery() {
 }
 
 initCartProduct({ chain, request, refreshCart, showAlert })
+initCartDrawer({ chain, request, refreshCart, route, syncPaymentLock, totalsPending, showAlert })
 initCompareGallery({ browserUrl, productPhotoSize, syncPhotoSizes })
 
 document.addEventListener('click', rememberListingProduct)

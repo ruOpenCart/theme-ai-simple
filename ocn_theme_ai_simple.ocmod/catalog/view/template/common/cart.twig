@@ -12,7 +12,7 @@
         {% if ocn_shipping_hint is defined %}<div role="status" data-ocn-price data-ocn-kind="free-shipping" data-ocn-shipping-hint>{{ ocn_shipping_hint }}</div>{% endif %}
         <ul class="ocn-mini-items list-unstyled">
           {% for product in products %}
-            <li class="ocn-mini-item">
+            <li class="ocn-mini-item" data-mini-key="{{ product.cart_id }}">
               {% if product.thumb %}
                 <a href="{{ product.href }}" data-ocn-line="{{ product.cart_id }}" class="ocn-mini-photo" tabindex="-1" aria-hidden="true">
                   <img src="{{ product.thumb }}" alt="{{ product.name }}" data-ocn-line-alt="{{ product.cart_id }}"/>
@@ -38,8 +38,13 @@
                 <button type="submit" class="btn btn-subtle theme-danger ocn-mini-remove" title="{{ button_remove }}" aria-label="{{ button_remove }} — {{ product.name }}" data-ocn-i18n-title="common/cart.button_remove"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
               </form>
               <div class="ocn-mini-cost">
-                <span>{{ product.quantity }}{% if product.price %} × <span data-ocn-price data-ocn-cart-id="{{ product.cart_id }}" data-ocn-kind="price">{{ product.price }}</span>{% else %} {{ ru ? 'шт.' : 'pcs' }}{% endif %}</span>
+                <div class="ocn-mini-qty">
+                  <button type="button" class="btn" data-mini-step="-1" aria-label="{{ ru ? 'Уменьшить количество' : 'Decrease quantity' }} — {{ product.name }}" aria-disabled="{{ product.quantity <= 1 ? 'true' : 'false' }}">−</button>
+                  <input type="number" min="1" max="999999" required inputmode="numeric" value="{{ product.quantity }}" data-mini-quantity aria-label="{{ ru ? 'Количество' : 'Quantity' }} — {{ product.name }}"/>
+                  <button type="button" class="btn" data-mini-step="1" aria-label="{{ ru ? 'Увеличить количество' : 'Increase quantity' }} — {{ product.name }}">+</button>
+                </div>
                 <strong data-ocn-price data-ocn-cart-id="{{ product.cart_id }}" data-ocn-kind="total">{{ product.total }}</strong>
+                {% if product.price %}<small><span data-ocn-price data-ocn-cart-id="{{ product.cart_id }}" data-ocn-kind="price">{{ product.price }}</span> {{ ru ? 'за шт.' : 'each' }}</small>{% endif %}
               </div>
             </li>
           {% endfor %}

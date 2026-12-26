@@ -169,8 +169,55 @@
 
 .ocn-mini-cost {
   grid-column: 2 / -1;
+  align-items: center;
   font-size: .9rem;
   color: var(--mini-muted);
+}
+
+.ocn-mini-cost small {
+  width: 100%;
+  text-align: end;
+}
+
+.ocn-mini-qty {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--mini-edge);
+  border-radius: .875rem;
+  background: var(--mini-tint);
+  color: var(--mini-ink);
+}
+
+.ocn-mini-qty .btn {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  color: var(--ocn-focus);
+  font-size: 1.25rem;
+}
+
+.ocn-mini-qty [aria-disabled="true"] { opacity: .5; }
+
+.ocn-mini-qty input {
+  width: 3.875rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: .5rem;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 650;
+  color: inherit;
+  background: var(--bs-drawer-bg);
+  appearance: textfield;
+}
+
+.ocn-mini-qty input::-webkit-inner-spin-button,
+.ocn-mini-qty input::-webkit-outer-spin-button { appearance: none; }
+
+@container mini-cart (width < 25rem) {
+  .ocn-mini-photo { grid-row: span 1; }
+  .ocn-mini-cost { grid-column: 1 / -1; }
 }
 
 .ocn-mini-cost strong,

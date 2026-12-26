@@ -243,6 +243,18 @@ $_['text_style_mode_auto'] = 'System';
 
 // Heading
 $_['heading_title']    = 'OCN: AI Simple';
+$_['tab_checkout'] = 'Checkout';
+$_['text_checkout_fields'] = 'Optional fields';
+$_['help_checkout_fields'] = 'Only turn off fields that your shipping and payment services do not need. Required OpenCart fields and existing values stay visible. The phone field also follows the store settings.';
+$_['text_checkout_telephone'] = 'Telephone';
+$_['text_checkout_company'] = 'Company';
+$_['text_checkout_address_2'] = 'Address line 2';
+$_['text_checkout_newsletter'] = 'Newsletter subscription';
+$_['text_checkout_comment'] = 'Order comment';
+$_['entry_checkout_order'] = 'Field order for new customers';
+$_['text_checkout_names_first'] = 'First name and last name first';
+$_['text_checkout_contacts_first'] = 'Email and telephone first';
+
 $_['tab_loading'] = 'Loading';
 $_['tab_general'] = 'General';
 $_['tab_menu'] = 'Menu';
