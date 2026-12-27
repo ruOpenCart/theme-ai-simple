@@ -13,6 +13,19 @@
     <div id="content" class="col">
       {{ content_top }}
       <h1>{{ (breadcrumbs|last).text|default(heading_title) }}</h1>
+      <div class="ocn-repeat-header">
+        <span>{{ date_added }}</span>
+        {% if order_status %}<span class="ocn-profile-status">{{ order_status|e }}</span>{% endif %}
+        {% if products %}
+          <button type="button" class="btn btn-solid theme-primary" data-repeat-order>
+            <i class="fa-solid fa-cart-plus" aria-hidden="true"></i> {{ ocn_tools.ru ? 'Повторить заказ' : 'Repeat order' }}
+          </button>
+        {% endif %}
+      </div>
+      {% if products %}
+        <p class="fg-2">{{ ocn_tools.ru ? 'Товары добавятся в корзину по текущим ценам. Файлы, персональные надписи, даты и подписки нужно выбрать заново.' : 'Items are added at current prices. Choose files, custom text, dates and subscriptions again.' }}</p>
+        <p role="status" data-repeat-summary></p>
+      {% endif %}
       <dl class="ocn-account-panel ocn-record-meta">
         <div><dt>{{ text_invoice_no }}</dt><dd>{% if invoice_no %}{{ invoice_no }}{% else %}{{ text_tbc }}{% endif %}</dd></div>
         <div><dt>{{ text_order_id }}</dt><dd>{{ order_id }}</dd></div>
@@ -65,7 +78,12 @@
                     </li>
                   {% endif %}
                 </ul>
-                <form data-bs-validate id="form-product-{{ product_row }}">
+                {% set manual = product.subscription_plan_id or not product.product_id %}
+                {% for option in product.option %}
+                  {% if option.type not in ['select', 'radio', 'checkbox'] %}{% set manual = true %}{% endif %}
+                {% endfor %}
+                <small class="d-block" data-repeat-result></small>
+                <form data-bs-validate id="form-product-{{ product_row }}" data-repeat-row="{{ manual ? 'manual' : 'auto' }}">
                   <input type="hidden" name="product_id" value="{{ product.product_id }}"/> <input type="hidden" name="quantity" value="{{ product.quantity }}"/>
                   {% for option in product.option %}
                     {% if option.type == 'select' or option.type == 'radio' %}
@@ -73,9 +91,6 @@
                     {% endif %}
                     {% if option.type == 'checkbox' %}
                       <input type="hidden" name="option[{{ option.product_option_id }}][]" value="{{ option.product_option_value_id }}"/>
-                    {% endif %}
-                    {% if option.type == 'text' or option.type == 'textarea' or option.type == 'file' or option.type == 'date' or option.type == 'datetime' or option.type == 'time' %}
-                      <input type="hidden" name="option[{{ option.product_option_id }}]" value="{{ option.value }}"/>
                     {% endif %}
                   {% endfor %}
                   <input type="hidden" name="subscription_plan_id" value="{{ product.subscription_plan_id }}"/>
@@ -86,7 +101,11 @@
               <td class="text-end" data-ocn-price data-label="{{ column_total }}">{{ product.total }}</td>
               <td class="ocn-record-buttons">
                 <div class="d-grid gap-2">
+                  {% if manual %}
+                    <a href="{{ product.view }}" class="btn btn-solid theme-primary">{{ ocn_tools.ru ? 'Выбрать опции' : 'Choose options' }}</a>
+                  {% else %}
                   <button type="submit" form="form-product-{{ product_row }}" class="btn btn-solid theme-primary"><i class="fa-solid fa-cart-plus" aria-hidden="true"></i> {{ button_reorder }}</button>
+                  {% endif %}
                   <a href="{{ product.return }}" class="btn btn-subtle theme-danger"><i class="fa-solid fa-arrow-rotate-left" aria-hidden="true"></i> {{ button_return }}</a>
                 </div>
               </td>

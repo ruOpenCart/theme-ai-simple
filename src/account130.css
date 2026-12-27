@@ -1,0 +1,101 @@
+.ocn-account-overview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.375rem, 2cqi, 1rem);
+  margin-bottom: 1rem;
+}
+
+.ocn-account-overview a {
+  display: grid;
+  gap: .45rem;
+  padding: clamp(.5rem, 2.75cqi, 1.5rem);
+  font-size: clamp(.8rem, 2.8cqi, 1rem);
+  font-weight: 550;
+  color: var(--ocn-ink);
+  background: var(--ocn-tint);
+  border-radius: 1rem;
+  text-decoration: none;
+}
+
+.ocn-account-overview strong {
+  font-size: clamp(1.25rem, 5cqi, 2rem);
+  line-height: 1.1;
+}
+
+.ocn-account-overview i {
+  color: var(--ocn-muted);
+}
+
+.ocn-account-overview a:is(:hover, :focus-visible),
+.ocn-last-order:is(:hover, :focus-visible) {
+  outline: 2px solid var(--ocn-ink);
+  outline-offset: 2px;
+}
+
+.ocn-last-order,
+.ocn-repeat-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+  color: var(--ocn-ink);
+  text-decoration: none;
+  margin-bottom: 1.25rem;
+}
+
+.ocn-last-order > span:first-child,
+.ocn-repeat-header .ocn-profile-status {
+  margin-inline-end: auto;
+}
+
+.ocn-last-order small {
+  display: block;
+  color: var(--ocn-muted);
+}
+
+.ocn-account-filter {
+  display: grid;
+  max-width: 24rem;
+  gap: .5rem;
+  margin-bottom: 1rem;
+}
+
+.ocn-account .ocn-primary-address {
+  order: -1;
+  background: var(--ocn-tint);
+}
+
+.ocn-account .ocn-done {
+  color: light-dark(#14603b, #a9f2c7);
+  background: light-dark(#e1f7ed, #133b30);
+}
+
+.ocn-account :is(.ocn-address-card, .ocn-order-card, [data-repeat-order])[hidden] {
+  display: none;
+}
+
+#account-order .ocn-record-history > li {
+  position: relative;
+  padding-inline-start: 1.3rem;
+  border-inline-start: 2px solid var(--ocn-edge);
+}
+
+#account-order .ocn-record-history > li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: calc(-.375rem - 1px);
+  margin-top: .65rem;
+  width: .75rem;
+  height: .75rem;
+  border-radius: 50%;
+  background: var(--ocn-muted);
+  box-shadow: 0 0 0 .25rem var(--ocn-panel);
+}
+
+@container account (max-width: 28rem) {
+  .ocn-repeat-header .btn { width: 100%; }
+  .ocn-last-order > span:first-child { width: 100%; }
+  .ocn-last-order > strong { margin-inline-start: auto; }
+  .ocn-address-card > div:last-child { width: 100%; }
+  .ocn-address-card .theme-primary { flex: 1; }
+}

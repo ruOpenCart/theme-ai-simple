@@ -14,6 +14,24 @@
   <div class="row">{{ column_left }}
     <div id="content" class="col">{{ content_top }}
       <h1>{{ text_my_account }}</h1>
+      {% if ocn_tools.orders is defined %}
+        {% set ru = ocn_tools.ru %}
+        <nav class="ocn-account-overview" aria-label="{{ text_my_account|e }}">
+          <a href="{{ order }}"><i class="fa-solid fa-box" aria-hidden="true"></i><strong>{{ ocn_tools.orders }}</strong>{{ ru ? 'Заказы' : 'Orders' }}</a>
+          <a href="{{ wishlist }}"><i class="fa-solid fa-heart" aria-hidden="true"></i><strong>{{ ocn_tools.saved }}</strong>{{ ru ? 'Избранное' : 'Wish list' }}</a>
+          <a href="{{ address }}"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><strong>{{ ocn_tools.addresses }}</strong>{{ ru ? 'Адреса' : 'Addresses' }}</a>
+        </nav>
+        {% if ocn_tools.latest %}
+          {% set latest = ocn_tools.latest %}
+          <a href="{{ latest.href }}" class="ocn-account-panel ocn-last-order">
+            <span><strong>{{ ru ? 'Последний заказ' : 'Latest order' }} #{{ latest.id }}</strong><small>{{ latest.date }}</small></span>
+            <span class="ocn-profile-status">{{ latest.status|e }}</span>
+            <strong>{{ latest.total }}</strong>
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+          </a>
+        {% endif %}
+        <h2 class="ocn-account-title">{{ ru ? 'Мой профиль' : 'My profile' }}</h2>
+      {% endif %}
       <ul class="ocn-account-links">
         <li><a href="{{ edit }}"><span class="ocn-account-icon"><i class="fa-solid fa-user-pen" aria-hidden="true"></i></span>{{ text_edit }} <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a></li>
         <li><a href="{{ password }}"><span class="ocn-account-icon"><i class="fa-solid fa-key" aria-hidden="true"></i></span>{{ text_password }} <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a></li>

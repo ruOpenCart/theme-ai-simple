@@ -12,12 +12,20 @@
     <div id="content" class="col">{{ content_top }}
       <h1>{{ heading_title }}</h1>
       {% if orders %}
+        {% if ocn_tools.statuses|length > 1 %}
+          <label class="ocn-account-filter">{{ ocn_tools.ru ? 'Статус на этой странице' : 'Status on this page' }}
+            <select class="form-select" data-order-filter>
+              <option value="">{{ ocn_tools.ru ? 'Все статусы' : 'All statuses' }}</option>
+              {% for status in ocn_tools.statuses %}<option value="{{ status|e }}">{{ status|e }}</option>{% endfor %}
+            </select>
+          </label>
+        {% endif %}
         <ol class="ocn-order-list list-unstyled">
           {% for order in orders %}
-            <li class="ocn-account-panel ocn-order-card">
+            <li class="ocn-account-panel ocn-order-card" data-order-status="{{ order.status|e }}">
               <div class="d-flex align-items-center flex-wrap gap-2 justify-content-between">
                 <h2 class="ocn-account-title mb-0">{{ column_order_id }} #{{ order.order_id }}</h2>
-                <span class="ocn-profile-status">{{ order.status }}</span>
+                <span class="ocn-profile-status{% if order.order_status_id in ocn_tools.complete %} ocn-done{% endif %}">{% if order.order_status_id in ocn_tools.complete %}<i class="fa-solid fa-circle-check" aria-hidden="true"></i>{% endif %}{{ order.status|e }}</span>
               </div>
               <div class="ocn-order-details">
                 <dl class="mb-0">

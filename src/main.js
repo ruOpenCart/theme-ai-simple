@@ -20,6 +20,7 @@ import { initProductReviews, openProductReview } from './product-reviews.js'
 import { initQuickView, closeQuickView } from './quick-view.js'
 import { initProductQuote, refreshProductQuote } from './product-quote.js'
 import { initCartProduct, syncCartProduct } from './cart-product.js'
+import { initAccountTools } from './account130.js'
 import { initCartDrawer, updateCartDrawer, drawerPending } from './cart-drawer.js'
 import { transferPageState, updatePrices } from './storefront.js'
 
@@ -2674,6 +2675,7 @@ function initProductGallery() {
 
 initCartProduct({ chain, request, refreshCart, showAlert })
 initCartDrawer({ chain, request, refreshCart, route, syncPaymentLock, totalsPending, showAlert })
+initAccountTools({ chain, request, refreshCart, route, showAlert })
 initCompareGallery({ browserUrl, productPhotoSize, syncPhotoSizes })
 
 document.addEventListener('click', rememberListingProduct)

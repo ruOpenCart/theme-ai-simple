@@ -1,7 +1,13 @@
 {% if addresses %}
+  {% if addresses|length > 1 %}
+    <label class="ocn-account-filter">{{ ocn_tools.ru ? 'Найти адрес' : 'Find an address' }}
+      <input type="search" class="form-control" autocomplete="off" data-address-filter/>
+    </label>
+    <p role="status" data-address-empty hidden>{{ text_no_results }}</p>
+  {% endif %}
   <ul class="ocn-address-list list-unstyled">
     {% for address in addresses %}
-      <li class="ocn-account-panel ocn-address-card">
+      <li class="ocn-account-panel ocn-address-card{% if address.default %} ocn-primary-address{% endif %}">
         <div>
           {% if address.default %}
             <span class="ocn-profile-status mb-2"><i class="fa-solid fa-check" aria-hidden="true"></i>{{ text_default }}</span>
@@ -10,7 +16,7 @@
         </div>
         <div class="d-flex gap-2 flex-wrap">
           <a href="{{ address.edit }}" class="btn btn-subtle theme-primary"><i class="fa-solid fa-pencil" aria-hidden="true"></i> {{ button_edit }}</a>
-          <a href="{{ address.delete }}" class="btn btn-subtle theme-danger" aria-label="{{ button_delete }}" title="{{ button_delete }}"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></a>
+          {% if not address.default %}<a data-address-delete="{{ ocn_tools.ru ? 'Удалить этот адрес из адресной книги?' : 'Delete this address from the address book?' }}" href="{{ address.delete }}" class="btn btn-subtle theme-danger" aria-label="{{ button_delete }}" title="{{ button_delete }}"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></a>{% endif %}
         </div>
       </li>
     {% endfor %}
