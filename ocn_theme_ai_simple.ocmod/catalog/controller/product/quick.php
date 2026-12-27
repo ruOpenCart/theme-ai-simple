@@ -2,7 +2,7 @@
 namespace Opencart\Catalog\Controller\Extension\OcnThemeAiSimple\Product;
 
 class Quick extends \Opencart\System\Engine\Controller {
-	// Fetch a second image only after deliberate hover, never on the category request.
+	// Fetch previews only on demand, never during the category request.
 	public function photo(): void {
 		$this->response->addHeader('Content-Type: application/json');
 		$id = filter_var($this->request->get['product_id'] ?? null, FILTER_VALIDATE_INT);
@@ -12,10 +12,14 @@ class Quick extends \Opencart\System\Engine\Controller {
 		$photo = '';
 		if ($product) {
 			$this->load->model('tool/image');
-			foreach ($this->model_catalog_product->getImages($id) as $row) {
-				if ($row['image'] === $product['image']) continue;
-				$photo = $this->image($row['image'], 320);
-				if ($photo) break;
+			if (($this->request->get['primary'] ?? '') === '1') {
+				$photo = $this->image($product['image'] ?? '', 500);
+			} else {
+				foreach ($this->model_catalog_product->getImages($id) as $row) {
+					if ($row['image'] === $product['image']) continue;
+					$photo = $this->image($row['image'], 320);
+					if ($photo) break;
+				}
 			}
 		}
 		$this->response->setOutput(json_encode(['photo' => $photo]));

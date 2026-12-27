@@ -2,6 +2,7 @@
 // Build one stable set of slides before replacing the large preview.
 export function initItemGallery(gallery, Lightbox, PhotoSwipe) {
   const ru = document.documentElement.lang.startsWith('ru')
+  initVideos(gallery, ru)
   const photo = ru ? 'Фото' : 'Photo'
   const enlarge = ru ? 'Увеличить фото' : 'Enlarge photo'
   const previous = ru ? 'Предыдущее фото' : 'Previous photo'
@@ -130,4 +131,59 @@ export function initItemGallery(gallery, Lightbox, PhotoSwipe) {
   lightbox.on('change', () => select(lightbox.pswp.currIndex))
   select(0)
   return lightbox
+}
+
+// A normal link in the product description remains available without JavaScript.
+// Do not create media requests or embed third-party players on the initial view.
+function initVideos(gallery, ru) {
+  const root = gallery.closest('#product-info')
+  if (!root || gallery.querySelector('.ocn-product-videos')) return
+  const files = new Set()
+  const group = document.createElement('div')
+  group.className = 'ocn-product-videos'
+  for (const link of root.querySelectorAll('[data-ocn-field-html="description"] a[href]')) {
+    if (!/^https?:$/.test(link.protocol) || !/\.(mp4|webm)$/i.test(link.pathname)) continue
+    if (location.protocol === 'https:' && link.protocol !== 'https:') continue
+    if (files.has(link.href) || link.username || link.password) continue
+    files.add(link.href)
+    const label = link.textContent.trim() || (ru ? 'Видео ' : 'Video ') + files.size
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'btn btn-subtle theme-primary'
+    button.textContent = label
+    button.setAttribute('aria-haspopup', 'dialog')
+    button.addEventListener('click', () => {
+      const dialog = document.createElement('dialog')
+      dialog.className = 'ocn-product-video'
+      dialog.setAttribute('aria-label', label)
+      const close = document.createElement('button')
+      close.type = 'button'
+      close.className = 'btn btn-subtle theme-secondary'
+      close.textContent = ru ? 'Закрыть' : 'Close'
+      const video = document.createElement('video')
+      video.playsInline = true
+      video.controls = true
+      video.src = link.href
+      video.setAttribute('aria-label', label)
+      const fallback = document.createElement('a')
+      fallback.textContent = ru ? 'Открыть видео отдельно' : 'Open video in a new tab'
+      fallback.href = link.href
+      fallback.target = '_blank'
+      fallback.rel = 'noopener noreferrer'
+      dialog.append(close, video, fallback)
+      close.addEventListener('click', () => dialog.close())
+      dialog.addEventListener('close', () => {
+        video.pause()
+        video.removeAttribute('src')
+        video.load()
+        dialog.remove()
+        if (button.isConnected) button.focus({ preventScroll: true })
+      }, { once: true })
+      root.append(dialog)
+      dialog.showModal()
+      video.play().catch(() => {}) // Native controls remain available if playback is blocked.
+    })
+    group.append(button)
+  }
+  if (files.size) gallery.append(group)
 }

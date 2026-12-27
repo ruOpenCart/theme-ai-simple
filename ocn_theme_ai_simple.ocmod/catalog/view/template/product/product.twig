@@ -16,7 +16,7 @@
   <div class="row">{{ column_left }}
     <div id="content" class="col">
       {{ content_top }}
-      <div class="ocn-item-layout">
+      <div class="ocn-item-layout" data-ocn-gallery-layout="{{ ocn_gallery_layout|default('standard')|e }}">
         <div class="ocn-item-heading">
           {% include 'extension/ocn_theme_ai_simple/catalog/view/template/product/badges.twig' %}
           <div class="ocn-item-title">
@@ -198,6 +198,7 @@
             {% endfor %}
           </div>
       {% endif %}
+      {# Keep the store's related products and layout modules independent of the gallery. #}
       {{ related }}
       {{ content_bottom }}
       {% if ocn_product_tabs %}</div>{% endif %}
