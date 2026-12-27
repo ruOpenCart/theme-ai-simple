@@ -60,7 +60,7 @@
 
   <div class="ocn-category-pages">
     {% if ocn_load_more and pagination %}
-      <button type="button" class="btn btn-subtle theme-primary" data-ocn-load-more hidden aria-controls="product-list"
+      <button type="button" class="btn btn-subtle theme-primary" data-ocn-load-more{% if ocn_auto_more %} data-autoload{% endif %} hidden aria-controls="product-list"
               data-loading="{{ text_ocn_loading_products }}" data-shown="{{ text_ocn_shown_products }}" data-error="{{ text_ocn_load_error }}">
         <i class="fa-solid fa-plus" aria-hidden="true"></i> {{ text_ocn_load_more }}
       </button>

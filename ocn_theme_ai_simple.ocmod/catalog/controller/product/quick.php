@@ -2,6 +2,25 @@
 namespace Opencart\Catalog\Controller\Extension\OcnThemeAiSimple\Product;
 
 class Quick extends \Opencart\System\Engine\Controller {
+	// Fetch a second image only after deliberate hover, never on the category request.
+	public function photo(): void {
+		$this->response->addHeader('Content-Type: application/json');
+		$id = filter_var($this->request->get['product_id'] ?? null, FILTER_VALIDATE_INT);
+		$this->load->model('catalog/product');
+		$product = $id > 0 && $this->config->get('config_theme') === 'ai_simple' && $this->config->get('theme_ai_simple_status')
+			? $this->model_catalog_product->getProduct($id) : [];
+		$photo = '';
+		if ($product) {
+			$this->load->model('tool/image');
+			foreach ($this->model_catalog_product->getImages($id) as $row) {
+				if ($row['image'] === $product['image']) continue;
+				$photo = $this->image($row['image'], 320);
+				if ($photo) break;
+			}
+		}
+		$this->response->setOutput(json_encode(['photo' => $photo]));
+	}
+
 	public function index(): void {
 		$this->response->addHeader('Cache-Control: private, no-store');
 		$id = filter_var($this->request->get['product_id'] ?? null, FILTER_VALIDATE_INT);

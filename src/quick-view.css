@@ -41,7 +41,7 @@
   color: var(--ocn-on-accent, white);
 }
 
-html:has(#ocn-quick[open]) { overflow: hidden; }
+html:has(#ocn-quick[open]:not(.ocn-inline-options)) { overflow: hidden; }
 
 #ocn-quick {
   color: var(--ocn-ink);

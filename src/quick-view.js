@@ -1,3 +1,4 @@
+import { initCardPhotos } from './catalog130.js'
 import { initForms, disposeForms } from './forms.js'
 import { initProductQuote, disposeProductQuote } from './product-quote.js'
 
@@ -9,13 +10,24 @@ export function closeQuickView() {
 }
 
 export function initQuickView({ route, browserUrl, chain }) {
+  initCardPhotos(route)
   // Delegate so filtering and "Show more" need no new listeners.
   document.addEventListener('click', event => {
     const button = event.target.closest('#product-list [data-quick-id], #ocn-quick[open] a[data-variant-id]')
     if (!button || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
     const current = button.closest('#ocn-quick')
     const link = current ? button : button.closest('.ocn-product-card').querySelector('a[data-ocn-product-href]')
-    if (!link || (!current && document.getElementById('form-product'))) return
+    const inline = document.querySelector('#ocn-quick.ocn-inline-options')
+    if (!link || (!current && !inline && document.getElementById('form-product'))) return
+    if (!current && inline) {
+      const same = inline.closest('.ocn-product-card')?.contains(button) && button.type === 'submit'
+      inline.close()
+      inline.remove()
+      if (same) {
+        event.preventDefault()
+        return
+      }
+    }
     event.preventDefault()
     if (current?.hasAttribute('aria-busy')) return
     const productId = current ? button.dataset.variantId : button.dataset.quickId
@@ -82,7 +94,16 @@ export function initQuickView({ route, browserUrl, chain }) {
 }
 
 function show(dialog, trigger, browserUrl) {
-  document.body.append(dialog)
+  const inline = trigger.type === 'submit'
+  if (inline) {
+    dialog.classList.add('ocn-inline-options')
+    dialog.setAttribute('closedby', 'closerequest')
+    trigger.setAttribute('aria-expanded', 'true')
+    dialog.querySelector('.ocn-quick-top span').textContent = trigger.querySelector('.ocn-card-buy').textContent
+    trigger.closest('.ocn-product-card').append(dialog)
+  } else {
+    document.body.append(dialog)
+  }
   dialog.querySelector('[data-quick-close]').addEventListener('click', () => dialog.close())
   dialog.addEventListener('click', event => {
     const thumb = event.target.closest('.ocn-quick-thumbs button')
@@ -93,13 +114,17 @@ function show(dialog, trigger, browserUrl) {
     }
   })
   dialog.addEventListener('close', () => {
-    pending?.abort()
+    if (inline) trigger.setAttribute('aria-expanded', 'false')
+    if (dialog.isConnected) pending?.abort()
     disposeForms(dialog)
     disposeProductQuote(dialog)
     dialog.remove()
-    if (trigger.isConnected) trigger.focus({ preventScroll: true })
+    if (trigger.isConnected && !document.getElementById('ocn-quick')) trigger.focus({ preventScroll: true })
   }, { once: true })
-  dialog.showModal()
+  if (inline) {
+    dialog.show()
+    dialog.scrollIntoView({ block: 'nearest' })
+  } else dialog.showModal()
   initForms(dialog)
   initProductQuote(browserUrl)
 }

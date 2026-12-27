@@ -1,3 +1,4 @@
+import { watchNextPage } from './catalog130.js'
 import { beginLoading } from './loading.js'
 
 let current = null
@@ -34,6 +35,7 @@ export function initLoadMore({ browserUrl, onAppend }) {
   // A direct visit to page 2 or later must retain links to earlier products.
   nav.hidden = !state.keepLinks
   button.hidden = false
+  watchNextPage(button, () => loadNext(state, false), controller.signal)
   button.addEventListener('click', event => {
     if (!state.pending) loadNext(state, event.detail === 0)
   }, { signal: controller.signal })
