@@ -29,6 +29,11 @@ class Plain extends \Opencart\System\Engine\Controller {
 		}
 
 		if ($this->config->get('config_theme') == 'ai_simple' && $this->config->get('theme_ai_simple_status')) {
+			if (!empty($this->config->get('theme_ai_simple_home')['enabled'])) {
+				foreach (['content_top', 'content_bottom'] as $slot) {
+					$this->event->register('controller/common/' . $slot . '/before', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/home_builder.replace'));
+				}
+			}
 			if ((string)$this->config->get('theme_ai_simple_seo') !== '0') {
 				// Run after page extensions, including OCN SEO's body JSON-LD.
 				$this->event->register('view/common/header/after', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/seo.header'), 999);
@@ -452,6 +457,13 @@ class Plain extends \Opencart\System\Engine\Controller {
 
 	public function event(string &$route, array &$args, mixed &$output): void {
 		$view = str_replace('extension/ocn_theme_ai_simple/', '', $route);
+		if (in_array($view, ['account/account','account/order_info','account/order_list','account/address_list','common/cart'], true)) {
+			$this->load->model('extension/ocn_theme_ai_simple/catalog/account_tools');
+			$args['ocn_tools'] = $this->model_extension_ocn_theme_ai_simple_catalog_account_tools->prepare($view, $args);
+		}
+		if ($view === 'product/product') {
+			$args['ocn_gallery_layout'] = $this->config->get('theme_ai_simple_gallery_layout') ?: 'standard';
+		}
 		if ($view === 'product/thumb' || $view === 'product/product') {
 			require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/product_images.php';
 			\Opencart\System\Library\Extension\OcnThemeAiSimple\ProductImages::prepare($view, $args, $this->registry);
@@ -723,7 +735,8 @@ class Plain extends \Opencart\System\Engine\Controller {
 		$listing = str_replace('extension/ocn_theme_ai_simple/', '', $route);
 		if (in_array($listing, ['product/category', 'product/search', 'product/special', 'product/manufacturer_info'], true)) {
 			$args['ocn_catalog_columns'] = StyleSettings::catalogColumns($this->config->get('theme_ai_simple_catalog_columns'));
-			$args['ocn_load_more'] = $this->config->get('theme_ai_simple_catalog_pagination') === 'more';
+			$args['ocn_load_more'] = in_array($this->config->get('theme_ai_simple_catalog_pagination'), ['more', 'auto'], true);
+			$args['ocn_auto_more'] = $this->config->get('theme_ai_simple_catalog_pagination') === 'auto';
 			$args['ocn_page_number'] = max(1, (int)($this->request->get['page'] ?? 1));
 		}
 

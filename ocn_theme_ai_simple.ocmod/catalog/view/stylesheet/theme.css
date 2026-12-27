@@ -1,5 +1,113 @@
 @charset "UTF-8";
+.ocn-automatic-pages:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  min-height: 44px;
+  color: var(--ocn-ink);
+  cursor: pointer;
+}
+.ocn-automatic-pages input {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--ocn-blue);
+}
+#product-list #ocn-quick.ocn-inline-options {
+  position: static;
+  grid-column: 1 / -1;
+  width: 100%;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--ocn-edge);
+  box-shadow: none;
+  border-radius: 0 0 1rem 1rem;
+  color: var(--ocn-ink);
+  overflow-wrap: anywhere;
+}
+#ocn-quick.ocn-inline-options .ocn-quick-content {
+  grid-template-columns: minmax(0, 1fr);
+  padding: .75rem;
+}
+#ocn-quick.ocn-inline-options .ocn-quick-gallery { display: none; }
+#ocn-quick.ocn-inline-options .ocn-quick-top { padding: .25rem .75rem; }
+#ocn-quick.ocn-inline-options .ocn-item-buy { flex-wrap: wrap; }
+#ocn-quick.ocn-inline-options .ocn-item-buy > * { min-width: 0; max-width: 100%; }
+#ocn-quick.ocn-inline-options #button-cart { white-space: normal; }
+@container catalogue (width < 40rem) {
+  #product-list > .col:has(.ocn-inline-options) { grid-column: 1 / -1; }
+}
 
+/* Keep DOM and mobile reading order identical across product layouts. */
+@container item (width >= 45rem) {
+  .ocn-item-layout[data-ocn-gallery-layout="right"] > .ocn-photo-panel {
+    grid-column: 2;
+  }
+  .ocn-item-layout[data-ocn-gallery-layout="wide"]:has(.ocn-photo-panel) {
+    grid-template-columns: minmax(0, 1.45fr) minmax(17rem, 1fr);
+  }
+  [data-ocn-gallery-layout="wide"] .product-gallery .ocn-photo-main {
+    height: clamp(18rem, min(47cqi, 65vh), 38rem);
+  }
+}
+.ocn-photo-frame .ocn-variant-preview {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: .5rem;
+  place-items: center;
+  padding: .75rem;
+  color: #203249;
+  background: white;
+  border: 1px solid var(--ocn-focus);
+  border-radius: 1.25rem;
+  pointer-events: none;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.ocn-product-videos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-top: .75rem;
+}
+.ocn-product-videos button.btn {
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ocn-product-videos button::before {
+  content: '';
+  display: inline-block;
+  margin-inline-end: .625rem;
+  border-block: .35rem solid transparent;
+  border-inline-start: .55rem solid currentColor;
+}
+dialog.ocn-product-video {
+  width: min(58rem, 100% - 1.5rem);
+  max-width: none;
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: .75rem;
+  background: var(--ocn-panel);
+  color: var(--ocn-ink);
+  border: 1px solid var(--ocn-edge);
+  border-radius: 1rem;
+  text-align: end;
+}
+dialog.ocn-product-video::backdrop { background: #101a29c9; }
+dialog.ocn-product-video video {
+  display: block;
+  width: 100%;
+  max-height: 70dvh;
+  margin-block: .5rem;
+  background: black;
+  border-radius: .5rem;
+}
+dialog.ocn-product-video a { color: var(--ocn-focus); }
 .ocn-account,
 .ocn-account-menu {
   --ocn-ink: var(--ocn-text, light-dark(#13243f, #eff5ff));
@@ -460,6 +568,144 @@
     gap: .5rem;
     padding-inline: .4rem;
   }
+}
+
+.ocn-account-overview {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.375rem, 2cqi, 1rem);
+  margin-bottom: 1rem;
+}
+
+.ocn-account-overview a {
+  display: grid;
+  gap: .45rem;
+  padding: clamp(.5rem, 2.75cqi, 1.5rem);
+  font-size: clamp(.8rem, 2.8cqi, 1rem);
+  font-weight: 550;
+  color: var(--ocn-ink);
+  background: var(--ocn-tint);
+  border-radius: 1rem;
+  text-decoration: none;
+}
+
+.ocn-account-overview strong {
+  font-size: clamp(1.25rem, 5cqi, 2rem);
+  line-height: 1.1;
+}
+
+.ocn-account-overview i {
+  color: var(--ocn-muted);
+}
+
+.ocn-account-overview a:is(:hover, :focus-visible),
+.ocn-last-order:is(:hover, :focus-visible) {
+  outline: 2px solid var(--ocn-ink);
+  outline-offset: 2px;
+}
+
+.ocn-last-order,
+.ocn-repeat-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+  color: var(--ocn-ink);
+  text-decoration: none;
+  margin-bottom: 1.25rem;
+}
+
+.ocn-last-order > span:first-child,
+.ocn-repeat-header .ocn-profile-status {
+  margin-inline-end: auto;
+}
+
+.ocn-last-order small {
+  display: block;
+  color: var(--ocn-muted);
+}
+
+.ocn-account-filter {
+  display: grid;
+  max-width: 24rem;
+  gap: .5rem;
+  margin-bottom: 1rem;
+}
+
+.ocn-account .ocn-primary-address {
+  order: -1;
+  background: var(--ocn-tint);
+}
+
+.ocn-account .ocn-done {
+  color: light-dark(#14603b, #a9f2c7);
+  background: light-dark(#e1f7ed, #133b30);
+}
+
+.ocn-account :is(.ocn-address-card, .ocn-order-card, [data-repeat-order])[hidden] {
+  display: none;
+}
+
+#account-order .ocn-record-history > li {
+  position: relative;
+  padding-inline-start: 1.3rem;
+  border-inline-start: 2px solid var(--ocn-edge);
+}
+
+#account-order .ocn-record-history > li::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: calc(-.375rem - 1px);
+  margin-top: .65rem;
+  width: .75rem;
+  height: .75rem;
+  border-radius: 50%;
+  background: var(--ocn-muted);
+  box-shadow: 0 0 0 .25rem var(--ocn-panel);
+}
+
+@container account (max-width: 28rem) {
+  .ocn-repeat-header .btn { width: 100%; }
+  .ocn-last-order > span:first-child { width: 100%; }
+  .ocn-last-order > strong { margin-inline-start: auto; }
+  .ocn-address-card > div:last-child { width: 100%; }
+  .ocn-address-card .theme-primary { flex: 1; }
+}
+
+.ocn-mini-coupon {
+  display: grid;
+  gap: .5rem;
+  margin-block: 1rem;
+  font-size: .9rem;
+  font-weight: 550;
+}
+
+.ocn-mini-coupon-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.ocn-mini-coupon-controls input {
+  flex: 1 1 7rem;
+  min-width: 0;
+}
+
+.ocn-mini-coupon-controls .btn {
+  flex: 1 1 auto;
+}
+
+.ocn-mini-coupon :is(.invalid-feedback, .ocn-mini-feedback):not(:empty) {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.ocn-mini-coupon .ocn-mini-feedback:empty { display: none; }
+
+.ocn-mini-related {
+  margin-top: 1.25rem;
+  container-type: inline-size;
+  overflow-wrap: anywhere;
 }
 
 .ocn-tree {
@@ -3941,7 +4187,7 @@ body:is([data-ocn-loading-mode~="dim"], [data-ocn-loading-mode="overlay"]) #ocn-
   color: var(--ocn-on-accent, white);
 }
 
-html:has(#ocn-quick[open]) { overflow: hidden; }
+html:has(#ocn-quick[open]:not(.ocn-inline-options)) { overflow: hidden; }
 
 #ocn-quick {
   color: var(--ocn-ink);

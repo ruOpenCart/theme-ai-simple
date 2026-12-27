@@ -1,0 +1,7 @@
+<div class="row g-3 ocn-home-grid">
+{% for key, item in items %}
+  <div data-home-block="{{ key }}" class="col-12 col-md-{{ item.width }} {{ item.device == 'desktop' ? 'd-none d-md-block' : (item.device == 'phone' ? 'd-md-none' : '') }}">
+    <div class="{{ item.tone == 'muted' ? 'bg-body-tertiary rounded-3' : (item.tone == 'accent' ? 'bg-primary-subtle rounded-3' : '') }}" style="padding:{{ item.space }}px">{{ item.html }}</div>
+  </div>
+{% endfor %}
+</div>

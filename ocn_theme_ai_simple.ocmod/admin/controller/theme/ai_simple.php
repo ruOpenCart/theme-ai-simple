@@ -1,5 +1,7 @@
 <?php
 namespace Opencart\Admin\Controller\Extension\OcnThemeAiSimple\Theme;
+use Opencart\System\Library\Extension\OcnThemeAiSimple\HomeLayout;
+require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/home_layout.php';
 use Opencart\System\Library\Extension\OcnThemeAiSimple\Notice;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\LinkedVariants;
 use Opencart\System\Library\Extension\OcnThemeAiSimple\ProductTabs;
@@ -161,7 +163,10 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$data['catalog_columns'] = StyleSettings::catalogColumns($setting_info['theme_ai_simple_catalog_columns'] ?? []);
 		$data['checkout_optional'] = CheckoutFields::OPTIONAL;
 		$data['checkout_fields'] = CheckoutFields::normalize($setting_info['theme_ai_simple_checkout'] ?? null);
-		$data['catalog_pagination'] = ($setting_info['theme_ai_simple_catalog_pagination'] ?? '') === 'more' ? 'more' : 'pages';
+		$data['home_enabled'] = $setting_info['theme_ai_simple_home']['enabled'] ?? 0;
+		$data['home_blocks'] = HomeLayout::blocks($this->db, $store_id, (int)$this->config->get('config_layout_id'), $setting_info['theme_ai_simple_home'] ?? []);
+		$data['gallery_layout'] = $setting_info['theme_ai_simple_gallery_layout'] ?? 'standard';
+		$data['catalog_pagination'] = $setting_info['theme_ai_simple_catalog_pagination'] ?? 'pages';
 		$data['catalog_filter_mode'] = ($setting_info['theme_ai_simple_catalog_filter_mode'] ?? '') === 'standard' ? 'standard' : 'combined';
 		$this->load->model('localisation/language');
 		$data['notice_languages'] = $this->model_localisation_language->getLanguages();
@@ -762,7 +767,13 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 			}
 
 			if (isset($post['theme_ai_simple_catalog_pagination'])) {
-				$settings['theme_ai_simple_catalog_pagination'] = $post['theme_ai_simple_catalog_pagination'] === 'more' ? 'more' : 'pages';
+				$settings['theme_ai_simple_catalog_pagination'] = in_array($post['theme_ai_simple_catalog_pagination'], ['auto','more'], true) ? $post['theme_ai_simple_catalog_pagination'] : 'pages';
+			}
+			if (isset($post['theme_ai_simple_gallery_layout'])) {
+				$settings['theme_ai_simple_gallery_layout'] = in_array($post['theme_ai_simple_gallery_layout'], ['wide','right'], true) ? $post['theme_ai_simple_gallery_layout'] : 'standard';
+			}
+			if (is_array($post['theme_ai_simple_home'] ?? null)) {
+				$settings['theme_ai_simple_home'] = HomeLayout::clean($post['theme_ai_simple_home']);
 			}
 			if (isset($filter_mode)) {
 				$settings['theme_ai_simple_catalog_filter_mode'] = $filter_mode;
