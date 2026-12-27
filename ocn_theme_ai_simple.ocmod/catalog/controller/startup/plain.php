@@ -293,7 +293,9 @@ class Plain extends \Opencart\System\Engine\Controller {
 		$count = $this->config->get('config_product_count');
 		$sql = "SELECT c.parent_id, c.category_id, cd.name";
 		if ($count) {
-			$sql .= ", (SELECT COUNT(DISTINCT p.product_id)
+			// Start with the current branch. MySQL can otherwise scan every product
+			// for each child, even when no product belongs to that category.
+			$sql .= ", (SELECT STRAIGHT_JOIN COUNT(DISTINCT p.product_id)
 				FROM `" . DB_PREFIX . "category_path` cp
 				JOIN `" . DB_PREFIX . "category_to_store` cs ON cs.category_id = cp.category_id AND cs.store_id = " . $store . "
 				JOIN `" . DB_PREFIX . "product_to_category` pc ON pc.category_id = cp.category_id
