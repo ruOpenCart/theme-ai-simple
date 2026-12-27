@@ -198,8 +198,11 @@
             {% endfor %}
           </div>
       {% endif %}
-      {# Keep the store's related products and layout modules independent of the gallery. #}
-      {{ related }}
+      {# Keep native recommendations when OCN Related has no eligible products. #}
+      {% if 'data-ocn-related=' not in content_top and 'data-ocn-related=' not in content_bottom
+        and 'data-ocn-related=' not in column_left and 'data-ocn-related=' not in column_right %}
+        {{ related }}
+      {% endif %}
       {{ content_bottom }}
       {% if ocn_product_tabs %}</div>{% endif %}
     </div>
