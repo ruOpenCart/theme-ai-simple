@@ -38,6 +38,27 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		'dark_text'     => '#eff5ff'
 	];
 
+	private function integrations(int $store): array {
+		$settings = [];
+		foreach ($this->db->query("SELECT s.key,s.value FROM " . DB_PREFIX . "setting s WHERE store_id IN (0," . $store . ") AND s.key LIKE '%_status' ORDER BY store_id")->rows as $row) {
+			$settings[$row['key']] = $row['value'];
+		}
+		$result = [];
+		$sql = "SELECT e.extension,e.type,e.code,i.version FROM " . DB_PREFIX . "extension e LEFT JOIN " . DB_PREFIX . "extension_install i ON i.code=e.extension WHERE e.type NOT IN ('theme','language') ORDER BY e.extension";
+		foreach ($this->db->query($sql)->rows as $row) {
+			if (!str_starts_with($row['extension'], 'ocn_')) continue;
+			$route = 'extension/' . $row['extension'] . '/' . $row['type'] . '/' . $row['code'];
+			$key = $row['type'] . '_' . $row['code'] . '_status';
+			$row['state'] = isset($settings[$key]) ? ($settings[$key] ? 'enabled' : 'disabled') : 'unknown';
+			$row['link'] = '';
+			if ($store === 0 && $this->user->hasPermission('access', $route)) {
+				$row['link'] = $this->url->link($row['type'] === 'module' && !isset($settings[$key]) ? 'marketplace/extension' : $route, 'user_token=' . $this->session->data['user_token'] . '&type=' . $row['type']);
+			}
+			$result[] = $row;
+		}
+		return $result;
+	}
+
 	public function index(): void {
 		$this->load->language('extension/ocn_theme_ai_simple/theme/ai_simple');
 
@@ -163,6 +184,7 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$data['catalog_columns'] = StyleSettings::catalogColumns($setting_info['theme_ai_simple_catalog_columns'] ?? []);
 		$data['checkout_optional'] = CheckoutFields::OPTIONAL;
 		$data['checkout_fields'] = CheckoutFields::normalize($setting_info['theme_ai_simple_checkout'] ?? null);
+		$data['home_integrations'] = $this->integrations($store_id);
 		$data['home_enabled'] = $setting_info['theme_ai_simple_home']['enabled'] ?? 0;
 		$data['home_blocks'] = HomeLayout::blocks($this->db, $store_id, (int)$this->config->get('config_layout_id'), $setting_info['theme_ai_simple_home'] ?? []);
 		$data['gallery_layout'] = $setting_info['theme_ai_simple_gallery_layout'] ?? 'standard';

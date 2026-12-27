@@ -980,6 +980,17 @@
               </div>
             </template>
           </div>
+          <details class="mt-4" data-integration-list>
+            <summary class="fw-semibold">{{ home_installed }} ({{ home_integrations|length }})</summary>
+            <p class="form-text">{{ home_diagnostic }}</p>
+            <div class="table-responsive"><table class="table table-sm align-middle">
+              <thead><tr><th>{{ home_package }}</th><th>{{ tab_version }}</th><th>{{ home_state }}</th></tr></thead>
+              <tbody>{% for component in home_integrations %}
+                <tr><td class="text-break">{% if component.link %}<a href="{{ component.link }}">{% endif %}{{ component.extension|e }}{% if component.link %}</a>{% endif %}</td>
+                  <td>{{ component.version|e }}</td><td>{{ _context['home_' ~ component.state] }}</td></tr>
+              {% endfor %}</tbody>
+            </table></div>
+          </details>
         </section>
       </form>
       <dialog class="card ai-preview" id="ocn-preview" data-preview-panel="ai" aria-labelledby="ocn-preview-title">

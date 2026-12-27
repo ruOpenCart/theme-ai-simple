@@ -3780,3 +3780,20 @@ select.ocn-native-select {
   background-color: light-dark(#eaf3ff, #203e63);
   color: var(--ocn-focus);
 }
+
+.ocn-home-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 1rem;
+}
+.ocn-home-grid > [data-home-block] {
+  grid-column: span var(--ocn-span, 12);
+  min-width: 0;
+}
+@media (width < 768px) {
+  .ocn-home-grid > [data-home-block] { grid-column: 1 / -1; }
+  .ocn-home-grid > [data-device="desktop"] { display: none; }
+}
+@media (width >= 768px) {
+  .ocn-home-grid > [data-device="phone"] { display: none; }
+}
