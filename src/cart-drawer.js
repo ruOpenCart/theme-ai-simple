@@ -2,9 +2,10 @@ const edits = new Map()
 const line = '[data-mini-key]'
 const quantity = '[data-mini-quantity]'
 let saving = false
+let couponPending = false
 
 export function drawerPending() {
-  return saving
+  return saving || couponPending
 }
 
 function syncButtons(input) {
@@ -25,6 +26,10 @@ export function updateCartDrawer(cart, html) {
   const trigger = template.content.querySelector('[data-ocn-cart-count]')
   if (!next || !trigger) return false
 
+  // Preserve a draft while a quantity change or product addition refreshes the drawer.
+  const field = drawer.querySelector('#input-mini-coupon:not([readonly])')
+  const replacement = next.querySelector('#input-mini-coupon:not([readonly])')
+  if (field && replacement) replacement.value = field.value
   const active = document.activeElement
   const row = active.closest(line)
   const rows = [...next.querySelectorAll(line)]
@@ -49,7 +54,7 @@ export function updateCartDrawer(cart, html) {
     || rows[Math.min(position, rows.length - 1)]
   const control = ['[data-mini-step="-1"]', '[data-mini-step="1"]', quantity, '.ocn-mini-remove',
     '.ocn-mini-name', '[data-ocn-href="cart"]', '[data-ocn-href="checkout"]'].find(selector => active.matches(selector))
-  const focus = control && (target || drawer).querySelector(control)
+  const focus = active.id === 'input-mini-coupon' ? replacement : control && (target || drawer).querySelector(control)
   const fallback = drawer.querySelector('.ocn-mini-empty button') || drawer.querySelector('.drawer-header .btn-close')
   const restored = focus || fallback
   restored?.focus({ preventScroll: true })
@@ -59,6 +64,58 @@ export function updateCartDrawer(cart, html) {
 export function initCartDrawer({ chain, request, refreshCart, route, syncPaymentLock, totalsPending, showAlert }) {
   let destination
   let changedAt
+
+  // Form validation runs at the target. Handle the coupon before the generic
+  // document-level AJAX handler so checkout also discards stale payment methods.
+  document.documentElement.addEventListener('submit', event => {
+    const form = event.target
+    if (!form.matches('[data-mini-coupon]') || event.defaultPrevented) return
+    event.preventDefault()
+    if (couponPending) return
+    const remove = !!form.querySelector('[data-mini-remove-coupon]')
+    const code = form.elements.coupon.value.trim()
+    couponPending = true
+    syncPaymentLock()
+    chain(async () => {
+      let accepted = false
+      try {
+        const { json } = await request(route('extension/opencart/checkout/coupon.' + (remove ? 'remove' : 'save')), {
+          method: 'POST', body: new URLSearchParams(remove ? {} : { coupon: code })
+        })
+        accepted = !!json?.success && !json.error
+        if (accepted || !json) await refreshCart(null, true)
+        const current = document.querySelector('#cart-offcanvas[open] [data-mini-coupon]')
+        const message = accepted ? json.success : (typeof json?.error === 'string' ? json.error :
+          (document.documentElement.lang.startsWith('ru') ? 'Проверьте промокод и сумму заказа.' : 'Check the coupon code and order total.'))
+        if (!current) {
+          showAlert(accepted ? 'success' : 'danger', message)
+          return
+        }
+        const input = current.elements.coupon
+        const feedback = current.querySelector(accepted ? '.ocn-mini-feedback' : '.invalid-feedback')
+        feedback.textContent = message
+        input.classList.toggle('is-invalid', !accepted)
+        input.setAttribute('aria-invalid', String(!accepted))
+        if (accepted) current.querySelector('button').focus()
+        else input.focus()
+      } finally {
+        couponPending = false
+        syncPaymentLock()
+        if (!saving || !accepted) {
+          const link = destination
+          destination = null
+          if (accepted && link && !totalsPending() && !document.querySelector('#cart [data-ocn-cart-count="0"]')) location.href = link
+        }
+      }
+    }, form.querySelector('button'), form)
+  })
+  document.addEventListener('input', event => {
+    if (!event.target.matches('#input-mini-coupon')) return
+    const input = event.target
+    input.classList.remove('is-invalid')
+    input.removeAttribute('aria-invalid')
+    input.form.querySelector('.invalid-feedback').textContent = ''
+  })
 
   async function save() {
     let failed = false
@@ -86,8 +143,8 @@ export function initCartDrawer({ chain, request, refreshCart, route, syncPayment
     } finally {
       saving = false
       syncPaymentLock()
-      const link = destination
-      destination = null
+      const link = couponPending ? null : destination
+      if (!couponPending || failed) destination = null
       if (failed) {
         const message = document.documentElement.lang.startsWith('ru')
           ? 'Не удалось обновить корзину. Проверьте количество товаров.'
@@ -128,7 +185,7 @@ export function initCartDrawer({ chain, request, refreshCart, route, syncPayment
       return
     }
     const link = event.target.closest('#cart-offcanvas .drawer-footer a, .ocn-cart-actions a.theme-primary')
-    if (saving && link) {
+    if (drawerPending() && link) {
       event.preventDefault()
       event.stopPropagation()
       destination = link.href

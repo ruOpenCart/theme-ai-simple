@@ -49,6 +49,21 @@
             </li>
           {% endfor %}
         </ul>
+        {% if ocn_tools.coupon is defined %}
+          <form method="post" data-bs-validate data-mini-coupon class="ocn-mini-coupon">
+            <label for="input-mini-coupon">{{ ru ? 'Промокод' : 'Coupon code' }}</label>
+            <div class="ocn-mini-coupon-controls">
+              <input id="input-mini-coupon" type="text" name="coupon" required autocomplete="off" class="form-control" aria-describedby="error-mini-coupon" value="{{ ocn_tools.coupon|e }}"{% if ocn_tools.coupon != '' %} readonly{% endif %}/>
+              {% if ocn_tools.coupon != '' %}
+                <button type="submit" data-mini-remove-coupon formnovalidate class="btn btn-subtle theme-danger">{{ ru ? 'Убрать' : 'Remove' }}</button>
+              {% else %}
+                <button type="submit" class="btn btn-subtle theme-primary">{{ ru ? 'Применить' : 'Apply' }}</button>
+              {% endif %}
+            </div>
+            <div id="error-mini-coupon" class="invalid-feedback" role="alert"></div>
+            <div class="ocn-mini-feedback" role="status"></div>
+          </form>
+        {% endif %}
         {% if totals %}
           <dl class="ocn-mini-totals">
             {% for total in totals %}
@@ -59,6 +74,7 @@
             {% endfor %}
           </dl>
         {% endif %}
+        {% if ocn_tools.related %}<div class="ocn-mini-related">{{ ocn_tools.related }}</div>{% endif %}
       {% else %}
         <div class="ocn-mini-empty">
           <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>

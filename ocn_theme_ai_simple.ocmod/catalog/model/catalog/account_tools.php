@@ -5,6 +5,23 @@ class AccountTools extends \Opencart\System\Engine\Model {
 	public function prepare(string $view, array $args): array {
 		$data = ['ru' => str_starts_with((string)$this->config->get('config_language'), 'ru')];
 
+		if ($view === 'common/cart' && !empty($args['products'])) {
+			$this->load->model('setting/extension');
+			if ($this->config->get('total_coupon_status') && !empty($args['totals'])) {
+				$coupon = $this->model_setting_extension->getExtensionByCode('total', 'coupon');
+				if (($coupon['extension'] ?? '') === 'opencart') {
+					$data['coupon'] = (string)($this->session->data['coupon'] ?? '');
+				}
+			}
+			if ($this->config->get('module_ocn_related_status')) {
+				$related = $this->model_setting_extension->getExtensionByCode('module', 'ocn_related');
+				if (($related['extension'] ?? '') === 'ocn_related') {
+					$data['related'] = $this->load->controller('extension/ocn_related/module/ocn_related', ['context' => 'cart']);
+				}
+			}
+			return $data;
+		}
+
 		if (!$this->customer->isLogged()) {
 			return $data;
 		}

@@ -99,3 +99,39 @@
   .ocn-address-card > div:last-child { width: 100%; }
   .ocn-address-card .theme-primary { flex: 1; }
 }
+
+.ocn-mini-coupon {
+  display: grid;
+  gap: .5rem;
+  margin-block: 1rem;
+  font-size: .9rem;
+  font-weight: 550;
+}
+
+.ocn-mini-coupon-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.ocn-mini-coupon-controls input {
+  flex: 1 1 7rem;
+  min-width: 0;
+}
+
+.ocn-mini-coupon-controls .btn {
+  flex: 1 1 auto;
+}
+
+.ocn-mini-coupon :is(.invalid-feedback, .ocn-mini-feedback):not(:empty) {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.ocn-mini-coupon .ocn-mini-feedback:empty { display: none; }
+
+.ocn-mini-related {
+  margin-top: 1.25rem;
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
