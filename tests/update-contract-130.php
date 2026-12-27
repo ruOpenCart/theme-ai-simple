@@ -17,7 +17,7 @@ foreach (['theme', 'bundles', 'gifts', 'price_drop', 'recent', 'related', 'callb
     if ($meta !== json_decode(file_get_contents("$ocn/$name/$code.ocmod/install.json"), true, 512, JSON_THROW_ON_ERROR)) {
         throw new RuntimeException("Stale archive: $code");
     }
-    foreach ($theme ? ['1.2.0', '1.3.0-beta.1', '1.3.0-rc.1'] : ['1.0.0-beta.1', '1.0.0-rc.1'] as $from) {
+    foreach ($theme ? ['1.2.0', '1.3.0-beta.1', '1.3.0-rc.1', '1.3.0'] : ['1.0.0-beta.1', '1.0.0-rc.1'] as $from) {
         if (OcnUpdater\Schema::rules($code, $from, $meta) !== []) {
             throw new RuntimeException("Unexpected DDL: $code");
         }
