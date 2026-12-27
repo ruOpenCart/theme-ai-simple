@@ -10,7 +10,7 @@
 >
 > Resetting or restoring the theme can overwrite storefront design and settings. Test the action on a test store first. Proceed on a live store only if you understand the consequences. Make an independent backup of the files and database before any destructive action.
 
-**AI Simple 1.3.0-beta.1** — локальная сборка. [Изменения](CHANGELOG.md#v130-beta1) и [протокол приёмки](modules/TESTS-130.md). Перед установкой на тестовом магазине сохраните независимую копию базы, файлов и ZIP. Для пользователей 1.2.0 конструктор выключен по умолчанию.
+**AI Simple 1.3.0-rc.1** — локальная сборка. [Изменения](CHANGELOG.md#v130-rc1) и [протокол приёмки](modules/TESTS-130.md). Перед установкой на тестовом магазине сохраните независимую копию базы, файлов и ZIP. Для пользователей 1.2.0 конструктор выключен по умолчанию.
 
 ### Главная страница в 1.3.0
 
