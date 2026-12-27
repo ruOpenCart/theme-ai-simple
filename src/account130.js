@@ -23,6 +23,16 @@ export async function repeatOrder(forms, add) {
 const russian = () => document.documentElement.lang.startsWith('ru')
 
 export function initAccountTools(api) {
+  // Disabled controls are omitted from FormData during an asynchronous zone refresh.
+  document.addEventListener('submit', event => {
+    const form = event.target
+    if (form.id !== 'form-address' || !form.querySelector('#input-country:disabled, #input-zone:disabled')) return
+    event.preventDefault()
+    api.showAlert('danger', russian()
+      ? 'Дождитесь загрузки регионов, проверьте выбранный регион и отправьте форму ещё раз.'
+      : 'Wait for the regions to load, check your selection and submit again.')
+  }, true)
+
   document.addEventListener('input', ({ target }) => {
     if (target.matches('[data-order-filter]')) {
       for (const row of target.closest('#account-order').querySelectorAll('[data-order-status]')) {
