@@ -10,7 +10,7 @@
 >
 > Resetting or restoring the theme can overwrite storefront design and settings. Test the action on a test store first. Proceed on a live store only if you understand the consequences. Make an independent backup of the files and database before any destructive action.
 
-**AI Simple 1.3.0** — локальная сборка. [Изменения](CHANGELOG.md#v130) и [протокол приёмки](modules/TESTS-130.md). Перед установкой на тестовом магазине сохраните независимую копию базы, файлов и ZIP. Для пользователей 1.2.0 конструктор выключен по умолчанию.
+**[AI Simple 1.3.0](https://github.com/ruOpenCart/theme-ai-simple/releases/tag/v1.3.0)** — стабильный выпуск. [Скачать ZIP](https://github.com/ruOpenCart/theme-ai-simple/releases/download/v1.3.0/ocn_theme_ai_simple.ocmod.zip). [Изменения](CHANGELOG.md#v130) и [протокол приёмки](modules/TESTS-130.md). Перед установкой на тестовом магазине сохраните независимую копию базы, файлов и ZIP. Для пользователей 1.2.0 конструктор выключен по умолчанию.
 
 ### Главная страница в 1.3.0
 
