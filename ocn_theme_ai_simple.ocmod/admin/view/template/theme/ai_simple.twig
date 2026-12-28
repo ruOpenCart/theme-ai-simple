@@ -485,6 +485,21 @@
             </div>
           </fieldset>
           <fieldset>
+            <legend>{{ entry_catalog_design }}</legend>
+            <div class="row g-3">
+              {% for key in ['style','desktop','phone'] %}
+                <label class="col-md-4">{{ _context['design_' ~ key] }}
+                  <select id="catalog-{{ key }}" class="form-select mt-2" name="theme_ai_simple_catalog_design[{{ key }}]">
+                    {% for option in (key == 'style' ? ['classic','showcase','business'] : ['grid','list','compact']) %}
+                      <option value="{{ option }}"{% if catalog_design[key] == option %} selected{% endif %}>{{ _context['design_' ~ option] }}</option>
+                    {% endfor %}
+                  </select>
+                </label>
+              {% endfor %}
+            </div>
+            <p class="form-text">{{ help_catalog_design }}</p>
+          </fieldset>
+          <fieldset>
             <legend>{{ entry_catalog_columns }}</legend>
             <p class="form-text">{{ help_catalog_columns }}</p>
             <div class="ai-style-fields">

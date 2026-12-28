@@ -609,3 +609,15 @@ $_['pages_listing'] = 'Product list';
 $_['pages_bottom'] = 'Bottom modules';
 $_['pages_article'] = 'Heading and article text';
 $_['pages_back'] = 'Return button';
+
+$_['entry_catalog_design'] = 'Catalogue appearance';
+$_['design_style'] = 'Section style';
+$_['design_desktop'] = 'Initial desktop view';
+$_['design_phone'] = 'Initial phone view';
+$_['design_classic'] = 'Classic';
+$_['design_showcase'] = 'Showcase';
+$_['design_business'] = 'Business';
+$_['design_grid'] = 'Grid';
+$_['design_list'] = 'List';
+$_['design_compact'] = 'Compact list';
+$_['help_catalog_design'] = 'Showcase highlights the heading and cards. Business uses tighter spacing. The phone view applies below 768 pixels. A shopper’s saved view takes priority.';

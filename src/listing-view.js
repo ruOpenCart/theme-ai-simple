@@ -16,7 +16,8 @@ export function initListingView() {
   // Reuse the existing grid/list preference even after an AJAX replacement.
   let saved
   try { saved = localStorage.getItem('display') } catch {}
-  select(layouts.includes(saved) ? saved : 'grid')
+  const initial = matchMedia('(width < 768px)').matches ? list.dataset.viewPhone : list.dataset.viewDesktop
+  select(layouts.includes(saved) ? saved : layouts.includes(initial) ? initial : 'grid')
   group.onclick = event => {
     const layout = event.target.closest('[data-ocn-view]')?.dataset.ocnView
     if (!layouts.includes(layout)) return

@@ -15,6 +15,10 @@ async function check(browser, width) {
   try {
     await page.goto(new URL('index.php?route=product/category&path=20&language=en-gb', base).href)
     const first = selector => page.locator(selector).first()
+    const catalogue = first('[data-catalog-style]')
+    assert(['classic', 'showcase', 'business'].includes(await catalogue.getAttribute('data-catalog-style')))
+    const initial = await first('#product-list').getAttribute(width < 768 ? 'data-view-phone' : 'data-view-desktop')
+    assert.equal(await first('[data-ocn-view][aria-pressed=true]').getAttribute('data-ocn-view'), initial)
     for (const mode of ['list', 'grid', 'compact']) {
       const button = first('#button-' + mode)
       await button.click()

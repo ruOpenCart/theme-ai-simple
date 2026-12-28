@@ -180,6 +180,9 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 
 		$full_width = $setting_info['theme_ai_simple_menu_full_width'] ?? null;
 		$data['theme_ai_simple_menu_full_width'] = ((string)$full_width === '1') ? '1' : '0';
+		foreach (['style', 'desktop', 'phone'] as $key) {
+			$data['catalog_design'][$key] = $setting_info['theme_ai_simple_catalog_design'][$key] ?? ($key === 'style' ? 'classic' : 'grid');
+		}
 		$data['catalog_max_columns'] = StyleSettings::CATALOG_COLUMNS;
 		$data['catalog_columns'] = StyleSettings::catalogColumns($setting_info['theme_ai_simple_catalog_columns'] ?? []);
 		$data['checkout_optional'] = CheckoutFields::OPTIONAL;
@@ -782,6 +785,13 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 				$post['theme_ai_simple_style_values'] = (array)$post['theme_ai_simple_style_values'] + (array)($settings['theme_ai_simple_style_values'] ?? []);
 			}
 			$style = StyleSettings::read($post + $settings);
+			if (is_array($post['theme_ai_simple_catalog_design'] ?? null)) {
+				foreach (['style', 'desktop', 'phone'] as $key) {
+					$value = $post['theme_ai_simple_catalog_design'][$key] ?? '';
+					$allowed = $key === 'style' ? ['classic', 'showcase', 'business'] : ['grid', 'list', 'compact'];
+					if (in_array($value, $allowed, true)) $settings['theme_ai_simple_catalog_design'][$key] = $value;
+				}
+			}
 			if (isset($post['theme_ai_simple_catalog_columns']) && is_array($post['theme_ai_simple_catalog_columns'])) {
 				$settings['theme_ai_simple_catalog_columns'] = StyleSettings::catalogColumns(
 					$post['theme_ai_simple_catalog_columns'] + (array)($settings['theme_ai_simple_catalog_columns'] ?? [])

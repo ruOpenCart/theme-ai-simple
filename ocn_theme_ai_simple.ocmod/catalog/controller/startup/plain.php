@@ -747,6 +747,11 @@ class Plain extends \Opencart\System\Engine\Controller {
 
 		$listing = str_replace('extension/ocn_theme_ai_simple/', '', $route);
 		if (in_array($listing, ['product/category', 'product/search', 'product/special', 'product/manufacturer_info'], true)) {
+			$design = $this->config->get('theme_ai_simple_catalog_design');
+			$args['ocn_style_catalog'] = in_array($design['style'] ?? '', ['showcase','business'], true) ? $design['style'] : 'classic';
+			foreach (['desktop','phone'] as $device) {
+				$args['ocn_default_view'][$device] = in_array($design[$device] ?? '', ['list','compact'], true) ? $design[$device] : 'grid';
+			}
 			$args['ocn_catalog_columns'] = StyleSettings::catalogColumns($this->config->get('theme_ai_simple_catalog_columns'));
 			$args['ocn_load_more'] = in_array($this->config->get('theme_ai_simple_catalog_pagination'), ['more', 'auto'], true);
 			$args['ocn_auto_more'] = $this->config->get('theme_ai_simple_catalog_pagination') === 'auto';
