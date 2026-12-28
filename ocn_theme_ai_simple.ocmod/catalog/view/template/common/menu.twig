@@ -16,7 +16,7 @@
                 {% set category_index = loop.index0 %}
                 {% if category.menu_groups %}
                   {% set owner = 'ocn-children-' ~ category_index %}
-                  <li class="nav-item" data-menu-builder="{{ category.category_id }}">
+                  <li class="nav-item"{% if category.name|length > 10 %} data-long-label{% endif %} data-menu-builder="{{ category.category_id }}">
                     <a href="{{ category.href }}" class="nav-link dropdown-toggle" data-bs-toggle="menu" id="ocn-parent-{{ category_index }}" data-ocn-menu-parent data-ocn-menu="{{ category_index }}" aria-expanded="false">{{ category.name }}</a>
                     <button type="button" class="ocn-submenu-toggle" data-menu-forward aria-controls="{{ owner }}" aria-expanded="false" aria-labelledby="ocn-parent-{{ category_index }}"></button>
                     <div class="menu ocn-menu-panel" id="{{ owner }}" aria-labelledby="ocn-parent-{{ category_index }}">
@@ -53,7 +53,7 @@
                     </div>
                   </li>
                 {% elseif category.children %}
-                  <li class="nav-item">
+                  <li class="nav-item"{% if category.name|length > 10 %} data-long-label{% endif %}>
                     <a href="{{ category.href }}" class="nav-link dropdown-toggle" data-bs-toggle="menu" id="ocn-parent-{{ category_index }}" data-ocn-menu-parent data-ocn-menu="{{ loop.index0 }}" aria-expanded="false">{{ category.name }}</a>
                     <button type="button" class="ocn-submenu-toggle" aria-expanded="false" aria-labelledby="ocn-parent-{{ category_index }}" aria-controls="ocn-children-{{ category_index }}"></button>
                     <ul class="menu" id="ocn-children-{{ category_index }}">
@@ -65,7 +65,7 @@
                     </ul>
                   </li>
                 {% else %}
-                  <li class="nav-item"><a href="{{ category.href }}" class="nav-link" data-ocn-menu="{{ loop.index0 }}">{{ category.name }}</a></li>
+                  <li class="nav-item"{% if category.name|length > 10 %} data-long-label{% endif %}><a href="{{ category.href }}" class="nav-link" data-ocn-menu="{{ loop.index0 }}">{{ category.name }}</a></li>
                 {% endif %}
               {% endfor %}
               <li class="nav-item ocn-menu-more" hidden>

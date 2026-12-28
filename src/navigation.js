@@ -1,3 +1,4 @@
+import { initMobile } from './mobile.js'
 import { initMenuTrees } from './menu-tree.js'
 import { initMenuOverflow } from './menu-overflow.js'
 
@@ -282,7 +283,7 @@ export function initNavigation(bs) {
   initBackTop(body, signal)
   const tabObserver = new ResizeObserver(() => {
     if (menuBar) body.style.setProperty('--ocn-menu-height', menuBar.offsetHeight + 'px')
-    if (tabs) body.style.setProperty('--ocn-tabbar-height', tabs.offsetHeight + 'px')
+    if (tabs) body.style.setProperty('--ocn-tabbar-height', (tabs.offsetHeight + (parseFloat(getComputedStyle(tabs).bottom) || 0)) + 'px')
     if (cookie) body.style.setProperty('--ocn-cookie-height', cookie.offsetHeight + 'px')
     if (purchase) body.style.setProperty('--ocn-purchase-height', purchase.offsetHeight + 'px')
   })
@@ -338,6 +339,7 @@ export function initNavigation(bs) {
   phone.addEventListener('change', syncNavigation, { signal })
   initMenuOverflow(catalog, phone, bs, signal)
   initMenuTrees(body, phone, signal)
+  initMobile(body, tabs, catalog, phone, signal)
 
   const toggle = body.querySelector('.ocn-header-catalog')
   if (toggle && menu && catalog) {

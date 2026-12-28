@@ -67,7 +67,7 @@ export function initStickyBuy() {
   let frame
   function update() {
     frame = null
-    const bottom = innerHeight - (tabs?.offsetHeight || 0)
+    const bottom = tabs?.offsetHeight ? tabs.getBoundingClientRect().top : innerHeight
     const bounds = menu?.getBoundingClientRect()
     const top = bounds && bounds.top <= 0 && getComputedStyle(menu).position === 'sticky' ? Math.max(0, bounds.bottom) : 0
     const hide = submit.getBoundingClientRect().bottom > top || alternatives.some(node => {

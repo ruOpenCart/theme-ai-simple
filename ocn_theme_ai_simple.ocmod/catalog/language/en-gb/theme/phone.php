@@ -147,3 +147,7 @@ $_['text_ocn_compare_none'] = 'No matches. Change the search or comparison setti
 $_['text_ocn_compare_rows'] = 'Rows shown';
 $_['text_ocn_key_specs'] = 'Key specifications';
 $_['text_ocn_bundle_clear'] = 'Clear extras';
+$_['text_ocn_mobile_find'] = 'Find a category';
+$_['text_ocn_mobile_empty'] = 'No matching categories';
+$_['text_ocn_mobile_gestures'] = 'Swipe right for the catalogue or left for the cart.';
+$_['text_ocn_mobile_found'] = 'Categories found';

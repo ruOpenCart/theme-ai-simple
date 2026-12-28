@@ -89,7 +89,7 @@
     {{ analytic }}
   {% endfor %}
 </head>
-<body data-ocn-spinner-size="{{ ocn_loading.spinner_size|default('normal') }}"{% if ocn_loading.text %} data-ocn-loading-text="{{ text_ocn_loading_label|escape('html_attr') }}"{% endif %} data-ocn-spinner-style="{{ ocn_loading.spinner_style|default('border') }}" data-ocn-bar-style="{{ ocn_loading.bar_style|default('moving') }}" data-ocn-loading-mode="{{ ocn_loading.mode|default('block') }}" style="--ocn-loading-thickness:{{ ocn_loading.thickness|default(3) }}px;--ocn-loading-opacity:{{ ocn_loading.opacity|default(35) }}%;{% if ocn_loading.spinner_color %}--ocn-spinner-color:{{ ocn_loading.spinner_color }};{% endif %}{% if ocn_loading.color %}--ocn-loading-color:{{ ocn_loading.color }};{% endif %}">
+<body data-phone-menu="{{ ocn_mobile.menu }}"{% if ocn_mobile.dense %} data-phone-dense{% endif %} data-ocn-spinner-size="{{ ocn_loading.spinner_size|default('normal') }}"{% if ocn_loading.text %} data-ocn-loading-text="{{ text_ocn_loading_label|escape('html_attr') }}"{% endif %} data-ocn-spinner-style="{{ ocn_loading.spinner_style|default('border') }}" data-ocn-bar-style="{{ ocn_loading.bar_style|default('moving') }}" data-ocn-loading-mode="{{ ocn_loading.mode|default('block') }}" style="--ocn-loading-thickness:{{ ocn_loading.thickness|default(3) }}px;--ocn-loading-opacity:{{ ocn_loading.opacity|default(35) }}%;{% if ocn_loading.spinner_color %}--ocn-spinner-color:{{ ocn_loading.spinner_color }};{% endif %}{% if ocn_loading.color %}--ocn-loading-color:{{ ocn_loading.color }};{% endif %}">
 <div id="container">
   {% if ocn_notice %}
     <aside class="ocn-notice" style="background-color: {{ ocn_notice.background|e }}; color: {{ ocn_notice.color|e }}">
@@ -222,7 +222,8 @@
       </div>
     </div>
   </header>
-  <nav id="ocn-tabbar" class="ocn-tabbar lg:d-none{% if not ocn_mobile.labels %} ocn-icons-only{% endif %}" aria-label="{{ text_bar_nav }}" data-ocn-i18n-aria="common/header.text_bar_nav">
+  {% if ocn_mobile.gestures %}<span class="visually-hidden" id="ocn-swipe-help">{{ ocn_phone_gestures }}</span>{% endif %}
+  <nav id="ocn-tabbar" data-bar="{{ ocn_mobile.bar }}"{% if ocn_mobile.gestures %} data-gestures aria-describedby="ocn-swipe-help"{% endif %}{% if ocn_mobile.find %} data-find="{{ ocn_phone_find|e }}" data-found="{{ ocn_phone_found|e }}" data-empty="{{ ocn_phone_empty|e }}"{% endif %} class="ocn-tabbar lg:d-none{% if not ocn_mobile.labels %} ocn-icons-only{% endif %}" aria-label="{{ text_bar_nav }}" data-ocn-i18n-aria="common/header.text_bar_nav">
     {% for key in ocn_mobile.order|keys %}
       {% if key == 'home' and ocn_mobile.home %}
         <a href="{{ home }}" data-ocn-href="home" class="ocn-tabbar__item">

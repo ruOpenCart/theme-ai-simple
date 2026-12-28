@@ -15,7 +15,9 @@ final class StyleSettings {
 
 	public static function mobileNav(mixed $settings): array {
 		$result = [];
-		foreach (['labels', 'home', 'wishlist', 'compare'] as $key) {
+		$result['bar'] = in_array($settings['bar'] ?? '', ['island','compact'], true) ? $settings['bar'] : 'classic';
+		$result['menu'] = ($settings['menu'] ?? '') === 'tiles' ? 'tiles' : 'list';
+		foreach (['labels', 'home', 'wishlist', 'compare', 'gestures', 'find', 'dense'] as $key) {
 			$value = $settings[$key] ?? null;
 			$result[$key] = in_array($value, [0, 1, '0', '1', true, false], true) ? (bool)$value : $key === 'labels';
 		}

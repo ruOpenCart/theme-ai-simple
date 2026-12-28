@@ -147,3 +147,7 @@ $_['text_ocn_compare_none'] = 'Ничего не найдено. Изменит�
 $_['text_ocn_compare_rows'] = 'Показано строк';
 $_['text_ocn_key_specs'] = 'Ключевые характеристики';
 $_['text_ocn_bundle_clear'] = 'Снять выбор дополнений';
+$_['text_ocn_mobile_find'] = 'Найти раздел';
+$_['text_ocn_mobile_empty'] = 'Разделы не найдены';
+$_['text_ocn_mobile_gestures'] = 'По панели вправо — каталог, влево — корзина.';
+$_['text_ocn_mobile_found'] = 'Найдено разделов';
