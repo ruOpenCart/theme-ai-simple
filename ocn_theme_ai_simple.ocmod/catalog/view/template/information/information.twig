@@ -13,7 +13,9 @@
       {% set page_article %}<article class="ocn-article ocn-info-page">
         <h1>{{ heading_title }}</h1>
         <div class="ocn-article-body ocn-info-text">{{ description }}</div>
-      </article>{% endset %}
+      </article>
+        {% if ocn_landing %}<section class="mt-4" data-ocn-landing>{{ ocn_landing }}</section>{% endif %}
+      {% endset %}
       {% set page_back %}{% if continue %}
         <a class="btn btn-subtle theme-secondary mt-3" href="{{ continue }}"><i class="fa-solid fa-house" aria-hidden="true"></i> {{ text_ocn_home }}</a>
       {% endif %}{% endset %}

@@ -146,6 +146,13 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		}
 
 		$data['theme_ai_simple_default'] = $this->model_setting_setting->getValue('config_theme', $store_id) === self::THEME_CODE;
+		$data['theme_ai_simple_light_js'] = $setting_info['theme_ai_simple_light_js'] ?? '1';
+		$data['theme_ai_simple_webp'] = $setting_info['theme_ai_simple_webp'] ?? '1';
+		$data['landing_map'] = $setting_info['theme_ai_simple_landings'] ?? [];
+		$this->load->model('setting/module');
+		$data['landing_modules'] = $this->model_setting_module->getModulesByCode('opencart.featured');
+		$this->load->model('catalog/information');
+		$data['landing_pages'] = $this->model_catalog_information->getInformations();
 		$data['theme_ai_simple_seo'] = $setting_info['theme_ai_simple_seo'] ?? '1';
 
 		$data['theme_ai_simple_footer_layout'] = StyleSettings::footerLayout($setting_info['theme_ai_simple_footer_layout'] ?? null);
@@ -770,7 +777,7 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 				$settings['theme_ai_simple_notice'] = $notice;
 			}
 
-			foreach (['theme_ai_simple_status', 'theme_ai_simple_seo', 'theme_ai_simple_menu_sticky', 'theme_ai_simple_menu_full_width', 'theme_ai_simple_show_preferences'] as $key) {
+			foreach (['theme_ai_simple_status', 'theme_ai_simple_seo', 'theme_ai_simple_light_js', 'theme_ai_simple_webp', 'theme_ai_simple_menu_sticky', 'theme_ai_simple_menu_full_width', 'theme_ai_simple_show_preferences'] as $key) {
 				if (isset($post[$key])) {
 					$settings[$key] = in_array($post[$key], ['1', 1], true) ? '1' : '0';
 				}
@@ -816,6 +823,18 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 				$page = $post['theme_ai_simple_pages'][$type] ?? null;
 				if (is_array($page)) {
 					$settings['theme_ai_simple_pages'][$type] = HomeLayout::page($type, $page);
+				}
+			}
+			if (is_array($post['theme_ai_simple_landings'] ?? null)) {
+				$this->load->model('setting/module');
+				$allowed = array_column($this->model_setting_module->getModulesByCode('opencart.featured'), 'module_id');
+				foreach ($post['theme_ai_simple_landings'] as $id => $module) {
+					if ((int)$id < 1 || !is_scalar($module)) continue;
+					if ((string)$module === '0') {
+						unset($settings['theme_ai_simple_landings'][(int)$id]);
+					} elseif (in_array((int)$module, $allowed)) {
+						$settings['theme_ai_simple_landings'][(int)$id] = (int)$module;
+					}
 				}
 			}
 			if (is_array($post['theme_ai_simple_home'] ?? null)) {

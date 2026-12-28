@@ -48,7 +48,7 @@ async function measure(browser, url, mobile, run) {
     const response = await page.goto(url)
     assert.equal(response.status(), 200)
     await page.evaluate(() => document.fonts.ready.then(() => true))
-    await page.waitForTimeout(550)
+    await page.waitForTimeout(850)
     const data = await page.evaluate(() => {
       const nav = performance.getEntriesByType('navigation')[0]
       const assets = performance.getEntriesByType('resource').filter(r => r.name.startsWith('http'))
@@ -56,6 +56,10 @@ async function measure(browser, url, mobile, run) {
         ...window.metrics, ttfb: nav.responseStart, load: nav.loadEventEnd,
         fcp: performance.getEntriesByName('first-contentful-paint')[0]?.startTime,
         bytes: nav.transferSize + assets.reduce((sum, r) => sum + r.transferSize, 0),
+        js: assets.filter(r => r.name.split('?')[0].endsWith('.js')).reduce((sum, r) => sum + r.decodedBodySize, 0),
+        images: assets.filter(r => r.initiatorType === 'img').reduce((sum, r) => sum + r.transferSize, 0),
+        webp: assets.filter(r => r.name.includes('/cache/ocn-webp/')).length,
+        heading: document.querySelector('h1')?.innerText,
         requests: assets.length + 1, overflow: document.body.scrollWidth > innerWidth + 1,
         logos: [...document.querySelectorAll('#logo img, #mobile-logo img')].filter(img => img.offsetWidth).length,
       }

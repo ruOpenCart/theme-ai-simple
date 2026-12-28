@@ -37,6 +37,7 @@ const splitFiles = [
   'catalog/view/javascript/photoswipe.umd.min.js',
   'catalog/view/javascript/photoswipe-lightbox.umd.min.js',
   'catalog/view/javascript/theme.js',
+  'catalog/view/javascript/store.js',
 ]
 
 const combinedFiles = [
@@ -613,11 +614,13 @@ function decodeBody(body, headers) {
 
 export default defineConfig(({ mode, command }) => {
   const combined = mode === 'combined'
+  const store = mode === 'store'
   const vanilla = command === 'serve' && mode === 'vanilla'
   const upstream = vanilla ? process.env.OCN_STORE_ORIGIN || 'http://localhost:8097' : 'http://localhost:8088'
 
   return {
     appType: 'custom',
+    resolve: { alias: store ? { [bootstrapModule]: path.join(themeRoot, 'src/store-bootstrap.js') } : {} },
     publicDir: false,
     define: { __OCN_STORE_ORIGIN__: JSON.stringify(new URL(upstream).origin) },
     plugins: [
@@ -660,13 +663,13 @@ export default defineConfig(({ mode, command }) => {
       assetsInlineLimit: 0,
       sourcemap: false,
       rollupOptions: {
-        external: combined ? [] : [bootstrapModule],
+        external: combined || store ? [] : [bootstrapModule],
         input: combined
           ? path.join(themeRoot, 'src/combined.js')
           : path.join(themeRoot, 'src/split.js'),
         output: {
           paths: { [bootstrapModule]: './bootstrap.bundle.min.js?v=' + readPackageVersions().bootstrap },
-          entryFileNames: combined ? 'javascript/combined.js' : 'javascript/theme.js',
+          entryFileNames: store ? 'javascript/store.js' : combined ? 'javascript/combined.js' : 'javascript/theme.js',
           chunkFileNames: 'javascript/[name].js',
           assetFileNames(assetInfo) {
             const names = assetInfo.names?.length ? assetInfo.names : [assetInfo.name || '']

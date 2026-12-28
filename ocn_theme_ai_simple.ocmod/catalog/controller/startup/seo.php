@@ -125,6 +125,16 @@ class Seo extends \Opencart\System\Engine\Controller {
 			$nodes[] = $this->product($data, $url, $body);
 		}
 
+		if ($view === 'information/information' && !empty($data['ocn_landing_items']) && str_contains($output, 'data-ocn-landing')) {
+			$products = [];
+			foreach ($data['ocn_landing_items'] as $item) {
+				$link = $this->decode($item['href']);
+				if (!preg_match('~^https?://~i', $link) || preg_match('/token=/i', $link)) continue;
+				$products[] = ['@type' => 'ListItem', 'position' => count($products) + 1, 'name' => $this->text($item['name']), 'url' => $link];
+			}
+			if ($products) $nodes[] = ['@type' => 'ItemList', 'name' => $this->text($data['heading_title'] ?? $title), 'itemListElement' => $products];
+		}
+
 		$items = [];
 		foreach ($data['breadcrumbs'] ?? [] as $crumb) {
 			$name = $this->text($crumb['text']) ?: $store;

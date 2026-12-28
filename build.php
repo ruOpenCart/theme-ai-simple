@@ -458,6 +458,7 @@ function verifyZip(string $zipPath, array $install): void {
 		'catalog/view/stylesheet/theme.css',
 		'catalog/view/stylesheet/typefaces.css',
 		'catalog/view/javascript/bootstrap.bundle.min.js',
+		'catalog/view/javascript/store.js',
 		'catalog/view/javascript/theme.js',
 		'catalog/view/webfonts/fa-solid-900.woff2',
 		'catalog/view/webfonts/ocn-solid.woff2',

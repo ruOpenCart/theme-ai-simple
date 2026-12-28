@@ -41,7 +41,7 @@ Please donate via PayPal to donate@opencart.com
   {% if vite_dev %}
     <script type="module" src="{{ vite_origin }}/@vite/client"></script>
   {% endif %}
-  <script type="module" src="{{ js_theme }}"></script>
+  <script type="module" src="{{ ocn_store_js ? js_store : js_theme }}"></script>
 {% endif %}
 {% for script in scripts %}
   <script src="{{ script.href }}" type="text/javascript"></script>

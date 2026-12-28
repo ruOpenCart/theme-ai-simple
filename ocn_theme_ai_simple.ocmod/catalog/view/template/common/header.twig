@@ -27,7 +27,7 @@
     <link href="{{ css_combined }}" type="text/css" rel="stylesheet" media="screen"/>
   {% else %}
     {# On narrow screens let the entry module request Bootstrap after first-screen styles and images. #}
-    {% if not vite_dev %}<link rel="modulepreload" media="(min-width: 992px)" href="{{ js_bootstrap }}"/>{% endif %}
+    {% if not vite_dev %}<link rel="modulepreload" media="(min-width: 992px)" href="{{ ocn_store_js ? js_store : js_bootstrap }}"/>{% endif %}
     <link href="{{ css_bootstrap }}" type="text/css" rel="stylesheet" media="screen"/>
     <link href="{{ css_icons }}" type="text/css" rel="stylesheet" media="screen"/>
     <link href="{{ css_theme }}" type="text/css" rel="stylesheet" media="screen" data-plain-theme/>

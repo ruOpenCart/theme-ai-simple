@@ -14,6 +14,7 @@ class Plain extends \Opencart\System\Engine\Controller {
 	private array $subscriptionStatuses = [];
 	private ?array $categoryFilters = null;
 	private array $unavailableValues = [];
+	private ?array $landingItems = null;
 	private int $productTaxClass = 0;
 	private array $optionPrices = [];
 	private bool $listingProcessed = false;
@@ -474,6 +475,10 @@ class Plain extends \Opencart\System\Engine\Controller {
 			$this->load->model('extension/ocn_theme_ai_simple/catalog/account_tools');
 			$args['ocn_tools'] = $this->model_extension_ocn_theme_ai_simple_catalog_account_tools->prepare($view, $args);
 		}
+		if ($page === 'information') $this->landing($args);
+		if ($view === 'product/thumb' && $this->landingItems !== null && !empty($args['href'])) {
+			$this->landingItems[(int)$args['product_id']] = ['name' => $args['name'], 'href' => $args['href']];
+		}
 		if (in_array($view, ['product/product', 'account/account'], true)) {
 			$args['ocn_sales'] = '';
 		}
@@ -799,6 +804,10 @@ class Plain extends \Opencart\System\Engine\Controller {
 		}
 
 		if ($route === 'extension/opencart/module/banner' || $route === 'extension/ocn_theme_ai_simple/module/banner') {
+			require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/product_images.php';
+			foreach ($args['banners'] ?? [] as $index => $banner) {
+				$args['banners'][$index]['fast_image'] = \Opencart\System\Library\Extension\OcnThemeAiSimple\ProductImages::webp($banner['image'], $this->registry);
+			}
 			$args['ocn_home'] = ($this->request->get['route'] ?? 'common/home') === 'common/home';
 		}
 
@@ -860,6 +869,8 @@ class Plain extends \Opencart\System\Engine\Controller {
 			$args['vite_dev'] = $dev;
 			$args['vite_origin'] = $origin;
 			$args['combine'] = !$dev && $combine;
+			$args['ocn_store_js'] = !$dev && !$combine && (string)$this->config->get('theme_ai_simple_light_js') !== '0'
+				&& in_array($this->request->get['route'] ?? 'common/home', ['common/home','product/category','product/product','product/manufacturer.info','product/special','product/search','information/information'], true);
 			$args['ocn_gallery_assets'] = in_array($this->request->get['route'] ?? '', ['product/product', 'product/compare'], true);
 			$args['ocn_solid_version'] = $this->fileVersion('catalog/view/webfonts/ocn-solid.woff2');
 			$args['ocn_regular_version'] = $this->fileVersion('catalog/view/webfonts/ocn-regular.woff2');
@@ -877,6 +888,7 @@ class Plain extends \Opencart\System\Engine\Controller {
 				$args['css_icons'] = $this->versioned($base . 'stylesheet/fontawesome.min.css', $versions['fontawesome']);
 				$args['css_theme'] = $this->versioned($base . 'stylesheet/theme.css', $this->fileVersion('catalog/view/stylesheet/theme.css'));
 				$args['js_bootstrap'] = $this->versioned($base . 'javascript/bootstrap.bundle.min.js', $versions['bootstrap']);
+				$args['js_store'] = $this->versioned($base . 'javascript/store.js', $this->fileVersion('catalog/view/javascript/store.js'));
 				$args['js_theme'] = $this->versioned($base . 'javascript/theme.js', $this->fileVersion('catalog/view/javascript/theme.js'));
 				$args['css_photoswipe'] = $this->versioned($base . 'stylesheet/photoswipe.css', $versions['photoswipe']);
 				$args['js_photoswipe'] = $this->versioned($base . 'javascript/photoswipe.umd.min.js', $versions['photoswipe']);
@@ -940,6 +952,26 @@ class Plain extends \Opencart\System\Engine\Controller {
 			}
 
 			$args[$key] = $kept;
+		}
+	}
+
+	// Reuse the core Featured controller so permissions, taxes and prices follow the current visitor.
+	private function landing(array &$args): void {
+		$id = (int)($this->request->get['information_id'] ?? 0);
+		$module = (int)($this->config->get('theme_ai_simple_landings')[$id] ?? 0);
+		if (!$module || (!empty($args['ocn_page']['enabled']) && ($args['ocn_page']['blocks']['article']['device'] ?? '') === 'hidden')) return;
+		$row = $this->db->query("SELECT setting FROM " . DB_PREFIX . "module WHERE module_id=" . $module . " AND code='opencart.featured'")->row;
+		$settings = json_decode($row['setting'] ?? '', true);
+		if (empty($settings['status']) || empty($settings['product']) || !is_array($settings['product'])) return;
+
+		$settings['axis'] = 'horizontal';
+		$settings['product'] = array_slice(array_unique(array_map('intval', $settings['product'])), 0, max(1, min(48, (int)($settings['limit'] ?? 4))));
+		$this->landingItems = [];
+		try {
+			$args['ocn_landing'] = $this->load->controller('extension/opencart/module/featured', $settings);
+			if ($args['ocn_landing']) $args['ocn_landing_items'] = array_values($this->landingItems);
+		} finally {
+			$this->landingItems = null;
 		}
 	}
 

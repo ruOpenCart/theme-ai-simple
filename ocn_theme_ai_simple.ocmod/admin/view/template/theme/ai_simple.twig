@@ -156,6 +156,25 @@
           {% for kind, layout in page_layouts %}
             {% set name = 'theme_ai_simple_pages[' ~ kind ~ ']' %}
             <div data-page-editor="{{ kind }}"{% if not loop.first %} hidden{% endif %}>
+              {% if kind == 'information' %}
+                <fieldset class="border rounded p-3 my-3" data-landings>
+                  <legend class="h5">{{ entry_landings }}</legend>
+                  <p class="text-body-secondary">{{ help_landings }}</p>
+                  {% for info in landing_pages %}
+                    <div class="row align-items-center mb-2">
+                      <label class="col-sm-5" for="landing-{{ info.information_id }}">{{ info.title|striptags|e }} · #{{ info.information_id }}</label>
+                      <div class="col-sm-7">
+                        <select id="landing-{{ info.information_id }}" class="form-select" name="theme_ai_simple_landings[{{ info.information_id }}]">
+                          <option value="0">{{ text_no_landing }}</option>
+                          {% for item in landing_modules %}
+                            <option value="{{ item.module_id }}"{% if landing_map[info.information_id] == item.module_id %} selected{% endif %}>{{ item.name|e }} · #{{ item.module_id }}</option>
+                          {% endfor %}
+                        </select>
+                      </div>
+                    </div>
+                  {% endfor %}
+                </fieldset>
+              {% endif %}
               <input type="hidden" name="{{ name }}[enabled]" value="0"/>
               {{ _self.toggle('pages-' ~ kind, name ~ '[enabled]', '1', layout.enabled, pages_use, pages_help) }}
               <div class="d-flex flex-wrap gap-2 my-3">
@@ -170,6 +189,10 @@
         <section id="theme-general" role="tabpanel" tabindex="0" aria-labelledby="ai-tab-general">
           <input type="hidden" name="theme_default" value="0"/>
           {{ _self.toggle('default', 'theme_default', '1', theme_ai_simple_default, text_default_theme, help_default) }}
+          {% for option in ['light_js', 'webp'] %}
+            <input type="hidden" name="theme_ai_simple_{{ option }}" value="0"/>
+            {{ _self.toggle(option, 'theme_ai_simple_' ~ option, '1', _context['theme_ai_simple_' ~ option], _context['entry_' ~ option], _context['help_' ~ option]) }}
+          {% endfor %}
           <input type="hidden" name="theme_ai_simple_seo" value="0"/>
           {{ _self.toggle('seo', 'theme_ai_simple_seo', '1', theme_ai_simple_seo, entry_seo, help_seo) }}
         </section>

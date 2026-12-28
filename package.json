@@ -6,8 +6,8 @@
     "dev": "vite --mode vanilla",
     "dev:vanilla": "vite --mode vanilla",
     "dev:re": "vite",
-    "build": "vite build",
-    "build:combined": "vite build && vite build --mode combined",
+    "build": "vite build && vite build --mode store",
+    "build:combined": "npm run build && vite build --mode combined",
     "preview": "vite preview"
   },
   "dependencies": {
