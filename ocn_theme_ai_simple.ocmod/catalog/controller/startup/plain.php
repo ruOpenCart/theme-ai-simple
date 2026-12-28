@@ -474,6 +474,13 @@ class Plain extends \Opencart\System\Engine\Controller {
 			$this->load->model('extension/ocn_theme_ai_simple/catalog/account_tools');
 			$args['ocn_tools'] = $this->model_extension_ocn_theme_ai_simple_catalog_account_tools->prepare($view, $args);
 		}
+		if (in_array($view, ['product/product', 'account/account'], true)) {
+			$args['ocn_sales'] = '';
+		}
+		if ($view === 'account/account' && !empty($args['reward']) && $this->customer->isLogged()) {
+			$this->load->model('account/reward');
+			$args['ocn_points'] = $this->model_account_reward->getRewardTotal((int)$this->customer->getId());
+		}
 		if ($view === 'product/product') {
 			$design = $this->config->get('theme_ai_simple_product_design');
 			$args['ocn_product_design'] = in_array($design, ['studio','technical'], true) ? $design : 'classic';

@@ -708,6 +708,29 @@ dialog.ocn-product-video a { color: var(--ocn-focus); }
   overflow-wrap: anywhere;
 }
 
+.ocn-sales {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: .875rem;
+  margin-block: 1rem 1.5rem;
+}
+.ocn-sales [data-sales] {
+  border-radius: 1rem !important;
+  margin: 0 !important;
+  padding: 1.1rem !important;
+  background: var(--ocn-tint);
+  border: 0 !important;
+}
+.ocn-sales h2 {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.ocn-sales form > span { width: 100%; }
+.ocn-sales form > label { max-width: 9rem; }
+.ocn-sales form button { border-radius: .75rem; }
+.ocn-sales form .btn-primary { color: #fff !important; background: #1457c5 !important; }
+.ocn-sales form .btn-primary:hover { background: #10459a !important; }
+.ocn-sales code { font-size: 1rem; color: inherit; }
 .ocn-tree {
   --tree-accent: color-mix(in srgb, var(--ocn-focus) 80%, var(--ocn-ink));
   --tree-wash: color-mix(in srgb, var(--ocn-blue) 9%, var(--ocn-panel));
