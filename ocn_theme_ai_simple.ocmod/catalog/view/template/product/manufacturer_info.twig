@@ -9,10 +9,10 @@
     {% endfor %}
   </ul>
   <div class="row">{{ column_left }}
-    <div id="content" class="col">{{ content_top }}
-      <div class="ocn-category-intro"><h1>{{ heading_title }}</h1></div>
-      {% include 'extension/ocn_theme_ai_simple/catalog/view/template/product/catalogue.twig' with {listing: 'product/manufacturer'} %}
-      {{ content_bottom }}
+    <div id="content" class="col">
+      {% set page_intro %}<div class="ocn-category-intro"><h1>{{ heading_title }}</h1></div>{% endset %}
+      {% set page_listing %}{% include 'extension/ocn_theme_ai_simple/catalog/view/template/product/catalogue.twig' with {listing: 'product/manufacturer'} %}{% endset %}
+      {% include 'extension/ocn_theme_ai_simple/catalog/view/template/common/page_blocks.twig' with {layout: ocn_page, sections: {top: content_top, intro: page_intro, listing: page_listing, bottom: content_bottom}} only %}
     </div>
     {{ column_right }}
   </div>

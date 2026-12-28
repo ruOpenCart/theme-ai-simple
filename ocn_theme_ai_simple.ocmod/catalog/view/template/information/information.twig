@@ -9,15 +9,15 @@
     {% endfor %}
   </ul>
   <div class="row">{{ column_left }}
-    <div id="content" class="col">{{ content_top }}
-      <article class="ocn-article ocn-info-page">
+    <div id="content" class="col">
+      {% set page_article %}<article class="ocn-article ocn-info-page">
         <h1>{{ heading_title }}</h1>
         <div class="ocn-article-body ocn-info-text">{{ description }}</div>
-      </article>
-      {% if continue %}
+      </article>{% endset %}
+      {% set page_back %}{% if continue %}
         <a class="btn btn-subtle theme-secondary mt-3" href="{{ continue }}"><i class="fa-solid fa-house" aria-hidden="true"></i> {{ text_ocn_home }}</a>
-      {% endif %}
-      {{ content_bottom }}</div>
+      {% endif %}{% endset %}
+      {% include 'extension/ocn_theme_ai_simple/catalog/view/template/common/page_blocks.twig' with {layout: ocn_page, sections: {top: content_top, article: page_article, back: page_back, bottom: content_bottom}} only %}</div>
     {{ column_right }}</div>
 </div>
 {{ footer }}

@@ -2,6 +2,23 @@
 namespace Opencart\System\Library\Extension\OcnThemeAiSimple;
 
 final class HomeLayout {
+    public const PAGES = [
+        'category' => ['top', 'intro', 'children', 'listing', 'bottom'],
+        'manufacturer' => ['top', 'intro', 'listing', 'bottom'],
+        'information' => ['top', 'article', 'back', 'bottom']
+    ];
+
+    public static function page(string $type, mixed $input): array {
+        $keys = self::PAGES[$type] ?? [];
+        $input = is_array($input) ? $input : [];
+        $blocks = self::order(array_fill_keys($keys, []), $input);
+        foreach (['listing', 'article', 'intro'] as $key) {
+            if (isset($blocks[$key])) $blocks[$key]['device'] = 'all';
+        }
+        if (isset($blocks['listing'])) $blocks['listing']['width'] = '12';
+        return ['enabled' => (int)(($input['enabled'] ?? 0) == 1), 'blocks' => $blocks];
+    }
+
     // Only routes already assigned by Design > Layouts are eligible.
     public static function blocks(object $db, int $store, int $fallback, mixed $settings): array {
         $route = $db->query("SELECT layout_id FROM " . DB_PREFIX . "layout_route WHERE store_id = " . $store . " AND 'common/home' LIKE route ORDER BY route DESC LIMIT 1");

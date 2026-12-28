@@ -9,8 +9,8 @@
     {% endfor %}
   </ul>
   <div class="row">{{ column_left }}
-    <div id="content" class="col">{{ content_top }}
-      <div class="ocn-category-intro">
+    <div id="content" class="col">
+      {% set page_intro %}<div class="ocn-category-intro">
         {% if image %}
           <img src="{{ image }}" alt="" data-ocn-alt="heading_title"/>
         {% endif %}
@@ -20,17 +20,16 @@
             <div class="ocn-category-description" data-ocn-field-html="description">{{ description }}</div>
           {% endif %}
         </div>
-      </div>
-      {% if categories %}
+      </div>{% endset %}
+      {% set page_children %}{% if categories %}
         <nav class="ocn-subcategories" aria-label="{{ text_ocn_children }}">
           {% for category in categories %}
             <a href="{{ category.href }}" data-ocn-refine="{{ loop.index0 }}">{{ category.name }} <i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
           {% endfor %}
         </nav>
-      {% endif %}
-
-      {% include 'extension/ocn_theme_ai_simple/catalog/view/template/product/catalogue.twig' with {listing: 'product/category'} %}
-      {{ content_bottom }}
+      {% endif %}{% endset %}
+      {% set page_listing %}{% include 'extension/ocn_theme_ai_simple/catalog/view/template/product/catalogue.twig' with {listing: 'product/category'} %}{% endset %}
+      {% include 'extension/ocn_theme_ai_simple/catalog/view/template/common/page_blocks.twig' with {layout: ocn_page, sections: {top: content_top, intro: page_intro, children: page_children, listing: page_listing, bottom: content_bottom}} only %}
     </div>
     {{ column_right }}
   </div>

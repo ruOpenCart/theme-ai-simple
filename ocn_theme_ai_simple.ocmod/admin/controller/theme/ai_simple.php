@@ -184,6 +184,9 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$data['catalog_columns'] = StyleSettings::catalogColumns($setting_info['theme_ai_simple_catalog_columns'] ?? []);
 		$data['checkout_optional'] = CheckoutFields::OPTIONAL;
 		$data['checkout_fields'] = CheckoutFields::normalize($setting_info['theme_ai_simple_checkout'] ?? null);
+		foreach (HomeLayout::PAGES as $type => $keys) {
+			$data['page_layouts'][$type] = HomeLayout::page($type, $setting_info['theme_ai_simple_pages'][$type] ?? []);
+		}
 		$data['home_integrations'] = $this->integrations($store_id);
 		$data['home_enabled'] = $setting_info['theme_ai_simple_home']['enabled'] ?? 0;
 		$data['home_blocks'] = HomeLayout::blocks($this->db, $store_id, (int)$this->config->get('config_layout_id'), $setting_info['theme_ai_simple_home'] ?? []);
@@ -793,6 +796,12 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 			}
 			if (isset($post['theme_ai_simple_gallery_layout'])) {
 				$settings['theme_ai_simple_gallery_layout'] = in_array($post['theme_ai_simple_gallery_layout'], ['wide','right'], true) ? $post['theme_ai_simple_gallery_layout'] : 'standard';
+			}
+			foreach (HomeLayout::PAGES as $type => $keys) {
+				$page = $post['theme_ai_simple_pages'][$type] ?? null;
+				if (is_array($page)) {
+					$settings['theme_ai_simple_pages'][$type] = HomeLayout::page($type, $page);
+				}
 			}
 			if (is_array($post['theme_ai_simple_home'] ?? null)) {
 				$settings['theme_ai_simple_home'] = HomeLayout::clean($post['theme_ai_simple_home']);

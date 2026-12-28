@@ -458,6 +458,17 @@ class Plain extends \Opencart\System\Engine\Controller {
 	}
 
 	public function event(string &$route, array &$args, mixed &$output): void {
+		$page = match ($route) {
+			'product/category', 'extension/ocn_theme_ai_simple/product/category' => 'category',
+			'product/manufacturer_info', 'extension/ocn_theme_ai_simple/product/manufacturer_info' => 'manufacturer',
+			'information/information', 'extension/ocn_theme_ai_simple/information/information' => 'information',
+			default => null
+		};
+		if ($page && !empty($this->config->get('theme_ai_simple_pages')[$page]['enabled'])) {
+			require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/home_layout.php';
+			$args['ocn_page'] = \Opencart\System\Library\Extension\OcnThemeAiSimple\HomeLayout::page($page, $this->config->get('theme_ai_simple_pages')[$page]);
+		}
+
 		$view = str_replace('extension/ocn_theme_ai_simple/', '', $route);
 		if (in_array($view, ['account/account','account/order_info','account/order_list','account/address_list','common/cart'], true)) {
 			$this->load->model('extension/ocn_theme_ai_simple/catalog/account_tools');

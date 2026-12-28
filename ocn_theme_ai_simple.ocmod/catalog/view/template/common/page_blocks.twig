@@ -1,0 +1,13 @@
+{% if layout.enabled %}
+  <div class="ocn-home-grid ocn-page-grid">
+    {% for key, block in layout.blocks %}
+      {% if block.device != 'hidden' and sections[key]|trim != '' %}
+        <div data-page-block="{{ key }}" data-device="{{ block.device }}" data-span="{{ block.width }}" style="--ocn-span:{{ block.width }}">
+          <div data-tone="{{ block.tone }}" class="{{ block.tone == 'muted' ? 'bg-body-tertiary rounded-3' : (block.tone == 'accent' ? 'bg-primary-subtle rounded-3' : '') }}" style="padding:{{ block.space }}px">{{ sections[key] }}</div>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+{% else %}
+  {% for section in sections %}{{ section }}{% endfor %}
+{% endif %}

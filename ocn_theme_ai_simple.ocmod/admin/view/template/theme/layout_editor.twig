@@ -1,0 +1,29 @@
+          <div class="row g-3">
+            <div class="col-xl-8"><div data-blocks>
+              {% for key, block in layout_blocks %}
+                <div data-block="{{ key }}" class="border rounded p-3 mb-2">
+                  <div class="d-flex align-items-center mb-2 gap-1">
+                    <strong draggable="true" class="me-auto text-break" style="cursor:grab">⠿ {{ page_type ? _context['pages_' ~ key] : block.label|e }}</strong>
+                    {% for move in ['up','down'] %}<button type="button" class="btn btn-sm btn-light" data-move="{{ move }}" aria-label="{{ _context['home_' ~ move] }}"> {{ move == 'up' ? '↑' : '↓' }} </button>{% endfor %}
+                  </div>
+                  <div class="row g-2">
+                    {% for field, choices in {width:{'12':'100%', '8':'⅔', '6':'½', '4':'⅓'},tone:{none: home_none, muted: home_muted, accent: home_accent},space:{'0':'0 px','8':'8 px','16':'16 px','24':'24 px','32':'32 px'},device:{all:home_all,desktop:home_desktop,phone:home_phone,hidden:home_hidden}} %}
+                      <label class="col-6 col-md-3">{{ _context['home_' ~ field] }}
+                        <select class="form-select" name="{{ prefix }}[blocks][{{ key }}][{{ field }}]">
+                           {% if page_type and ((field == 'device' and key in ['intro','article','listing']) or (field == 'width' and key == 'listing')) %}
+                            {% set choices = field == 'width' ? {'12':'100%'} : {all: home_all} %}
+                          {% endif %}
+                          {% for value, title in choices %}<option value="{{ value }}"{% if block[field] == value %} selected{% endif %}>{{ title }}</option>{% endfor %}
+                        </select>
+                      </label>
+                    {% endfor %}
+                  </div>
+                </div>
+              {% endfor %}
+            </div></div>
+            <div class="col-xl-4"><div class="border rounded p-3">
+              <h4>{{ home_preview }}</h4>
+              <label class="mb-3"><input type="checkbox" data-phone> {{ home_phone }}</label>
+              <div data-grid style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin:auto"></div>
+            </div></div>
+          </div>

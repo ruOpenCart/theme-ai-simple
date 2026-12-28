@@ -133,7 +133,7 @@
             data-risk-reset="{{ text_risk_reset|e }}" data-discard="{{ text_discard }}" data-saving="{{ text_saving }}" data-error-save="{{ error_save }}"
             data-error-palette="{{ error_palette }}" data-error-color="{{ error_color }}">
         <div class="ai-tabs" role="tablist" aria-label="{{ text_edit }}">
-          {% for id, caption in {general: tab_general, home: home_tab, style: tab_style, palette: text_palette, menu: tab_menu, footer: tab_footer, notice: tab_notice, catalog: tab_catalog, product: tab_product, checkout: tab_checkout, loading: tab_loading, customers: tab_customers, settings_history: tab_settings_history, settings_backups: tab_settings_backups, version: tab_version} %}
+          {% for id, caption in {general: tab_general, home: home_tab, pages: pages_tab, style: tab_style, palette: text_palette, menu: tab_menu, footer: tab_footer, notice: tab_notice, catalog: tab_catalog, product: tab_product, checkout: tab_checkout, loading: tab_loading, customers: tab_customers, settings_history: tab_settings_history, settings_backups: tab_settings_backups, version: tab_version} %}
             <button type="button" id="ai-tab-{{ id }}" role="tab" aria-controls="theme-{{ id }}" aria-selected="{{ loop.first ? 'true' : 'false' }}"{% if not loop.first %} tabindex="-1"{% endif %}>{{ caption }}</button>
           {% endfor %}
         </div>
@@ -144,32 +144,28 @@
             <button type="button" class="btn btn-outline-primary" data-preset="wide">{{ home_wide }}</button>
             <button type="button" class="btn btn-outline-primary" data-preset="split">{{ home_split }}</button>
           </div>
-          <div class="row g-3">
-            <div class="col-xl-8"><div data-blocks>
-              {% for key, block in home_blocks %}
-                <div data-block="{{ key }}" class="border rounded p-3 mb-2">
-                  <div class="d-flex align-items-center mb-2 gap-1">
-                    <strong draggable="true" class="me-auto text-break" style="cursor:grab">⠿ {{ block.label|e }}</strong>
-                    {% for move in ['up','down'] %}<button type="button" class="btn btn-sm btn-light" data-move="{{ move }}" aria-label="{{ _context['home_' ~ move] }}"> {{ move == 'up' ? '↑' : '↓' }} </button>{% endfor %}
-                  </div>
-                  <div class="row g-2">
-                    {% for field, choices in {width:{'12':'100%', '8':'⅔', '6':'½', '4':'⅓'},tone:{none: home_none, muted: home_muted, accent: home_accent},space:{'0':'0 px','8':'8 px','16':'16 px','24':'24 px','32':'32 px'},device:{all:home_all,desktop:home_desktop,phone:home_phone,hidden:home_hidden}} %}
-                      <label class="col-6 col-md-3">{{ _context['home_' ~ field] }}
-                        <select class="form-select" name="theme_ai_simple_home[blocks][{{ key }}][{{ field }}]">
-                          {% for value, title in choices %}<option value="{{ value }}"{% if block[field] == value %} selected{% endif %}>{{ title }}</option>{% endfor %}
-                        </select>
-                      </label>
-                    {% endfor %}
-                  </div>
-                </div>
-              {% endfor %}
-            </div></div>
-            <div class="col-xl-4"><div class="border rounded p-3">
-              <h4>{{ home_preview }}</h4>
-              <label class="mb-3"><input type="checkbox" data-phone> {{ home_phone }}</label>
-              <div data-grid style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin:auto"></div>
-            </div></div>
+          {% include 'extension/ocn_theme_ai_simple/admin/view/template/theme/layout_editor.twig' with {layout_blocks: home_blocks, prefix:'theme_ai_simple_home',page_type:''} %}
+        </section>
+        <section id="theme-pages" role="tabpanel" tabindex="0" aria-labelledby="ai-tab-pages" hidden>
+          <div class="row align-items-center g-2 my-3">
+            <label class="col-md-3 col-form-label" for="ai-page-kind">{{ pages_kind }}</label>
+            <div class="col-md-6"><select class="form-select" id="ai-page-kind">
+              {% for kind in page_layouts|keys %}<option value="{{ kind }}">{{ _context['pages_' ~ kind] }}</option>{% endfor %}
+            </select></div>
           </div>
+          {% for kind, layout in page_layouts %}
+            {% set name = 'theme_ai_simple_pages[' ~ kind ~ ']' %}
+            <div data-page-editor="{{ kind }}"{% if not loop.first %} hidden{% endif %}>
+              <input type="hidden" name="{{ name }}[enabled]" value="0"/>
+              {{ _self.toggle('pages-' ~ kind, name ~ '[enabled]', '1', layout.enabled, pages_use, pages_help) }}
+              <div class="d-flex flex-wrap gap-2 my-3">
+                <button type="button" class="btn btn-outline-primary" data-preset="default">{{ pages_default }}</button>
+                <button type="button" class="btn btn-outline-primary" data-preset="feature">{{ pages_feature }}</button>
+                <button type="button" class="btn btn-outline-primary" data-preset="columns">{{ pages_columns }}</button>
+              </div>
+              {% include 'extension/ocn_theme_ai_simple/admin/view/template/theme/layout_editor.twig' with {layout_blocks: layout.blocks, prefix:name, page_type:kind} %}
+            </div>
+          {% endfor %}
         </section>
         <section id="theme-general" role="tabpanel" tabindex="0" aria-labelledby="ai-tab-general">
           <input type="hidden" name="theme_default" value="0"/>
@@ -1021,7 +1017,7 @@
     </div>
   </div>
 </div>
-<script src="../extension/ocn_theme_ai_simple/admin/view/javascript/home-layout.js" defer></script>
+<script src="../extension/ocn_theme_ai_simple/admin/view/javascript/home-layout.js?v=140" defer></script>
 <script src="../extension/ocn_theme_ai_simple/admin/view/javascript/product-tabs.js?v={{ product_tabs_version }}" defer></script>
 <script src="../extension/ocn_theme_ai_simple/admin/view/javascript/linked-variants.js?v={{ variants_version }}" defer></script>
 <script src="../extension/ocn_theme_ai_simple/admin/view/javascript/bundles.js?v={{ bundles_version }}" defer></script>
