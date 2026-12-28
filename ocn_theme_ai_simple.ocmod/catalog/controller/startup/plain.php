@@ -475,6 +475,8 @@ class Plain extends \Opencart\System\Engine\Controller {
 			$args['ocn_tools'] = $this->model_extension_ocn_theme_ai_simple_catalog_account_tools->prepare($view, $args);
 		}
 		if ($view === 'product/product') {
+			$design = $this->config->get('theme_ai_simple_product_design');
+			$args['ocn_product_design'] = in_array($design, ['studio','technical'], true) ? $design : 'classic';
 			$args['ocn_gallery_layout'] = $this->config->get('theme_ai_simple_gallery_layout') ?: 'standard';
 		}
 		if ($view === 'product/thumb' || $view === 'product/product') {
@@ -601,6 +603,7 @@ class Plain extends \Opencart\System\Engine\Controller {
 				$this->load->model('extension/ocn_theme_ai_simple/catalog/bundle');
 				$args['ocn_bundle'] = $this->model_extension_ocn_theme_ai_simple_catalog_bundle->getBundle($id);
 				if ($args['ocn_bundle']) {
+					$args['ocn_bundle']['href'] = $this->url->link('product/product', ['product_id' => $id, 'language' => $this->config->get('config_language')]) . '#bundle';
 					$this->load->language('extension/ocn_theme_ai_simple/theme/phone');
 					foreach ($this->language->all() as $key => $value) {
 						if (str_contains($key, '_ocn_bundle_')) $args[$key] = $value;
@@ -1177,6 +1180,10 @@ class Plain extends \Opencart\System\Engine\Controller {
 			'text_ocn_move_left' => $ru ? 'Переместить влево' : 'Move left',
 			'text_ocn_move_right' => $ru ? 'Переместить вправо' : 'Move right',
 			'text_ocn_profile'  => $ru ? 'Профиль' : 'Profile',
+			'text_ocn_compare_find' => $ru ? 'Найти характеристику или значение' : 'Find a specification or value',
+			'text_ocn_compare_none' => $ru ? 'Ничего не найдено. Измените запрос или условия сравнения.' : 'No matches. Change the search or comparison settings.',
+			'text_ocn_compare_rows' => $ru ? 'Показано строк' : 'Rows shown',
+			'text_ocn_key_specs' => $ru ? 'Ключевые характеристики' : 'Key specifications',
 			'text_ocn_differences' => $ru ? 'Только различия' : 'Differences only',
 			'text_ocn_diff_count' => $ru ? 'Различий' : 'Differences',
 			'text_ocn_no_differences' => $ru ? 'Все характеристики совпадают.' : 'All specifications match.',

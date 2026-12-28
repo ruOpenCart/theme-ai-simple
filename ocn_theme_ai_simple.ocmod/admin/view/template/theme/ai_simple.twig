@@ -536,6 +536,12 @@
           </div>
         </section>
         <section id="theme-product" role="tabpanel" tabindex="0" aria-labelledby="ai-tab-product" hidden>
+          <label class="d-block mb-3">{{ entry_product_design }}
+            <select name="theme_ai_simple_product_design" class="form-select" id="product-design">
+              {% for style in ['classic','studio','technical'] %}<option value="{{ style }}"{% if product_design == style %} selected{% endif %}>{{ _context['product_design_' ~ style] }}</option>{% endfor %}
+            </select>
+            <span class="form-text">{{ help_product_design }}</span>
+          </label>
           <label class="d-block mb-3">{{ home_gallery }}
             <select name="theme_ai_simple_gallery_layout" class="form-select">
               {% for layout in ['standard','right','wide'] %}<option value="{{ layout }}"{% if gallery_layout == layout %} selected{% endif %}>{{ _context['home_gallery_' ~ layout] }}</option>{% endfor %}

@@ -121,7 +121,15 @@ function setupDifferences(panel) {
 
   const rows = [...panel.querySelectorAll('[data-compare-row]')]
   const count = panel.querySelector('[data-compare-count]')
+  const find = panel.querySelector('[data-compare-find]')
+  const shown = panel.querySelector('[data-compare-shown]')
+  const empty = panel.querySelector('[data-compare-empty]')
+  const same = empty?.textContent
+  if (find) find.parentElement.hidden = false
+  const normalize = value => value.normalize().toLocaleLowerCase().replace(/\s+/gu, ' ').trim()
   const update = () => {
+    const needle = normalize(find?.value || '')
+    let visible = 0
     const different = new Set()
     const missing = new Set()
     for (const row of rows) {
@@ -138,13 +146,21 @@ function setupDifferences(panel) {
         group = row
         group.hidden = true
       } else {
-        row.hidden = missing.has(row) || (only && !different.has(row))
+        const matches = !needle || normalize(group?.textContent || '').includes(needle) ||
+          [...row.children].some(cell => !cell.hidden && normalize(cell.textContent).includes(needle))
+        row.hidden = !matches || missing.has(row) || (only && !different.has(row))
+        row.classList.toggle('ocn-different', different.has(row))
+        if (!row.hidden) visible++
         if (group && !row.hidden) group.hidden = false
       }
     }
-    const empty = panel.querySelector('[data-compare-empty]')
-    if (empty) empty.hidden = !only || different.size > 0
+    if (shown) shown.textContent = String(visible)
+    if (empty) {
+      empty.textContent = needle ? empty.dataset.none : same
+      empty.hidden = visible > 0 || (!needle && !only)
+    }
   }
+  find?.addEventListener('input', update)
   toggle.addEventListener('change', update)
   update()
   return update

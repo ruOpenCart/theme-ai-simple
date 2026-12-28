@@ -1,4 +1,4 @@
-<section class="ocn-bundle" id="bundle" aria-labelledby="bundle-title">
+<section class="ocn-bundle" id="bundle" tabindex="-1" aria-labelledby="bundle-title">
   <div class="ocn-bundle-heading">
     <h2 id="bundle-title">{{ text_ocn_bundle_title }}</h2>
     <span aria-label="{{ text_ocn_bundle_offer }} {{ ocn_bundle.discount }}%">−{{ ocn_bundle.discount }}%</span>
@@ -8,6 +8,10 @@
     <input type="hidden" name="product_id" value="{{ ocn_bundle.product_id }}">
     <input type="hidden" name="bundle_token" value="{{ ocn_bundle.token }}">
     <div class="ocn-bundle-items">
+      <div class="ocn-bundle-tools" hidden>
+        <span role="status">{{ text_ocn_bundle_count }} · <b data-bundle-count></b></span>
+        <button type="button" class="btn btn-subtle theme-primary" data-bundle-all data-include="{{ text_ocn_bundle_all }}" data-clear="{{ text_ocn_bundle_clear }}">{{ text_ocn_bundle_all }}</button>
+      </div>
       {% for row in ocn_bundle.products %}
         <div class="ocn-bundle-item" data-bundle-row="{{ row.product_id }}">
           <div class="ocn-bundle-choice">

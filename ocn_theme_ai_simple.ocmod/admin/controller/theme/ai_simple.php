@@ -193,6 +193,7 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$data['home_integrations'] = $this->integrations($store_id);
 		$data['home_enabled'] = $setting_info['theme_ai_simple_home']['enabled'] ?? 0;
 		$data['home_blocks'] = HomeLayout::blocks($this->db, $store_id, (int)$this->config->get('config_layout_id'), $setting_info['theme_ai_simple_home'] ?? []);
+		$data['product_design'] = $setting_info['theme_ai_simple_product_design'] ?? 'classic';
 		$data['gallery_layout'] = $setting_info['theme_ai_simple_gallery_layout'] ?? 'standard';
 		$data['catalog_pagination'] = $setting_info['theme_ai_simple_catalog_pagination'] ?? 'pages';
 		$data['catalog_filter_mode'] = ($setting_info['theme_ai_simple_catalog_filter_mode'] ?? '') === 'standard' ? 'standard' : 'combined';
@@ -803,6 +804,10 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 
 			if (isset($post['theme_ai_simple_catalog_pagination'])) {
 				$settings['theme_ai_simple_catalog_pagination'] = in_array($post['theme_ai_simple_catalog_pagination'], ['auto','more'], true) ? $post['theme_ai_simple_catalog_pagination'] : 'pages';
+			}
+			if (isset($post['theme_ai_simple_product_design'])) {
+				$design = $post['theme_ai_simple_product_design'];
+				$settings['theme_ai_simple_product_design'] = in_array($design, ['studio','technical'], true) ? $design : 'classic';
 			}
 			if (isset($post['theme_ai_simple_gallery_layout'])) {
 				$settings['theme_ai_simple_gallery_layout'] = in_array($post['theme_ai_simple_gallery_layout'], ['wide','right'], true) ? $post['theme_ai_simple_gallery_layout'] : 'standard';

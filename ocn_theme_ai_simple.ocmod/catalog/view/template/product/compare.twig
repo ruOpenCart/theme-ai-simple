@@ -35,6 +35,10 @@
               {% endfor %}
             </div>
           {% endif %}
+          <div class="ocn-compare-search" hidden>
+            <input class="form-control" type="search" data-compare-find placeholder="{{ text_ocn_compare_find }}" aria-label="{{ text_ocn_compare_find }}" aria-controls="compare-scroll">
+            <span role="status">{{ text_ocn_compare_rows }} · <b data-compare-shown></b></span>
+          </div>
           <div id="compare-scroll" class="ocn-compare-scroll" data-compare-scroll tabindex="0" role="region" aria-label="{{ heading_title }}">
             <table class="ocn-compare-grid" style="--ocn-compare-n: {{ products|length }}" aria-label="{{ heading_title }}">
               <thead>
@@ -126,7 +130,7 @@
               {% endfor %}
             </table>
           </div>
-          <p class="ocn-compare-note" data-compare-empty hidden role="status">{{ text_ocn_no_differences }}</p>
+          <p class="ocn-compare-note" data-compare-empty data-none="{{ text_ocn_compare_none }}" hidden role="status">{{ text_ocn_no_differences }}</p>
         {% else %}
           <div class="ocn-category-empty">
             <i class="fa-solid fa-arrow-right-arrow-left" aria-hidden="true"></i>

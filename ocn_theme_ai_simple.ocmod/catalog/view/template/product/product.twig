@@ -16,7 +16,7 @@
   <div class="row">{{ column_left }}
     <div id="content" class="col">
       {{ content_top }}
-      <div class="ocn-item-layout" data-ocn-gallery-layout="{{ ocn_gallery_layout|default('standard')|e }}">
+      <div class="ocn-item-layout" data-product-design="{{ ocn_product_design }}" data-ocn-gallery-layout="{{ ocn_gallery_layout|default('standard')|e }}">
         <div class="ocn-item-heading">
           {% include 'extension/ocn_theme_ai_simple/catalog/view/template/product/badges.twig' %}
           <div class="ocn-item-title">
@@ -70,6 +70,24 @@
             {% include 'extension/ocn_theme_ai_simple/catalog/view/template/product/price.twig' %}
             <div class="ocn-stock"><span class="visually-hidden" data-ocn-i18n="product/product.text_stock">{{ text_stock }}</span> <span data-ocn-field="stock">{{ stock }}</span></div>
           </div>
+          {% if ocn_bundle %}
+            <a class="ocn-bundle-jump" href="{{ ocn_bundle.href }}"><i class="fa-solid fa-box-open" aria-hidden="true"></i>{{ text_ocn_bundle_title }} <strong>−{{ ocn_bundle.discount }}%</strong><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></a>
+          {% endif %}
+          {% if ocn_product_design == 'technical' and 'specification' in ocn_product_tabs|map(tab => tab.id) %}
+            {% set highlights = [] %}
+            {% for group in attribute_groups %}
+              {% for attr in group.attribute %}
+                {% if highlights|length < 3 and attr.text|trim != '' %}
+                  {% set highlights = highlights|merge([attr]) %}
+                {% endif %}
+              {% endfor %}
+            {% endfor %}
+            {% if highlights %}
+              <dl class="ocn-key-specs" aria-label="{{ text_ocn_key_specs }}">
+                {% for attr in highlights %}<div><dt>{{ attr.name }}</dt><dd>{{ attr.text }}</dd></div>{% endfor %}
+              </dl>
+            {% endif %}
+          {% endif %}
           {% include 'extension/ocn_theme_ai_simple/catalog/view/template/product/variants.twig' %}
           {% for tab in ocn_product_tabs %}
             {% if tab.chart %}

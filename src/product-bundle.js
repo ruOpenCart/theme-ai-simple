@@ -4,6 +4,17 @@ export function initProductBundle({ browserUrl, request, showAlert, refreshCart 
   const form = document.getElementById('form-bundle')
   if (!form || bound.has(form)) return
   bound.add(form)
+  const jump = document.querySelector('.ocn-bundle-jump')
+  const section = form.closest('#bundle')
+  if (jump && section) {
+    jump.href = location.href.split('#')[0] + '#bundle'
+    jump.onclick = event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+      event.preventDefault()
+      section.focus({ preventScroll: true })
+      section.scrollIntoView({ block: 'start' })
+    }
+  }
   const rows = [...form.querySelectorAll('[data-bundle-row]')]
   const button = form.querySelector('[type=submit]')
   const hint = form.querySelector('[data-bundle-hint]')
@@ -12,7 +23,23 @@ export function initProductBundle({ browserUrl, request, showAlert, refreshCart 
   let generation = 0
   let adding = false
 
+  const tools = form.querySelector('.ocn-bundle-tools')
+  const choices = [...form.querySelectorAll('input[name="items[]"]')]
+  const all = tools?.querySelector('[data-bundle-all]')
+  all?.addEventListener('click', () => {
+    if (adding) return
+    const include = choices.some(choice => !choice.checked)
+    for (const choice of choices) choice.checked = include
+    quote()
+  })
+
   function sync() {
+    if (tools) {
+      const picked = choices.filter(choice => choice.checked).length
+      tools.hidden = !choices.length
+      tools.querySelector('[data-bundle-count]').textContent = String(1 + picked)
+      all.textContent = picked === choices.length ? all.dataset.clear : all.dataset.include
+    }
     for (const row of rows) {
       const choice = row.querySelector('input[name="items[]"]')
       const options = row.querySelector('fieldset')
