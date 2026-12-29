@@ -704,3 +704,8 @@ $_['buy_off'] = 'Hide';
 $_['buy_group_help'] = 'Create an attribute group with one attribute per warehouse. Enter whole quantities for each product and language. Their sum must match product stock. Update manually. Stock is not deducted automatically per warehouse. Use public values only.';
 $_['buy_offers'] = 'Show OCN Bundles and OCN Gifts conditions';
 $_['buy_shortcut'] = 'Shortcut near the buy button';
+
+$_['basket_layout'] = 'Checkout layout';
+$_['basket_standard'] = 'Billing address first';
+$_['basket_delivery_first'] = 'Shipping address first';
+$_['basket_single'] = 'Single column with totals below';

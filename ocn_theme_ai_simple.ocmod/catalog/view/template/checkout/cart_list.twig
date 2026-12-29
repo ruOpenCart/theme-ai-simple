@@ -1,3 +1,37 @@
+{% set basket_panel %}
+{% set ru = basket_ru %}
+<section class="ocn-basket mb-4" data-items="{{ basket.items|json_encode|escape }}" data-guest="{{ basket_guest }}" data-cart-url="{{ basket_share }}" data-basket="{{ basket_url }}" data-key="{{ basket_token }}" data-store="{{ basket_store }}" lang="{{ ru ? 'ru' : 'en' }}">
+  {% if products %}
+    {% if basket.complete %}
+      <div class="d-flex flex-wrap gap-2">
+        {% if basket_guest %}<button type="button" class="btn btn-subtle theme-primary" data-save><i class="fa-regular fa-bookmark"></i> {{ ru ? 'Сохранить на 7 дней' : 'Save for 7 days' }}</button>{% endif %}
+        <button type="button" class="btn btn-subtle theme-primary" data-share><i class="fa-solid fa-link"></i> {{ ru ? 'Ссылка на корзину' : 'Share cart' }}</button>
+      </div>
+      <input class="form-control mt-2" data-link readonly hidden aria-label="{{ ru ? 'Ссылка на корзину' : 'Cart link' }}">
+    {% else %}
+      <small>{{ ru ? 'Сохранение и ссылка доступны только для обычных товаров без персонализации, подписок и специальных условий.' : 'Save and share are available for standard products without personalization, subscriptions or overrides.' }}</small>
+    {% endif %}
+    {% if countries %}
+      <details class="mt-3">
+        <summary class="fw-semibold">{{ ru ? 'Рассчитать доставку' : 'Estimate delivery' }}</summary>
+        <form data-estimate class="mt-2">
+          <label>{{ ru ? 'Страна' : 'Country' }}<select class="form-select" name="country_id">{% for country in countries %}<option value="{{ country.country_id }}"{% if country.country_id == basket_country %} selected{% endif %}>{{ country.name|escape }}</option>{% endfor %}</select></label>
+          <label>{{ ru ? 'Регион' : 'Region' }}<select class="form-select" name="zone_id" required></select></label>
+          <label>{{ ru ? 'Город' : 'City' }}<input class="form-control" name="city" maxlength="128" required></label>
+          <label>{{ ru ? 'Индекс' : 'Postcode' }}<input class="form-control" name="postcode" maxlength="16" required></label>
+          <button type="submit" class="btn btn-solid theme-primary" disabled>{{ ru ? 'Рассчитать' : 'Calculate' }}</button>
+        </form>
+        <small>{{ ru ? 'Предварительные тарифы. Адрес и способ доставки выберите при оформлении.' : 'Estimated rates. Choose the address and shipping method at checkout.' }}</small>
+        <div role="status" data-rates></div>
+      </details>
+    {% endif %}
+  {% endif %}
+  <div role="status" data-feedback></div>
+  <div data-preview></div>
+  <button type="button" class="btn btn-solid theme-primary" hidden data-restore>{{ ru ? 'Восстановить корзину' : 'Restore cart' }}</button>
+  <button type="button" class="btn btn-subtle theme-secondary" hidden data-clear>{{ ru ? 'Удалить сохранённую копию' : 'Delete saved copy' }}</button>
+</section>
+{% endset %}
 {% if products %}
   {% if error_warning %}
     <div class="alert theme-danger"><i class="fa-solid fa-circle-exclamation"></i> {{ error_warning }} <button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
@@ -50,6 +84,23 @@
                   </li>
                 {% endif %}
               </ul>
+              {% if basket.fields[product.cart_id] %}
+                <details class="mt-2">
+                  <summary>{{ basket_ru ? 'Изменить опции' : 'Edit options' }}</summary>
+                  <form data-options="{{ product.cart_id }}">
+                    {% for key, field in basket.fields[product.cart_id] %}
+                      <label class="d-block">{{ field.name|escape }}
+                        <select name="{{ key }}" class="form-select"{% if field.multiple %} multiple{% endif %}{% if field.required %} required{% endif %}>
+                          {% if not field.required and not field.multiple %}<option value="">—</option>{% endif %}
+                          {% for value, name in field.choices %}<option value="{{ value }}"{% if value in field.values %} selected{% endif %}>{{ name|escape }}</option>{% endfor %}
+                        </select>
+                      </label>
+                    {% endfor %}
+                    <button class="btn btn-solid theme-primary mt-2" type="submit">{{ basket_ru ? 'Применить' : 'Apply' }}</button>
+                    <div role="status"></div>
+                  </form>
+                </details>
+              {% endif %}
             </td>
             <td class="ocn-cart-qty">
               <form data-bs-validate action="{{ edit }}" method="post" aria-labelledby="cart-name-{{ product.cart_id }}">
@@ -79,6 +130,7 @@
     </table>
   </div>
 
+  {{ basket_panel }}
   {% if modules %}
     <h2>{{ text_next }}</h2>
     <p>{{ text_next_choice }}</p>
@@ -96,5 +148,6 @@
 {% else %}
   <h1>{{ heading_title }}</h1>
   <p>{{ text_no_results }}</p>
+  {{ basket_panel }}
   <div class="text-end"><a href="{{ continue }}" class="btn btn-solid theme-primary">{{ button_continue }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
 {% endif %}

@@ -565,6 +565,24 @@ class Plain extends \Opencart\System\Engine\Controller {
 		if ($view === 'product/review_list') {
 			$this->config->set('ai_simple_seo_reviews', $args['reviews'] ?? []);
 		}
+		if ($view === 'checkout/checkout') {
+			$args['basket_layout'] = CheckoutFields::normalize($this->config->get('theme_ai_simple_checkout'))['layout'];
+		}
+		if ($view === 'checkout/cart_list') {
+			$this->load->model('extension/ocn_theme_ai_simple/checkout/basket');
+			$args['basket'] = $this->model_extension_ocn_theme_ai_simple_checkout_basket->snapshot();
+			$args['basket_ru'] = str_starts_with($this->config->get('config_language'), 'ru');
+			$args['basket_guest'] = !$this->customer->isLogged();
+			$args['basket_store'] = (int)$this->config->get('config_store_id');
+			$args['basket_token'] = $this->session->data['ai_basket'] ??= bin2hex(random_bytes(24));
+			$args['basket_share'] = $this->url->link('checkout/cart', 'language=' . $this->config->get('config_language'));
+			$args['basket_url'] = $this->url->link('extension/ocn_theme_ai_simple/checkout/basket', 'language=' . $this->config->get('config_language'));
+			if ($this->cart->hasShipping()) {
+				$this->load->model('localisation/country');
+				$args['countries'] = $this->model_localisation_country->getCountries();
+				$args['basket_country'] = $this->config->get('config_country_id');
+			}
+		}
 		if (in_array($view, ['checkout/register', 'checkout/shipping_address', 'checkout/payment_address', 'checkout/payment_method'], true)) {
 			$args['ocn_checkout_fields'] = CheckoutFields::normalize($this->config->get('theme_ai_simple_checkout'));
 		}

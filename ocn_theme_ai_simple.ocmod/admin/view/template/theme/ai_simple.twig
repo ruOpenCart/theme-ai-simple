@@ -893,6 +893,12 @@
                 {% endfor %}
               </div>
               <div class="col-lg-6">
+                <label for="basket-layout" class="form-label fw-semibold">{{ basket_layout }}</label>
+                <select id="basket-layout" class="form-select mb-3" name="theme_ai_simple_checkout[layout]">
+                  <option value="standard">{{ basket_standard }}</option>
+                  <option value="delivery_first"{% if checkout_fields.layout == 'delivery_first' %} selected{% endif %}>{{ basket_delivery_first }}</option>
+                  <option value="single"{% if checkout_fields.layout == 'single' %} selected{% endif %}>{{ basket_single }}</option>
+                </select>
                 <label for="input-checkout-order" class="form-label fw-semibold">{{ entry_checkout_order }}</label>
                 <select class="form-select" id="input-checkout-order" name="theme_ai_simple_checkout[order]">
                   <option value="names_first">{{ text_checkout_names_first }}</option>

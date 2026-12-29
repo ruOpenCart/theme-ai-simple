@@ -2133,6 +2133,52 @@ dialog.ocn-product-video a { color: var(--ocn-focus); }
     overflow: auto;
   }
 }
+
+#checkout-checkout .ocn-checkout-layout[data-layout="single"] {
+  grid-template-columns: minmax(0,1fr);
+  max-width: 54rem;
+  margin-inline: auto;
+}
+.ocn-checkout-layout[data-layout="single"] .ocn-checkout-order { position: static; max-height: none; }
+.ocn-basket:not(:has([data-save], [data-share], details, [data-feedback]:not(:empty), button:not([hidden]), small)) { display:none; }
+.ocn-basket {
+  background: color-mix(in srgb, var(--ocn-blue) 5%, transparent);
+  border: 1px solid var(--ocn-edge);
+  border-radius: 1rem;
+  padding: clamp(.8rem, 2vw, 1.4rem);
+  overflow-wrap: anywhere;
+}
+.ocn-basket summary, #shopping-cart details:has([data-options]) summary { cursor: pointer; color: var(--ocn-focus); }
+.ocn-basket [data-estimate] { display:grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); align-items:end; gap:.75rem; }
+.ocn-basket label, [data-options], [data-options] select { min-width:0; max-width:100%; }
+.ocn-basket [role=status]:not(:empty), .ocn-basket [data-preview]:not(:empty) { margin-block: .6rem; white-space:pre-line; }
+
+.ocn-basket .btn-subtle.theme-primary {
+  background: color-mix(in srgb,var(--ocn-blue) 10%,transparent);
+  color: var(--ocn-focus);
+}
+.ocn-basket .btn-subtle.theme-primary:hover { border-color: currentColor; }
+.ocn-basket [data-rates] { font-weight: 600; line-height: 1.8; }
+.ocn-basket select, [data-options] select {
+  display:block;
+  width:100%;
+  min-height: 2.4rem;
+  padding-inline:.5rem;
+  background: light-dark(white,#20283a);
+  color:inherit;
+  border:1px solid var(--ocn-edge);
+  border-radius:.6rem;
+}
+
+.ocn-basket [data-rates] > div {
+  display:flex;
+  justify-content:space-between;
+  gap:.6rem;
+  padding-block:.35rem;
+  border-top:1px solid var(--ocn-edge);
+  line-height:1.4;
+}
+.ocn-basket [data-rates] span { flex:none; white-space:nowrap; }
 #cart-offcanvas {
   --mini-ink: var(--ocn-text, light-dark(#13243f, #eff5ff));
   --mini-muted: light-dark(#536481, #b7c6db);

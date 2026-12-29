@@ -11,17 +11,21 @@
   <div class="row">{{ column_left }}
     <div id="content" class="col">{{ content_top }}
       <h1>{{ heading_title }}</h1>
-      <div class="ocn-checkout-layout">
+      <div class="ocn-checkout-layout" data-layout="{{ basket_layout }}">
         <div class="ocn-checkout-customer">
           {% if register %}
             <div id="checkout-register">{{ register }}</div>
           {% endif %}
+          {% set billing %}
           {% if payment_address %}
             <div id="checkout-payment-address">{{ payment_address }}</div>
           {% endif %}
+          {% endset %}
+          {% if basket_layout != 'delivery_first' %}{{ billing }}{% endif %}
           {% if shipping_address %}
             <div id="checkout-shipping-address">{{ shipping_address }}</div>
           {% endif %}
+          {% if basket_layout == 'delivery_first' %}{{ billing }}{% endif %}
           {% if shipping_method %}
             <div id="checkout-shipping-method">{{ shipping_method }}</div>
           {% endif %}

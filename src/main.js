@@ -1,3 +1,4 @@
+import { initBasket } from './basket.js'
 import './bootstrap.js'
 import { initItemOptions } from './item-options.js'
 import { initItemDetails } from './item-details.js'
@@ -242,7 +243,7 @@ async function request(url, { method = 'GET', body, button, block, silent } = {}
 
 const totalsFragments = {
   cart: '#cart-offcanvas',
-  'shopping-cart': '#output-cart, h1 + p + .text-end',
+  'shopping-cart': '#output-cart, h1 + p + .text-end, h1 + p + .ocn-basket + .text-end',
   'checkout-confirm': '#checkout-payment',
 }
 
@@ -2692,6 +2693,7 @@ initCompareGallery({ browserUrl, productPhotoSize, syncPhotoSizes })
 document.addEventListener('click', rememberListingProduct)
 
 async function bootPage(compareCategory) {
+  initBasket(refreshCart)
   window.OcnSlider?.boot?.()
   initNavigation(window.bootstrap)
   initCompare({ browserUrl, chain, showAlert, switchError }, compareCategory)
