@@ -139,6 +139,11 @@ async function keyboard(b, origin, lang) {
     console.log(width, counts)
     assert(counts.some((x) => x.includes('50005')))
     if (width === 1440) {
+      for (const item of await p.locator('.ocn-category-branch').all()) {
+        const name = await item.locator(':scope > a').boundingBox()
+        const toggle = await item.locator('summary').boundingBox()
+        assert(name && toggle && toggle.y >= name.y - 1 && toggle.y + toggle.height <= name.y + name.height + 1)
+      }
       const branch = p.locator('.ocn-category-branch').first()
       const link = branch.locator(':scope > a')
       await link.focus()

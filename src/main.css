@@ -2435,7 +2435,7 @@ form[data-ocn-action="search"] button:hover {
 .ocn-category-nav.accordion {
   & .ocn-category-branch { position: relative; }
   & .ocn-category-branch > a { padding-inline-end: 46px; }
-  & .accordion-item { background: transparent; border: 0; }
+  & .ocn-category-branch > details { position: static; background: transparent; border: 0; }
   & .ocn-category-branch summary {
     position: absolute;
     inset-block-start: 0;
