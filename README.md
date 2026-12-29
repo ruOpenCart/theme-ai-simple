@@ -2,7 +2,7 @@
 
 ![OCN — AI Simple для OpenCart 4.1](images/banner.png)
 
-**[AI Simple 1.5.0](CHANGELOG.md#v150)** подготовлена к выпуску. До публикации ссылка ниже ведёт на 1.4.0. Перед обновлением сделайте независимую копию файлов и базы данных. Проверьте перенос настроек и покупку на копии магазина.
+**[AI Simple 1.5.0](CHANGELOG.md#v150)** проверена на OpenCart 4.1.0.4 и Russian Edition 4.1.0.4.RE3. Перед обновлением сделайте независимую копию файлов и базы данных. Проверьте перенос настроек и покупку на копии магазина.
 
 В каталоге стрелка раскрывает подкатегории, а название открывает страницу раздела. При включённых групповых счётчиках OCN Admin боковое меню использует уже подсчитанные значения. Для ускоренного поиска и исправленных подсказок установите отдельный OCN Search 1.0.2. [Протокол проверок](tests/stability-150.md).
 
@@ -16,7 +16,7 @@
 >
 > Resetting or restoring the theme can overwrite storefront design and settings. Test the action on a test store first. Proceed on a live store only if you understand the consequences. Make an independent backup of the files and database before any destructive action.
 
-**[AI Simple 1.4.0](https://github.com/ruOpenCart/theme-ai-simple/releases/tag/v1.4.0)** — стабильный выпуск. [Скачать ZIP](https://github.com/ruOpenCart/theme-ai-simple/releases/download/v1.4.0/ocn_theme_ai_simple.ocmod.zip). [Изменения](CHANGELOG.md#v140) и [проверка сборки](BUILD.md). Перед установкой на тестовом магазине сохраните независимую копию базы, файлов и ZIP. Для пользователей 1.2.0 конструктор выключен по умолчанию.
+**[AI Simple 1.5.0](https://github.com/ruOpenCart/theme-ai-simple/releases/tag/v1.5.0)** — стабильный выпуск. [Скачать ZIP](https://github.com/ruOpenCart/theme-ai-simple/releases/download/v1.5.0/ocn_theme_ai_simple.ocmod.zip). [Изменения](CHANGELOG.md#v150) и [проверка сборки](BUILD.md). Перед установкой на тестовом магазине сохраните независимую копию базы, файлов и ZIP. Для пользователей 1.2.0 конструктор выключен по умолчанию.
 
 В 1.4.0 можно настроить страницы категорий, производителей и статей, выбрать оформление каталога и товара, изменить нижнее меню на телефоне. Добавлены кеш WebP и облегчённая загрузка JavaScript. Модули продаж и OCN Filters устанавливаются отдельно.
 
