@@ -644,3 +644,4 @@ $_['help_webp'] = 'Cache smaller thumbnails and banners in image/cache. Requires
 $_['entry_landings'] = 'SEO collections';
 $_['help_landings'] = 'Select an enabled Featured module for an information page. Products follow the article. Manage the URL and metadata on that page. SEO markup adds an ItemList.';
 $_['text_no_landing'] = 'No collection';
+$_['text_quick_order_totals'] = 'Quick Order and OCN bundle or gift discounts are enabled. Quick Order 1.11.0 hides the one-click button because it cannot calculate these discounts. Use the standard cart for discounted purchases.';

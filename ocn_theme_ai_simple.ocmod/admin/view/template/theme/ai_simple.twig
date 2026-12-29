@@ -187,6 +187,9 @@
           {% endfor %}
         </section>
         <section id="theme-general" role="tabpanel" tabindex="0" aria-labelledby="ai-tab-general">
+          {% if quick_order_totals %}
+            <div class="alert alert-warning" role="status" data-quick-order-totals>{{ text_quick_order_totals }}</div>
+          {% endif %}
           <input type="hidden" name="theme_default" value="0"/>
           {{ _self.toggle('default', 'theme_default', '1', theme_ai_simple_default, text_default_theme, help_default) }}
           {% for option in ['light_js', 'webp'] %}

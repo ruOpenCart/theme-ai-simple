@@ -198,6 +198,12 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 			$data['page_layouts'][$type] = HomeLayout::page($type, $setting_info['theme_ai_simple_pages'][$type] ?? []);
 		}
 		$data['home_integrations'] = $this->integrations($store_id);
+		$active = [];
+		foreach ($data['home_integrations'] as $component) {
+			if ($component['state'] === 'enabled') $active[$component['extension']] = true;
+		}
+		// Quick Order 1.11.0 declines third-party totals instead of ignoring their discounts.
+		$data['quick_order_totals'] = isset($active['ocn_quick_order']) && (isset($active['ocn_gifts']) || isset($active['ocn_bundles']));
 		$data['home_enabled'] = $setting_info['theme_ai_simple_home']['enabled'] ?? 0;
 		$data['home_blocks'] = HomeLayout::blocks($this->db, $store_id, (int)$this->config->get('config_layout_id'), $setting_info['theme_ai_simple_home'] ?? []);
 		$data['product_design'] = $setting_info['theme_ai_simple_product_design'] ?? 'classic';
