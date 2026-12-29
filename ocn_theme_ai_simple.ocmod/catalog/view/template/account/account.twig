@@ -31,6 +31,67 @@
             <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
           </a>
         {% endif %}
+        {% if desk %}
+          <section class="ocn-desk" data-desk="{{ desk.scope }}" data-currency="{{ desk.currency|e }}" lang="{{ ru ? 'ru' : 'en' }}">
+            <div class="desk-nav" role="group" aria-label="{{ ru ? 'Мои покупки' : 'My shopping' }}">
+              <button type="button" aria-controls="desk-lists" aria-pressed="true"><i class="fa-solid fa-list-check"></i>{{ ru ? 'Списки покупок' : 'Shopping lists' }}</button>
+              <button type="button" aria-controls="desk-notices" aria-pressed="false"><i class="fa-regular fa-bell"></i>{{ ru ? 'Уведомления' : 'Updates' }} <b data-count></b></button>
+              <button type="button" aria-controls="desk-prices" aria-pressed="false"><i class="fa-solid fa-chart-line"></i>{{ ru ? 'История цен' : 'Price history' }}</button>
+              <button type="button" aria-controls="desk-orders" aria-pressed="false"><i class="fa-solid fa-box-open"></i>{{ ru ? 'Статусы заказов' : 'Order status' }}</button>
+            </div>
+            <div id="desk-lists">
+              <div class="desk-tools">
+                <select class="form-control" aria-label="{{ ru ? 'Список покупок' : 'Shopping list' }}" data-list></select>
+                <button class="btn btn-subtle theme-secondary" data-delete hidden type="button">{{ ru ? 'Удалить список' : 'Delete list' }}</button>
+                <button class="btn btn-solid theme-primary" data-new type="button">+ {{ ru ? 'Новый список' : 'New list' }}</button>
+              </div>
+              <div data-create class="desk-tools" hidden>
+                <input type="text" class="form-control" maxlength="48" aria-label="{{ ru ? 'Название списка' : 'List name' }}" placeholder="{{ ru ? 'Например, Для дома' : 'For example, Home' }}">
+                <button class="btn btn-solid theme-primary" type="button">{{ ru ? 'Создать' : 'Create' }}</button>
+              </div>
+              <div class="desk-tools">
+                <input type="search" class="form-control" data-find placeholder="{{ ru ? 'Найти в избранном' : 'Search favorites' }}" aria-label="{{ ru ? 'Поиск по названию' : 'Search by name' }}">
+                <label><input type="checkbox" data-stock> {{ ru ? 'В наличии' : 'In stock' }}</label>
+                <button type="button" class="btn btn-subtle theme-secondary" data-pick hidden></button>
+              </div>
+              {% for item in desk.items %}
+                <div class="desk-row" data-id="{{ item.id }}" data-in="{{ item.available ? 1 : 0 }}" data-value="{{ item.amount }}" data-minimum="{{ item.minimum }}">
+                  <img src="{{ item.thumb }}" width="58" height="58" alt="" loading="lazy">
+                  <div><a href="{{ item.href }}">{{ item.name }}</a>
+                    <small data-cart-note></small><small>{{ item.available ? (ru ? 'В наличии' : 'In stock') : (ru ? 'Нет в наличии' : 'Out of stock') }}</small>
+                  </div>
+                  <strong data-ocn-price>{{ item.price }}</strong>
+                  <button class="btn btn-subtle theme-secondary" type="button" data-toggle-item hidden></button>
+                </div>
+              {% endfor %}
+              <p data-empty hidden>{{ ru ? 'Здесь пока нет товаров. Измените фильтр или добавьте товары из избранного.' : 'No matching items. Change the filters or add favorites.' }}</p>
+              <button type="button" data-buy hidden class="btn btn-solid theme-primary my-2">{{ ru ? 'В корзину' : 'Add to cart' }}</button>
+              <a class="d-inline-block m-2" href="{{ wishlist }}">{{ ru ? 'Открыть избранное' : 'Open wish list' }} →</a>
+            </div>
+            <div id="desk-notices" hidden>
+              <div class="desk-tools"><strong>{{ ru ? 'Заказы, цены и наличие' : 'Orders, prices and availability' }}</strong><button type="button" data-read class="btn btn-subtle theme-secondary">{{ ru ? 'Прочитать все' : 'Mark all as read' }}</button></div>
+              <div data-events></div>
+            </div>
+            <div id="desk-prices" hidden>
+              <p>{{ ru ? 'Цены избранных товаров при открытии кабинета, до выбора опций. До 12 изменений в каждой валюте.' : 'Favorite prices when you open your account, before choosing options. Up to 12 changes per currency.' }}</p>
+              <div data-chart></div>
+            </div>
+            <div id="desk-orders" hidden>
+              {% for entry in desk.orders %}
+                <details data-order="{{ entry.key }}"{% if loop.first %} open{% endif %}>
+                  <summary><strong>#{{ entry.id }}</strong> · {{ entry.date }} · <span>{{ entry.status|e }}</span></summary>
+                  <ol>{% for step in entry.steps %}<li>{{ step.date }} · {{ step.status|e }}</li>{% endfor %}</ol>
+                  <a href="{{ entry.href }}">{{ ru ? 'Открыть заказ' : 'View order' }} →</a>
+                </details>
+              {% else %}<p>{{ ru ? 'Заказов пока нет.' : 'No orders yet.' }}</p>{% endfor %}
+              <a class="d-inline-block mt-2" href="{{ order }}">{{ ru ? 'Все заказы' : 'All orders' }} →</a>
+            </div>
+            <small class="desk-note">{{ ru ? 'Списки, история цен и отметки о прочтении хранятся в этом браузере. Данные обновляются при открытии кабинета.' : 'Lists, price history and read receipts stay in this browser. Updates are checked when you open your account.' }}
+              {% if desk.limited %}{{ ru ? 'Показаны последние 30 избранных товаров.' : 'Showing your last 30 favorites.' }}{% endif %}
+            </small>
+            <div role="status"></div>
+          </section>
+        {% endif %}
         <h2 class="ocn-account-title">{{ ru ? 'Мой профиль' : 'My profile' }}</h2>
       {% endif %}
       <ul class="ocn-account-links">

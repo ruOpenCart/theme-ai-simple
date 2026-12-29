@@ -549,6 +549,10 @@ class Plain extends \Opencart\System\Engine\Controller {
 		if (in_array($view, ['product/product', 'account/account'], true)) {
 			$args['ocn_sales'] = '';
 		}
+		if ($view === 'account/account' && $this->customer->isLogged()) {
+			$this->load->model('extension/ocn_theme_ai_simple/account/desk');
+			$args['desk'] = $this->model_extension_ocn_theme_ai_simple_account_desk->overview();
+		}
 		if ($view === 'account/account' && !empty($args['reward']) && $this->customer->isLogged()) {
 			$this->load->model('account/reward');
 			$args['ocn_points'] = $this->model_account_reward->getRewardTotal((int)$this->customer->getId());

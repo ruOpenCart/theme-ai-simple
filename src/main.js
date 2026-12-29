@@ -1,3 +1,4 @@
+import { initDesk } from './desk.js'
 import { initBasket } from './basket.js'
 import './bootstrap.js'
 import { initItemOptions } from './item-options.js'
@@ -2693,6 +2694,7 @@ initCompareGallery({ browserUrl, productPhotoSize, syncPhotoSizes })
 document.addEventListener('click', rememberListingProduct)
 
 async function bootPage(compareCategory) {
+  initDesk({ chain, request, refreshCart, route })
   initBasket(refreshCart)
   window.OcnSlider?.boot?.()
   initNavigation(window.bootstrap)
