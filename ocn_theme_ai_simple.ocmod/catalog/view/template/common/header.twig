@@ -110,7 +110,7 @@
   {% if ocn_show_preferences and (ocn_preferences or ocn_palette_options) %}
     {% include 'extension/ocn_theme_ai_simple/catalog/view/template/common/preferences.twig' %}
   {% endif %}
-  <nav id="top" class="navbar navbar-expand bg-1 border-bottom py-0" data-ocn-compare-ids="{{ ocn_compare_ids|join(',') }}" data-ocn-wishlist-ids="{{ ocn_wishlist_ids|join(',') }}"{% if ocn_wishlist_remove %} data-ocn-wishlist-remove="{{ ocn_wishlist_remove }}"{% endif %}>
+  <nav id="top"{% if pin_phone %} data-pin-phone{% endif %} class="navbar navbar-expand bg-1 border-bottom py-0" data-ocn-compare-ids="{{ ocn_compare_ids|join(',') }}" data-ocn-wishlist-ids="{{ ocn_wishlist_ids|join(',') }}"{% if ocn_wishlist_remove %} data-ocn-wishlist-remove="{{ ocn_wishlist_remove }}"{% endif %}>
     <div class="container">
       {# Reserve the mobile brand before the first paint, without moving the desktop node. #}
       <div id="mobile-logo" class="d-flex lg:d-none align-items-center">
@@ -187,7 +187,7 @@
       </ul>
     </div>
   </nav>
-  <header data-header-layout="{{ ocn_header_layout|default('classic') }}">
+  <header{% if pin_desktop %} data-pin-desktop{% endif %} data-header-layout="{{ ocn_header_layout|default('classic') }}">
     <div class="container">
       <div class="row align-items-center g-2 md:g-3">
         <div class="col-12 md:col-auto" data-ocn-brand>

@@ -69,7 +69,8 @@ export function initStickyBuy() {
     frame = null
     const bottom = tabs?.offsetHeight ? tabs.getBoundingClientRect().top : innerHeight
     const bounds = menu?.getBoundingClientRect()
-    const top = bounds && bounds.top <= 0 && getComputedStyle(menu).position === 'sticky' ? Math.max(0, bounds.bottom) : 0
+    const pin = parseFloat(document.body.style.getPropertyValue('--ocn-pin')) || 0
+    const top = bounds && bounds.top <= pin + 1 && getComputedStyle(menu).position === 'sticky' ? Math.max(pin, bounds.bottom) : pin
     const hide = submit.getBoundingClientRect().bottom > top || alternatives.some(node => {
       const box = node.getBoundingClientRect()
       return box.height && box.bottom > top && box.top < bottom

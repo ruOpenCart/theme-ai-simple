@@ -1,13 +1,13 @@
-{% if categories or ocn_header_tree %}
+{% if categories or ocn_header_tree or phone_tree %}
   <div class="ocn-menu-sticky" data-ocn-menu-sticky="{{ menu_sticky ? '1' : '0' }}" data-ocn-menu-full="{{ menu_full_width ? '1' : '0' }}">
     <div class="container">
-      <nav id="menu" class="navbar navbar-expand">
-        <dialog class="lg:drawer drawer-start" id="navbar-menu" aria-labelledby="navbar-menu-title">
+      <nav id="menu"{% if showcase %} data-showcase{% endif %} class="navbar navbar-expand">
+        <dialog class="lg:drawer drawer-start" id="navbar-menu" data-phone-layout="{{ phone_layout }}" aria-labelledby="navbar-menu-title">
           <div class="drawer-header">
             <h2 class="drawer-title h5" id="navbar-menu-title" data-ocn-i18n="common/menu.text_category">{{ text_category }}</h2>
             <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="{{ text_close }}" data-ocn-i18n-aria="common/menu.text_close"></button>
           </div>
-          <div class="drawer-body">
+          <div class="drawer-body"{% if phone_tree %} data-separate-menu{% endif %}>
             {% if ocn_header_tree %}
               {% include 'extension/ocn_menu_builder/catalog/view/template/module/menu_builder.twig' with ocn_header_tree only %}
             {% else %}
@@ -78,6 +78,11 @@
                 <ul id="ocn-menu-overflow" hidden></ul>
               </li>
             </ul>
+            {% endif %}
+            {% if phone_tree %}
+              <div data-phone-only>
+                {% include 'extension/ocn_menu_builder/catalog/view/template/module/menu_builder.twig' with phone_tree only %}
+              </div>
             {% endif %}
           </div>
         </dialog>

@@ -165,6 +165,14 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		if (($menu['extension'] ?? '') === 'ocn_menu_builder' && $this->user->hasPermission('access', $menu_route)) {
 			$data['menu_builder_link'] = $this->url->link($menu_route, $query . '&store_id=' . $store_id);
 		}
+		$data['header_pin'] = $setting_info['theme_ai_simple_header_pin'] ?? 'none';
+		$data['mega_style'] = $setting_info['theme_ai_simple_mega_style'] ?? 'classic';
+		$data['phone_tree'] = (int)($setting_info['theme_ai_simple_phone_tree'] ?? 0);
+		$data['phone_layout'] = $setting_info['theme_ai_simple_phone_layout'] ?? 'inherit';
+		if (isset($data['menu_builder_link'])) {
+			$this->load->model('extension/ocn_menu_builder/menu_tree');
+			$data['phone_choices'] = $this->model_extension_ocn_menu_builder_menu_tree->menus($store_id);
+		}
 		$data['theme_ai_simple_show_preferences'] = (string)($setting_info['theme_ai_simple_show_preferences'] ?? '1') === '1';
 		$data['theme_ai_simple_menu_sticky'] = ($sticky === null || $sticky === '' || (string)$sticky === '1') ? '1' : '0';
 
@@ -810,6 +818,16 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 
 			if (isset($post['theme_ai_simple_footer_layout'])) {
 				$settings['theme_ai_simple_footer_layout'] = StyleSettings::footerLayout($post['theme_ai_simple_footer_layout']);
+			}
+			foreach (['header_pin'=>['none','desktop','phone','both'], 'mega_style'=>['classic','showcase'], 'phone_layout'=>['inherit','levels','accordion','tiles']] as $key => $choices) {
+				$name = 'theme_ai_simple_' . $key;
+				if (isset($post[$name]) && in_array($post[$name], $choices, true)) $settings[$name] = $post[$name];
+			}
+			if (isset($post['theme_ai_simple_phone_tree']) && $this->user->hasPermission('access', 'extension/ocn_menu_builder/module/menu_builder')) {
+				$id = (int)$post['theme_ai_simple_phone_tree'];
+				if (!$id || $this->db->query("SELECT module_id FROM " . DB_PREFIX . "module WHERE module_id=" . $id . " AND code='ocn_menu_builder.menu_builder'")->num_rows) {
+					$settings['theme_ai_simple_phone_tree'] = $id;
+				}
 			}
 			if (isset($post['theme_ai_simple_header_layout'])) {
 				$settings['theme_ai_simple_header_layout'] = StyleSettings::headerLayout($post['theme_ai_simple_header_layout']);

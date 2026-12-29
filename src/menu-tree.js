@@ -8,6 +8,10 @@ export function initMenuTrees(body, phone, signal) {
     const roots = [...list.children].filter(item => item !== more)
     const max = Number(tree.dataset.more) || roots.length
     const drawer = tree.closest('dialog')
+    const layout = drawer?.dataset.phoneLayout
+    if (layout && layout !== 'inherit') tree.dataset.mobile = layout === 'tiles' ? 'levels' : layout
+    const separate = tree.closest('[data-separate-menu]')
+    const phoneOnly = Boolean(tree.closest('[data-phone-only]'))
     const isRow = () => more && !phone.matches
     const byLevel = () => phone.matches && tree.dataset.mobile === 'levels'
     const visible = el => el.getClientRects().length
@@ -53,7 +57,7 @@ export function initMenuTrees(body, phone, signal) {
       tree.toggleAttribute('data-levels', byLevel())
       const device = phone.matches ? 'mobile' : 'desktop'
       tree.hidden = !roots.some(item => !item.dataset.treeDevice || item.dataset.treeDevice === device)
-      if (drawer) {
+      if (drawer && (!separate || phoneOnly === phone.matches)) {
         const trigger = body.querySelector('#ocn-tabbar [aria-controls="navbar-menu"]')
         if (trigger) trigger.hidden = tree.hidden
         const bar = body.querySelector('.ocn-menu-sticky')

@@ -6,6 +6,7 @@ export function initProductSections() {
   const root = document.getElementById('product-info')
   if (!root) return
   const nav = root.querySelector('.ocn-product-nav')
+  const pinHeight = () => parseFloat(document.body.style.getPropertyValue('--ocn-pin')) || 0
   const menu = document.querySelector('.ocn-menu-sticky')
   const options = root.querySelector('[data-sticky-options]')
   const track = document.querySelector('.ocn-reading-track')
@@ -46,7 +47,7 @@ export function initProductSections() {
     const bottom = document.documentElement.scrollHeight - innerHeight
     if (progress) {
       const fraction = bottom > 0 ? Math.max(0, Math.min(1, scrollY / bottom)) : 0
-      const top = menuPinned ? Math.max(0, menu.getBoundingClientRect().bottom) : 0
+      const top = Math.max(pinHeight(), menuPinned ? menu.getBoundingClientRect().bottom : 0)
       track.style.top = top + 'px'
       progress.style.transform = 'scaleX(' + fraction + ')'
     }
@@ -67,7 +68,7 @@ export function initProductSections() {
   }
   function measure() {
     menuPinned = menu && getComputedStyle(menu).position === 'sticky'
-    const offset = (menuPinned ? menu.offsetHeight : 0) + (progress?.offsetHeight || 0)
+    const offset = pinHeight() + (menuPinned ? menu.offsetHeight : 0) + (progress?.offsetHeight || 0)
     const sidebar = nav && getComputedStyle(nav.parentElement).display === 'grid'
     inset = offset + (sticky && !sidebar ? nav.offsetHeight : 0)
     root.style.setProperty('--ocn-product-offset', offset + 'px')

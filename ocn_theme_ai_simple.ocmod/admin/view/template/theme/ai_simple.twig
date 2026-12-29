@@ -314,6 +314,27 @@
               {% endfor %}
             </div>
           </fieldset>
+          <fieldset class="border rounded p-3 mb-4" data-mega-options>
+            <legend>{{ mega_title }}</legend>
+            <div class="row g-3">
+              {% for key, choices in {header_pin:['none','desktop','phone','both'],mega_style:['classic','showcase'],phone_layout:['inherit','levels','accordion','tiles']} %}
+                <label class="col-md-6">{{ _context['mega_' ~ key] }}
+                  <select class="form-select" name="theme_ai_simple_{{ key }}">
+                    {% for value in choices %}<option value="{{ value }}"{% if _context[key] == value %} selected{% endif %}>{{ _context['mega_' ~ value] }}</option>{% endfor %}
+                  </select>
+                </label>
+              {% endfor %}
+              {% if menu_builder_link %}
+                <label class="col-md-6">{{ mega_tree }}
+                  <select class="form-select" name="theme_ai_simple_phone_tree">
+                    <option value="0">{{ mega_same }}</option>
+                    {% for id, item in phone_choices %}<option value="{{ id }}"{% if phone_tree == id %} selected{% endif %}>{{ item.name|e }} · #{{ id }}{% if not item.status %} ({{ mega_disabled }}){% endif %}</option>{% endfor %}
+                  </select>
+                </label>
+              {% endif %}
+            </div>
+            <p class="form-text mb-0">{{ mega_help }}</p>
+          </fieldset>
           <fieldset class="mb-4">
             <legend>{{ text_mobile_bar }}</legend>
             <p class="form-text">{{ help_mobile_bar }}</p>

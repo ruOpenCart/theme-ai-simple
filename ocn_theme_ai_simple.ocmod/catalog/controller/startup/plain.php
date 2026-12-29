@@ -671,6 +671,9 @@ class Plain extends \Opencart\System\Engine\Controller {
 		}
 
 		if (in_array($route, ['common/header', 'common/currency', 'common/language', 'extension/ocn_theme_ai_simple/common/header', 'extension/ocn_theme_ai_simple/common/currency', 'extension/ocn_theme_ai_simple/common/language'], true)) {
+			$pin = $this->config->get('theme_ai_simple_header_pin');
+			$args['pin_desktop'] = in_array($pin, ['desktop','both'], true);
+			$args['pin_phone'] = in_array($pin, ['phone','both'], true);
 			$args['ocn_header_layout'] = StyleSettings::headerLayout($this->config->get('theme_ai_simple_header_layout'));
 			$args['ocn_mobile'] = StyleSettings::mobileNav($this->config->get('theme_ai_simple_mobile'));
 			if (str_ends_with($route, '/header')) {
@@ -1154,6 +1157,17 @@ class Plain extends \Opencart\System\Engine\Controller {
 			$args[$key] = $this->language->get($key);
 		}
 
+		$args['showcase'] = $this->config->get('theme_ai_simple_mega_style') === 'showcase';
+		$layout = $this->config->get('theme_ai_simple_phone_layout');
+		$args['phone_layout'] = in_array($layout, ['levels','accordion','tiles'], true) ? $layout : 'inherit';
+		$id = (int)$this->config->get('theme_ai_simple_phone_tree');
+		if ($id && $this->config->get('module_menu_builder_status') && is_file(DIR_EXTENSION . 'ocn_menu_builder/catalog/model/catalog/menu_builder.php')) {
+			$this->load->model('extension/ocn_menu_builder/catalog/menu_builder');
+			$tree = $this->model_extension_ocn_menu_builder_catalog_menu_builder->navigation($id);
+			if (array_filter($tree['nodes'] ?? [], static fn($node) => $node['device'] !== 'desktop')) {
+				$args['phone_tree'] = $tree;
+			}
+		}
 		$args['menu_sticky'] = $this->menuFlag('theme_ai_simple_menu_sticky', true);
 		$args['menu_full_width'] = $this->menuFlag('theme_ai_simple_menu_full_width', false);
 	}
