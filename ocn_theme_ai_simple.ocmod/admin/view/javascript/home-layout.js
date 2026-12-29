@@ -10,39 +10,148 @@
     const preview = panel.querySelector('[data-grid]')
     const rows = () => Array.from(list.children)
     const field = (el, name) => el.querySelector('[name$="[' + name + ']"]')
+    const scope = panel.querySelector('[data-scope]')
+    const custom = panel.querySelector('[data-custom]')
+    const drafts = panel.querySelector('[data-drafts]')
+    const enabled = panel.querySelector('input[type=checkbox][name$="[enabled]"]')
+    const finish = [...panel.querySelectorAll('[data-finish]')]
+    const items = {...JSON.parse(drafts?.dataset.drafts || '{}')}
+    const samples = panel.querySelector('[data-samples]').content
+    let active = rows()[0]
+    let base = snapshot()
     let dragged
-    function render() {
-      const phone = panel.querySelector('[data-phone]').checked
-      preview.style.maxWidth = phone ? '245px' : '100%'
-      preview.replaceChildren()
-      for (const el of rows()) {
-        const device = field(el, 'device').value
-        if (!['all', phone ? 'phone' : 'desktop'].includes(device)) continue
-        const card = document.createElement('div')
-        card.style.gridColumn = 'span ' + (phone ? 12 : field(el, 'width').value)
-        card.style.padding = (6 + Number(field(el, 'space').value) / 2) + 'px'
-        card.className = 'border rounded text-center text-break ' + ({none:'bg-body',muted:'bg-body-secondary',accent:'bg-primary-subtle'})[field(el,'tone').value]
-        card.textContent = el.querySelector('strong').textContent
-        preview.append(card)
+
+    function snapshot() {
+      const blocks = {}
+      for (const row of rows()) {
+        blocks[row.dataset.block] = Object.fromEntries(['width','space','tone','device'].map(k => [k, field(row,k).value]))
+      }
+      return {enabled:Number(enabled.checked), blocks, finish:Object.fromEntries(finish.map(el => [el.dataset.finish,el.value]))}
+    }
+    function restore(layout) {
+      enabled.checked = Boolean(Number(layout.enabled))
+      for (const el of finish) el.value = layout.finish[el.dataset.finish]
+      for (const [id, values] of Object.entries(layout.blocks)) {
+        const row = rows().find(r => r.dataset.block === id)
+        if (!row) continue
+        for (const k of ['width','space','tone','device']) field(row,k).value = values[k]
+        list.append(row)
       }
     }
-    list.addEventListener('dragstart', e => {
-      dragged = e.target.closest('[data-block]')
+    function sync() {
+      if (!scope) return
+      if (!scope.value) base = snapshot()
+      else if (custom.checked) items[scope.value] = snapshot()
+      else delete items[scope.value]
+      drafts.value = JSON.stringify({base,items})
+      for (const option of scope.options) {
+        option.dataset.title ??= option.textContent
+        const title = option.dataset.title + (items[option.value] ? ' •' : '')
+        if (option.textContent !== title) option.textContent = title
+      }
+    }
+    function changed() {
+      if (scope?.value) custom.checked = true
+      sync()
+      render()
+    }
+    function select(row) {
+      active = row
+      for (const el of rows()) {
+        el.querySelector('[data-controls]').hidden = el !== active
+        el.querySelector('[data-edit]').setAttribute('aria-expanded',String(el === active))
+        el.classList.toggle('border-primary',el === active)
+      }
+      for (const card of preview.children) card.setAttribute('aria-pressed',String(card.dataset.key === row?.dataset.block))
+    }
+    function render() {
+      const phone = panel.querySelector('[data-phone]').checked
+      const {gap, border, shadow, radius} = snapshot().finish
+      preview.style.maxWidth = phone ? '265px' : '100%'
+      preview.style.gap = gap === 'auto' ? '12px' : gap + 'px'
+      preview.style.columnGap = 'min(' + (gap === 'auto' ? '12' : gap) + 'px, 5%)'
+      preview.replaceChildren()
+      for (const el of rows()) {
+        const device = field(el,'device').value
+        if (!['all',phone ? 'phone' : 'desktop'].includes(device)) continue
+        const card = document.createElement('button')
+        card.type = 'button'
+        card.dataset.key = el.dataset.block
+        card.draggable = true
+        card.style.gridColumn = 'span ' + (phone ? 12 : field(el,'width').value)
+        card.style.padding = (6 + Number(field(el,'space').value) / 2) + 'px'
+        const tone = field(el,'tone').value
+        card.className = ({none:'bg-body',muted:'bg-body-tertiary',accent:'bg-primary-subtle'})[tone]
+        card.style.borderRadius = (radius === 'auto' ? (tone === 'none' ? 0 : 6) : radius) + 'px'
+        if (border !== 'none') card.classList.add('border',border === 'accent' ? 'border-primary' : 'border-secondary-subtle')
+        if (shadow !== 'none') card.classList.add(shadow === 'deep' ? 'shadow' : 'shadow-sm')
+        card.textContent = el.querySelector('strong').textContent
+        if (card.dataset.key === 'listing' || card.dataset.key.includes('featured')) {
+          const products = document.createElement('span')
+          products.className = 'ocn-samples'
+          for (const image of [...samples.children].slice(0,phone ? 2 : 4)) products.append(image.cloneNode())
+          card.append(products)
+        } else if (['intro','article'].includes(card.dataset.key)) {
+          const lines = document.createElement('span')
+          lines.className = 'ocn-lines'
+          card.append(lines)
+        }
+        card.onclick = () => {
+          select(el)
+          if (matchMedia('(max-width:1199px)').matches) el.scrollIntoView({block:'center'})
+        }
+        preview.append(card)
+      }
+      select(active)
+    }
+    const target = e => e.target.closest('[data-block]') || rows().find(r => r.dataset.block === e.target.closest('[data-key]')?.dataset.key)
+    panel.addEventListener('dragstart', e => {
+      dragged = target(e)
       if (dragged) e.dataTransfer.setData('text/plain', dragged.dataset.block)
     })
-    list.addEventListener('dragend', () => { dragged = null })
-    list.addEventListener('dragover', e => { if (dragged) e.preventDefault() })
-    list.addEventListener('drop', e => {
-      const dest = e.target.closest('[data-block]')
+    panel.addEventListener('dragend', () => { dragged = null })
+    panel.addEventListener('dragover', e => { if (dragged) e.preventDefault() })
+    panel.addEventListener('drop', e => {
+      const dest = target(e)
       if (!dest || !dragged || dest === dragged) return
       e.preventDefault()
       dest[rows().indexOf(dest) > rows().indexOf(dragged) ? 'after' : 'before'](dragged)
-      render()
+      active = dragged
+      dragged = null
+      changed()
     })
-    panel.addEventListener('change', render)
+    panel.addEventListener('change', e => {
+      if (e.target === scope) {
+        custom.parentElement.hidden = !scope.value
+        custom.checked = Boolean(items[scope.value])
+        restore(items[scope.value] || base)
+        render()
+      } else if (e.target === custom) {
+        if (!custom.checked) restore(base)
+        sync()
+        render()
+      } else if (e.target.matches('[data-phone]')) render()
+      else if (e.target === enabled || e.target.closest('.ocn-studio')) changed()
+    })
     panel.addEventListener('click', e => {
       const btn = e.target.closest('button')
       if (!btn) return
+      if (btn.hasAttribute('data-edit')) return select(btn.closest('[data-block]'))
+      if (btn.dataset.skin) {
+        const skin = btn.dataset.skin
+        const values = {
+          tech: {radius:'8',shadow:'none',border:'thin',gap:'8'},
+          fashion: {radius:'0',shadow:'none',border:'none',gap:'32'},
+          home: {radius:'24',shadow:'light',border:'none',gap:'16'}
+        }[skin]
+        for (const input of finish) input.value = values[input.dataset.finish]
+        rows().forEach((el,i) => {
+          const lead = panel.dataset.pageEditor ? ['intro','article'].includes(el.dataset.block) : i === 0
+          field(el,'tone').value = lead ? (skin === 'tech' ? 'accent' : 'muted') : 'none'
+          field(el,'space').value = skin === 'tech' ? '8' : lead ? '24' : '16'
+        })
+        enabled.checked = true
+      } else if (!btn.dataset.move && !btn.dataset.preset) return
       if (btn.dataset.move) {
         const el = btn.closest('[data-block]')
         if (btn.dataset.move === 'up') el.previousElementSibling?.before(el)
@@ -72,8 +181,10 @@
         field(el,'tone').value = split ? 'muted' : 'none'
         field(el,'space').value = split ? '16' : '0'
       })
-      render()
+      changed()
     })
+    panel.querySelector('[data-phone]').checked = matchMedia('(max-width:767px)').matches
+    sync()
     render()
   }
 })()

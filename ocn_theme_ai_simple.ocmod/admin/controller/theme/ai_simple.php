@@ -194,6 +194,16 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$data['catalog_columns'] = StyleSettings::catalogColumns($setting_info['theme_ai_simple_catalog_columns'] ?? []);
 		$data['checkout_optional'] = CheckoutFields::OPTIONAL;
 		$data['checkout_fields'] = CheckoutFields::normalize($setting_info['theme_ai_simple_checkout'] ?? null);
+		$data['scope_options']['category'] = $this->db->query("SELECT d.category_id AS id, d.name FROM " . DB_PREFIX . "category_description d JOIN " . DB_PREFIX . "category_to_store s ON s.category_id=d.category_id WHERE s.store_id=" . (int)$store_id . " AND d.language_id=" . (int)$this->config->get('config_language_id') . " ORDER BY d.name, d.category_id")->rows;
+		$data['scope_options']['manufacturer'] = $this->db->query("SELECT m.manufacturer_id AS id, m.name FROM " . DB_PREFIX . "manufacturer m JOIN " . DB_PREFIX . "manufacturer_to_store s ON s.manufacturer_id=m.manufacturer_id WHERE s.store_id=" . (int)$store_id . " ORDER BY m.name, m.manufacturer_id")->rows;
+		$data['scope_items'] = $setting_info['theme_ai_simple_scopes'] ?? [];
+		$this->load->model('tool/image');
+		$data['studio_images'] = [];
+		foreach ($this->db->query("SELECT p.image FROM " . DB_PREFIX . "product p JOIN " . DB_PREFIX . "product_to_store s ON p.product_id=s.product_id WHERE s.store_id=" . (int)$store_id . " AND p.status=1 AND p.image<>'' ORDER BY p.product_id LIMIT 4")->rows as $sample) {
+			$data['studio_images'][] = $this->model_tool_image->resize($sample['image'], 120, 90);
+		}
+		$data['home_finish'] = HomeLayout::finish($setting_info['theme_ai_simple_home'] ?? []);
+		$data['finish_choices'] = HomeLayout::FINISH;
 		foreach (HomeLayout::PAGES as $type => $keys) {
 			$data['page_layouts'][$type] = HomeLayout::page($type, $setting_info['theme_ai_simple_pages'][$type] ?? []);
 		}
@@ -633,6 +643,15 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 			$json['error'] = $this->language->get('error_permission');
 		}
 
+		$drafts = [];
+		foreach (['category','manufacturer'] as $type) {
+			$raw = $this->request->post['layout_drafts'][$type] ?? null;
+			if (!$json && $raw !== null && $raw !== '') {
+				$drafts[$type] = HomeLayout::drafts($type, $raw);
+				if (!$drafts[$type]) $json['error'] = $this->language->get('error_layout_drafts');
+			}
+		}
+
 		if (!$json && array_key_exists('theme_ai_simple_bundles', $this->request->post)) {
 			try {
 				$bundles = $this->readBundles($store_id, $this->request->post['theme_ai_simple_bundles']);
@@ -826,7 +845,10 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 				$settings['theme_ai_simple_gallery_layout'] = in_array($post['theme_ai_simple_gallery_layout'], ['wide','right'], true) ? $post['theme_ai_simple_gallery_layout'] : 'standard';
 			}
 			foreach (HomeLayout::PAGES as $type => $keys) {
-				$page = $post['theme_ai_simple_pages'][$type] ?? null;
+				if (isset($drafts[$type])) {
+					$settings['theme_ai_simple_scopes'][$type] = $drafts[$type]['items'];
+				}
+				$page = $drafts[$type]['base'] ?? $post['theme_ai_simple_pages'][$type] ?? null;
 				if (is_array($page)) {
 					$settings['theme_ai_simple_pages'][$type] = HomeLayout::page($type, $page);
 				}

@@ -144,7 +144,7 @@
             <button type="button" class="btn btn-outline-primary" data-preset="wide">{{ home_wide }}</button>
             <button type="button" class="btn btn-outline-primary" data-preset="split">{{ home_split }}</button>
           </div>
-          {% include 'extension/ocn_theme_ai_simple/admin/view/template/theme/layout_editor.twig' with {layout_blocks: home_blocks, prefix:'theme_ai_simple_home',page_type:''} %}
+          {% include 'extension/ocn_theme_ai_simple/admin/view/template/theme/layout_editor.twig' with {finish:home_finish, layout_blocks: home_blocks, prefix:'theme_ai_simple_home',page_type:''} %}
         </section>
         <section id="theme-pages" role="tabpanel" tabindex="0" aria-labelledby="ai-tab-pages" hidden>
           <div class="row align-items-center g-2 my-3">
@@ -156,6 +156,19 @@
           {% for kind, layout in page_layouts %}
             {% set name = 'theme_ai_simple_pages[' ~ kind ~ ']' %}
             <div data-page-editor="{{ kind }}"{% if not loop.first %} hidden{% endif %}>
+              {% if kind != 'information' %}
+                <div class="row align-items-center g-2 mb-3">
+                  <label class="col-md-3 col-form-label" for="scope-{{ kind }}">{{ studio_scope }}</label>
+                  <div class="col-md-6">
+                    <select class="form-select" id="scope-{{ kind }}" data-scope>
+                      <option value="">{{ studio_base }}</option>
+                      {% for item in scope_options[kind] %}<option value="{{ item.id }}">{{ item.name|e }} · #{{ item.id }}</option>{% endfor %}
+                    </select>
+                    <input type="hidden" name="layout_drafts[{{ kind }}]" data-drafts="{{ scope_items[kind]|default([])|json_encode|e('html_attr') }}">
+                  </div>
+                  <label class="col-md-3" hidden><input type="checkbox" data-custom> {{ studio_custom }}</label>
+                </div>
+              {% endif %}
               {% if kind == 'information' %}
                 <fieldset class="border rounded p-3 my-3" data-landings>
                   <legend class="h5">{{ entry_landings }}</legend>
@@ -182,7 +195,7 @@
                 <button type="button" class="btn btn-outline-primary" data-preset="feature">{{ pages_feature }}</button>
                 <button type="button" class="btn btn-outline-primary" data-preset="columns">{{ pages_columns }}</button>
               </div>
-              {% include 'extension/ocn_theme_ai_simple/admin/view/template/theme/layout_editor.twig' with {layout_blocks: layout.blocks, prefix:name, page_type:kind} %}
+              {% include 'extension/ocn_theme_ai_simple/admin/view/template/theme/layout_editor.twig' with {finish:layout.finish, layout_blocks: layout.blocks, prefix:name, page_type:kind} %}
             </div>
           {% endfor %}
         </section>
@@ -1076,7 +1089,7 @@
     </div>
   </div>
 </div>
-<script src="../extension/ocn_theme_ai_simple/admin/view/javascript/home-layout.js?v=140" defer></script>
+<script src="../extension/ocn_theme_ai_simple/admin/view/javascript/home-layout.js?v=1501" defer></script>
 <script src="../extension/ocn_theme_ai_simple/admin/view/javascript/product-tabs.js?v={{ product_tabs_version }}" defer></script>
 <script src="../extension/ocn_theme_ai_simple/admin/view/javascript/linked-variants.js?v={{ variants_version }}" defer></script>
 <script src="../extension/ocn_theme_ai_simple/admin/view/javascript/bundles.js?v={{ bundles_version }}" defer></script>

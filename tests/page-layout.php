@@ -19,4 +19,14 @@ foreach (HomeLayout::PAGES as $type => $keys) {
         }
     }
 }
+$base = HomeLayout::page('category', []);
+$item = ['enabled'=>1, 'finish'=>['radius'=>'24','gap'=>'32','border'=>'accent','shadow'=>'bad']] + $base;
+$draft = HomeLayout::drafts('category', json_encode(['base'=>$base, 'items'=>[20=>$item]]));
+if ($draft['base'] != $base || $draft['items'][20]['finish'] !== ['radius'=>'24','shadow'=>'none','border'=>'accent','gap'=>'32']) {
+    throw new RuntimeException('Scoped appearance');
+}
+foreach (['', '{}', '[]', json_encode(['base'=>$base,'items'=>[-1=>$item]]), json_encode(['base'=>$base,'items'=>[1=>[]]])] as $invalid) {
+    if (HomeLayout::drafts('category', $invalid) !== null) throw new RuntimeException('Invalid draft accepted');
+}
+if (HomeLayout::clean(['finish'=>['radius'=>'0;color:red']])['finish']['radius'] !== 'auto') throw new RuntimeException('Unsafe radius');
 echo "Page layouts OK", PHP_EOL;

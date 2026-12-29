@@ -26,7 +26,7 @@ class HomeBuilder extends \Opencart\System\Engine\Controller {
             $html = isset($part[2]) ? $this->load->controller($route, $settings) : $this->load->controller($route);
             if (is_string($html) && trim($html) !== '') $items[$key] = $block + ['html'=>$html];
         }
-        return $this->load->view('extension/ocn_theme_ai_simple/common/home_blocks', ['items'=>$items]);
+        return $this->load->view('extension/ocn_theme_ai_simple/common/home_blocks', ['items'=>$items, 'finish'=>HomeLayout::finish($this->config->get('theme_ai_simple_home'))]);
     }
 }
 

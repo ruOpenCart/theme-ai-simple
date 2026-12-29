@@ -16,7 +16,38 @@ final class HomeLayout {
             if (isset($blocks[$key])) $blocks[$key]['device'] = 'all';
         }
         if (isset($blocks['listing'])) $blocks['listing']['width'] = '12';
-        return ['enabled' => (int)(($input['enabled'] ?? 0) == 1), 'blocks' => $blocks];
+        return ['enabled' => (int)(($input['enabled'] ?? 0) == 1), 'blocks' => $blocks, 'finish' => self::finish($input)];
+    }
+
+    public const FINISH = [
+        'radius' => ['auto','0','8','16','24'],
+        'shadow' => ['none','light','deep'],
+        'border' => ['none','thin','accent'],
+        'gap' => ['auto','0','8','16','24','32']
+    ];
+
+    public static function finish(mixed $layout): array {
+        $result = [];
+        foreach (self::FINISH as $key => $values) {
+            $value = $layout['finish'][$key] ?? null;
+            $result[$key] = in_array($value, $values, true) ? $value : $values[0];
+        }
+        return $result;
+    }
+
+    public static function drafts(string $type, mixed $raw): ?array {
+        if (!is_string($raw) || !in_array($type, ['category','manufacturer'], true)) return null;
+        $data = json_decode(htmlspecialchars_decode($raw, ENT_COMPAT), true);
+        if (!is_array($data['items'] ?? null) || !is_array($data['base'] ?? null)) return null;
+        $result = ['items'=>[]];
+        foreach (['base'=>$data['base']] + $data['items'] as $id => $layout) {
+            if ($id !== 'base' && (!is_int($id) || $id < 1)) return null;
+            if (!isset($layout['enabled']) || !is_array($layout['blocks'] ?? null)
+                || array_diff(self::PAGES[$type], array_keys($layout['blocks']))) return null;
+            if ($id === 'base') $result['base'] = self::page($type, $layout);
+            else $result['items'][$id] = self::page($type, $layout);
+        }
+        return $result;
     }
 
     // Only routes already assigned by Design > Layouts are eligible.
@@ -50,7 +81,7 @@ final class HomeLayout {
     }
 
     public static function clean(mixed $settings): array {
-        $result = ['enabled'=> (int)(($settings['enabled'] ?? '') == '1'), 'blocks'=>[]];
+        $result = ['enabled'=> (int)(($settings['enabled'] ?? '') == '1'), 'blocks'=>[], 'finish'=>self::finish($settings)];
         foreach (array_slice((array)($settings['blocks'] ?? []), 0, 100, true) as $key=>$row) {
             if (!is_array($row) || !preg_match('/^[a-z0-9_-]{1,160}$/iD', $key)) continue;
             foreach (['width'=>['12','8','6','4'], 'tone'=>['none','muted','accent'], 'space'=>['0','8','16','24','32'], 'device'=>['all','desktop','phone','hidden']] as $field=>$allowed) {
