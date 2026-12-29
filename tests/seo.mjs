@@ -58,6 +58,8 @@ if (process.argv.includes('--catalog')) {
   const html = await (await fetch(canonical)).text()
   const translations = links(html).filter(l => l.hreflang && l.hreflang !== 'x-default')
   assert(translations.length >= 2)
+  assert.equal(new Set(translations.map(l => l.hreflang)).size, translations.length)
+  assert.equal(new Set(translations.map(l => l.href)).size, translations.length)
   for (const { href, hreflang } of translations) {
     const translated = await fetch(href)
     assert.equal(translated.status, 200)
@@ -71,10 +73,16 @@ if (process.argv.includes('--catalog')) {
     const response = await fetch(url)
     assert.equal(response.status, status, query)
     const body = await response.text()
+    assert(!links(body).some(l => l.hreflang), query)
     const preferred = links(body).filter(l => l.rel === 'canonical')
     assert.equal(preferred.length, status === 404 ? 0 : 1, query)
     if (status !== 404) {
-      assert.equal(preferred[0].href, query === 'page=2' ? url.href : canonical)
+      // URLSearchParams encodes the slash in route=product/category.
+      const expected = new URL(query === 'page=2' ? url : canonical)
+      const actual = new URL(preferred[0].href)
+      actual.search = actual.searchParams.toString()
+      expected.search = expected.searchParams.toString()
+      assert.equal(actual.href, expected.href)
       if (query !== 'page=2') assert.match(body, /<meta[^>]*name="robots"[^>]*noindex/i)
     }
   }

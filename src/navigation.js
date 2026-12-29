@@ -306,7 +306,7 @@ export function initNavigation(bs) {
   // Escape in a native search input would otherwise erase the shared query.
   search?.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing ||
-        !event.target.matches('#ocn-drawer-search input[name="search"]:not([aria-expanded="true"])')) return
+        !event.target.matches('#ocn-drawer-search input[name="search"]:not([aria-expanded="true"]):not([data-ocn-suggestions-open])')) return
     event.preventDefault()
     bs.Drawer.getInstance(search)?.hide()
   }, { signal })

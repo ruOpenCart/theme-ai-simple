@@ -2418,6 +2418,12 @@ form[data-ocn-action="search"] button:hover {
   background: light-dark(#dcecff, #274770);
 }
 
+:is(#checkout-cart, #error-not-found, #common-success) .text-end > .btn-solid.theme-primary {
+  color: var(--ocn-on-accent, #fff);
+  background: var(--ocn-blue);
+}
+:is(#checkout-cart, #error-not-found, #common-success) .text-end > .btn-solid.theme-primary:hover { filter: brightness(.9); }
+
 .ocn-category-nav {
   background: var(--ocn-panel, var(--bs-bg-body));
   border: 1px solid var(--ocn-edge, var(--bs-border-color));
@@ -2427,7 +2433,18 @@ form[data-ocn-action="search"] button:hover {
 }
 
 .ocn-category-nav.accordion {
-  & > .accordion-item { background: transparent; border: 0; }
+  & .ocn-category-branch { position: relative; }
+  & .ocn-category-branch > a { padding-inline-end: 46px; }
+  & .accordion-item { background: transparent; border: 0; }
+  & .ocn-category-branch summary {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    padding: 0;
+    width: 44px;
+    height: 44px;
+  }
+  & summary:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
   --bs-accordion-border-width: 0;
   --bs-accordion-padding-x: 0;
   --bs-accordion-padding-y: 0;
@@ -2440,11 +2457,9 @@ form[data-ocn-action="search"] button:hover {
     border-radius: .65rem;
     box-shadow: none;
   }
-  & .accordion-header:has(.active) {
-    background: var(--ocn-blue);
+  & a.active + details .accordion-header {
     color: var(--ocn-on-accent, #fff);
   }
-  & .accordion-header a { flex: 1; min-width: 0; }
   & .accordion-icon {
     display: grid;
     place-items: center;

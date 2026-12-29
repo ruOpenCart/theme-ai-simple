@@ -72,8 +72,11 @@ class Seo extends \Opencart\System\Engine\Controller {
 		if ($variant && !($provider && $this->config->get('other_seo_noindex')) && !preg_match('~<meta\b[^>]*\bname\s*=\s*["\']robots["\']~i', $head)) {
 			$tags[] = '<meta name="robots" content="noindex, follow"/>';
 		}
+		// Without rewritten URLs the core can resolve language links even when
+		// a provider supplies only the canonical. Never override its own links.
+		$managed = $provider && $this->config->get('other_seo_canonical');
 		if (!$variant && $page === 1 && !preg_match('/\bhreflang\s*=|noindex/i', $head)
-			&& !($provider && $this->config->get('other_seo_canonical'))) {
+			&& (!$managed || (!$this->config->get('config_seo_url') && !isset($this->request->get['page'])))) {
 			$tags = array_merge($tags, $this->alternates($view, $url));
 		}
 

@@ -5,15 +5,17 @@
       <a href="{{ category.href }}" class="list-group-item list-group-item-action{% if selected %} active{% endif %}" data-ocn-side="{{ category.category_id }}"{% if selected and not child_id %} aria-current="page"{% endif %}>{{ category.name }}</a>
     {% endset %}
     {% if category.children %}
-      <details class="accordion-item"{% if selected %} open{% endif %}>
-        <summary class="accordion-header">
-          {{ link }}
-          <i class="fa-solid fa-chevron-down accordion-icon" aria-hidden="true"></i>
-        </summary>
-        {% for child in category.children %}
-          <a href="{{ child.href }}" class="list-group-item list-group-item-action ocn-category-child{% if child.category_id == child_id %} active{% endif %}" data-ocn-side="{{ child.category_id }}"{% if child.category_id == child_id %} aria-current="page"{% endif %}>{{ child.name }}</a>
-        {% endfor %}
-      </details>
+      <div class="ocn-category-branch">
+        {{ link }}
+        <details class="accordion-item"{% if selected %} open{% endif %}>
+          <summary class="accordion-header" aria-label="{{ category.name|escape }}">
+            <i class="fa-solid fa-chevron-down accordion-icon" aria-hidden="true"></i>
+          </summary>
+          {% for child in category.children %}
+            <a href="{{ child.href }}" class="list-group-item list-group-item-action ocn-category-child{% if child.category_id == child_id %} active{% endif %}" data-ocn-side="{{ child.category_id }}"{% if child.category_id == child_id %} aria-current="page"{% endif %}>{{ child.name }}</a>
+          {% endfor %}
+        </details>
+      </div>
     {% else %}
       {{ link }}
     {% endif %}

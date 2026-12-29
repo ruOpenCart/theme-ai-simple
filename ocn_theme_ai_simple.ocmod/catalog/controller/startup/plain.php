@@ -13,6 +13,7 @@ class Plain extends \Opencart\System\Engine\Controller {
 	// The model and view events share the same controller for the current request.
 	private array $subscriptionStatuses = [];
 	private ?array $categoryFilters = null;
+	private int $sidebarDepth = 0;
 	private array $unavailableValues = [];
 	private ?array $landingItems = null;
 	private int $productTaxClass = 0;
@@ -70,6 +71,16 @@ class Plain extends \Opencart\System\Engine\Controller {
 				$this->event->register('controller/common/cart.remove/after', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.checkoutRemoveAfter'));
 			}
 
+			// The sidebar can run before common/menu. Share OCN Admin's per-request
+			// totals when its batch counters are enabled, regardless of render order.
+			if ($this->config->get('config_product_count') && $this->config->get('other_admin_status')
+				&& $this->config->get('other_admin_counts') && is_file(DIR_EXTENSION . 'ocn_admin/catalog/model/catalog/counts.php')) {
+				$prefix = 'extension/ocn_theme_ai_simple/startup/plain.';
+				$this->event->register('controller/extension/opencart/module/category/before', new \Opencart\System\Engine\Action($prefix . 'sidebarStart'));
+				$this->event->register('controller/extension/opencart/module/category/after', new \Opencart\System\Engine\Action($prefix . 'sidebarEnd'));
+				$this->event->register('model/catalog/product.getTotalProducts/before', new \Opencart\System\Engine\Action($prefix . 'sidebarCount'), 998);
+			}
+
 			if ($route === 'account/subscription.info') {
 				$this->event->register('model/account/subscription.getSubscription/after', new \Opencart\System\Engine\Action('extension/ocn_theme_ai_simple/startup/plain.subscriptionAfter'));
 			}
@@ -110,6 +121,25 @@ class Plain extends \Opencart\System\Engine\Controller {
 	public function bundleTotal(string &$route, array &$args, mixed &$output): void {
 		$this->load->model('extension/ocn_theme_ai_simple/total/ocn_bundle');
 		($this->model_extension_ocn_theme_ai_simple_total_ocn_bundle->getTotal)($args[0], $args[1], $args[2]);
+	}
+
+	public function sidebarStart(): void {
+		$this->sidebarDepth++;
+	}
+
+	public function sidebarEnd(): void {
+		$this->sidebarDepth = max(0, $this->sidebarDepth - 1);
+	}
+
+	public function sidebarCount(string &$route, array &$args): void {
+		$data = $args[0] ?? null;
+
+		if ($this->sidebarDepth && $route === 'catalog/product.getTotalProducts' && count($args) === 1
+			&& is_array($data) && count($data) === 2 && ($data['filter_sub_category'] ?? false) === true
+			&& isset($data['filter_category_id']) && is_scalar($data['filter_category_id'])
+			&& ctype_digit((string)$data['filter_category_id']) && (int)$data['filter_category_id'] > 0) {
+			$route = 'extension/ocn_admin/catalog/counts.getTotalProducts';
+		}
 	}
 
 	public function categoryProductsBefore(string &$route, array &$args): void {
