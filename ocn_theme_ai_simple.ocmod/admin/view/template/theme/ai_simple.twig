@@ -619,7 +619,7 @@
         <section id="theme-product" role="tabpanel" tabindex="0" aria-labelledby="ai-tab-product" hidden>
           <label class="d-block mb-3">{{ entry_product_design }}
             <select name="theme_ai_simple_product_design" class="form-select" id="product-design">
-              {% for style in ['classic','studio','technical'] %}<option value="{{ style }}"{% if product_design == style %} selected{% endif %}>{{ _context['product_design_' ~ style] }}</option>{% endfor %}
+              {% for style in ['classic','studio','technical','showroom'] %}<option value="{{ style }}"{% if product_design == style %} selected{% endif %}>{{ _context['product_design_' ~ style] }}</option>{% endfor %}
             </select>
             <span class="form-text">{{ help_product_design }}</span>
           </label>
@@ -628,6 +628,27 @@
               {% for layout in ['standard','right','wide'] %}<option value="{{ layout }}"{% if gallery_layout == layout %} selected{% endif %}>{{ _context['home_gallery_' ~ layout] }}</option>{% endfor %}
             </select>
           </label>
+          <fieldset class="border rounded p-3 mb-3" data-buy-info>
+            <legend>{{ buy_title }}</legend>
+            <p class="form-text">{{ buy_help }}</p>
+            {% for language in notice_languages %}
+              <div class="row g-2 mb-3">
+                {% for field in ['delivery','payment'] %}
+                  <label class="col-md-6">{{ _context['buy_' ~ field] }} · {{ language.name|e }}
+                    <textarea rows="3" class="form-control" maxlength="500" name="theme_ai_simple_buy_info[description][{{ language.language_id }}][{{ field }}]">{{ buy_info.description[language.language_id][field]|e }}</textarea>
+                  </label>
+                {% endfor %}
+              </div>
+            {% endfor %}
+            <label class="d-block">{{ buy_group }}
+              <select class="form-select" name="theme_ai_simple_buy_info[group]">
+                <option value="0">{{ buy_off }}</option>
+                {% for group in stock_groups %}<option value="{{ group.attribute_group_id }}"{% if group.attribute_group_id == buy_info.group %} selected{% endif %}>{{ group.name|e }}</option>{% endfor %}
+              </select>
+            </label>
+            <p class="form-text">{{ buy_group_help }}</p>
+            <label class="form-check form-switch"><input class="form-check-input" name="theme_ai_simple_buy_info[offers]" type="checkbox" value="1"{% if buy_info.offers %} checked{% endif %}> {{ buy_offers }}</label>
+          </fieldset>
           <input type="hidden" name="theme_ai_simple_product[sticky]" value="0"/>
           {{ _self.toggle('product-sticky', 'theme_ai_simple_product[sticky]', '1', product_settings.sticky, entry_product_sticky, help_product_sticky) }}
           <input type="hidden" name="theme_ai_simple_product[sticky_desktop]" value="0"/>
@@ -726,6 +747,7 @@
               <details class="border rounded-3 mb-2" data-extra-tab>
                 <summary class="p-3 fw-semibold"><span data-tab-caption></span> <small class="text-muted fw-normal" data-tab-note></small></summary>
                 <div class="p-3 border-top">
+                  <label class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" data-tab-shortcut> {{ buy_shortcut }}</label>
                   <div class="ai-tab-fields">
                     <label class="form-check form-switch mb-2">
                       <input type="checkbox" class="form-check-input" role="switch" data-tab-status/> {{ entry_status }}

@@ -431,10 +431,11 @@ class Plain extends \Opencart\System\Engine\Controller {
 		$lang = (int)$this->config->get('config_language_id');
 		$features = $samples = $gallery = [];
 		if ($view === 'specs') {
+			$stockGroup = (int)($this->config->get('theme_ai_simple_buy_info')['group'] ?? 0);
 			$sql = "SELECT pa.product_id, ad.name, pa.text FROM " . DB_PREFIX . "product_attribute pa
 				JOIN " . DB_PREFIX . "attribute_description ad ON ad.attribute_id=pa.attribute_id AND ad.language_id=pa.language_id
 				JOIN " . DB_PREFIX . "attribute a ON a.attribute_id=pa.attribute_id
-				WHERE pa.language_id=$lang AND pa.product_id IN ($ids) AND pa.text<>'' ORDER BY a.sort_order, a.attribute_id";
+				WHERE pa.language_id=$lang AND pa.product_id IN ($ids) AND a.attribute_group_id<>$stockGroup AND pa.text<>'' ORDER BY a.sort_order, a.attribute_id";
 			foreach ($this->db->query($sql)->rows as $row) {
 				$id = $row['product_id'];
 				if (count($features[$id] ?? []) >= 3) continue;
@@ -554,7 +555,7 @@ class Plain extends \Opencart\System\Engine\Controller {
 		}
 		if ($view === 'product/product') {
 			$design = $this->config->get('theme_ai_simple_product_design');
-			$args['ocn_product_design'] = in_array($design, ['studio','technical'], true) ? $design : 'classic';
+			$args['ocn_product_design'] = in_array($design, ['studio','technical','showroom'], true) ? $design : 'classic';
 			$args['ocn_gallery_layout'] = $this->config->get('theme_ai_simple_gallery_layout') ?: 'standard';
 		}
 		if ($view === 'product/thumb' || $view === 'product/product') {
@@ -622,6 +623,21 @@ class Plain extends \Opencart\System\Engine\Controller {
 			$args['ocn_product_nav_sticky'] = (bool)$productSettings['nav_sticky'];
 			$args['ocn_product_progress'] = (bool)$productSettings['progress'];
 			$args['ocn_product_progress_color'] = $productSettings['progress_color'];
+			$info = $this->config->get('theme_ai_simple_buy_info') ?? [];
+			$args['ocn_terms'] = $info['description'][(int)$this->config->get('config_language_id')] ?? [];
+			$stockGroup = (int)($info['group'] ?? 0);
+			if ($stockGroup && !empty($args['attribute_groups'])) {
+				require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/warehouse_stock.php';
+				$current = $this->config->get('ai_simple_seo_product');
+				$stock = (int)($current['product_id'] ?? 0) === $id ? (int)($current['quantity'] ?? -1) : -1;
+				$args['ocn_warehouses'] = \Opencart\System\Library\Extension\OcnThemeAiSimple\WarehouseStock::extract(
+					$args['attribute_groups'], $stockGroup, $stock, (bool)$this->config->get('config_stock_display')
+				);
+			}
+			if (!empty($info['offers']) && !empty($args['price']) && (int)($this->config->get('ai_simple_seo_product')['quantity'] ?? 0) > 0) {
+				$this->load->model('extension/ocn_theme_ai_simple/catalog/buy_info');
+				$args['ocn_deals'] = $this->model_extension_ocn_theme_ai_simple_catalog_buy_info->offers($id);
+			}
 			$args['ocn_product_tabs'] = [];
 			$standard = [
 				'description' => trim((string)($args['description'] ?? '')) !== '' || !empty($args['tags']) ? 'tab_description' : '',
@@ -1336,6 +1352,16 @@ class Plain extends \Opencart\System\Engine\Controller {
 			'text_ocn_all'      => $ru ? 'Все товары категории' : 'All products in this category',
 			'text_ocn_empty'    => $ru ? 'По выбранным фильтрам товаров нет.' : 'No products match the selected filters.',
 			'text_ocn_pages'    => $ru ? 'Страницы товаров' : 'Product pages',
+			'info_delivery' => $ru ? 'Доставка' : 'Delivery',
+			'info_payment' => $ru ? 'Оплата' : 'Payment',
+			'info_stock' => $ru ? 'Наличие по складам' : 'Stock by warehouse',
+			'info_yes' => $ru ? 'В наличии' : 'In stock',
+			'info_no' => $ru ? 'Нет в наличии' : 'Out of stock',
+			'info_units' => $ru ? 'шт.' : 'pcs',
+			'info_bundle' => $ru ? 'Скидка %s на пару' : 'Save %s on the pair',
+			'info_gift' => $ru ? 'Подарок от %s' : 'Gift from %s',
+			'info_check' => $ru ? 'Добавьте товары отдельно. Порог подарка считается по другим товарам до налогов и доставки. Скидки не суммируются. Проверьте итог в корзине.' : 'Add items separately. The gift threshold applies to other items before tax and delivery. Discounts cannot be combined. Check your cart total.',
+			'info_pair_check' => $ru ? 'Добавьте оба товара отдельно. Скидки не суммируются. Проверьте итог в корзине.' : 'Add both items separately. Discounts cannot be combined. Check your cart total.',
 			'text_recent_queries' => $ru ? 'Недавние запросы' : 'Recent searches',
 			'text_forget_queries' => $ru ? 'Очистить историю' : 'Clear history',
 			'text_retry_search' => $ru ? 'Попробуйте часть названия или выберите все категории.' : 'Try part of the name or search all categories.',

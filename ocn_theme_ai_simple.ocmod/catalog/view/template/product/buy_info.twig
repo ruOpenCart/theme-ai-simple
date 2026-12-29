@@ -1,0 +1,42 @@
+{% set shortcuts = ocn_product_tabs|filter(tab => tab.shortcut) %}
+{% if shortcuts %}
+  <div class="ocn-buy-links">
+    {% for tab in shortcuts %}
+      <button type="button" data-buy-shortcut="{{ tab.id|e }}" aria-controls="tab-{{ tab.id|e }}" hidden>{{ tab.title|e }} <i class="fa-solid fa-arrow-down" aria-hidden="true"></i></button>
+    {% endfor %}
+  </div>
+{% endif %}
+{% if ocn_terms.delivery or ocn_terms.payment or ocn_warehouses %}
+  <div class="ocn-buy-info">
+    {% for code, icon in {delivery:'truck', payment:'credit-card'} %}
+      {% if ocn_terms[code] %}
+        <details>
+          <summary><i class="fa-solid fa-{{ icon }}" aria-hidden="true"></i>{{ _context['info_' ~ code] }}<i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+          <p>{{ ocn_terms[code]|e }}</p>
+        </details>
+      {% endif %}
+    {% endfor %}
+    {% if ocn_warehouses %}
+      <details open data-warehouses>
+        <summary><i class="fa-solid fa-store" aria-hidden="true"></i>{{ info_stock }}<i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+        <dl>
+          {% for row in ocn_warehouses %}
+            <div><dt>{{ row.name|e }}</dt><dd{% if row.available %} class="available"{% endif %}>{% if row.available and row.quantity != '' %}{{ row.quantity|e }} {{ info_units }}{% else %}{{ row.available ? info_yes : info_no }}{% endif %}</dd></div>
+          {% endfor %}
+        </dl>
+      </details>
+    {% endif %}
+  </div>
+{% endif %}
+{% if ocn_deals %}
+  <div class="ocn-buy-deals">
+    {% for key, deal in ocn_deals %}
+      <a href="{{ deal.href }}" data-offer="{{ key }}">
+        <img width="56" height="56" alt="" loading="lazy" src="{{ deal.image|e }}">
+        <span><strong><i class="fa-solid fa-{{ key == 'gifts' ? 'gift' : 'layer-group' }}" aria-hidden="true"></i> {{ (key == 'gifts' ? info_gift : info_bundle)|format(deal.amount)|e }}</strong>{{ deal.name|e }}</span>
+        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+      </a>
+    {% endfor %}
+    <small>{{ ocn_deals.gifts ? info_check : info_pair_check }}</small>
+  </div>
+{% endif %}

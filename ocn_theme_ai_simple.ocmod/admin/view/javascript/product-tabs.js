@@ -31,6 +31,7 @@
     return {
       id: tab.dataset.id,
       status: Number(find(tab,'tab-status').checked),
+      shortcut: Number(find(tab,'tab-shortcut').checked),
       size_chart: Number(find(tab,'tab-chart').checked),
       sort_order: find(tab,'tab-sort').valueAsNumber,
       scope: find(tab,'tab-scope').value,
@@ -209,6 +210,7 @@
     tab.dataset.id = item.id
     originalTranslations.set(tab,item.description)
     find(tab,'tab-status').checked = Number(item.status) === 1
+    find(tab,'tab-shortcut').checked = Number(item.shortcut) === 1
     find(tab,'tab-chart').checked = Number(item.size_chart) === 1
     find(tab,'tab-sort').value = item.sort_order
     find(tab,'tab-scope').value = item.scope

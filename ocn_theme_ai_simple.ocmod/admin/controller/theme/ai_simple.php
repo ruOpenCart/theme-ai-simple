@@ -224,6 +224,8 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$data['quick_order_totals'] = isset($active['ocn_quick_order']) && (isset($active['ocn_gifts']) || isset($active['ocn_bundles']));
 		$data['home_enabled'] = $setting_info['theme_ai_simple_home']['enabled'] ?? 0;
 		$data['home_blocks'] = HomeLayout::blocks($this->db, $store_id, (int)$this->config->get('config_layout_id'), $setting_info['theme_ai_simple_home'] ?? []);
+		$data['buy_info'] = $setting_info['theme_ai_simple_buy_info'] ?? [];
+		$data['stock_groups'] = $this->db->query("SELECT attribute_group_id, name FROM " . DB_PREFIX . "attribute_group_description WHERE language_id=" . (int)$this->config->get('config_language_id') . " ORDER BY name")->rows;
 		$data['product_design'] = $setting_info['theme_ai_simple_product_design'] ?? 'classic';
 		$data['gallery_layout'] = $setting_info['theme_ai_simple_gallery_layout'] ?? 'standard';
 		$data['catalog_pagination'] = $setting_info['theme_ai_simple_catalog_pagination'] ?? 'pages';
@@ -857,9 +859,23 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 			if (isset($post['theme_ai_simple_catalog_pagination'])) {
 				$settings['theme_ai_simple_catalog_pagination'] = in_array($post['theme_ai_simple_catalog_pagination'], ['auto','more'], true) ? $post['theme_ai_simple_catalog_pagination'] : 'pages';
 			}
+			$info = $post['theme_ai_simple_buy_info'] ?? [];
+			if (is_array($info) && isset($info['group'])) {
+				$buy = $settings['theme_ai_simple_buy_info'] ?? [];
+				$buy['group'] = max(0, (int)$info['group']);
+				$buy['offers'] = (int)!empty($info['offers']);
+				foreach ($info['description'] ?? [] as $language => $fields) {
+					if (!is_int($language) || !is_array($fields)) continue;
+					foreach (['delivery','payment'] as $field) {
+						if (!is_string($fields[$field] ?? null)) continue;
+						$buy['description'][$language][$field] = mb_substr(trim(htmlspecialchars_decode($fields[$field], ENT_QUOTES)), 0, 500);
+					}
+				}
+				$settings['theme_ai_simple_buy_info'] = $buy;
+			}
 			if (isset($post['theme_ai_simple_product_design'])) {
 				$design = $post['theme_ai_simple_product_design'];
-				$settings['theme_ai_simple_product_design'] = in_array($design, ['studio','technical'], true) ? $design : 'classic';
+				$settings['theme_ai_simple_product_design'] = in_array($design, ['studio','technical','showroom'], true) ? $design : 'classic';
 			}
 			if (isset($post['theme_ai_simple_gallery_layout'])) {
 				$settings['theme_ai_simple_gallery_layout'] = in_array($post['theme_ai_simple_gallery_layout'], ['wide','right'], true) ? $post['theme_ai_simple_gallery_layout'] : 'standard';

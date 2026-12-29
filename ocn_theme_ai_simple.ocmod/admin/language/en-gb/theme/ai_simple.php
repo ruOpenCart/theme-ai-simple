@@ -693,3 +693,14 @@ $_['catalog_specs'] = 'Specifications';
 $_['catalog_help'] = 'Gallery shows colour options with images. Specifications adds up to three attributes. Previewing a colour does not select an order option.';
 $_['catalog_recent'] = 'Recent searches';
 $_['catalog_recent_help'] = 'Show up to five searches on the search page in this tab. OCN Search manages history when enabled.';
+
+$_['product_design_showroom'] = 'Showroom';
+$_['buy_title'] = 'Delivery, payment and stock';
+$_['buy_delivery'] = 'Delivery';
+$_['buy_payment'] = 'Payment';
+$_['buy_help'] = 'Enter general store terms. Empty fields are hidden. Available methods and amounts are confirmed at checkout.';
+$_['buy_group'] = 'Warehouse attribute group';
+$_['buy_off'] = 'Hide';
+$_['buy_group_help'] = 'Create an attribute group with one attribute per warehouse. Enter whole quantities for each product and language. Their sum must match product stock. Update manually. Stock is not deducted automatically per warehouse. Use public values only.';
+$_['buy_offers'] = 'Show OCN Bundles and OCN Gifts conditions';
+$_['buy_shortcut'] = 'Shortcut near the buy button';

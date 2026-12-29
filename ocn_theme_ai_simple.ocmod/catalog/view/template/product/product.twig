@@ -73,7 +73,7 @@
           {% if ocn_bundle %}
             <a class="ocn-bundle-jump" href="{{ ocn_bundle.href }}"><i class="fa-solid fa-box-open" aria-hidden="true"></i>{{ text_ocn_bundle_title }} <strong>−{{ ocn_bundle.discount }}%</strong><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></a>
           {% endif %}
-          {% if ocn_product_design == 'technical' and 'specification' in ocn_product_tabs|map(tab => tab.id) %}
+          {% if ocn_product_design in ['technical','showroom'] and 'specification' in ocn_product_tabs|map(tab => tab.id) %}
             {% set highlights = [] %}
             {% for group in attribute_groups %}
               {% for attr in group.attribute %}
@@ -101,6 +101,7 @@
               <button type="button" class="ocn-spec-jump" aria-controls="tab-specification" hidden>{{ text_ocn_specs_all }} <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
             {% endif %}
           </div>
+          {% include 'extension/ocn_theme_ai_simple/catalog/view/template/product/buy_info.twig' %}
           <ul class="ocn-spec-list">
             {% if manufacturer %}
               <li><span data-ocn-i18n="product/product.text_manufacturer">{{ text_manufacturer }}</span> <a href="{{ manufacturers }}" data-ocn-href="manufacturers" data-ocn-field="manufacturer">{{ manufacturer }}</a></li>

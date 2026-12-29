@@ -109,7 +109,7 @@ final class ProductTabs {
 			if ($tab['status'] && !$description) throw new \InvalidArgumentException('error_product_tabs');
 			$result[$id] = [
 				'id' => $id, 'status' => (int)$tab['status'], 'sort_order' => $order,
-				'size_chart' => (int)$chart, 'scope' => $scope, 'ids' => array_values($ids), 'description' => $description
+				'shortcut' => (int)in_array($tab['shortcut'] ?? 0, [1,'1'], true), 'size_chart' => (int)$chart, 'scope' => $scope, 'ids' => array_values($ids), 'description' => $description
 			];
 		}
 		return array_values($result);

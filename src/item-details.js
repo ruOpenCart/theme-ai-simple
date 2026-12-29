@@ -2,6 +2,18 @@ export function initItemDetails() {
   const page = document.getElementById('product-info')
   if (!page) return
 
+  for (const button of page.querySelectorAll('[data-buy-shortcut]')) {
+    const link = document.getElementById('tab-' + button.dataset.buyShortcut + '-link')
+    if (!link) continue
+    button.hidden = false
+    button.onclick = () => {
+      link.click()
+      if (!link.matches('[data-ocn-section]')) {
+        link.focus({preventScroll:true})
+        page.querySelector('.ocn-product-details').scrollIntoView({block:'start'})
+      }
+    }
+  }
   const guide = page.querySelector('#ocn-guide')
   const heading = page.querySelector('[data-choice-kind="size"] .ocn-choice-heading, [data-variant-group="size"]')
   for (const button of page.querySelectorAll('[data-guide]')) {
