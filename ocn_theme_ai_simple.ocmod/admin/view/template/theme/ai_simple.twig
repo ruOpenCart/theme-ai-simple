@@ -548,6 +548,15 @@
         <section id="theme-catalog" role="tabpanel" tabindex="0" aria-labelledby="ai-tab-catalog" hidden>
           <fieldset class="mb-4">
             <legend>{{ text_card_parts }}</legend>
+            <label class="d-block mb-2">{{ catalog_cards }}
+              <select name="theme_ai_simple_card_view" class="form-select">
+                {% for key in ['classic','gallery','specs'] %}<option value="{{ key }}"{% if key == card_view %} selected{% endif %}>{{ _context['catalog_' ~ key] }}</option>{% endfor %}
+              </select>
+            </label>
+            <p class="form-text">{{ catalog_help }}</p>
+            <input type="hidden" name="theme_ai_simple_search_recent" value="0">
+            {{ _self.toggle('search-recent', 'theme_ai_simple_search_recent', '1', search_recent, catalog_recent, catalog_recent_help) }}
+
             <p class="form-text">{{ help_card_parts }}</p>
             <div class="ai-part-grid">
               {% for key, enabled in card_parts %}

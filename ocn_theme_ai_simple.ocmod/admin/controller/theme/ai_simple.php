@@ -232,6 +232,8 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$data['notice_languages'] = $this->model_localisation_language->getLanguages();
 		$data['badge_orders'] = StyleSettings::BADGE_ORDERS;
 		$data['product_settings'] = StyleSettings::product($setting_info['theme_ai_simple_product'] ?? []);
+		$data['card_view'] = $setting_info['theme_ai_simple_card_view'] ?? 'classic';
+		$data['search_recent'] = !empty($setting_info['theme_ai_simple_search_recent']);
 		$data['card_parts'] = StyleSettings::cardParts($setting_info['theme_ai_simple_card'] ?? []);
 		$data['mobile_nav'] = StyleSettings::mobileNav($setting_info['theme_ai_simple_mobile'] ?? []);
 		$data['product_progress_default'] = StyleSettings::PRODUCT_PROGRESS_COLOR;
@@ -888,6 +890,13 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 			}
 			if (isset($filter_mode)) {
 				$settings['theme_ai_simple_catalog_filter_mode'] = $filter_mode;
+			}
+			if (isset($post['theme_ai_simple_card_view'])) {
+				$view = $post['theme_ai_simple_card_view'];
+				$settings['theme_ai_simple_card_view'] = in_array($view, ['gallery','specs'], true) ? $view : 'classic';
+			}
+			if (isset($post['theme_ai_simple_search_recent'])) {
+				$settings['theme_ai_simple_search_recent'] = (int)($post['theme_ai_simple_search_recent'] === '1');
 			}
 			if (is_array($post['theme_ai_simple_card'] ?? null)) {
 				$settings['theme_ai_simple_card'] = StyleSettings::cardParts($post['theme_ai_simple_card']);

@@ -9069,6 +9069,59 @@ select.ocn-native-select {
   }
   body[data-phone-dense] #input-sort { padding-inline-start: .5rem; font-size: .85rem; }
 }
+
+/* Optional product card layouts */
+#product-list .ocn-product-card[data-card-view="gallery"] {
+  border-radius: 1.35rem;
+  box-shadow: 0 .35rem 1rem #1830490d;
+  & > a { background: #fff; border-radius: 1.25rem; }
+  & .card-img-top { width: min(100%, 270px); aspect-ratio: 1; object-fit: contain; }
+  & .ocn-card-price { font-size: 1.18em; font-weight: 700; }
+}
+#product-list .ocn-product-card[data-card-view="specs"] {
+  border-radius: .8rem;
+  & .ocn-card-price { color: var(--ocn-focus); font-weight: 700; }
+}
+.ocn-samples-row, .ocn-recent:not([hidden]), .ocn-retry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin-block: .25rem .75rem;
+}
+.ocn-samples-row button {
+  padding: 2px;
+  border-radius: .55rem;
+  border: 1px solid var(--ocn-edge);
+  background: white;
+  cursor: pointer;
+  & img { object-fit: contain; border-radius: .45rem; }
+  &:is(:hover,:focus-visible,[aria-pressed="true"]) { outline: 2px solid var(--ocn-focus); }
+}
+.ocn-features {
+  width: 100%;
+  font-size: .85em;
+  margin: .25rem 0 .75rem;
+  overflow-wrap: anywhere;
+  & > div { display: flex; flex-wrap: wrap; gap: .15rem .4rem; padding-block: .35rem; border-bottom: 1px solid var(--ocn-edge); }
+  & dt { font-weight: 400; opacity: .8; }
+  & dd { margin: 0 0 0 auto; font-weight: 600; }
+}
+.ocn-recent { font-size: .925rem; }
+.ocn-recent a { border: 1px solid var(--ocn-edge); text-decoration: none; background: var(--ocn-accent-tint); color: var(--ocn-focus); padding: .5rem .85rem; border-radius: 2rem; overflow-wrap: anywhere; }
+.ocn-recent button { background: transparent; border: 0; color: var(--ocn-focus); text-decoration: underline; cursor: pointer; }
+.ocn-retry { justify-content: center; }
+
+@media (width < 768px) {
+  #product-list .ocn-product-card [data-qo-list-open]:not([data-qo-size="large"]) {
+    min-height: 44px;
+    font-size: .825rem;
+    line-height: 1.2;
+    padding: .45rem .35rem;
+    flex-wrap: nowrap;
+    gap: .3rem;
+  }
+}
 [data-compare-product]:has([data-compare-reorder]:not([hidden])) {
   padding-block-start: 3.25rem;
 }

@@ -80,7 +80,13 @@
       <a href="{{ ocn_category_url }}" class="btn btn-solid theme-primary"><i class="fa-solid fa-table-cells" aria-hidden="true"></i> {{ text_ocn_all }}</a>
     {% else %}
       <p data-ocn-i18n="{{ listing }}.text_no_results">{{ text_no_results }}</p>
-      {% if continue %}<a href="{{ continue }}" data-ocn-href="continue" class="btn btn-solid theme-primary"><span data-ocn-i18n="{{ listing }}.button_continue">{{ button_continue }}</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>{% endif %}
+      {% if listing == 'product/search' %}
+        <p>{{ text_retry_search }}</p>
+        <div class="ocn-retry">
+          <a href="{{ ocn_retry }}" class="btn btn-outline theme-primary">{{ text_restart_search }}</a>
+          <a href="{{ ocn_offers }}" class="btn btn-solid theme-primary">{{ text_show_offers }}</a>
+        </div>
+      {% elseif continue %}<a href="{{ continue }}" data-ocn-href="continue" class="btn btn-solid theme-primary"><span data-ocn-i18n="{{ listing }}.button_continue">{{ button_continue }}</span> <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>{% endif %}
     {% endif %}
   </div>
 {% endif %}

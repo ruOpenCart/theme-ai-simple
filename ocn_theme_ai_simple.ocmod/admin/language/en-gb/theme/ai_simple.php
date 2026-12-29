@@ -685,3 +685,11 @@ $_['mega_accordion'] = 'Accordion';
 $_['mega_tiles'] = 'Tiles';
 $_['mega_help'] = 'Add images, products and banners in OCN Menu Builder and assign a horizontal header menu. Choose a separate instance for phones or keep the main menu as fallback. Pin the desktop category bar separately.';
 $_['mega_disabled'] = 'Disabled';
+
+$_['catalog_cards'] = 'Catalogue cards';
+$_['catalog_classic'] = 'Classic';
+$_['catalog_gallery'] = 'Gallery';
+$_['catalog_specs'] = 'Specifications';
+$_['catalog_help'] = 'Gallery shows colour options with images. Specifications adds up to three attributes. Previewing a colour does not select an order option.';
+$_['catalog_recent'] = 'Recent searches';
+$_['catalog_recent_help'] = 'Show up to five searches on the search page in this tab. OCN Search manages history when enabled.';

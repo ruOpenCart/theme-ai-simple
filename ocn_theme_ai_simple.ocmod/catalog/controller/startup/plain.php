@@ -407,6 +407,7 @@ class Plain extends \Opencart\System\Engine\Controller {
 		if (!$listing) return;
 		// Core renders the listing before layout modules and passes each row to product/thumb.
 		$this->listingProcessed = true;
+		$this->cardDetails($output);
 		$this->load->model('extension/ocn_theme_ai_simple/catalog/quote');
 		$ids = $this->model_extension_ocn_theme_ai_simple_catalog_quote->getConfigurableIds(array_column($output, 'product_id'));
 		$flags = array_fill_keys($ids, true);
@@ -418,6 +419,61 @@ class Plain extends \Opencart\System\Engine\Controller {
 			$product['text_ocn_choose'] = $this->language->get('text_ocn_choose');
 		}
 		unset($product);
+	}
+
+
+	// Enrich just the visible page. Never query options or attributes per thumbnail.
+	private function cardDetails(array &$products): void {
+		$view = $this->config->get('theme_ai_simple_card_view');
+		if (!in_array($view, ['gallery','specs'], true)) return;
+		$ids = implode(',', array_unique(array_map('intval', array_column($products, 'product_id'))));
+		if (!$ids) return;
+		$lang = (int)$this->config->get('config_language_id');
+		$features = $samples = $gallery = [];
+		if ($view === 'specs') {
+			$sql = "SELECT pa.product_id, ad.name, pa.text FROM " . DB_PREFIX . "product_attribute pa
+				JOIN " . DB_PREFIX . "attribute_description ad ON ad.attribute_id=pa.attribute_id AND ad.language_id=pa.language_id
+				JOIN " . DB_PREFIX . "attribute a ON a.attribute_id=pa.attribute_id
+				WHERE pa.language_id=$lang AND pa.product_id IN ($ids) AND pa.text<>'' ORDER BY a.sort_order, a.attribute_id";
+			foreach ($this->db->query($sql)->rows as $row) {
+				$id = $row['product_id'];
+				if (count($features[$id] ?? []) >= 3) continue;
+				$text = trim(strip_tags(html_entity_decode($row['text'], ENT_QUOTES, 'UTF-8')));
+				if ($text !== '') $features[$id][] = ['name'=>html_entity_decode($row['name'], ENT_QUOTES, 'UTF-8'), 'value'=>mb_strimwidth($text, 0, 64, '…')];
+			}
+		}
+		$sql = "SELECT pv.product_id, vd.name, ov.image FROM " . DB_PREFIX . "product_option_value pv
+			JOIN " . DB_PREFIX . "option_description od ON od.option_id=pv.option_id AND od.language_id=$lang
+			JOIN " . DB_PREFIX . "option_value ov ON ov.option_value_id=pv.option_value_id AND ov.option_id=pv.option_id
+			JOIN " . DB_PREFIX . "option_value_description vd ON vd.option_value_id=ov.option_value_id AND vd.language_id=$lang
+			WHERE pv.product_id IN ($ids) AND (pv.subtract=0 OR pv.quantity>0) AND ov.image<>''
+			AND LOWER(TRIM(od.name)) IN ('цвет','цвет товара','расцветка','color','colour') ORDER BY ov.sort_order, ov.option_value_id";
+		$this->load->model('tool/image');
+		foreach ($this->db->query($sql)->rows as $row) {
+			$id = $row['product_id'];
+			if (count($samples[$id] ?? []) >= 5 || !is_file(DIR_IMAGE . $row['image'])) continue;
+			$photo = $this->model_tool_image->resize($row['image'], 360, 360);
+			if ($photo) $samples[$id][] = ['icon'=>$this->model_tool_image->resize($row['image'], 60, 60), 'name'=>html_entity_decode($row['name'], ENT_QUOTES, 'UTF-8'), 'photo'=>$photo];
+		}
+		if ($view === 'gallery') {
+			$sql = "SELECT product_id, image FROM " . DB_PREFIX . "product_image
+				WHERE product_id IN ($ids) AND image<>'' ORDER BY sort_order, product_image_id";
+			foreach ($this->db->query($sql)->rows as $row) {
+				$id = $row['product_id'];
+				// Dedicated colour photos take precedence over the secondary gallery.
+				if (!empty($samples[$id]) || count($gallery[$id] ?? []) >= 3 || !is_file(DIR_IMAGE . $row['image'])) continue;
+				$photo = $this->model_tool_image->resize($row['image'], 360, 360);
+				if ($photo) $gallery[$id][] = ['icon'=>$this->model_tool_image->resize($row['image'], 60, 60), 'photo'=>$photo];
+			}
+			$samples += $gallery;
+		}
+		foreach ($products as &$item) {
+			$item['ocn_card_view'] = $view;
+			$item['ocn_photo_label'] = str_starts_with((string)$this->config->get('config_language'), 'ru') ? 'Фото' : 'Photo';
+			$item['ocn_features'] = $features[$item['product_id']] ?? [];
+			$item['ocn_samples'] = $samples[$item['product_id']] ?? [];
+		}
+		unset($item);
 	}
 
 	public function productTaxAfter(string &$route, array &$args, mixed &$output): void {
@@ -779,6 +835,12 @@ class Plain extends \Opencart\System\Engine\Controller {
 			$this->applyThemeText($args);
 		}
 
+		if (str_ends_with($route, 'product/search')) {
+			$args['ocn_recent'] = $this->config->get('theme_ai_simple_search_recent') && !$this->config->get('other_search_status');
+			$args['ocn_history_store'] = (int)$this->config->get('config_store_id');
+			$args['ocn_retry'] = $this->url->link('product/search', ['language'=>$this->config->get('config_language')]);
+			$args['ocn_offers'] = $this->url->link('product/special', ['language'=>$this->config->get('config_language')]);
+		}
 		$listing = str_replace('extension/ocn_theme_ai_simple/', '', $route);
 		if (in_array($listing, ['product/category', 'product/search', 'product/special', 'product/manufacturer_info'], true)) {
 			$design = $this->config->get('theme_ai_simple_catalog_design');
@@ -1274,6 +1336,11 @@ class Plain extends \Opencart\System\Engine\Controller {
 			'text_ocn_all'      => $ru ? 'Все товары категории' : 'All products in this category',
 			'text_ocn_empty'    => $ru ? 'По выбранным фильтрам товаров нет.' : 'No products match the selected filters.',
 			'text_ocn_pages'    => $ru ? 'Страницы товаров' : 'Product pages',
+			'text_recent_queries' => $ru ? 'Недавние запросы' : 'Recent searches',
+			'text_forget_queries' => $ru ? 'Очистить историю' : 'Clear history',
+			'text_retry_search' => $ru ? 'Попробуйте часть названия или выберите все категории.' : 'Try part of the name or search all categories.',
+			'text_restart_search' => $ru ? 'Сбросить поиск' : 'Reset search',
+			'text_show_offers' => $ru ? 'Посмотреть акции' : 'Browse specials',
 			'text_ocn_listing_view' => $ru ? 'Вид каталога' : 'Product layout',
 			'text_ocn_compact_list' => $ru ? 'Компактный список' : 'Compact list',
 			'text_ocn_load_more' => $ru ? 'Показать ещё' : 'Show more',

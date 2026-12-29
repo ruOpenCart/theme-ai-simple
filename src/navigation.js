@@ -1,8 +1,10 @@
+import { initCatalogueCards } from './catalogue-cards.js'
 import { initMobile } from './mobile.js'
 import { initMenuTrees } from './menu-tree.js'
 import { initMenuOverflow } from './menu-overflow.js'
 
 const phone = window.matchMedia('(width < 1024px)')
+let currentMain
 let currentBody
 let cleanup
 
@@ -230,7 +232,9 @@ function initSearchScope(body, signal) {
 export function initNavigation(bs) {
   // A page swap replaces the body. Retire observers and Bootstrap instances
   // belonging to the previous page before wiring up its replacement.
-  if (currentBody === document.body) return
+  const main = document.querySelector('main')
+  if (currentBody === document.body && currentMain === main) return
+  currentMain = main
   cleanup?.()
   currentBody = document.body
   const body = currentBody
@@ -298,6 +302,7 @@ export function initNavigation(bs) {
   if (!catalog) tabs?.querySelector('[aria-controls="navbar-menu"]')?.remove()
   initFooter(body, signal)
   initSearchScope(body, signal)
+  initCatalogueCards(body, signal)
   // Escape in a native search input would otherwise erase the shared query.
   search?.addEventListener('keydown', event => {
     if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing ||

@@ -1378,7 +1378,18 @@ function takeDocument(doc) {
   })
   closeProductGallery()
   disposeComponents(document.body)
-  document.body.replaceWith(document.adoptNode(doc.body))
+  // Quick Order watches the live body for new product forms. Keep that
+  // observer attached across filters, sort changes and history traversal.
+  if (document.getElementById('ocn-quick-order-list') && doc.getElementById('ocn-quick-order-list')) {
+    const body = document.body
+    for (const name of body.getAttributeNames()) {
+      if (!doc.body.hasAttribute(name)) body.removeAttribute(name)
+    }
+    for (const {name, value} of doc.body.attributes) body.setAttribute(name, value)
+    body.replaceChildren(...doc.body.childNodes)
+  } else {
+    document.body.replaceWith(document.adoptNode(doc.body))
+  }
 }
 
 // POST the preference once, then read the current storefront in the selected

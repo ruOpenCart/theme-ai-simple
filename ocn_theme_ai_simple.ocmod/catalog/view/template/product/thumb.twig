@@ -1,4 +1,4 @@
-<div class="card h-100 ocn-product-card">
+<div class="card h-100 ocn-product-card"{% if ocn_card_view %} data-card-view="{{ ocn_card_view }}"{% endif %}>
   <a href="{{ href }}" data-ocn-product-href="{{ product_id }}"><img src="{{ thumb }}"{% if ocn_photo.width %} width="{{ ocn_photo.width }}" height="{{ ocn_photo.height }}"{% endif %}{% if ocn_lazy_photo %} loading="lazy"{% endif %} alt="{{ name }}" title="{{ name }}" data-ocn-product-alt="{{ product_id }}" class="card-img-top"/></a>
   <div class="card-body">
     {% if ocn_card.quick and ocn_quick_enabled %}
@@ -7,10 +7,23 @@
       </button>
     {% endif %}
     <h3 class="h5 mb-2"><a href="{{ href }}" data-ocn-product-href="{{ product_id }}" data-ocn-product-name="{{ product_id }}" class="text-decoration-none">{{ name }}</a></h3>
+    {% if ocn_samples %}
+      <div class="ocn-samples-row">
+        {% for sample in ocn_samples %}
+          {% set label = sample.name|default(ocn_photo_label ~ ' ' ~ loop.index) %}
+          <button type="button" data-colour-preview="{{ sample.photo|e }}" title="{{ label|e }}" aria-label="{{ label|e }}" aria-pressed="false"><img src="{{ sample.icon|e }}" alt="" loading="lazy" width="30" height="30"></button>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% if ocn_features %}
+      <dl class="ocn-features">
+        {% for feature in ocn_features %}<div><dt>{{ feature.name|e }}</dt><dd>{{ feature.value|e }}</dd></div>{% endfor %}
+      </dl>
+    {% endif %}
     {% if ocn_card.badges %}
       {% include 'extension/ocn_theme_ai_simple/catalog/view/template/product/badges.twig' %}
     {% endif %}
-    {% if ocn_card.description %}
+    {% if ocn_card.description and not ocn_features %}
       <p class="ocn-thumb-desc" data-ocn-product-desc="{{ product_id }}">{{ description }}</p>
     {% endif %}
     {% if price %}
