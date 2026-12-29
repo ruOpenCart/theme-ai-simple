@@ -6144,6 +6144,13 @@ body:has(> #container > .ocn-footer) {
   }
 }
 
+/* OCN Bundles and Gifts interleave text nodes and product links. */
+#content aside.alert[role="note"] {
+  display: block;
+  overflow-wrap: anywhere;
+  margin-block-end: 1rem;
+}
+
 /* OpenCart inserts text nodes and inline links directly into each alert. */
 #alert .alert {
   display: block;
