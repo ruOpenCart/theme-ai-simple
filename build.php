@@ -84,6 +84,12 @@ if (is_file($zipPath)) {
 
 writeZip($stagingDir, $zipPath);
 verifyZip($zipPath, $install);
+$checksum = hash_file('sha256', $zipPath) . '  ' . basename($zipPath) . "\n";
+
+if (file_put_contents($zipPath . '.sha256', $checksum) !== strlen($checksum)) {
+	fail('Не удалось сохранить контрольную сумму ZIP.');
+}
+
 
 fwrite(STDOUT, 'Версия: ' . $version . PHP_EOL);
 fwrite(STDOUT, 'Файлов пакета: ' . $copied . PHP_EOL);

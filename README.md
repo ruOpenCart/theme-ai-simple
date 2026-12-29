@@ -10,6 +10,8 @@
 >
 > Resetting or restoring the theme can overwrite storefront design and settings. Test the action on a test store first. Proceed on a live store only if you understand the consequences. Make an independent backup of the files and database before any destructive action.
 
+**AI Simple 1.4.0-rc.1** — локальный кандидат для тестового магазина. Добавлены [настройки страниц, каталога и товара](CHANGELOG.md#v140-rc1), мобильная навигация и оптимизация загрузки. Модули продаж и OCN Filters устанавливаются отдельно. [Проверки и ограничения](tests/stability-140.md).
+
 **[AI Simple 1.3.1](https://github.com/ruOpenCart/theme-ai-simple/releases/tag/v1.3.1)** — стабильный выпуск. [Скачать ZIP](https://github.com/ruOpenCart/theme-ai-simple/releases/download/v1.3.1/ocn_theme_ai_simple.ocmod.zip). [Изменения](CHANGELOG.md#v131) и [проверка сборки](BUILD.md). Перед установкой на тестовом магазине сохраните независимую копию базы, файлов и ZIP. Для пользователей 1.2.0 конструктор выключен по умолчанию.
 
 ### Главная страница в 1.3.0
@@ -49,7 +51,7 @@
 
 ## Требования
 
-Минимальный и проверенный OpenCart — **4.1.0.4**. Минимальный PHP — **8.1**. Установка этой сборки проверена с PHP 8.1.34 и 8.6.1 на MySQL 8.4.13. На тестовой сборке Russian Edition проверены установка, обновление и оформление заказов.
+Минимальный и проверенный OpenCart — **4.1.0.4**. Минимальный PHP — **8.1**. Кандидат 1.4.0-rc.1 проверен с PHP 8.4.29 и MySQL 8.4 на оригинале 4.1.0.4 и Russian Edition 4.1.0.4.RE3.
 
 Для проверки выпусков с GitHub нужен PHP cURL, для автоматической установки также нужны ZIP и DOM. Для сборки архива из исходников используйте PHP 8.3+ и Node.js 24+. Готовый ZIP устанавливается без Node.js.
 
