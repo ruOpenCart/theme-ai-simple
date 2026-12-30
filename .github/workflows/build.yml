@@ -101,6 +101,12 @@ jobs:
           file=ocn_theme_ai_simple.ocmod.zip
           test -s "$file"
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)" = "$COMMIT"
+          # A manually verified release already owns its asset. Never replace it with a rebuild.
+          if existing=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,assets); then
+            jq -e --arg file "$file" '.isDraft == false and any(.assets[]; .name == $file and .state == "uploaded" and ((.digest // "") | test("^sha256:[a-f0-9]{64}$")))' <<<"$existing" >/dev/null
+            echo "Release $TAG already has a verified installer."
+            exit 0
+          fi
           title="OCN: AI Simple ${TAG#v}"
           flags=()
           if [[ "$BETA" == true ]]; then
