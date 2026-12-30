@@ -15,7 +15,9 @@ final class HomeLayout {
         foreach (['listing', 'article', 'intro'] as $key) {
             if (isset($blocks[$key])) $blocks[$key]['device'] = 'all';
         }
-        if (isset($blocks['listing'])) $blocks['listing']['width'] = '12';
+        if (isset($blocks['listing'])) {
+            foreach (['width', 'tablet_width', 'phone_width'] as $field) $blocks['listing'][$field] = '12';
+        }
         return ['enabled' => (int)(($input['enabled'] ?? 0) == 1), 'blocks' => $blocks, 'finish' => self::finish($input)];
     }
 
@@ -71,11 +73,41 @@ final class HomeLayout {
         return self::order($blocks, $settings);
     }
 
+    public const BLOCK_FIELDS = [
+        'width' => ['12','8','6','4'],
+        'tablet_width' => ['auto','12','8','6','4'],
+        'phone_width' => ['12','6'],
+        'tone' => ['none','muted','accent'],
+        'space' => ['0','8','16','24','32'],
+        'device' => ['all','desktop','phone','hidden','tablet','pc'],
+        'frame' => ['inherit','none','thin','accent']
+    ];
+
+    private static function block(array $values): array {
+        $result = [];
+        foreach (self::BLOCK_FIELDS as $field => $allowed) {
+            $result[$field] = in_array($values[$field] ?? null, $allowed, true) ? $values[$field] : $allowed[0];
+        }
+        return $result;
+    }
+
+    public static function sections(mixed $input): array {
+        if (is_string($input)) $input = json_decode(htmlspecialchars_decode($input, ENT_COMPAT), true);
+        if (!is_array($input)) return [];
+        $result = [];
+        foreach (array_slice($input, 0, 12) as $item) {
+            $name = $item['name'] ?? null;
+            if (!is_string($name) || !preg_match('/^[^\p{C}<>]{1,48}$/uD', trim($name))) continue;
+            $result[] = ['name' => trim($name), 'fields' => self::block((array)($item['fields'] ?? []))];
+        }
+        return $result;
+    }
+
     public static function order(array $blocks, mixed $settings): array {
         $saved = self::clean($settings)['blocks'];
         $result = [];
         foreach (array_intersect_key($saved, $blocks) + $blocks as $key => $_) {
-            $result[$key] = $blocks[$key] + ($saved[$key] ?? []) + ['width'=>'12','space'=>'0','tone'=>'none','device'=>'all'];
+            $result[$key] = $blocks[$key] + ($saved[$key] ?? []) + self::block([]);
         }
         return $result;
     }
@@ -84,9 +116,7 @@ final class HomeLayout {
         $result = ['enabled'=> (int)(($settings['enabled'] ?? '') == '1'), 'blocks'=>[], 'finish'=>self::finish($settings)];
         foreach (array_slice((array)($settings['blocks'] ?? []), 0, 100, true) as $key=>$row) {
             if (!is_array($row) || !preg_match('/^[a-z0-9_-]{1,160}$/iD', $key)) continue;
-            foreach (['width'=>['12','8','6','4'], 'tone'=>['none','muted','accent'], 'space'=>['0','8','16','24','32'], 'device'=>['all','desktop','phone','hidden']] as $field=>$allowed) {
-                $result['blocks'][$key][$field] = in_array($row[$field] ?? null, $allowed, true) ? $row[$field] : $allowed[0];
-            }
+            $result['blocks'][$key] = self::block($row);
         }
         return $result;
     }

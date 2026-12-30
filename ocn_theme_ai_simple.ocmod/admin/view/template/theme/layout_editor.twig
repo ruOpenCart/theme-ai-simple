@@ -19,9 +19,21 @@
       <div class="ocn-canvas">
         <div class="d-flex justify-content-between align-items-center mb-2">
           <strong>{{ home_preview }}</strong>
-          <label><input type="checkbox" data-phone> {{ home_phone }}</label>
+          <select class="form-select form-select-sm w-auto" data-viewport aria-label="{{ studio_viewport }}">
+            <option value="desktop">{{ studio_desktop }}</option>
+            <option value="tablet">{{ studio_tablet }}</option>
+            <option value="phone">{{ home_phone }}</option>
+          </select>
         </div>
         <div data-grid></div>
+        <div class="ocn-section-tools mt-3">
+          <label>{{ studio_section_name }}<input class="form-control" data-section-name maxlength="48"></label>
+          <button type="button" class="btn btn-outline-primary" data-section-save>{{ studio_section_save }}</button>
+          <label>{{ studio_section_library }}<select class="form-select" data-section-list></select></label>
+          <button type="button" class="btn btn-outline-primary" data-section-use>{{ studio_section_use }}</button>
+          <button type="button" class="btn btn-outline-secondary" data-section-remove>{{ studio_section_remove }}</button>
+          <p class="form-text mb-0" data-section-status data-limit="{{ studio_section_limit }}" data-pending="{{ studio_section_pending }}" role="status"></p>
+        </div>
         <div class="form-text mt-3">{{ studio_help }}</div>
         <template data-samples>{% for src in studio_images %}<img src="{{ src|e }}" alt="">{% endfor %}</template>
       </div>
@@ -35,11 +47,11 @@
                     {% for move in ['up','down'] %}<button type="button" class="btn btn-sm btn-light" data-move="{{ move }}" aria-label="{{ _context['home_' ~ move] }}"> {{ move == 'up' ? '↑' : '↓' }} </button>{% endfor %}
                   </div>
                   <div class="row g-2" data-controls>
-                    {% for field, choices in {width:{'12':'100%', '8':'⅔', '6':'½', '4':'⅓'},tone:{none: home_none, muted: home_muted, accent: home_accent},space:{'0':'0 px','8':'8 px','16':'16 px','24':'24 px','32':'32 px'},device:{all:home_all,desktop:home_desktop,phone:home_phone,hidden:home_hidden}} %}
-                      <label class="col-6">{{ _context['home_' ~ field] }}
+                    {% for field, choices in {width:{'12':'100%', '8':'⅔', '6':'½', '4':'⅓'},tablet_width:{auto:studio_inherit,'12':'100%','8':'⅔','6':'½','4':'⅓'},phone_width:{'12':'100%','6':'½'},frame:{inherit:studio_inherit,none:studio_none,thin:studio_thin,accent:studio_accent},tone:{none: home_none, muted: home_muted, accent: home_accent},space:{'0':'0 px','8':'8 px','16':'16 px','24':'24 px','32':'32 px'},device:{all:home_all,desktop:home_desktop,pc:studio_desktop,tablet:studio_tablet,phone:home_phone,hidden:home_hidden}} %}
+                      <label class="col-6">{{ _context['studio_' ~ field] ?? _context['home_' ~ field] }}
                         <select class="form-select" name="{{ prefix }}[blocks][{{ key }}][{{ field }}]">
-                           {% if page_type and ((field == 'device' and key in ['intro','article','listing']) or (field == 'width' and key == 'listing')) %}
-                            {% set choices = field == 'width' ? {'12':'100%'} : {all: home_all} %}
+                           {% if page_type and ((field == 'device' and key in ['intro','article','listing']) or (field in ['width','tablet_width','phone_width'] and key == 'listing')) %}
+                            {% set choices = field == 'device' ? {all: home_all} : {'12':'100%'} %}
                           {% endif %}
                           {% for value, title in choices %}<option value="{{ value }}"{% if block[field] == value %} selected{% endif %}>{{ title }}</option>{% endfor %}
                         </select>

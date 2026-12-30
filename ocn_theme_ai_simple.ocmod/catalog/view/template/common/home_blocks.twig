@@ -1,7 +1,8 @@
 <div class="ocn-home-grid"{% if finish.gap != "auto" %} style="gap:{{ finish.gap }}px min({{ finish.gap }}px, 5%)"{% endif %}>
 {% for key, item in items %}
-  <div data-home-block="{{ key }}" data-device="{{ item.device }}" style="--ocn-span:{{ item.width }}">
-    <div class="{{ item.tone == 'muted' ? 'bg-body-tertiary' : (item.tone == 'accent' ? 'bg-primary-subtle' : '') }}{{ finish.shadow == 'light' ? ' shadow-sm' : (finish.shadow == 'deep' ? ' shadow' : '') }}{{ finish.border == 'thin' ? ' border' : (finish.border == 'accent' ? ' border border-primary' : '') }}{{ finish.radius == 'auto' and item.tone != 'none' ? ' rounded-3' : '' }}" style="{% if finish.radius != 'auto' %}border-radius:{{ finish.radius }}px;{% endif %}padding:{{ item.space }}px">{{ item.html }}</div>
+  <div data-home-block="{{ key }}" data-device="{{ item.device }}" style="--ocn-span:{{ item.width }};--ocn-tablet-span:{{ item.tablet_width == 'auto' ? item.width : item.tablet_width }};--ocn-phone-span:{{ item.phone_width }}">
+    {% set frame = item.frame == 'inherit' ? finish.border : item.frame %}
+    <div class="{{ item.tone == 'muted' ? 'bg-body-tertiary' : (item.tone == 'accent' ? 'bg-primary-subtle' : '') }}{{ finish.shadow == 'light' ? ' shadow-sm' : (finish.shadow == 'deep' ? ' shadow' : '') }}{{ frame == 'thin' ? ' border' : (frame == 'accent' ? ' border border-primary' : '') }}{{ finish.radius == 'auto' and item.tone != 'none' ? ' rounded-3' : '' }}" style="{% if finish.radius != 'auto' %}border-radius:{{ finish.radius }}px;{% endif %}padding:{{ item.space }}px">{{ item.html }}</div>
   </div>
 {% endfor %}
 </div>

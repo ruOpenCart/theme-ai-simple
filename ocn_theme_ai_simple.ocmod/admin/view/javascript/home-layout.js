@@ -1,4 +1,9 @@
 (() => {
+  const fields = ['width', 'tablet_width', 'phone_width', 'space', 'tone', 'device', 'frame']
+  const viewportWidths = { desktop: '100%', tablet: '560px', phone: '320px' }
+  const devices = { desktop: ['desktop', 'pc'], tablet: ['desktop', 'tablet'], phone: ['phone'] }
+  const sectionInput = document.getElementById('ai-layout-sections')
+  const sections = JSON.parse(sectionInput.value)
   const picker = document.getElementById('ai-page-kind')
   picker?.addEventListener('change', () => {
     for (const panel of document.querySelectorAll('[data-page-editor]')) panel.hidden = panel.dataset.pageEditor !== picker.value
@@ -20,11 +25,68 @@
     let active = rows()[0]
     let base = snapshot()
     let dragged
+    const viewport = panel.querySelector('[data-viewport]')
+    const library = panel.querySelector('[data-section-list]')
+    const sectionName = panel.querySelector('[data-section-name]')
+    const status = panel.querySelector('[data-section-status]')
+    const sectionButtons = [...panel.querySelectorAll('[data-section-save], [data-section-use], [data-section-remove]')]
+
+    function refreshLibrary(index = library.selectedIndex) {
+      library.replaceChildren(...sections.map((item, i) => new Option(item.name, i)))
+      library.selectedIndex = sections.length ? Math.max(0, Math.min(index, sections.length - 1)) : -1
+      sectionButtons[0].disabled = !active || Boolean(panel.closest('fieldset[disabled]'))
+      sectionButtons[1].disabled = sectionButtons[2].disabled = !active || !sections.length
+    }
+
+    function updateLibrary(index) {
+      sectionInput.value = JSON.stringify(sections)
+      sectionInput.dispatchEvent(new Event('change', { bubbles: true }))
+      document.dispatchEvent(new Event('ocn:layout-sections'))
+      refreshLibrary(index)
+    }
+
+    document.addEventListener('ocn:layout-sections', () => refreshLibrary())
+    sectionName.addEventListener('keydown', event => {
+      if (event.key === 'Enter') {
+        event.preventDefault()
+        sectionButtons[0].click()
+      }
+    })
+    sectionButtons[0].onclick = () => {
+      const name = sectionName.value.trim()
+      if (!active || !name || /[<>]/.test(name)) return sectionName.focus()
+      const index = sections.findIndex(item => item.name === name)
+      const values = Object.fromEntries(fields.map(key => [key, field(active, key).value]))
+      const item = { name, fields: values }
+      if (index >= 0) sections[index] = item
+      else if (sections.length < 12) sections.push(item)
+      else { status.textContent = status.dataset.limit; return }
+      updateLibrary(index >= 0 ? index : sections.length - 1)
+      sectionName.value = ''
+      status.textContent = status.dataset.pending
+    }
+    sectionButtons[1].onclick = () => {
+      const item = sections[library.value]
+      if (!item || !active) return
+      for (const key of fields) {
+        const input = field(active, key)
+        if ([...input.options].some(option => option.value === item.fields[key])) input.value = item.fields[key]
+      }
+      changed()
+      status.textContent = status.dataset.pending
+    }
+    sectionButtons[2].onclick = () => {
+      if (library.selectedIndex < 0) return
+      const index = library.selectedIndex
+      sections.splice(index, 1)
+      updateLibrary(index)
+      status.textContent = status.dataset.pending
+    }
 
     function snapshot() {
       const blocks = {}
       for (const row of rows()) {
-        blocks[row.dataset.block] = Object.fromEntries(['width','space','tone','device'].map(k => [k, field(row,k).value]))
+        blocks[row.dataset.block] = Object.fromEntries(fields.map(k => [k, field(row,k).value]))
       }
       return {enabled:Number(enabled.checked), blocks, finish:Object.fromEntries(finish.map(el => [el.dataset.finish,el.value]))}
     }
@@ -34,7 +96,7 @@
       for (const [id, values] of Object.entries(layout.blocks)) {
         const row = rows().find(r => r.dataset.block === id)
         if (!row) continue
-        for (const k of ['width','space','tone','device']) field(row,k).value = values[k]
+        for (const k of fields) field(row,k).value = values[k] ?? field(row,k).options[0].value
         list.append(row)
       }
     }
@@ -57,6 +119,7 @@
     }
     function select(row) {
       active = row
+      refreshLibrary()
       for (const el of rows()) {
         el.querySelector('[data-controls]').hidden = el !== active
         el.querySelector('[data-edit]').setAttribute('aria-expanded',String(el === active))
@@ -65,25 +128,31 @@
       for (const card of preview.children) card.setAttribute('aria-pressed',String(card.dataset.key === row?.dataset.block))
     }
     function render() {
-      const phone = panel.querySelector('[data-phone]').checked
+      const deviceView = viewport.value
+      const phone = deviceView === 'phone'
       const {gap, border, shadow, radius} = snapshot().finish
-      preview.style.maxWidth = phone ? '265px' : '100%'
+      preview.style.maxWidth = viewportWidths[deviceView]
       preview.style.gap = gap === 'auto' ? '12px' : gap + 'px'
       preview.style.columnGap = 'min(' + (gap === 'auto' ? '12' : gap) + 'px, 5%)'
       preview.replaceChildren()
       for (const el of rows()) {
         const device = field(el,'device').value
-        if (!['all',phone ? 'phone' : 'desktop'].includes(device)) continue
+        if (!['all', ...devices[deviceView]].includes(device)) continue
         const card = document.createElement('button')
         card.type = 'button'
         card.dataset.key = el.dataset.block
         card.draggable = true
-        card.style.gridColumn = 'span ' + (phone ? 12 : field(el,'width').value)
+        const tablet = field(el, 'tablet_width').value
+        const span = phone ? field(el, 'phone_width').value
+          : deviceView === 'tablet' && tablet !== 'auto' ? tablet : field(el, 'width').value
+        card.style.gridColumn = 'span ' + span
         card.style.padding = (6 + Number(field(el,'space').value) / 2) + 'px'
         const tone = field(el,'tone').value
         card.className = ({none:'bg-body',muted:'bg-body-tertiary',accent:'bg-primary-subtle'})[tone]
         card.style.borderRadius = (radius === 'auto' ? (tone === 'none' ? 0 : 6) : radius) + 'px'
-        if (border !== 'none') card.classList.add('border',border === 'accent' ? 'border-primary' : 'border-secondary-subtle')
+        const frame = field(el, 'frame').value
+        const edge = frame === 'inherit' ? border : frame
+        if (edge !== 'none') card.classList.add('border', edge === 'accent' ? 'border-primary' : 'border-secondary-subtle')
         if (shadow !== 'none') card.classList.add(shadow === 'deep' ? 'shadow' : 'shadow-sm')
         card.textContent = el.querySelector('strong').textContent
         if (card.dataset.key === 'listing' || card.dataset.key.includes('featured')) {
@@ -130,8 +199,8 @@
         if (!custom.checked) restore(base)
         sync()
         render()
-      } else if (e.target.matches('[data-phone]')) render()
-      else if (e.target === enabled || e.target.closest('.ocn-studio')) changed()
+      } else if (e.target === viewport) render()
+      else if (e.target === enabled || e.target.matches('[data-finish]') || list.contains(e.target)) changed()
     })
     panel.addEventListener('click', e => {
       const btn = e.target.closest('button')
@@ -173,6 +242,8 @@
           field(row, 'tone').value = preset !== 'default' && lead ? 'accent' : columns && side ? 'muted' : 'none'
           field(row, 'space').value = field(row, 'tone').value === 'none' ? '0' : '16'
           field(row, 'device').value = 'all'
+          field(row, 'tablet_width').selectedIndex = 0
+          field(row, 'phone_width').selectedIndex = 0
           list.append(row)
         }
       } else if (btn.dataset.preset) rows().forEach((el, i) => {
@@ -183,7 +254,7 @@
       })
       changed()
     })
-    panel.querySelector('[data-phone]').checked = matchMedia('(max-width:767px)').matches
+    viewport.value = matchMedia('(max-width:767px)').matches ? 'phone' : matchMedia('(max-width:1199px)').matches ? 'tablet' : 'desktop'
     sync()
     render()
   }

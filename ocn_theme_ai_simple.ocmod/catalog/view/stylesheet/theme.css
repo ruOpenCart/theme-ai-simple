@@ -8921,11 +8921,19 @@ select.ocn-native-select {
   min-width: 0;
 }
 @media (width < 768px) {
-  .ocn-home-grid > :is([data-home-block], [data-page-block]) { grid-column: 1 / -1; }
-  .ocn-home-grid > [data-device="desktop"] { display: none; }
+  .ocn-home-grid > :is([data-home-block], [data-page-block]) { grid-column: span var(--ocn-phone-span, 12); }
+  .ocn-home-grid > :is([data-device="desktop"], [data-device="tablet"], [data-device="pc"]) { display: none; }
 }
 @media (width >= 768px) {
   .ocn-home-grid > [data-device="phone"] { display: none; }
+}
+
+@media (768px <= width < 1200px) {
+  .ocn-home-grid > :is([data-home-block], [data-page-block]) { grid-column: span var(--ocn-tablet-span, var(--ocn-span, 12)); }
+  .ocn-home-grid > [data-device="pc"] { display: none; }
+}
+@media (width >= 1200px) {
+  .ocn-home-grid > [data-device="tablet"] { display: none; }
 }
 
 .ocn-page-grid > [data-page-block] { min-width: 0; overflow-wrap: anywhere; }

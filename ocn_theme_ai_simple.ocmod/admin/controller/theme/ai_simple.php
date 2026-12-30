@@ -213,6 +213,7 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		}
 		$data['home_finish'] = HomeLayout::finish($setting_info['theme_ai_simple_home'] ?? []);
 		$data['finish_choices'] = HomeLayout::FINISH;
+		$data['layout_sections'] = HomeLayout::sections($setting_info['theme_ai_simple_layout_sections'] ?? []);
 		foreach (HomeLayout::PAGES as $type => $keys) {
 			$data['page_layouts'][$type] = HomeLayout::page($type, $setting_info['theme_ai_simple_pages'][$type] ?? []);
 		}
@@ -901,6 +902,9 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 						$settings['theme_ai_simple_landings'][(int)$id] = (int)$module;
 					}
 				}
+			}
+			if (isset($post['theme_ai_simple_layout_sections'])) {
+				$settings['theme_ai_simple_layout_sections'] = HomeLayout::sections($post['theme_ai_simple_layout_sections']);
 			}
 			if (is_array($post['theme_ai_simple_home'] ?? null)) {
 				$settings['theme_ai_simple_home'] = HomeLayout::clean($post['theme_ai_simple_home']);

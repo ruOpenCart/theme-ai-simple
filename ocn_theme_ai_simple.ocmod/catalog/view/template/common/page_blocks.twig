@@ -3,8 +3,9 @@
   <div class="ocn-home-grid ocn-page-grid"{% if finish.gap != "auto" %} style="gap:{{ finish.gap }}px min({{ finish.gap }}px, 5%)"{% endif %}>
     {% for key, block in layout.blocks %}
       {% if block.device != 'hidden' and sections[key]|trim != '' %}
-        <div data-page-block="{{ key }}" data-device="{{ block.device }}" data-span="{{ block.width }}" style="--ocn-span:{{ block.width }}">
-          <div data-tone="{{ block.tone }}" class="{{ block.tone == 'muted' ? 'bg-body-tertiary' : (block.tone == 'accent' ? 'bg-primary-subtle' : '') }}{{ finish.shadow == 'light' ? ' shadow-sm' : (finish.shadow == 'deep' ? ' shadow' : '') }}{{ finish.border == 'thin' ? ' border' : (finish.border == 'accent' ? ' border border-primary' : '') }}{{ finish.radius == 'auto' and block.tone != 'none' ? ' rounded-3' : '' }}" style="{% if finish.radius != 'auto' %}border-radius:{{ finish.radius }}px;{% endif %}padding:{{ block.space }}px">{{ sections[key] }}</div>
+        <div data-page-block="{{ key }}" data-device="{{ block.device }}" data-span="{{ block.width }}" style="--ocn-span:{{ block.width }};--ocn-tablet-span:{{ block.tablet_width == 'auto' ? block.width : block.tablet_width }};--ocn-phone-span:{{ block.phone_width }}">
+    {% set frame = block.frame == 'inherit' ? finish.border : block.frame %}
+          <div data-tone="{{ block.tone }}" class="{{ block.tone == 'muted' ? 'bg-body-tertiary' : (block.tone == 'accent' ? 'bg-primary-subtle' : '') }}{{ finish.shadow == 'light' ? ' shadow-sm' : (finish.shadow == 'deep' ? ' shadow' : '') }}{{ frame == 'thin' ? ' border' : (frame == 'accent' ? ' border border-primary' : '') }}{{ finish.radius == 'auto' and block.tone != 'none' ? ' rounded-3' : '' }}" style="{% if finish.radius != 'auto' %}border-radius:{{ finish.radius }}px;{% endif %}padding:{{ block.space }}px">{{ sections[key] }}</div>
         </div>
       {% endif %}
     {% endfor %}

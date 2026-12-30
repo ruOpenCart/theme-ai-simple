@@ -603,3 +603,14 @@
 .ai-storefront-preview[data-radius="round"] .ai-storefront-cards i { border-radius: .65rem; }
 .ai-storefront-footer { height: .4rem; background: var(--design-accent); }
 .ai-storefront-preview[data-footer="dark"] .ai-storefront-footer { background: var(--design-ink); }
+
+.ocn-section-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  align-items: end;
+}
+.ocn-section-tools label { flex: 1 1 12rem; min-width: 0; }
+.ocn-section-tools p { flex-basis: 100%; }
+.ocn-studio [data-viewport] { max-width: 55%; }
+.ocn-studio [data-grid] img { max-width: 100%; }

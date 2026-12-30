@@ -29,4 +29,20 @@ foreach (['', '{}', '[]', json_encode(['base'=>$base,'items'=>[-1=>$item]]), jso
     if (HomeLayout::drafts('category', $invalid) !== null) throw new RuntimeException('Invalid draft accepted');
 }
 if (HomeLayout::clean(['finish'=>['radius'=>'0;color:red']])['finish']['radius'] !== 'auto') throw new RuntimeException('Unsafe radius');
+$legacy = HomeLayout::page('category', ['blocks' => ['intro' => ['width' => '8', 'device' => 'desktop']]])['blocks']['intro'];
+if ($legacy['tablet_width'] !== 'auto' || $legacy['phone_width'] !== '12' || $legacy['frame'] !== 'inherit') {
+    throw new RuntimeException('Legacy responsive defaults');
+}
+$options = ['tablet_width' => '6', 'phone_width' => '6', 'frame' => 'accent', 'device' => 'tablet'];
+$layout = HomeLayout::page('category', ['blocks' => ['children' => $options, 'listing' => $options]]);
+foreach ($options as $key => $value) {
+    if ($layout['blocks']['children'][$key] !== $value) throw new RuntimeException($key);
+}
+if ($layout['blocks']['listing']['phone_width'] !== '12' || $layout['blocks']['listing']['tablet_width'] !== '12') {
+    throw new RuntimeException('Listing must stay full width');
+}
+$library = HomeLayout::sections(json_encode([['name'=>' Секция ', 'fields'=>$options], ['name'=>'<script>']]));
+if (array_column($library, 'name') !== ['Секция'] || $library[0]['fields']['frame'] !== 'accent') {
+    throw new RuntimeException('Section library validation');
+}
 echo "Page layouts OK", PHP_EOL;
