@@ -180,6 +180,65 @@
     buttons.undo.hidden = true
     message(ui.undone)
   }
+  const copy = panel.querySelector('[data-design-copy]')
+  if (copy) {
+    const source = copy.querySelector('[data-design-source]')
+    const review = copy.querySelector('[data-design-review]')
+    const groups = {
+      style: /^(style(?:$|_values)|palette)/,
+      frame: /^(header|footer)_layout$/,
+      catalog: /^(catalog_columns|card)\[/,
+      product: /^product\[/,
+      mobile: /^mobile\[/
+    }
+    let incoming
+    let revision = 0
+    function resetComparison() {
+      revision++
+      incoming = null
+      review.hidden = true
+    }
+    copy.addEventListener('change', resetComparison)
+    form.addEventListener('change', event => {
+      if (event.target.name?.startsWith('theme_ai_simple_')) resetComparison()
+    })
+    buttons['compare-copy'].onclick = () => run(async () => {
+      resetComparison()
+      const groupNames = Array.from(copy.querySelectorAll('[data-design-group]:checked'), input => input.value)
+      if (!source.value || !groupNames.length) throw new Error(ui.copy_choose)
+      const request = revision
+      buttons['compare-copy'].disabled = true
+      try {
+        const body = new URLSearchParams({ source_store: source.value })
+        const response = await fetch(panel.dataset.url, { method: 'POST', body, mode: 'same-origin' })
+        if (!response.ok) throw new Error(ui.error)
+        const json = await response.json()
+        if (request !== revision) return
+        if (!valid(json.source)) throw new Error(json.error || ui.invalid)
+        const current = read()
+        const changes = keys.filter(key => current[key] !== json.source[key] && groupNames.some(group => groups[group].test(key)))
+        if (!changes.length) return message(ui.same)
+        incoming = Object.fromEntries(changes.map(key => [key, json.source[key]]))
+        const values = (control, value) => Array.from(control.options || []).find(option => option.value === value)?.text || value
+        review.querySelector('[data-design-diff]').replaceChildren(...changes.map(key => {
+          const el = fields[key][0]
+          const item = document.createElement('li')
+          const label = el.labels?.[0]?.firstElementChild?.textContent.trim() || el.labels?.[0]?.childNodes[0]?.textContent.trim() || key
+          item.textContent = label + ' · ' + values(el, current[key]) + ' → ' + values(el, json.source[key])
+          return item
+        }))
+        review.hidden = false
+        review.querySelector('h4').focus()
+      } finally {
+        buttons['compare-copy'].disabled = false
+      }
+    })
+    buttons['apply-copy'].onclick = () => run(() => {
+      if (!incoming) return
+      preview({ ...read(), ...incoming })
+      if (form.dataset.designPreview) resetComparison()
+    })
+  }
   buttons.export.onclick = () => run(() => {
     const doc = { theme: 'ocn_theme_ai_simple', format: config.format, version: config.version, values: read() }
     const link = document.createElement('a')

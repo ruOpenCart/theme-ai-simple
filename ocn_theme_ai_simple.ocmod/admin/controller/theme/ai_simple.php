@@ -108,6 +108,7 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$setting_info = $this->model_setting_setting->getSetting('theme_ai_simple', $store_id);
 		$design = $this->designSettings();
 		$data['design_labels'] = json_decode($this->language->get('design_ui'), true);
+		$data['design_stores'] = $this->designStores($store_id);
 		$data['design_url'] = $this->url->link(self::ROUTE . '.design', 'user_token=' . $this->session->data['user_token'] . '&store_id=' . $store_id);
 		$data['design_config'] = [
 			'format' => DesignSettings::FORMAT,
@@ -590,6 +591,17 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		return $row['ocn_ai_designs'] ?? [];
 	}
 
+	private function designStores(int $current): array {
+		if (!$this->user->hasPermission('access', 'setting/store')) return [];
+		$this->load->model('setting/store');
+		$stores = [0 => (string)$this->model_setting_setting->getValue('config_name', 0)];
+		foreach ($this->model_setting_store->getStores() as $store) {
+			$stores[(int)$store['store_id']] = $store['name'];
+		}
+		unset($stores[$current]);
+		return $stores;
+	}
+
 	// Saving a named design must never submit other edits or activate the theme.
 	public function design(): void {
 		$this->load->language(self::ROUTE);
@@ -599,6 +611,14 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$json = [];
 		if (($this->request->server['REQUEST_METHOD'] ?? '') !== 'POST' || !$this->user->hasPermission('modify', self::ROUTE)) {
 			$json['error'] = $this->language->get('error_permission');
+		} elseif (array_key_exists('source_store', $post)) {
+			$source = $post['source_store'];
+			if (!is_string($source) || !ctype_digit($source) || !array_key_exists($source, $this->designStores($store))) {
+				$json['error'] = $this->language->get('error_design');
+			} else {
+				$settings = $this->model_setting_setting->getSetting('theme_ai_simple', (int)$source);
+				$json['source'] = $this->designSettings()->capture($settings);
+			}
 		} else {
 			$library = $this->designLibrary($store);
 			$name = is_string($post['name'] ?? null) ? trim($post['name']) : '';

@@ -1,5 +1,17 @@
 <?php
 $_['design_ui'] = json_encode([
+	'copy_title' => 'Design from another store',
+	'copy_source' => 'Source store',
+	'copy_select' => 'Choose a store',
+	'copy_style' => 'Style and palette',
+	'copy_frame' => 'Header and footer',
+	'copy_catalog' => 'Catalogue',
+	'copy_product' => 'Product page',
+	'copy_mobile' => 'Mobile navigation',
+	'copy_compare' => 'Compare settings',
+	'copy_apply' => 'Load selected settings into the form',
+	'copy_review' => 'Current and new values',
+	'copy_choose' => 'Choose a store and at least one group.',
 	'storefronts' => 'Ready-made design',
 	'electronics' => 'Electronics',
 	'interior' => 'Interior',
