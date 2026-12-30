@@ -1,3 +1,4 @@
+import { initCheckoutProgress, updateCheckoutProgress } from './checkout-progress.js'
 import { initDesk } from './desk.js'
 import { initBasket } from './basket.js'
 import './bootstrap.js'
@@ -253,6 +254,7 @@ function totalsPending() {
 }
 
 function syncPaymentLock() {
+  updateCheckoutProgress()
   const payment = document.getElementById('checkout-payment')
   if (!payment) return
   const pending = totalsPending() || !!document.querySelector('#checkout-payment-method[inert], .ocn-methods')
@@ -327,8 +329,11 @@ async function fill(selector, url) {
     }
     delete node.dataset.ocnTotalsPending
   }
+  const itemsOpen = node.querySelector('[data-checkout-items]')?.open
   disposeComponents(node)
   if (node.id !== 'cart' || !updateCartDrawer(node, result.text)) node.innerHTML = result.text
+  const items = node.querySelector('[data-checkout-items]')
+  if (typeof itemsOpen === 'boolean' && items) items.open = itemsOpen
   initComponents(node)
   if (node.id === 'checkout-confirm') syncCheckoutShipping(node)
   if (expected) syncPaymentLock()
@@ -512,11 +517,13 @@ function checkoutReady() {
 }
 
 function nextMethod() {
+  if (!document.querySelector('.ocn-checkout-layout[data-next-method]')) return
   const kind = document.getElementById('checkout-shipping-method') ? 'shipping' : 'payment'
   document.getElementById('button-' + kind + '-methods')?.click()
 }
 
 function lockCheckout(dirty) {
+  document.querySelector('.ocn-checkout-layout')?.toggleAttribute('data-checkout-dirty', dirty)
   for (const block of document.querySelectorAll('#checkout-shipping-method, #checkout-payment-method')) {
     block.inert = dirty
   }
@@ -617,10 +624,25 @@ function methodModal({ id, formId, action, title, text, name, groups, groupKey, 
     group.setAttribute('aria-label', title)
     group.tabIndex = -1
     form.querySelector('[type="submit"]').disabled = !group.querySelector('input')
-    if (formId === 'form-shipping-method') {
+    const layout = picker.closest('.ocn-checkout-layout')
+    const payment = layout.querySelector('#checkout-payment-method')
+    const shipping = formId === 'form-shipping-method'
+    if (shipping && payment) {
       document.getElementById('form-payment-method')?.remove()
-      document.getElementById('checkout-payment-method').inert = true
+      payment.inert = true
     }
+    const cancel = document.createElement('button')
+    cancel.type = 'button'
+    cancel.className = 'btn btn-subtle theme-secondary'
+    cancel.textContent = layout.dataset.cancelMethod
+    cancel.onclick = () => {
+      disposeForms(form)
+      form.remove()
+      if (shipping && payment) payment.inert = layout.hasAttribute('data-checkout-dirty')
+      syncPaymentLock()
+      picker.querySelector('button')?.focus({ preventScroll: true })
+    }
+    form.querySelector('[type="submit"]').before(cancel)
     document.getElementById(formId)?.remove()
     picker.after(form)
     initForms(form)
@@ -729,7 +751,11 @@ async function applyForm(form, json, action) {
       await refreshCart()
       if (kind === 'shipping') {
         document.getElementById('checkout-payment-method').inert = false
-        document.getElementById('button-payment-methods')?.click()
+        if (document.querySelector('.ocn-checkout-layout[data-next-method]')) {
+          document.getElementById('button-payment-methods')?.click()
+        } else {
+          document.getElementById('button-payment-methods')?.focus({ preventScroll: true })
+        }
       } else {
         document.getElementById('checkout-confirm')?.scrollIntoView({ block: 'nearest' })
       }
@@ -1162,6 +1188,7 @@ function disposeComponents(root) {
 function start() {
 
   initComponents(document)
+  initCheckoutProgress()
 
   const plan = document.querySelector('#form-product #input-subscription')
   if (plan) {

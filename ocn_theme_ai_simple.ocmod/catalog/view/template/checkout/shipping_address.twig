@@ -39,6 +39,7 @@
             <input type="text" name="company" value="" placeholder="{{ entry_company }}" id="input-shipping-company" autocomplete="shipping organization" class="form-control"/>
           </div>
         {% endif %}
+        {% set ocn_street %}
         <div class="mb-3 required">
           <label for="input-shipping-address-1" class="form-label">{{ entry_address_1 }}</label>
           <input type="text" name="address_1" value="" placeholder="{{ entry_address_1 }}" id="input-shipping-address-1" required minlength="3" maxlength="128" aria-describedby="error-shipping-address-1" autocomplete="shipping address-line1" class="form-control"/>
@@ -60,6 +61,8 @@
           <input type="text" name="postcode" value="{{ postcode }}" placeholder="{{ entry_postcode }}" id="input-shipping-postcode"{% if postcode_required %} required{% endif %} aria-describedby="error-shipping-postcode" autocomplete="shipping postal-code" class="form-control"/>
           <div id="error-shipping-postcode" class="invalid-feedback"></div>
         </div>
+        {% endset %}
+        {% set ocn_region %}
         <div class="mb-3 required">
           <label for="input-shipping-country" class="form-label">{{ entry_country }}</label>
           <select name="country_id" id="input-shipping-country" required autocomplete="shipping country-name" class="form-control" data-ocn-combobox aria-describedby="error-shipping-country">
@@ -80,6 +83,12 @@
           </select>
           <div id="error-shipping-zone" class="invalid-feedback"></div>
         </div>
+        {% endset %}
+        {% if ocn_checkout_fields.address_order == 'region_first' %}
+          {{ ocn_region }}{{ ocn_street }}
+        {% else %}
+          {{ ocn_street }}{{ ocn_region }}
+        {% endif %}
 
         {% for custom_field in custom_fields %}
 

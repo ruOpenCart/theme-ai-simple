@@ -745,3 +745,12 @@ $_['mobile_full'] = 'Full screen';
 $_['mobile_sheet'] = 'Top sheet';
 $_['entry_bar_filters'] = 'Filters shortcut in the catalogue';
 $_['text_bar_item_filters'] = 'Filters';
+
+$_['checkout_next_method'] = 'Open the next method after saving';
+$_['checkout_cart_bar'] = 'Pin total and checkout in the mobile cart';
+$_['checkout_address_order'] = 'Address field order';
+$_['checkout_street_first'] = 'Street first';
+$_['checkout_region_first'] = 'Country and region first';
+$_['checkout_summary'] = 'Items shown during checkout';
+$_['checkout_expanded'] = 'Expanded list';
+$_['checkout_compact'] = 'Collapsible list';

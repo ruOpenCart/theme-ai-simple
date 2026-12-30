@@ -745,3 +745,12 @@ $_['mobile_full'] = 'На весь экран';
 $_['mobile_sheet'] = 'Шторка сверху';
 $_['entry_bar_filters'] = 'Кнопка «Фильтры» в каталоге';
 $_['text_bar_item_filters'] = 'Фильтры';
+
+$_['checkout_next_method'] = 'Предлагать следующий способ после сохранения';
+$_['checkout_cart_bar'] = 'Закрепить сумму и оформление в мобильной корзине';
+$_['checkout_address_order'] = 'Порядок полей адреса';
+$_['checkout_street_first'] = 'Сначала улица';
+$_['checkout_region_first'] = 'Сначала страна и регион';
+$_['checkout_summary'] = 'Список товаров при оформлении';
+$_['checkout_expanded'] = 'Развёрнутый список';
+$_['checkout_compact'] = 'Сворачиваемый список';

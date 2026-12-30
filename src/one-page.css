@@ -74,3 +74,69 @@
   line-height:1.4;
 }
 .ocn-basket [data-rates] span { flex:none; white-space:nowrap; }
+
+.ocn-checkout-progress:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .45rem;
+}
+.ocn-checkout-progress button {
+  min-width: 0;
+  min-height: 48px;
+  padding: .4rem .2rem;
+  border: 1px solid var(--ocn-edge, var(--bs-border-color));
+  border-radius: .75rem;
+  background: var(--ocn-surface, var(--bs-bg-body));
+  color: var(--ocn-text, var(--bs-fg-body));
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.ocn-checkout-progress button[aria-current="step"] {
+  border-color: var(--ocn-focus);
+  background: var(--ocn-accent-tint);
+  color: var(--ocn-focus);
+}
+.ocn-checkout-progress button i { margin-inline-end: .15rem; }
+.ocn-checkout-layout :is(#checkout-register, #checkout-payment-address, #checkout-shipping-address,
+    #checkout-shipping-method, #checkout-payment-method, #checkout-confirm) { scroll-margin-top: 6rem; }
+.ocn-methods .text-end { display: flex; flex-wrap: wrap; justify-content: end; gap: .6rem; }
+.ocn-methods .text-end button { min-height: 44px; }
+.ocn-checkout-items {
+  border: 1px solid var(--ocn-edge, var(--bs-border-color));
+  border-radius: .75rem;
+  margin-block-end: .6rem;
+  min-width: 0;
+}
+.ocn-checkout-items summary {
+  padding: .8rem .65rem;
+  color: var(--ocn-focus);
+  font-weight: 650;
+  cursor: pointer;
+}
+.ocn-checkout-items summary span {
+  margin-inline-start: .5rem;
+  color: var(--bs-fg-2);
+  font-variant-numeric: tabular-nums;
+}
+.ocn-checkout-items .ocn-checkout-summary { margin-bottom: 0; }
+.ocn-cart-mobile-total { display: none; }
+@media (width < 768px) {
+  .ocn-checkout-progress button { font-size: .86rem; }
+  .ocn-checkout-progress button i { display: block; margin: 0 0 .25rem; }
+  .ocn-cart-actions.ocn-cart-mobile-bar {
+    position: sticky;
+    bottom: calc(var(--ocn-tabbar-height, 4rem) + var(--ocn-cookie-height, 0px));
+    z-index: 3;
+    padding: .7rem;
+    margin-inline: -.15rem;
+    border: 1px solid var(--ocn-edge, var(--bs-border-color));
+    border-radius: .8rem;
+    background: var(--ocn-surface, light-dark(#fff, #1e2a3c));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .ocn-cart-mobile-total { display: grid; gap: .15rem; overflow-wrap: anywhere; }
+  .ocn-cart-mobile-bar > a { min-height: 44px; }
+  .ocn-cart-mobile-bar > a:first-of-type { grid-row: 2; grid-column: 1 / -1; }
+}

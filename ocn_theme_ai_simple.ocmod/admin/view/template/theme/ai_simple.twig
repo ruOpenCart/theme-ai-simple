@@ -914,6 +914,10 @@
                     {{ _context['text_checkout_' ~ field] }}
                   </label>
                 {% endfor %}
+                {% for field in ['next_method','cart_bar'] %}
+                  <input type="hidden" name="theme_ai_simple_checkout[{{ field }}]" value="0">
+                  {{ _self.toggle('checkout-' ~ field, 'theme_ai_simple_checkout[' ~ field ~ ']', '1', checkout_fields[field], _context['checkout_' ~ field]) }}
+                {% endfor %}
               </div>
               <div class="col-lg-6">
                 <label for="basket-layout" class="form-label fw-semibold">{{ basket_layout }}</label>
@@ -927,6 +931,14 @@
                   <option value="names_first">{{ text_checkout_names_first }}</option>
                   <option value="contacts_first"{% if checkout_fields.order == 'contacts_first' %} selected{% endif %}>{{ text_checkout_contacts_first }}</option>
                 </select>
+                {% for key, options in {address_order: ['street_first','region_first'], summary: ['expanded','compact']} %}
+                  <label for="input-checkout-{{ key }}" class="form-label fw-semibold mt-3">{{ _context['checkout_' ~ key] }}</label>
+                  <select id="input-checkout-{{ key }}" class="form-select" name="theme_ai_simple_checkout[{{ key }}]">
+                    {% for option in options %}
+                      <option value="{{ option }}"{% if checkout_fields[key] == option %} selected{% endif %}>{{ _context['checkout_' ~ option] }}</option>
+                    {% endfor %}
+                  </select>
+                {% endfor %}
               </div>
             </div>
           </fieldset>

@@ -1,3 +1,8 @@
+{% set compact_summary = ocn_checkout_fields.summary == 'compact' and products %}
+{% if compact_summary %}
+  <details class="ocn-checkout-items" data-checkout-items>
+    <summary>{{ ocn_checkout_ru ? 'Товары в заказе' : 'Items in your order' }} <span>{{ products|length }}</span></summary>
+{% endif %}
 <table class="table ocn-checkout-summary"{% if ocn_shipping_required is defined %} data-ocn-shipping-required="{{ ocn_shipping_required ? '1' : '0' }}"{% endif %}>
   <thead>
     <tr>
@@ -34,6 +39,7 @@
       </tr>
     {% endfor %}
   </tbody>
+  {% if compact_summary %}</table></details><table class="table ocn-checkout-summary ocn-checkout-totals">{% endif %}
   <tfoot>
     {% for total in totals %}
       <tr>

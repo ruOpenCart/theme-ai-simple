@@ -610,8 +610,10 @@ class Plain extends \Opencart\System\Engine\Controller {
 		if ($view === 'product/review_list') {
 			$this->config->set('ai_simple_seo_reviews', $args['reviews'] ?? []);
 		}
-		if ($view === 'checkout/checkout') {
-			$args['basket_layout'] = CheckoutFields::normalize($this->config->get('theme_ai_simple_checkout'))['layout'];
+		if (in_array($view, ['checkout/checkout', 'checkout/confirm', 'checkout/cart_list'], true)) {
+			$args['ocn_checkout_fields'] = CheckoutFields::normalize($this->config->get('theme_ai_simple_checkout'));
+			$args['ocn_checkout_ru'] = str_starts_with($this->config->get('config_language'), 'ru');
+			$args['basket_layout'] = $args['ocn_checkout_fields']['layout'];
 		}
 		if ($view === 'checkout/cart_list') {
 			$this->load->model('extension/ocn_theme_ai_simple/checkout/basket');

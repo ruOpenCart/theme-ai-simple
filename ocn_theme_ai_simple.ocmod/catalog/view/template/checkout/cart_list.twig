@@ -141,7 +141,11 @@
     </div>
   {% endif %}
 
-  <div class="ocn-cart-actions">
+  <div class="ocn-cart-actions{% if ocn_checkout_fields.cart_bar %} ocn-cart-mobile-bar{% endif %}">
+    {% if ocn_checkout_fields.cart_bar and totals %}
+      {% set cart_total = totals|last %}
+      <div class="ocn-cart-mobile-total"><small>{{ cart_total.title }}</small><strong data-ocn-price>{{ cart_total.text }}</strong></div>
+    {% endif %}
     <a href="{{ continue }}" class="btn btn-subtle theme-secondary"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> {{ button_shopping }}</a>
     <a href="{{ checkout }}" class="btn btn-solid theme-primary">{{ button_checkout }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
   </div>

@@ -39,6 +39,7 @@
             <input type="text" name="company" value="" placeholder="{{ entry_company }}" id="input-payment-company" autocomplete="billing organization" class="form-control"/>
           </div>
         {% endif %}
+        {% set ocn_street %}
         <div class="mb-3 required">
           <label for="input-payment-address-1" class="form-label">{{ entry_address_1 }}</label>
           <input type="text" name="address_1" value="" placeholder="{{ entry_address_1 }}" id="input-payment-address-1" required minlength="3" maxlength="128" aria-describedby="error-payment-address-1" autocomplete="billing address-line1" class="form-control"/>
@@ -60,6 +61,8 @@
           <input type="text" name="postcode" value="" placeholder="{{ entry_postcode }}" id="input-payment-postcode"{% if postcode_required %} required{% endif %} aria-describedby="error-payment-postcode" autocomplete="billing postal-code" class="form-control"/>
           <div id="error-payment-postcode" class="invalid-feedback"></div>
         </div>
+        {% endset %}
+        {% set ocn_region %}
         <div class="mb-3 required">
           <label for="input-payment-country" class="form-label">{{ entry_country }}</label>
           <select name="country_id" id="input-payment-country" required autocomplete="billing country-name" class="form-control" data-ocn-combobox aria-describedby="error-payment-country">
@@ -80,6 +83,12 @@
           </select>
           <div id="error-payment-zone" class="invalid-feedback"></div>
         </div>
+        {% endset %}
+        {% if ocn_checkout_fields.address_order == 'region_first' %}
+          {{ ocn_region }}{{ ocn_street }}
+        {% else %}
+          {{ ocn_street }}{{ ocn_region }}
+        {% endif %}
 
         {% for custom_field in custom_fields %}
           {% if custom_field.type == 'select' %}

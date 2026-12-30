@@ -11,7 +11,22 @@
   <div class="row">{{ column_left }}
     <div id="content" class="col">{{ content_top }}
       <h1>{{ heading_title }}</h1>
-      <div class="ocn-checkout-layout" data-layout="{{ basket_layout }}">
+      {% set ru = ocn_checkout_ru %}
+      <div class="ocn-checkout-layout" data-layout="{{ basket_layout }}"{% if ocn_checkout_fields.next_method %} data-next-method{% endif %}
+           data-cancel-method="{{ ru ? 'Отмена' : 'Cancel' }}" data-save-contact="{{ ru ? 'Сначала сохраните данные для заказа.' : 'Save your order details first.' }}">
+        {% if basket_layout == 'single' %}
+          <nav class="ocn-checkout-progress" aria-label="{{ ru ? 'Разделы заказа' : 'Order sections' }}" data-checkout-progress hidden>
+            {% if register or payment_address or shipping_address %}
+              <button type="button" data-checkout-step="details"><i class="fa-regular fa-user" aria-hidden="true"></i> {{ ru ? 'Данные' : 'Details' }}</button>
+            {% endif %}
+            {% if shipping_method %}
+              <button type="button" data-checkout-step="shipping"><i class="fa-solid fa-truck" aria-hidden="true"></i> {{ ru ? 'Доставка' : 'Delivery' }}</button>
+            {% endif %}
+            <button type="button" data-checkout-step="payment"><i class="fa-regular fa-credit-card" aria-hidden="true"></i> {{ ru ? 'Оплата' : 'Payment' }}</button>
+            <button type="button" data-checkout-step="order"><i class="fa-solid fa-list-check" aria-hidden="true"></i> {{ ru ? 'Заказ' : 'Order' }}</button>
+          </nav>
+          <p data-checkout-progress-status class="visually-hidden" role="status"></p>
+        {% endif %}
         <div class="ocn-checkout-customer">
           {% if register %}
             <div id="checkout-register">{{ register }}</div>
