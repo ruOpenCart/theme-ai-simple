@@ -729,3 +729,6 @@ $_['studio_section_use'] = 'Apply to block';
 $_['studio_section_remove'] = 'Remove from list';
 $_['studio_section_limit'] = 'You can keep up to 12 sections.';
 $_['studio_section_pending'] = 'Select Save to apply the changes to this store.';
+
+$_['catalog_compact'] = 'Compact';
+$_['catalog_showcase'] = 'Large photo';

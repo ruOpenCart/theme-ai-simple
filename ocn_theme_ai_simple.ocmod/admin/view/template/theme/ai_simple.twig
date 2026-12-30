@@ -567,7 +567,7 @@
             <legend>{{ text_card_parts }}</legend>
             <label class="d-block mb-2">{{ catalog_cards }}
               <select name="theme_ai_simple_card_view" class="form-select">
-                {% for key in ['classic','gallery','specs'] %}<option value="{{ key }}"{% if key == card_view %} selected{% endif %}>{{ _context['catalog_' ~ key] }}</option>{% endfor %}
+                {% for key in ['classic','gallery','specs','compact','showcase'] %}<option value="{{ key }}"{% if key == card_view %} selected{% endif %}>{{ _context['catalog_' ~ key] }}</option>{% endfor %}
               </select>
             </label>
             <p class="form-text">{{ catalog_help }}</p>

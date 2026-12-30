@@ -151,3 +151,6 @@ $_['text_ocn_mobile_find'] = 'Find a category';
 $_['text_ocn_mobile_empty'] = 'No matching categories';
 $_['text_ocn_mobile_gestures'] = 'Swipe right for the catalogue or left for the cart.';
 $_['text_ocn_mobile_found'] = 'Categories found';
+
+$_['text_ocn_photo_previous'] = 'Previous photo';
+$_['text_ocn_photo_next'] = 'Next photo';

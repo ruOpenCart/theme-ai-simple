@@ -8,6 +8,11 @@
     <div class="ocn-quick-gallery">
       <img src="{{ thumb }}" alt="{{ heading_title }}" data-quick-photo/>
       {% if images %}
+        <div class="ocn-quick-photo-controls">
+          <button type="button" class="btn btn-light" data-quick-step="-1" aria-label="{{ text_ocn_photo_previous }}"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+          <span role="status" data-quick-index>1 / {{ images|length + 1 }}</span>
+          <button type="button" class="btn btn-light" data-quick-step="1" aria-label="{{ text_ocn_photo_next }}"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+        </div>
         <div class="ocn-quick-thumbs">
           {% for image in [thumb]|merge(images) %}
             <button type="button" aria-label="{{ text_ocn_photo }} {{ loop.index }}" aria-pressed="{{ loop.first ? 'true' : 'false' }}">

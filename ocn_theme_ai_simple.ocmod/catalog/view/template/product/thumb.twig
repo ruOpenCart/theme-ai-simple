@@ -3,7 +3,7 @@
   <div class="card-body">
     {% if ocn_card.quick and ocn_quick_enabled %}
       <button type="button" class="ocn-quick-trigger" data-quick-id="{{ product_id }}" aria-haspopup="dialog" aria-label="{{ text_ocn_quick }} — {{ name }}" title="{{ text_ocn_quick }}">
-        <i class="fa-regular fa-eye" aria-hidden="true"></i>
+        <i class="fa-regular fa-eye" aria-hidden="true"></i>{% if ocn_card_view in ['compact', 'showcase'] %}<span>{{ text_ocn_quick }}</span>{% endif %}
       </button>
     {% endif %}
     <h3 class="h5 mb-2"><a href="{{ href }}" data-ocn-product-href="{{ product_id }}" data-ocn-product-name="{{ product_id }}" class="text-decoration-none">{{ name }}</a></h3>

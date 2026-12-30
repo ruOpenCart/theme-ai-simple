@@ -914,7 +914,7 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 			}
 			if (isset($post['theme_ai_simple_card_view'])) {
 				$view = $post['theme_ai_simple_card_view'];
-				$settings['theme_ai_simple_card_view'] = in_array($view, ['gallery','specs'], true) ? $view : 'classic';
+				$settings['theme_ai_simple_card_view'] = in_array($view, ['gallery','specs','compact','showcase'], true) ? $view : 'classic';
 			}
 			if (isset($post['theme_ai_simple_search_recent'])) {
 				$settings['theme_ai_simple_search_recent'] = (int)($post['theme_ai_simple_search_recent'] === '1');

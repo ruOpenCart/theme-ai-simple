@@ -151,3 +151,6 @@ $_['text_ocn_mobile_find'] = 'Найти раздел';
 $_['text_ocn_mobile_empty'] = 'Разделы не найдены';
 $_['text_ocn_mobile_gestures'] = 'По панели вправо — каталог, влево — корзина.';
 $_['text_ocn_mobile_found'] = 'Найдено разделов';
+
+$_['text_ocn_photo_previous'] = 'Предыдущее фото';
+$_['text_ocn_photo_next'] = 'Следующее фото';

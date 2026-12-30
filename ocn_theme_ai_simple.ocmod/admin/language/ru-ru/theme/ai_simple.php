@@ -729,3 +729,6 @@ $_['studio_section_use'] = 'Применить к блоку';
 $_['studio_section_remove'] = 'Убрать из списка';
 $_['studio_section_limit'] = 'Можно сохранить до 12 секций.';
 $_['studio_section_pending'] = 'Нажмите «Сохранить», чтобы записать изменения магазина.';
+
+$_['catalog_compact'] = 'Компактные';
+$_['catalog_showcase'] = 'Витрина с крупным фото';

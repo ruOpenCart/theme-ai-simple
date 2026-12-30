@@ -106,12 +106,20 @@ function show(dialog, trigger, browserUrl) {
   }
   dialog.querySelector('[data-quick-close]').addEventListener('click', () => dialog.close())
   dialog.addEventListener('click', event => {
-    const thumb = event.target.closest('.ocn-quick-thumbs button')
-    if (!thumb) return
-    dialog.querySelector('[data-quick-photo]').src = thumb.querySelector('img').src
-    for (const button of thumb.parentElement.children) {
-      button.setAttribute('aria-pressed', String(button === thumb))
+    const gallery = event.target.closest('.ocn-quick-gallery')
+    if (!gallery) return
+    const buttons = [...gallery.querySelectorAll('.ocn-quick-thumbs button')]
+    const step = event.target.closest('[data-quick-step]')
+    let index = buttons.indexOf(event.target.closest('.ocn-quick-thumbs button'))
+    if (step && buttons.length) {
+      const active = buttons.findIndex(button => button.getAttribute('aria-pressed') === 'true')
+      index = (Math.max(0, active) + Number(step.dataset.quickStep) + buttons.length) % buttons.length
     }
+    if (index < 0) return
+    const thumb = buttons[index]
+    gallery.querySelector('[data-quick-photo]').src = thumb.querySelector('img').src
+    gallery.querySelector('[data-quick-index]').textContent = (index + 1) + ' / ' + buttons.length
+    for (const button of buttons) button.setAttribute('aria-pressed', String(button === thumb))
   })
   dialog.addEventListener('close', () => {
     if (inline) trigger.setAttribute('aria-expanded', 'false')

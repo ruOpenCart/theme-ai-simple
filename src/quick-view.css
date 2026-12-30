@@ -184,3 +184,62 @@ html:has(#ocn-quick[open]:not(.ocn-inline-options)) { overflow: hidden; }
   #ocn-quick .ocn-quick-details { margin-top: .5rem; }
   #ocn-quick .ocn-quick-meta { margin-block: .25rem .5rem; }
 }
+
+.ocn-quick-photo-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .75rem;
+  margin-block-start: .5rem;
+  font-variant-numeric: tabular-nums;
+}
+.ocn-quick-photo-controls button { min-width: 44px; min-height: 44px; }
+
+#product-list:not(.ocn-list) [data-card-view="compact"] .card-body,
+#product-list:not(.ocn-list) [data-card-view="showcase"] .card-body {
+  display: flex;
+  flex-direction: column;
+}
+#product-list:not(.ocn-list) :is([data-card-view="compact"], [data-card-view="showcase"]) .ocn-quick-trigger {
+  position: static;
+  order: 2;
+  display: flex;
+  justify-content: center;
+  gap: .45rem;
+  width: 100%;
+  height: auto;
+  min-height: 44px;
+  margin-block-start: auto;
+  padding: .35rem;
+  border-radius: .55rem;
+  font-size: .84rem;
+  box-shadow: none;
+  color: var(--ocn-focus);
+  background: var(--ocn-accent-tint);
+  border-color: var(--ocn-edge);
+}
+#product-list:not(.ocn-list) [data-card-view="compact"] .ocn-quick-trigger span,
+#product-list:not(.ocn-list) [data-card-view="showcase"] .ocn-quick-trigger span { overflow-wrap: anywhere; }
+#product-list.ocn-list :is([data-card-view="compact"], [data-card-view="showcase"]) .ocn-quick-trigger span { display: none; }
+
+#product-list:not(.ocn-list) [data-card-view="compact"] > a .card-img-top {
+  aspect-ratio: 4 / 3;
+  max-height: 10.5rem;
+  object-fit: contain;
+}
+#product-list:not(.ocn-list) [data-card-view="compact"] .card-body { padding: .7rem; gap: .35rem; }
+#product-list:not(.ocn-list) [data-card-view="compact"] .ocn-thumb-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+#product-list:not(.ocn-list) [data-card-view="showcase"] > a { background: white; }
+#product-list:not(.ocn-list) [data-card-view="showcase"] .card-img-top {
+  aspect-ratio: 1;
+  width: 100%;
+  object-fit: contain;
+  padding: clamp(.35rem, 1.5vw, 1.25rem);
+}
+#product-list:not(.ocn-list) [data-card-view="showcase"] .card-body { gap: .4rem; }
+#product-list:not(.ocn-list) [data-card-view="showcase"] .ocn-card-price { font-size: 1.2rem; font-weight: 750; }

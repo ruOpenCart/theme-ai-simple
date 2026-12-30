@@ -8,8 +8,14 @@ const productSelector = '[data-ocn-product-name]'
 
 export function disposeLoadMore() {
   if (!current) return
+  cancelPendingLoad()
   current.controller.abort()
   current = null
+}
+
+// A new filter query invalidates an in-flight next page, even before the list is replaced.
+export function cancelPendingLoad() {
+  current?.request?.abort()
 }
 
 export function initLoadMore({ browserUrl, onAppend }) {
@@ -28,7 +34,8 @@ export function initLoadMore({ browserUrl, onAppend }) {
     status: pages.querySelector('[data-ocn-load-status]'),
     results: pages.querySelector('[data-ocn-field="results"]'),
     keepLinks: page > 1,
-    pending: null
+    pending: null,
+    request: null
   }
   current = state
   pages.classList.add('ocn-load-more-mode')
@@ -58,9 +65,11 @@ function loadNext(state, keyboard) {
 }
 
 async function appendPage(state, keyboard) {
-  const { list, button, nav, status, results, controller } = state
+  const { list, button, nav, status, results } = state
   const next = nav.querySelector(nextSelector)
   if (!next || state !== current) return false
+  const controller = new AbortController()
+  state.request = controller
   status.classList.remove('ocn-load-error')
   const finish = beginLoading(button, list, () => { status.textContent = button.dataset.loading })
   try {
@@ -73,7 +82,7 @@ async function appendPage(state, keyboard) {
     })
     if (!response.ok || !response.headers.get('content-type')?.includes('text/html')) throw new Error('Invalid listing response')
     const html = await response.text()
-    if (state !== current || !list.isConnected) return false
+    if (controller.signal.aborted || state !== current || !list.isConnected) return false
     const doc = new DOMParser().parseFromString(html, 'text/html')
     const fresh = doc.getElementById('product-list')
     const page = Number(fresh?.dataset.ocnPageNumber)
@@ -110,6 +119,7 @@ async function appendPage(state, keyboard) {
     status.textContent = button.dataset.error
     return false
   } finally {
+    if (state.request === controller) state.request = null
     finish()
   }
 }

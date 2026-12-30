@@ -455,11 +455,16 @@ class Plain extends \Opencart\System\Engine\Controller {
 	// Enrich just the visible page. Never query options or attributes per thumbnail.
 	private function cardDetails(array &$products): void {
 		$view = $this->config->get('theme_ai_simple_card_view');
-		if (!in_array($view, ['gallery','specs'], true)) return;
+		if (!in_array($view, ['gallery','specs','compact','showcase'], true)) return;
 		$ids = implode(',', array_unique(array_map('intval', array_column($products, 'product_id'))));
 		if (!$ids) return;
 		$lang = (int)$this->config->get('config_language_id');
 		$features = $samples = $gallery = [];
+		if ($view === 'compact') {
+			foreach ($products as &$item) $item['ocn_card_view'] = $view;
+			unset($item);
+			return;
+		}
 		if ($view === 'specs') {
 			$stockGroup = (int)($this->config->get('theme_ai_simple_buy_info')['group'] ?? 0);
 			$sql = "SELECT pa.product_id, ad.name, pa.text FROM " . DB_PREFIX . "product_attribute pa
@@ -486,7 +491,7 @@ class Plain extends \Opencart\System\Engine\Controller {
 			$photo = $this->model_tool_image->resize($row['image'], 360, 360);
 			if ($photo) $samples[$id][] = ['icon'=>$this->model_tool_image->resize($row['image'], 60, 60), 'name'=>html_entity_decode($row['name'], ENT_QUOTES, 'UTF-8'), 'photo'=>$photo];
 		}
-		if ($view === 'gallery') {
+		if (in_array($view, ['gallery','showcase'], true)) {
 			$sql = "SELECT product_id, image FROM " . DB_PREFIX . "product_image
 				WHERE product_id IN ($ids) AND image<>'' ORDER BY sort_order, product_image_id";
 			foreach ($this->db->query($sql)->rows as $row) {

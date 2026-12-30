@@ -1,3 +1,5 @@
+import { cancelPendingLoad } from './load-more.js'
+
 // The standalone module owns the form, counts, URLs and the native dialog.
 // Older releases need a normal navigation to initialise the next form.
 export function legacyFilters() {
@@ -103,6 +105,7 @@ export function initAdvancedFilters(visit) {
 
   if (!root.dataset.ocfMounted) return
   const apply = url => {
+    cancelPendingLoad()
     if (dialog.open) dialog.close()
     visit(url, root)
   }
