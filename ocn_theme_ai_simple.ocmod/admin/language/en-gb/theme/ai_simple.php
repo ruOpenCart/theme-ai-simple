@@ -1,5 +1,10 @@
 <?php
 $_['design_ui'] = json_encode([
+	'storefronts' => 'Ready-made design',
+	'electronics' => 'Electronics',
+	'interior' => 'Interior',
+	'storefront_preview' => 'Load preview',
+	'storefront_help' => 'The diagram shows the header, product cards and footer. Load a design into the form and select Save to apply it to the selected store. You can restore its previous design here.',
 	'title' => 'My designs',
 	'intro' => 'Save the current form under a new name. The storefront changes only when you save the theme.',
 	'name' => 'Design name',

@@ -134,6 +134,7 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 			'format' => DesignSettings::FORMAT,
 			'version' => $data['theme_version'],
 			'rules' => $design->rules(),
+			'storefronts' => DesignSettings::storefrontDesigns(),
 			'library' => $this->designLibrary($store_id),
 			'previous' => $setting_info['theme_ai_simple_previous_design'] ?? null
 		];

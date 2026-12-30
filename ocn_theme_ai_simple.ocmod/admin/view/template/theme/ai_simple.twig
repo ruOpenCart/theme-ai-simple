@@ -218,6 +218,22 @@
             <legend>{{ design_ui.title }}</legend>
             <p class="form-text mt-0">{{ design_ui.intro }}</p>
             <div class="ai-design-line">
+              <label>{{ design_ui.storefronts }}
+                <select id="design-storefront" class="form-select mt-1">
+                  {% for id, values in design_config.storefronts %}
+                    <option value="{{ id }}">{{ attribute(design_ui, id) }}</option>
+                  {% endfor %}
+                </select>
+              </label>
+              <button type="button" class="btn btn-outline-primary" data-design="storefront">{{ design_ui.storefront_preview }}</button>
+            </div>
+            <p class="form-text">{{ design_ui.storefront_help }}</p>
+            <div class="ai-storefront-preview mb-3" aria-hidden="true" data-storefront-preview>
+              <div class="ai-storefront-header"><i></i><i></i></div>
+              <div class="ai-storefront-cards"></div>
+              <div class="ai-storefront-footer"></div>
+            </div>
+            <div class="ai-design-line">
               <label>{{ design_ui.name }}<input id="design-name" class="form-control mt-1" maxlength="48" autocomplete="off" placeholder="{{ design_ui.example }}"/></label>
               <button type="button" class="btn btn-primary" data-design="create"><i class="fa-solid fa-plus" aria-hidden="true"></i> {{ design_ui.create }}</button>
             </div>

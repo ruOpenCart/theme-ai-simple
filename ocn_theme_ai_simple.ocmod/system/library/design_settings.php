@@ -8,6 +8,52 @@ final class DesignSettings {
 
 	public function __construct(private array $colors, private array $accents) {}
 
+	// These overrides use the same fields as the store's own design library.
+	public static function storefrontDesigns(): array {
+		return [
+			'electronics' => [
+				'style' => 'compact',
+				'header_layout' => 'wide',
+				'footer_layout' => 'dark',
+				'style_values[width]' => 'wide',
+				'style_values[density]' => 'compact',
+				'style_values[radius]' => 'normal',
+				'style_values[shadow]' => 'none',
+				'style_values[typeface]' => 'golos',
+				'style_values[font_source]' => 'local',
+				'palette_default' => 'custom',
+				'palette[accent]' => '#164bb8',
+				'palette[light_bg]' => '#f3f6fb',
+				'palette[light_text]' => '#17243b',
+				'catalog_columns[lg]' => '4',
+				'catalog_columns[xl]' => '4',
+				'catalog_columns[xxl]' => '4',
+				'card[description]' => '1',
+				'product[layout]' => 'tabs'
+			],
+			'interior' => [
+				'style' => 'showcase',
+				'header_layout' => 'compact',
+				'footer_layout' => 'compact',
+				'style_values[width]' => 'normal',
+				'style_values[density]' => 'airy',
+				'style_values[radius]' => 'round',
+				'style_values[shadow]' => 'light',
+				'style_values[typeface]' => 'lora',
+				'style_values[font_source]' => 'local',
+				'palette_default' => 'custom',
+				'palette[accent]' => '#784532',
+				'palette[light_bg]' => '#fbf4ea',
+				'palette[light_text]' => '#35271f',
+				'catalog_columns[lg]' => '3',
+				'catalog_columns[xl]' => '3',
+				'catalog_columns[xxl]' => '3',
+				'card[description]' => '0',
+				'product[layout]' => 'sections'
+			]
+		];
+	}
+
 	public function rules(): array {
 		$rules = [
 			'style' => array_keys(StyleSettings::PRESETS),

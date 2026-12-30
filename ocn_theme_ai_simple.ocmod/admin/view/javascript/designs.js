@@ -105,6 +105,27 @@
     const width = values['style_values[width]'] === 'custom' ? values['style_values[max_width]'] + ' px' : choice('style_values[width]')
     panel.querySelector('[data-design-summary]').textContent = [style, choice('style_values[typeface]'), width].join(' · ')
   }
+  const storefront = panel.querySelector('#design-storefront')
+  const diagram = panel.querySelector('[data-storefront-preview]')
+
+  function showStorefront() {
+    const values = config.storefronts[storefront.value]
+    diagram.dataset.header = values.header_layout
+    diagram.dataset.footer = values.footer_layout
+    diagram.dataset.radius = values['style_values[radius]']
+    diagram.style.setProperty('--design-accent', values['palette[accent]'])
+    diagram.style.setProperty('--design-bg', values['palette[light_bg]'])
+    diagram.style.setProperty('--design-ink', values['palette[light_text]'])
+    const columns = Number(values['catalog_columns[xl]'])
+    const cards = diagram.querySelector('.ai-storefront-cards')
+    cards.style.setProperty('--design-columns', columns)
+    cards.replaceChildren(...Array.from({ length: columns }, () => document.createElement('i')))
+  }
+
+  storefront.addEventListener('change', showStorefront)
+  buttons.storefront.onclick = () => run(() => preview({ ...read(), ...config.storefronts[storefront.value] }))
+  showStorefront()
+
   list.addEventListener('change', describe)
   function refresh(selected) {
     list.replaceChildren()
