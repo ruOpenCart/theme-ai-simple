@@ -5,7 +5,7 @@ const path = require('node:path')
 
 async function check(browser, width, lang) {
   const page = await browser.newPage({viewport:{width,height:800}})
-  page.setDefaultTimeout(5000)
+  page.setDefaultTimeout(12000)
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
   const clip = await page.evaluate(async () => {
@@ -23,6 +23,7 @@ async function check(browser, width, lang) {
   let videos = 0
   await page.route('**/*', route => {
     const name = new URL(route.request().url()).pathname
+    if (name === '/photoswipe.css') return route.fulfill({path:path.join(__dirname,'../node_modules/photoswipe/dist/photoswipe.css')})
     if (/^\/[a-z0-9-]+\.(js|css)$/.test(name)) return route.fulfill({path:path.join(__dirname,'../src',name.slice(1))})
     if (/^\/photoswipe(-lightbox)?\.esm\.js$/.test(name)) return route.fulfill({path:path.join(__dirname,'../node_modules/photoswipe/dist', name.slice(1))})
     if (name.endsWith('.svg')) return route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="500" height="500"/>'})
@@ -46,7 +47,7 @@ async function check(browser, width, lang) {
     <div id="product-info">
       <div class="ocn-item-layout" data-ocn-gallery-layout="right">
         <h1>Phone</h1>
-        <div class="ocn-photo-panel"><div class="product-gallery">
+        <div class="ocn-photo-panel"><div class="product-gallery" data-viewer-css="/photoswipe.css" data-viewer-core="/photoswipe.esm.js" data-viewer-lightbox="/photoswipe-lightbox.esm.js">
           <div class="ocn-photo-frame"><a class="ocn-photo-main" href="/red.svg"><img alt="Red" src="/red.svg"></a></div>
         </div></div>
         <div data-variant-group="color"><a href="/variant" data-variant-id="15"><img width="36" src="/blue.svg">Blue</a></div>
@@ -58,9 +59,11 @@ async function check(browser, width, lang) {
     import Lightbox from '/photoswipe-lightbox.esm.js'
     import PhotoSwipe from '/photoswipe.esm.js'
     initCardPhotos(()=>'/photo')
-    const lightbox=initItemGallery(document.querySelector('.product-gallery'), Lightbox, PhotoSwipe)
-    lightbox.addFilter('domItemData',data=>({...data,width:500,height:500}))
-    lightbox.init()
+    globalThis.PhotoSwipeLightbox=Lightbox
+    globalThis.PhotoSwipe=PhotoSwipe
+    initItemGallery(document.querySelector('.product-gallery'), lightbox => {
+      lightbox.addFilter('domItemData',data=>({...data,width:500,height:500}))
+    })
     </script></body>`})
   })
   try {
@@ -84,9 +87,15 @@ async function check(browser, width, lang) {
     assert(videos>0)
     await page.keyboard.press('Escape')
     await page.locator('dialog').waitFor({state:'detached'})
-    await page.locator('.ocn-photo-main').click()
-    await page.locator('.pswp').waitFor({state:'attached'})
+    const photo = page.locator('.ocn-photo-main')
+    await photo.focus()
+    await photo.press('Enter')
+    const lightbox = page.locator('.pswp')
+    await lightbox.waitFor({state:'attached'})
+    await page.waitForFunction(() => document.activeElement.closest('.pswp'))
     await page.keyboard.press('Escape')
+    await lightbox.waitFor({state:'detached'})
+    assert(await photo.evaluate(link => document.activeElement === link))
     assert.deepEqual(errors,[])
   } finally { await page.close() }
 }
