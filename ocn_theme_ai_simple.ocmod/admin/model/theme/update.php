@@ -275,10 +275,38 @@ class Update extends \Opencart\System\Engine\Model {
 			}
 
 			throw $error;
+		} finally {
+			$this->invalidateCodeCache($refresh);
 		}
 
 		$this->cleanup($work . '/old');
 		$this->cleanup($work . '/ocmod');
+	}
+
+	// Renaming a directory does not invalidate cached PHP code at its original paths.
+	private function invalidateCodeCache(bool $refresh): void {
+		if (!function_exists('opcache_invalidate') || !function_exists('opcache_get_status') || !@opcache_get_status(false)) {
+			return;
+		}
+
+		clearstatcache(true);
+		$roots = $refresh ? [self::ROOT, DIR_EXTENSION . 'ocmod'] : [self::ROOT];
+		foreach ($roots as $root) {
+			if (!is_dir($root) || is_link($root)) {
+				continue;
+			}
+
+			try {
+				$files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS));
+				foreach ($files as $file) {
+					if (!$file->isLink() && $file->isFile() && $file->getExtension() === 'php') {
+						@opcache_invalidate($file->getPathname(), true);
+					}
+				}
+			} catch (\UnexpectedValueException) {
+				$this->log->write('AI Simple: could not enumerate PHP files for OPcache invalidation');
+			}
+		}
 	}
 
 	private function register(array $installed, array $package): void {

@@ -33,7 +33,7 @@ checkTab(count(array_filter(StyleSettings::cardParts(null))) === 7, 'All origina
 $parts = StyleSettings::cardParts(['compare' => '0', 'unknown' => 1]);
 checkTab(!$parts['compare'] && $parts['wishlist'] && !isset($parts['unknown']), 'Independent card actions');
 $mobile = StyleSettings::mobileNav(['order' => ['cart' => '0', 'home' => -1, 'other' => 5], 'labels' => '0']);
-checkTab(array_key_first($mobile['order']) === 'cart' && $mobile['order']['home'] === 10 && count($mobile['order']) === 7, 'Mobile order');
+checkTab(array_key_first($mobile['order']) === 'cart' && $mobile['order']['home'] === 10 && $mobile['order']['filters'] === 80 && count($mobile['order']) === 8, 'Mobile order');
 checkTab(!$mobile['labels'] && !$mobile['home'] && StyleSettings::mobileNav(null)['labels'], 'Mobile defaults');
 checkTab($product['layout'] === 'tabs' && !$product['sticky_desktop'] && $product['sticky'], 'Legacy purchase defaults');
 foreach (['tabs', 'sections', 'sidebar'] as $layout) {

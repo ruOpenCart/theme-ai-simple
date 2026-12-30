@@ -132,6 +132,7 @@ try {
 		$zip = new ZipArchive();
 		check($zip->open($path) === true, 'Cannot read fixture');
 		$meta = json_decode($zip->getFromName('install.json'), true, 16, JSON_THROW_ON_ERROR);
+		check(in_array('1.5.0', $meta['ocn_schema']['from'] ?? [], true), 'OCN Updater must accept installed 1.5.0');
 		$meta['version'] = $version;
 		$zip->addFromString('install.json', json_encode($meta, JSON_THROW_ON_ERROR));
 		$zip->addFromString(XML, preg_replace('~<version>[^<]+</version>~', '<version>' . $version . '</version>', $zip->getFromName(XML)));
