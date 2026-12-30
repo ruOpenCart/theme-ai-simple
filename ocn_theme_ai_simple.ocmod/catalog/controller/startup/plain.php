@@ -973,6 +973,18 @@ class Plain extends \Opencart\System\Engine\Controller {
 			$args['ocn_home'] = ($this->request->get['route'] ?? 'common/home') === 'common/home';
 		}
 
+		if ($view === 'product/product' ||
+			(($this->request->get['route'] ?? '') === 'product/compare' && $this->isStoreFrame($route))) {
+			$origin = $this->viteOrigin();
+			$version = $this->libraryVersions()['photoswipe'];
+			$base = $origin !== '' ? $origin . '/node_modules/photoswipe/dist/' : 'extension/ocn_theme_ai_simple/catalog/view/';
+			$css = $origin !== '' ? '' : 'stylesheet/';
+			$js = $origin !== '' ? 'umd/' : 'javascript/';
+			$args['css_photoswipe'] = $this->versioned($base . $css . 'photoswipe.css', $version);
+			$args['js_photoswipe'] = $this->versioned($base . $js . 'photoswipe.umd.min.js', $version);
+			$args['js_photoswipe_lightbox'] = $this->versioned($base . $js . 'photoswipe-lightbox.umd.min.js', $version);
+		}
+
 		if ($this->isStoreFrame($route)) {
 			if ($route === 'common/header' || $route === 'extension/ocn_theme_ai_simple/common/header') {
 				$lists = $this->productLists();
@@ -1033,7 +1045,7 @@ class Plain extends \Opencart\System\Engine\Controller {
 			$args['combine'] = !$dev && $combine;
 			$args['ocn_store_js'] = !$dev && !$combine && (string)$this->config->get('theme_ai_simple_light_js') !== '0'
 				&& in_array($this->request->get['route'] ?? 'common/home', ['common/home','product/category','product/product','product/manufacturer.info','product/special','product/search','information/information'], true);
-			$args['ocn_gallery_assets'] = in_array($this->request->get['route'] ?? '', ['product/product', 'product/compare'], true);
+			$args['ocn_gallery_assets'] = ($this->request->get['route'] ?? '') === 'product/compare';
 			$args['ocn_solid_version'] = $this->fileVersion('catalog/view/webfonts/ocn-solid.woff2');
 			$args['ocn_regular_version'] = $this->fileVersion('catalog/view/webfonts/ocn-regular.woff2');
 
@@ -1042,9 +1054,6 @@ class Plain extends \Opencart\System\Engine\Controller {
 				$args['css_icons'] = $this->versioned($origin . '/node_modules/@fortawesome/fontawesome-free/css/all.min.css', $versions['fontawesome']);
 				$args['css_theme'] = $this->versioned($origin . '/src/main.css', $this->devVersion('css', 'catalog/view/stylesheet/theme.css'));
 				$args['js_theme'] = $this->versioned($origin . '/src/main.js', $this->devVersion('js', 'catalog/view/javascript/theme.js'));
-				$args['css_photoswipe'] = $this->versioned($origin . '/node_modules/photoswipe/dist/photoswipe.css', $versions['photoswipe']);
-				$args['js_photoswipe'] = $this->versioned($origin . '/node_modules/photoswipe/dist/umd/photoswipe.umd.min.js', $versions['photoswipe']);
-				$args['js_photoswipe_lightbox'] = $this->versioned($origin . '/node_modules/photoswipe/dist/umd/photoswipe-lightbox.umd.min.js', $versions['photoswipe']);
 			} else {
 				$args['css_bootstrap'] = $this->versioned($base . 'stylesheet/bootstrap.min.css', $versions['bootstrap']);
 				$args['css_icons'] = $this->versioned($base . 'stylesheet/fontawesome.min.css', $versions['fontawesome']);
@@ -1052,9 +1061,6 @@ class Plain extends \Opencart\System\Engine\Controller {
 				$args['js_bootstrap'] = $this->versioned($base . 'javascript/bootstrap.bundle.min.js', $versions['bootstrap']);
 				$args['js_store'] = $this->versioned($base . 'javascript/store.js', $this->fileVersion('catalog/view/javascript/store.js'));
 				$args['js_theme'] = $this->versioned($base . 'javascript/theme.js', $this->fileVersion('catalog/view/javascript/theme.js'));
-				$args['css_photoswipe'] = $this->versioned($base . 'stylesheet/photoswipe.css', $versions['photoswipe']);
-				$args['js_photoswipe'] = $this->versioned($base . 'javascript/photoswipe.umd.min.js', $versions['photoswipe']);
-				$args['js_photoswipe_lightbox'] = $this->versioned($base . 'javascript/photoswipe-lightbox.umd.min.js', $versions['photoswipe']);
 			}
 
 			$args['css_combined'] = $this->versioned($base . 'stylesheet/combined.css', $this->fileVersion('catalog/view/stylesheet/combined.css'));

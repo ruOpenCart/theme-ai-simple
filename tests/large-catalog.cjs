@@ -24,7 +24,7 @@ const routes = {
     for (const width of [1440, 390]) {
       for (const [name, route] of Object.entries(routes)) {
         const audit = mode === 'audit'
-        if (!audit && ['home', 'cart'].includes(name)) continue
+        if (!audit && (['home', 'cart'].includes(name) || (process.env.OCN_BENCH_PROFILE === '168' && name === 'deep'))) continue
         const url = origin + '/index.php?language=' + lang + '&route=' + route
         for (let i = audit ? 1 : 0; i <= (audit ? 1 : 3); i++) {
           const p = await b.newPage({
@@ -32,6 +32,15 @@ const routes = {
             isMobile: width === 390,
             hasTouch: width === 390,
           })
+          if (process.env.OCN_BENCH_PROFILE === '168' && !audit) {
+            const cdp = await p.context().newCDPSession(p)
+            await cdp.send('Network.enable')
+            await cdp.send('Network.emulateNetworkConditions', {
+              offline: false, latency: width === 390 ? 70 : 20,
+              downloadThroughput: (width === 390 ? 8 : 30) * 125000,
+              uploadThroughput: 1000000,
+            })
+          }
           const errors = []
           p.on('pageerror', (e) => errors.push(e.message))
           await p.addInitScript(() => {
@@ -57,6 +66,9 @@ const routes = {
                 n.encodedBodySize +
                 performance.getEntriesByType('resource').reduce((s, r) => s + r.encodedBodySize, 0),
               html: n.decodedBodySize,
+              photos: performance.getEntriesByType('resource').filter(r => r.initiatorType === 'img').reduce((a, r) => a + r.encodedBodySize, 0),
+              imageRequests: performance.getEntriesByType('resource').filter(r => r.initiatorType === 'img').length,
+              js: performance.getEntriesByType('resource').filter(r => /\.js(?:[?#]|$)/.test(r.name)).reduce((a, r) => a + r.encodedBodySize, 0),
               cards: document.querySelectorAll('#product-list [data-ocn-product-name]').length,
               h1: document.querySelectorAll('h1').length,
               title: document.title,

@@ -1,5 +1,5 @@
 <div class="card h-100 ocn-product-card"{% if ocn_card_view %} data-card-view="{{ ocn_card_view }}"{% endif %}>
-  <a href="{{ href }}" data-ocn-product-href="{{ product_id }}"><img src="{{ thumb }}"{% if ocn_photo.width %} width="{{ ocn_photo.width }}" height="{{ ocn_photo.height }}"{% endif %}{% if ocn_lazy_photo %} loading="lazy"{% endif %} alt="{{ name }}" title="{{ name }}" data-ocn-product-alt="{{ product_id }}" class="card-img-top"/></a>
+  <a href="{{ href }}" data-ocn-product-href="{{ product_id }}"><img src="{{ thumb }}"{% if ocn_photo.width %} width="{{ ocn_photo.width }}" height="{{ ocn_photo.height }}"{% endif %}{% if ocn_lazy_photo %} loading="lazy" decoding="async"{% elseif ocn_priority_photo %} fetchpriority="high"{% endif %} alt="{{ name }}" title="{{ name }}" data-ocn-product-alt="{{ product_id }}" class="card-img-top"/></a>
   <div class="card-body">
     {% if ocn_card.quick and ocn_quick_enabled %}
       <button type="button" class="ocn-quick-trigger" data-quick-id="{{ product_id }}" aria-haspopup="dialog" aria-label="{{ text_ocn_quick }} — {{ name }}" title="{{ text_ocn_quick }}">

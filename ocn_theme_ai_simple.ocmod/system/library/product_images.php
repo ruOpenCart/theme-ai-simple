@@ -4,22 +4,27 @@ namespace Opencart\System\Library\Extension\OcnThemeAiSimple;
 use Opencart\System\Engine\Registry;
 
 final class ProductImages {
+	private static array $converted = [];
 	public static function prepare(string $view, array &$data, Registry $registry): void {
 		$config = $registry->get('config');
 		$thumb = (string)($data['thumb'] ?? '');
 		$data['ocn_photo'] = self::dimensions($thumb);
 
 		if ($view === 'product/thumb') {
-			// Keep the first row eager. Related products sit below the product details.
+			// Prioritize the first two cards. Related products sit below the product details.
 			$index = (int)$config->get('ai_simple_card_index');
 			$config->set('ai_simple_card_index', $index + 1);
 			$data['thumb'] = self::webp($thumb, $registry);
-			$data['ocn_lazy_photo'] = $index >= 4 || ($registry->get('request')->get['route'] ?? '') === 'product/product';
+			$route = $registry->get('request')->get['route'] ?? '';
+			$data['ocn_lazy_photo'] = $index >= 2 || $route === 'product/product';
+			$data['ocn_priority_photo'] = $index === 0 && in_array($route, ['product/category','product/search','product/manufacturer.info','product/special'], true);
 			return;
 		}
 
 		foreach ($data['images'] ?? [] as $i => $image) {
-			$data['images'][$i]['ocn_photo'] = self::dimensions($image['thumb'] ?? '');
+			$thumbnail = (string)($image['thumb'] ?? '');
+			$data['images'][$i]['ocn_photo'] = self::dimensions($thumbnail);
+			$data['images'][$i]['thumb'] = self::webp($thumbnail, $registry);
 		}
 
 		// Only mix square renditions of the same local image. Respect custom crops,
@@ -58,19 +63,43 @@ final class ProductImages {
 		$data['ocn_photo']['sizes'] = '(max-width: 991px) clamp(190px, 65vw - 26px, 360px), min(39vw, 500px)';
 	}
 
-	// Only resize derivatives produced by OpenCart. Never open an arbitrary URL.
+	// Use explicit Accept entries. A wildcard does not advertise support for a codec.
+	public static function formats(string $accept): array {
+		$result = [];
+		foreach (explode(',', strtolower($accept)) as $range) {
+			[$type, $params] = array_pad(explode(';', trim($range), 2), 2, '');
+			$type = trim($type);
+			if (!in_array($type, ['image/avif','image/webp'], true)) continue;
+			$quality = 1.0;
+			if (preg_match('/(?:^|;)\s*q\s*=\s*([^;]+)(?:;|$)/', $params, $match)) {
+				$value = trim($match[1]);
+				$quality = is_numeric($value) && (float)$value <= 1 ? (float)$value : 0.0;
+			}
+			if ($quality > 0) $result[substr($type, 6)] = $quality;
+		}
+		// On a tie, prefer AVIF. WebP remains the fallback for capable browsers.
+		uksort($result, static fn(string $a, string $b): int => $result[$b] <=> $result[$a] ?: strcmp($a, $b));
+		return array_keys($result);
+	}
+
+	// Only resize local derivatives produced by OpenCart.
 	public static function webp(string $url, Registry $registry): string {
-		if (!function_exists('imagewebp') || (string)$registry->get('config')->get('theme_ai_simple_webp') === '0') return $url;
-		$prefix = $registry->get('config')->get('config_url') . 'image/cache/';
-		if (!str_starts_with($url, $prefix) || !preg_match('~-\d+x\d+\.(?:jpe?g|png)$~iD', $url)) return $url;
 		$config = $registry->get('config');
+		if ((string)$config->get('theme_ai_simple_webp') === '0' || (!function_exists('imagewebp') && !function_exists('imageavif'))) return $url;
+		$prefix = $config->get('config_url') . 'image/cache/';
+		if (!str_starts_with($url, $prefix) || !preg_match('~-\d+x\d+\.(?:jpe?g|png)$~iD', $url)) return $url;
 		if (!$config->get('ai_simple_vary_image')) {
 			$registry->get('response')->addHeader('Vary: Accept');
 			$config->set('ai_simple_vary_image', true);
 		}
 		$accept = $registry->get('request')->server['HTTP_ACCEPT'] ?? '';
-		if (!preg_match('~(?:^|,)\s*image/webp\s*(?:,|$)~i', $accept)) return $url;
+		$formats = array_filter(self::formats($accept), static fn(string $format): bool => function_exists('image' . $format));
+		if (!$formats) return $url;
+		$key = implode(',', $formats) . ':' . $url;
+		return self::$converted[$key] ??= self::convert($url, $prefix, $formats);
+	}
 
+	private static function convert(string $url, string $prefix, array $formats): string {
 		$relative = rawurldecode(substr($url, strlen($prefix)));
 		if (str_contains($relative, '..') || str_contains($relative, "\0") || str_contains($relative, '\\')) return $url;
 		$root = realpath(DIR_IMAGE . 'cache');
@@ -79,32 +108,38 @@ final class ProductImages {
 		$size = filesize($source);
 		if ($size < 1500 || $size > 4194304) return $url;
 		$key = hash('sha256', 'v1:' . $relative . ':' . filemtime($source) . ':' . $size);
-		$folder = 'ocn-webp/' . substr($key, 0, 2) . '/';
-		$path = $root . '/' . $folder;
-		$file = $path . $key . '.webp';
-		$converted = $prefix . $folder . $key . '.webp';
-		if (is_file($file)) return $converted;
-		if (is_file($file . '.skip')) return $url;
-
-		$info = @getimagesize($source);
-		if (!$info || $info[0] * $info[1] > 2000000 || !in_array($info[2], [IMAGETYPE_PNG, IMAGETYPE_JPEG], true)) return $url;
-		if (!is_dir($path) && !@mkdir($path, 0755, true) && !is_dir($path)) return $url;
-		$image = $info[2] === IMAGETYPE_PNG ? @imagecreatefrompng($source) : @imagecreatefromjpeg($source);
-		if (!$image) return $url;
-		if (!imageistruecolor($image)) imagepalettetotruecolor($image);
-		imagealphablending($image, false);
-		imagesavealpha($image, true);
-		$tmp = $file . '.' . bin2hex(random_bytes(6)) . '.tmp';
-		try {
-			if (!@imagewebp($image, $tmp, 82) || !is_file($tmp) || !filesize($tmp)) return $url;
-			if (filesize($tmp) >= $size * .95) {
-				@touch($file . '.skip');
-				return $url;
+		$image = null;
+		foreach ($formats as $format) {
+			$folder = 'ocn-' . $format . '/' . substr($key, 0, 2) . '/';
+			$path = $root . '/' . $folder;
+			$file = $path . $key . '.' . $format;
+			$converted = $prefix . $folder . $key . '.' . $format;
+			if (is_file($file)) return $converted;
+			if (is_file($file . '.skip')) continue;
+			if ($image === null) {
+				$info = @getimagesize($source);
+				if (!$info || $info[0] * $info[1] > 2000000 || !in_array($info[2], [IMAGETYPE_PNG, IMAGETYPE_JPEG], true)) return $url;
+				$image = $info[2] === IMAGETYPE_PNG ? @imagecreatefrompng($source) : @imagecreatefromjpeg($source);
+				if (!$image) return $url;
+				if (!imageistruecolor($image)) imagepalettetotruecolor($image);
+				imagealphablending($image, false);
+				imagesavealpha($image, true);
 			}
-			return @rename($tmp, $file) ? $converted : $url;
-		} finally {
-			if (is_file($tmp)) @unlink($tmp);
+			if (!is_dir($path) && !@mkdir($path, 0755, true) && !is_dir($path)) continue;
+			$tmp = $file . '.' . bin2hex(random_bytes(6)) . '.tmp';
+			try {
+				$ok = $format === 'avif' ? @imageavif($image, $tmp, 58, 8) : @imagewebp($image, $tmp, 82);
+				if (!$ok || !is_file($tmp) || !filesize($tmp)) continue;
+				if (filesize($tmp) >= $size * .95) {
+					@touch($file . '.skip');
+					continue;
+				}
+				if (@rename($tmp, $file)) return $converted;
+			} finally {
+				if (is_file($tmp)) @unlink($tmp);
+			}
 		}
+		return $url;
 	}
 
 	// Modules may use their own thumbnail sizes instead of config_image_product_*.

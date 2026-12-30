@@ -43,7 +43,7 @@
         </div>
         {% if thumb or images or ocn_product_video %}
           <div class="ocn-photo-panel">
-            {% if thumb or images %}<div class="product-gallery">
+            {% if thumb or images %}<div class="product-gallery" data-viewer-css="{{ css_photoswipe|e('html_attr') }}" data-viewer-core="{{ js_photoswipe|e('html_attr') }}" data-viewer-lightbox="{{ js_photoswipe_lightbox|e('html_attr') }}">
               <div class="ocn-photo-frame">
                 <a class="ocn-photo-main" href="{{ thumb ? popup : images[0].popup }}" title="{{ heading_title }}" data-ocn-alt="heading_title">
                   {% if thumb %}

@@ -53,9 +53,11 @@
   <div id="product-list" data-view-phone="{{ ocn_default_view.phone }}" data-view-desktop="{{ ocn_default_view.desktop }}" class="ocn-products" data-ocn-page-number="{{ ocn_page_number|default(1) }}"
        style="{% for size, count in ocn_catalog_columns %}{% if count %}--ocn-cols-{{ size }}:{{ count }};{% endif %}{% endfor %}"
        {% for size, count in ocn_catalog_columns %}{% if count %} data-ocn-columns-{{ size }}="{{ count }}"{% endif %}{% endfor %}>
+    <!-- ocn-product-list:start -->
     {% for product in products %}
       <div class="col">{{ product }}</div>
     {% endfor %}
+    <!-- ocn-product-list:end -->
   </div>
 
   <div class="ocn-category-pages">

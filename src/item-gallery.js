@@ -1,6 +1,45 @@
+const galleryAssets = new Map()
+
+function loadAsset(url, stylesheet) {
+  if (galleryAssets.has(url)) return galleryAssets.get(url)
+  const promise = new Promise((resolve, reject) => {
+    const element = document.createElement(stylesheet ? 'link' : 'script')
+    if (stylesheet) {
+      element.rel = 'stylesheet'
+      element.href = url
+    } else {
+      element.src = url
+    }
+    element.onload = resolve
+    element.onerror = () => {
+      element.remove()
+      reject(new Error('Gallery asset unavailable'))
+    }
+    const theme = stylesheet && document.head.querySelector('link[data-plain-theme]')
+    if (theme) theme.before(element)
+    else document.head.append(element)
+  }).catch(error => {
+    galleryAssets.delete(url)
+    throw error
+  })
+  galleryAssets.set(url, promise)
+  return promise
+}
+
+function loadViewer({ viewerCss, viewerCore, viewerLightbox }) {
+  if (!viewerCss || !viewerCore || !viewerLightbox) return Promise.reject(new Error('Missing gallery assets'))
+  const css = new URL(viewerCss, document.baseURI).href
+  const loaded = Array.from(document.styleSheets).some(sheet => sheet.href === css)
+  return Promise.all([
+    loaded || loadAsset(css, true),
+    globalThis.PhotoSwipe || loadAsset(viewerCore),
+    globalThis.PhotoSwipeLightbox || loadAsset(viewerLightbox),
+  ])
+}
+
 // The server emits ordinary image links, also used by the comparison gallery.
 // Build one stable set of slides before replacing the large preview.
-export function initItemGallery(gallery, Lightbox, PhotoSwipe) {
+export function initItemGallery(gallery, configureViewer) {
   const ru = document.documentElement.lang.startsWith('ru')
   initVideos(gallery, ru)
   const photo = ru ? 'Фото' : 'Photo'
@@ -9,26 +48,63 @@ export function initItemGallery(gallery, Lightbox, PhotoSwipe) {
   const next = ru ? 'Следующее фото' : 'Next photo'
   const main = gallery.querySelector('.ocn-photo-main')
   const strip = gallery.querySelector('.ocn-photo-strip')
-  const original = main.querySelector('img')
+  const original = main?.querySelector('img')
+  if (!original) return null
   let index = 0
   main.setAttribute('aria-label', enlarge + ' · ' + original.alt)
-  const lightbox = new Lightbox({
-    gallery,
-    children: strip ? '.ocn-photo-strip a[href]' : '.ocn-photo-main',
-    getClickedIndexFn: event => main.contains(event.target) ? index : -1,
-    pswpModule: PhotoSwipe,
-    wheelToZoom: true,
-    mainClass: 'ocn-photo-viewer',
-    // PhotoSwipe's default 1:1 ceiling disables zoom for small catalogue images.
-    secondaryZoomLevel: level => Math.min(2, level.fit * 2.5),
-    closeTitle: ru ? 'Закрыть' : 'Close',
-    zoomTitle: ru ? 'Изменить масштаб' : 'Toggle zoom',
-    arrowPrevTitle: previous,
-    arrowNextTitle: next,
-    errorMsg: ru ? 'Не удалось загрузить фото' : 'The photo could not be loaded',
-    showHideAnimationType: 'fade',
-  })
-  if (!strip) return lightbox
+  let lightbox
+  let disposed = false
+  let opening = false
+  let chooseSlide
+  const controller = {
+    destroy() {
+      disposed = true
+      main.removeEventListener('click', openViewer)
+      lightbox?.destroy()
+    },
+  }
+
+  async function openViewer(event) {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    if (opening) return
+    opening = true
+    const href = main.href
+    const slide = index
+    try {
+      await loadViewer(gallery.dataset)
+      if (disposed || !main.isConnected) return
+      if (!lightbox) {
+        lightbox = new globalThis.PhotoSwipeLightbox({
+          gallery,
+          children: strip ? '.ocn-photo-strip a[href]' : '.ocn-photo-main',
+          pswpModule: globalThis.PhotoSwipe,
+          wheelToZoom: true,
+          mainClass: 'ocn-photo-viewer',
+          // PhotoSwipe's default 1:1 ceiling disables zoom for small catalogue images.
+          secondaryZoomLevel: level => Math.min(2, level.fit * 2.5),
+          closeTitle: ru ? 'Закрыть' : 'Close',
+          zoomTitle: ru ? 'Изменить масштаб' : 'Toggle zoom',
+          arrowPrevTitle: previous,
+          arrowNextTitle: next,
+          errorMsg: ru ? 'Не удалось загрузить фото' : 'The photo could not be loaded',
+          showHideAnimationType: 'fade',
+        })
+        configureViewer(lightbox)
+        lightbox.on('change', () => chooseSlide?.(lightbox.pswp.currIndex))
+      }
+      lightbox.loadAndOpen(slide, { gallery })
+    } catch {
+      if (!disposed && main.isConnected) location.assign(href)
+    } finally {
+      opening = false
+    }
+  }
+
+  if (!strip) {
+    main.addEventListener('click', openViewer)
+    return controller
+  }
 
   const frame = main.parentElement
   const first = document.createElement('a')
@@ -135,9 +211,10 @@ export function initItemGallery(gallery, Lightbox, PhotoSwipe) {
     event.stopPropagation()
     blockClick = false
   })
-  lightbox.on('change', () => select(lightbox.pswp.currIndex))
+  chooseSlide = select
+  main.addEventListener('click', openViewer)
   select(0)
-  return lightbox
+  return controller
 }
 
 // A normal link in the product description remains available without JavaScript.

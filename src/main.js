@@ -2689,28 +2689,20 @@ function syncPhotoSizes(viewer) {
 function initProductGallery() {
   closeProductGallery()
   const gallery = document.querySelector('.product-gallery')
-  const Lightbox = globalThis.PhotoSwipeLightbox
-  const PhotoSwipe = globalThis.PhotoSwipe
+  if (!(gallery instanceof HTMLElement)) return
 
-  if (!(gallery instanceof HTMLElement) || typeof Lightbox !== 'function' || typeof PhotoSwipe !== 'function') {
-    return
-  }
-
-  const lightbox = initItemGallery(gallery, Lightbox, PhotoSwipe)
-
-  lightbox.addFilter('domItemData', (itemData, element) => {
-    const link = element instanceof HTMLAnchorElement ? element : element?.querySelector?.('a[href]')
-    const size = productPhotoSize(link)
-    itemData.width = size.width
-    itemData.height = size.height
-    itemData.w = size.width
-    itemData.h = size.height
-    return itemData
+  productLightbox = initItemGallery(gallery, lightbox => {
+    lightbox.addFilter('domItemData', (itemData, element) => {
+      const link = element instanceof HTMLAnchorElement ? element : element?.querySelector?.('a[href]')
+      const size = productPhotoSize(link)
+      itemData.width = size.width
+      itemData.height = size.height
+      itemData.w = size.width
+      itemData.h = size.height
+      return itemData
+    })
+    syncPhotoSizes(lightbox)
   })
-
-  syncPhotoSizes(lightbox)
-  lightbox.init()
-  productLightbox = lightbox
 }
 
 initCartProduct({ chain, request, refreshCart, showAlert })

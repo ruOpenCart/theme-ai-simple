@@ -40,6 +40,8 @@ for (const [route, expected] of [
       }
     }
   }
+  const listing = html.match(/<!-- ocn-product-list:start -->(.*?)<!-- ocn-product-list:end -->/s)
+  if (listing?.[1].includes('data-ocn-product-name=')) expected.push('ItemList')
   assert.deepEqual(types.sort(), expected.sort(), route)
   if (expected.length) {
     for (const pattern of [/<h1\b/gi, /<link\b[^>]*rel=["']canonical["']/gi, /<meta\b[^>]*property=["']og:title["']/gi, /<meta\b[^>]*name=["']description["']/gi]) {

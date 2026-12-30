@@ -138,6 +138,13 @@ class Seo extends \Opencart\System\Engine\Controller {
 			if ($products) $nodes[] = ['@type' => 'ItemList', 'name' => $this->text($data['heading_title'] ?? $title), 'itemListElement' => $products];
 		}
 
+		if (!$variant && !in_array('ItemList', $existing, true)
+			&& in_array($view, ['product/category', 'product/manufacturer_info', 'product/special'], true)
+			&& !preg_match('~<meta\b[^>]*name=["\']robots["\'][^>]*noindex~i', $head)) {
+			$list = $this->visibleProducts($body, $url);
+			if ($list) $nodes[] = ['@type' => 'ItemList', 'name' => $this->text($data['heading_title'] ?? $title), 'itemListElement' => $list];
+		}
+
 		$items = [];
 		foreach ($data['breadcrumbs'] ?? [] as $crumb) {
 			$name = $this->text($crumb['text']) ?: $store;
@@ -157,6 +164,25 @@ class Seo extends \Opencart\System\Engine\Controller {
 			$tags[] = '<script type="application/ld+json">' . $json . '</script>';
 		}
 		$output = $head . implode("\n", $tags) . "\n" . $body;
+	}
+
+	private function visibleProducts(string $body, string $canonical): array {
+		if (!preg_match('~<!-- ocn-product-list:start -->(.*?)<!-- ocn-product-list:end -->~s', $body, $listing)) return [];
+		preg_match_all('~<a\b[^>]*\shref="([^"]+)"[^>]*\bdata-ocn-product-name="\d+"[^>]*>(.*?)</a>~is', $listing[1], $matches, PREG_SET_ORDER);
+		$origin = parse_url($canonical);
+		$items = [];
+		foreach ($matches as [, $href, $title]) {
+			$href = $this->decode($href);
+			$parts = parse_url($href);
+			if (!is_array($parts) || isset($parts['user']) || isset($parts['pass']) ||
+				!in_array($parts['scheme'] ?? '', ['http', 'https'], true) || ($parts['scheme'] ?? '') !== ($origin['scheme'] ?? '') ||
+				($parts['host'] ?? '') !== ($origin['host'] ?? '') ||
+				($parts['port'] ?? 0) !== ($origin['port'] ?? 0) ||
+				preg_match('/(?:^|[?&])[^=&]*token=/i', $href) || isset($items[$href])) continue;
+			$name = $this->text($title);
+			if ($name !== '') $items[$href] = ['@type' => 'ListItem', 'position' => count($items) + 1, 'url' => $href, 'name' => $name];
+		}
+		return array_values($items);
 	}
 
 	private function collectTypes(array $tree, array &$types): void {
