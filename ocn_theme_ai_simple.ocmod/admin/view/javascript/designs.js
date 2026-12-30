@@ -219,12 +219,22 @@
         const changes = keys.filter(key => current[key] !== json.source[key] && groupNames.some(group => groups[group].test(key)))
         if (!changes.length) return message(ui.same)
         incoming = Object.fromEntries(changes.map(key => [key, json.source[key]]))
-        const values = (control, value) => Array.from(control.options || []).find(option => option.value === value)?.text || value
         review.querySelector('[data-design-diff]').replaceChildren(...changes.map(key => {
-          const el = fields[key][0]
+          const controls = fields[key]
+          const control = controls[0]
+          const label = control.type === 'radio'
+            ? control.closest('fieldset')?.querySelector(':scope > legend')?.textContent.trim()
+            : control.labels?.[0]?.textContent.trim()
+          const describeValue = value => {
+            if (control.type === 'radio') {
+              const option = controls.find(input => input.value === value)
+              return option?.labels?.[0]?.querySelector('strong')?.textContent.trim() || value
+            }
+            if (control.type === 'checkbox') return value === '1' ? ui.copy_enabled : ui.copy_disabled
+            return Array.from(control.options || []).find(option => option.value === value)?.text || value
+          }
           const item = document.createElement('li')
-          const label = el.labels?.[0]?.firstElementChild?.textContent.trim() || el.labels?.[0]?.childNodes[0]?.textContent.trim() || key
-          item.textContent = label + ' · ' + values(el, current[key]) + ' → ' + values(el, json.source[key])
+          item.textContent = (label || key) + ' · ' + describeValue(current[key]) + ' → ' + describeValue(json.source[key])
           return item
         }))
         review.hidden = false

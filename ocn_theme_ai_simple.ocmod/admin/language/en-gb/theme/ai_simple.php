@@ -1,6 +1,8 @@
 <?php
 $_['design_ui'] = json_encode([
 	'copy_title' => 'Design from another store',
+	'copy_enabled' => 'Enabled',
+	'copy_disabled' => 'Disabled',
 	'copy_source' => 'Source store',
 	'copy_select' => 'Choose a store',
 	'copy_style' => 'Style and palette',

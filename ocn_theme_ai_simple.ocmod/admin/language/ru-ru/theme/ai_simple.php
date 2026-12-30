@@ -1,6 +1,8 @@
 <?php
 $_['design_ui'] = json_encode([
 	'copy_title' => 'Оформление другого магазина',
+	'copy_enabled' => 'Включено',
+	'copy_disabled' => 'Выключено',
 	'copy_source' => 'Магазин-источник',
 	'copy_select' => 'Выберите магазин',
 	'copy_style' => 'Стиль и палитра',
