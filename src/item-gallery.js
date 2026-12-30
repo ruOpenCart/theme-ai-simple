@@ -92,6 +92,11 @@ export function initItemGallery(gallery, configureViewer) {
         })
         configureViewer(lightbox)
         lightbox.on('change', () => chooseSlide?.(lightbox.pswp.currIndex))
+        lightbox.on('destroy', () => {
+          if (!disposed && main.isConnected && document.activeElement === document.body) {
+            main.focus({ preventScroll: true })
+          }
+        })
       }
       lightbox.loadAndOpen(slide, { gallery })
     } catch {

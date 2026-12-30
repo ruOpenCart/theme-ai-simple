@@ -5,6 +5,7 @@ let current = null
 
 const nextSelector = 'a[data-ocn-page="next"]'
 const productSelector = '[data-ocn-product-name]'
+const productId = card => card.querySelector(productSelector)?.dataset.ocnProductName
 
 export function disposeLoadMore() {
   if (!current) return
@@ -34,6 +35,7 @@ export function initLoadMore({ browserUrl, onAppend }) {
     status: pages.querySelector('[data-ocn-load-status]'),
     results: pages.querySelector('[data-ocn-field="results"]'),
     keepLinks: page > 1,
+    seen: new Set(Array.from(list.children, productId).filter(Boolean)),
     pending: null,
     request: null
   }
@@ -65,7 +67,7 @@ function loadNext(state, keyboard) {
 }
 
 async function appendPage(state, keyboard) {
-  const { list, button, nav, status, results } = state
+  const { list, button, nav, status, results, seen } = state
   const next = nav.querySelector(nextSelector)
   if (!next || state !== current) return false
   const controller = new AbortController()
@@ -90,15 +92,12 @@ async function appendPage(state, keyboard) {
       throw new Error('Unexpected listing page')
     }
 
-    const seen = new Set(Array.from(list.querySelectorAll(productSelector), node => node.dataset.ocnProductName))
     const cards = Array.from(fresh.children).filter(card => {
-      const id = card.querySelector(productSelector)?.dataset.ocnProductName
+      const id = productId(card)
       if (!id || seen.has(id)) return false
       seen.add(id)
       return true
     })
-    if (!cards.length) throw new Error('No new products')
-
     const incoming = fresh.nextElementSibling?.querySelector('nav')
     const hasNext = !!incoming?.querySelector(nextSelector)
     list.append(...cards)
@@ -110,7 +109,7 @@ async function appendPage(state, keyboard) {
     status.textContent = button.dataset.shown.replace('%s', list.children.length)
     button.hidden = !hasNext
     state.onAppend(cards, url.href, page)
-    if (keyboard) cards[0].querySelector(productSelector).focus()
+    if (keyboard) (cards[0]?.querySelector(productSelector) || (!hasNext ? list.lastElementChild?.querySelector(productSelector) : null))?.focus()
     return true
   } catch {
     if (state !== current || controller.signal.aborted) return false

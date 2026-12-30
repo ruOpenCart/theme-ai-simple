@@ -253,11 +253,39 @@ function totalsPending() {
   return drawerPending() || !!document.querySelector('[data-ocn-totals-pending]')
 }
 
+const checkoutMethodForms = ['form-shipping-method', 'form-payment-method']
+let checkoutMethodRequests = 0
+let checkoutRevision = 0
+let confirmingOrder = false
+
+function checkoutBlocked() {
+  return totalsPending() || confirmingOrder || checkoutMethodRequests > 0 ||
+    !!document.querySelector('.ocn-checkout-layout[data-checkout-dirty], .ocn-methods, dialog[open] #form-shipping-method, dialog[open] #form-payment-method')
+}
+
+function checkoutRequest(task, button) {
+  if (isLoading(button)) return
+  checkoutMethodRequests++
+  syncPaymentLock()
+  chain(async () => {
+    try {
+      await task()
+    } finally {
+      checkoutMethodRequests--
+      syncPaymentLock()
+    }
+  }, button)
+}
+
+function checkoutMessage(ru, en) {
+  showAlert('danger', document.documentElement.lang.startsWith('ru') ? ru : en)
+}
+
 function syncPaymentLock() {
   updateCheckoutProgress()
   const payment = document.getElementById('checkout-payment')
   if (!payment) return
-  const pending = totalsPending() || !!document.querySelector('#checkout-payment-method[inert], .ocn-methods')
+  const pending = checkoutBlocked() || !!document.querySelector('#checkout-payment-method[inert]')
   payment.inert = pending
   const button = payment.querySelector('#button-confirm')
   if (pending && button && !button.disabled) {
@@ -523,6 +551,7 @@ function nextMethod() {
 }
 
 function lockCheckout(dirty) {
+  if (dirty) checkoutRevision++
   document.querySelector('.ocn-checkout-layout')?.toggleAttribute('data-checkout-dirty', dirty)
   for (const block of document.querySelectorAll('#checkout-shipping-method, #checkout-payment-method')) {
     block.inert = dirty
@@ -574,8 +603,8 @@ async function reloadConfirm() {
   }
 }
 
-function checkedLabel(name) {
-  const input = document.querySelector(`input[name="${name}"]:checked`)
+function checkedLabel(name, root = document) {
+  const input = root.querySelector(`input[name="${name}"]:checked`)
   const label = input && input.parentElement ? input.parentElement.querySelector('label') : null
 
   return {
@@ -657,9 +686,11 @@ function methodModal({ id, formId, action, title, text, name, groups, groupKey, 
   showModal(modal)
 }
 
-async function applyForm(form, json, action) {
+async function applyForm(form, json, action, checkoutChoice) {
   if (!json) {
-    if (form.closest('#ocn-quick[open]')) switchError()
+    if (checkoutMethodForms.includes(form.id) || form.closest('#checkout-register, #checkout-shipping-address, #checkout-payment-address')) {
+      checkoutMessage('Не удалось сохранить данные. Проверьте форму и повторите.', 'Could not save your details. Review the form and try again.')
+    } else if (form.closest('#ocn-quick[open]')) switchError()
     return
   }
 
@@ -722,7 +753,7 @@ async function applyForm(form, json, action) {
 
     if (json.success) {
       hideModal(document.getElementById(kind === 'shipping' ? 'modal-shipping' : 'modal-payment'))
-      const picked = checkedLabel(kind + '_method')
+      const picked = checkoutChoice || checkedLabel(kind + '_method', form)
       const input = document.getElementById('input-' + kind + '-method')
       const code = document.getElementById('input-' + kind + '-code')
 
@@ -750,7 +781,9 @@ async function applyForm(form, json, action) {
       form.remove()
       await refreshCart()
       if (kind === 'shipping') {
-        document.getElementById('checkout-payment-method').inert = false
+        const paymentSection = document.getElementById('checkout-payment-method')
+        if (!paymentSection || document.querySelector('.ocn-checkout-layout[data-checkout-dirty]')) return
+        paymentSection.inert = false
         if (document.querySelector('.ocn-checkout-layout[data-next-method]')) {
           document.getElementById('button-payment-methods')?.click()
         } else {
@@ -1976,6 +2009,22 @@ document.addEventListener('submit', (event) => {
     }, button, form.closest('tr') || form)
     return
   }
+  if (checkoutMethodForms.includes(form.id)) {
+    const revision = checkoutRevision
+    const choice = checkedLabel(form.id === 'form-shipping-method' ? 'shipping_method' : 'payment_method', form)
+    checkoutRequest(async () => {
+      if (!form.isConnected || revision !== checkoutRevision) return
+      form.inert = true
+      try {
+        const { json } = await request(action, { method: 'POST', body, button })
+        if (!form.isConnected || revision !== checkoutRevision) return
+        await applyForm(form, json, action, choice)
+      } finally {
+        form.inert = false
+      }
+    }, button || form.querySelector('button[type="submit"]'))
+    return
+  }
   chain(() => request(action, { method: 'POST', body, button }).then((result) => applyForm(form, result.json, action)),
     button || form.querySelector('button[type="submit"]'), form.closest('.ocn-product-card, [data-compare-product], tr') || form)
 })
@@ -2016,7 +2065,15 @@ document.addEventListener('click', (event) => {
 
   if (shippingChoose) {
     event.preventDefault()
-    chain(() => request(route('checkout/shipping_method.quote'), { button: shippingChoose }).then((result) => {
+    const revision = checkoutRevision
+    checkoutRequest(async () => {
+      if (!shippingChoose.isConnected || revision !== checkoutRevision || shippingChoose.closest('[inert]')) return
+      const result = await request(route('checkout/shipping_method.quote'), { button: shippingChoose })
+      if (!shippingChoose.isConnected || revision !== checkoutRevision || shippingChoose.closest('[inert]')) return
+      if (!result.json) {
+        checkoutMessage('Не удалось загрузить способы. Попробуйте ещё раз.', 'Could not load the available methods. Please try again.')
+        return
+      }
       const json = result.json || {}
       const input = document.getElementById('input-shipping-method')
       const error = document.getElementById('error-shipping-method')
@@ -2046,7 +2103,7 @@ document.addEventListener('click', (event) => {
           current: document.getElementById('input-shipping-code')?.value || '',
         })
       }
-    }), shippingChoose)
+    }, shippingChoose)
     return
   }
 
@@ -2054,7 +2111,15 @@ document.addEventListener('click', (event) => {
 
   if (paymentChoose) {
     event.preventDefault()
-    chain(() => request(route('checkout/payment_method.getMethods'), { button: paymentChoose }).then((result) => {
+    const revision = checkoutRevision
+    checkoutRequest(async () => {
+      if (!paymentChoose.isConnected || revision !== checkoutRevision || paymentChoose.closest('[inert]')) return
+      const result = await request(route('checkout/payment_method.getMethods'), { button: paymentChoose })
+      if (!paymentChoose.isConnected || revision !== checkoutRevision || paymentChoose.closest('[inert]')) return
+      if (!result.json) {
+        checkoutMessage('Не удалось загрузить способы. Попробуйте ещё раз.', 'Could not load the available methods. Please try again.')
+        return
+      }
       const json = result.json || {}
       const input = document.getElementById('input-payment-method')
       const error = document.getElementById('error-payment-method')
@@ -2084,7 +2149,7 @@ document.addEventListener('click', (event) => {
           current: document.getElementById('input-payment-code')?.value || '',
         })
       }
-    }), paymentChoose)
+    }, paymentChoose)
     return
   }
 
@@ -2093,27 +2158,33 @@ document.addEventListener('click', (event) => {
     return
   }
 
-  const confirmButton = event.target.closest('[data-confirm]')
+  const confirmButton = event.target.closest('#checkout-payment [data-confirm]')
 
   if (confirmButton) {
     event.preventDefault()
-    if (commentPending || totalsPending()) return
+    if (checkoutBlocked() || commentPending || confirmButton.disabled) return
+    const revision = checkoutRevision
+    confirmingOrder = true
+    syncPaymentLock()
     chain(async () => {
-      if (!confirmButton.isConnected || commentPending || totalsPending()) return
-      const { json } = await request(route(confirmButton.dataset.confirm), { button: confirmButton })
-
-      if (!json) {
+      if (!confirmButton.isConnected || revision !== checkoutRevision || commentPending || totalsPending()) {
+        confirmingOrder = false
+        syncPaymentLock()
         return
       }
-
-      if (typeof json.error === 'string') {
-        showAlert('danger', json.error)
-      }
-
-      if (json.redirect) {
+      const { json } = await request(route(confirmButton.dataset.confirm), { button: confirmButton })
+      if (json?.redirect) {
         location.href = redirectUrl(json.redirect)
+      } else if (typeof json?.error === 'string' && json.error) {
+        confirmingOrder = false
+        syncPaymentLock()
+        showAlert('danger', json.error)
+      } else {
+        // The server may have created the order before the connection broke.
+        checkoutMessage('Не удалось получить подтверждение. Обновите страницу и проверьте заказ перед повторной оплатой.',
+          'Confirmation could not be received. Reload the page and check the order before paying again.')
       }
-    }, confirmButton)
+    })
     return
   }
 
@@ -2730,16 +2801,19 @@ async function bootPage(compareCategory) {
   initLoadMore({
     browserUrl,
     onAppend(cards, url, page) {
-      const list = cards[0].parentElement
-      syncLists(undefined, list)
-      initForms(list)
+      if (cards.length) syncLists(undefined, cards)
+      for (const card of cards) initForms(card)
       if (location.pathname + location.search === renderedPath) {
-        history.replaceState({ ...history.state, listingPage: page }, '')
+        history.replaceState({ ...history.state, listingPage: page, listingUrl: renderedPath }, '')
       }
     }
   })
   await restoreListingProduct(loadMoreUntil)
 }
+
+window.addEventListener('pageshow', event => {
+  if (event.persisted && confirmingOrder) location.reload()
+})
 
 window.addEventListener('popstate', event => {
   const version = ++navigationVersion

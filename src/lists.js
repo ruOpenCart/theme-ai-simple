@@ -23,7 +23,9 @@ function renderButtons(root, lists) {
     wishlist: ru ? 'Удалить из избранного' : 'Remove from wishlist',
     compare: ru ? 'Убрать из сравнения' : 'Remove from comparison',
   }
-  for (const button of root.querySelectorAll('button[data-ocn-list]')) {
+  const selector = 'button[data-ocn-list]'
+  const buttons = Array.isArray(root) ? root.flatMap(card => Array.from(card.querySelectorAll(selector))) : root.querySelectorAll(selector)
+  for (const button of buttons) {
     const list = button.dataset.ocnList
     const active = lists[list].has(button.form?.elements.namedItem('product_id')?.value)
     button.dataset.addLabel ??= button.getAttribute('aria-label')

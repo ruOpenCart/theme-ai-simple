@@ -169,6 +169,30 @@ function menuLevels(catalog, bs, signal) {
   return reset
 }
 
+// A drawer can have several openers (header, mobile bar and keyboard).
+// Remember the actual control, including when the cart contents are replaced.
+function trackDrawerFocus(body, signal) {
+  const openers = new WeakMap()
+  const supported = '#ocn-search-offcanvas, #cart-offcanvas, #ocn-filter-drawer'
+  body.addEventListener('show.bs.drawer', event => {
+    const drawer = event.target
+    if (!drawer.matches(supported)) return
+    const trigger = event.relatedTarget || document.activeElement
+    if (trigger instanceof HTMLElement && trigger.getAttribute('aria-controls') === drawer.id) {
+      openers.set(drawer, trigger)
+    }
+  }, { signal })
+  body.addEventListener('hidden.bs.drawer', event => {
+    const drawer = event.target
+    if (!drawer.matches(supported)) return
+    const trigger = openers.get(drawer)
+    openers.delete(drawer)
+    const active = document.activeElement
+    if (trigger?.isConnected && trigger.getClientRects().length &&
+        (active === body || drawer.contains(active))) trigger.focus({ preventScroll: true })
+  }, { signal })
+}
+
 function initFooter(body, signal) {
   const links = body.querySelector('.ocn-footer[data-footer-layout="dark"] .ocn-footer-links')
   if (!links) return
@@ -286,6 +310,7 @@ export function initNavigation(bs) {
   const menuBar = body.querySelector('.ocn-menu-sticky')
   const pins = body.querySelectorAll('[data-pin-desktop], [data-pin-phone]')
   initBackTop(body, signal)
+  trackDrawerFocus(body, signal)
   const tabObserver = new ResizeObserver(() => {
     const height = [...pins].reduce((n, el) => n + (getComputedStyle(el).position === 'sticky' ? el.offsetHeight : 0), 0)
     body.style.setProperty('--ocn-pin', height + 'px')

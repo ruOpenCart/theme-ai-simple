@@ -39,7 +39,7 @@ const declined = result('Payment cancelled')
 const html = body => ({ contentType: 'text/html; charset=utf-8', body })
 const themed = body => html('<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width">' +
   '<link rel="stylesheet" href="/combined.css"><script type="module" src="/combined.js"></script></head>' +
-  '<body><main>' + body + '</main></body></html>')
+  '<body><div id="ocn-notices"></div><main>' + body + '</main></body></html>')
 
 async function check(browser, width, mode) {
   const context = await browser.newContext({
@@ -57,9 +57,10 @@ async function check(browser, width, mode) {
         if (url.pathname === '/combined.js') return route.fulfill({ path: resolve(view, 'javascript/combined.js') })
         if (url.pathname === '/combined.css') return route.fulfill({ path: resolve(view, 'stylesheet/combined.css') })
         if (req.resourceType() === 'font') return route.abort()
-        if (url.href === checkout) return route.fulfill(themed('<div id="checkout-confirm">' + (mode === 'json' ? confirm : native) + '</div>'))
+        if (url.href === checkout) return route.fulfill(themed('<div id="checkout-confirm">' + (mode === 'form' ? native : confirm) + '</div>'))
         if (url.searchParams.get('route') === 'extension/demo/payment/demo.confirm') {
           calls.push(req.method())
+          if (mode === 'lost') return route.fulfill({ status: 503, body: 'Temporary failure' })
           return route.fulfill({ json: { redirect: gateway } })
         }
         if (url.href === success || url.href === cancel) {
@@ -76,6 +77,21 @@ async function check(browser, width, mode) {
       return route.abort()
     })
     await page.goto(checkout)
+    if (mode === 'lost') {
+      const confirmButton = page.locator('#button-confirm')
+      const repeat = () => confirmButton.evaluate(button => {
+        for (let i = 0; i < 2; i++) button.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+      })
+      await repeat()
+      await page.getByText('Confirmation could not be received.', { exact: false }).waitFor()
+      await repeat()
+      assert(await confirmButton.isDisabled())
+      assert.deepEqual(calls, ['GET'])
+      assert.deepEqual(transfers, [])
+      assert.deepEqual(errors, [])
+      console.log(width, mode, 'ambiguous response kept payment locked and sent one request')
+      return
+    }
     for (const choice of ['cancel', 'pay']) {
       await page.locator('#button-confirm').click()
       await page.waitForURL(gateway)
@@ -103,7 +119,7 @@ async function check(browser, width, mode) {
 async function run() {
   const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
   try {
-    for (const width of [1440, 390]) for (const mode of ['json', 'form']) await check(browser, width, mode)
+    for (const width of [1440, 390]) for (const mode of ['json', 'form', 'lost']) await check(browser, width, mode)
   } finally {
     await browser.close()
   }

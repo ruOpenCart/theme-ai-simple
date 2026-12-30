@@ -34,7 +34,7 @@ export function rememberListingProduct(event) {
   const item = listingItem(listingProduct)
   if (!item) return
   history.replaceState({
-    ...history.state, listingProduct,
+    ...history.state, listingProduct, listingUrl: location.pathname + location.search,
     listingScroll: [window.scrollX, window.scrollY],
     listingOffset: item.getBoundingClientRect().top
   }, '')
@@ -46,9 +46,12 @@ function listingItem(id) {
 
 export async function restoreListingProduct(loadMoreUntil) {
   const state = history.state
-  if (!state || !document.querySelector('.ocn-catalogue #product-list')) return
+  const url = location.pathname + location.search
+  const list = document.querySelector('.ocn-catalogue #product-list')
+  if (!list || state?.listingUrl !== url) return
   if (state.listingPage) await loadMoreUntil(state.listingPage)
-  if (!state.listingProduct || history.state?.listingProduct !== state.listingProduct) return
+  if (!list.isConnected || url !== location.pathname + location.search ||
+      !state.listingProduct || history.state?.listingProduct !== state.listingProduct) return
   const item = listingItem(state.listingProduct)
   if (!item) return
   // The browser may restore scroll before additional pages exist. Anchor the
