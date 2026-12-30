@@ -230,6 +230,11 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		$data['stock_groups'] = $this->db->query("SELECT attribute_group_id, name FROM " . DB_PREFIX . "attribute_group_description WHERE language_id=" . (int)$this->config->get('config_language_id') . " ORDER BY name")->rows;
 		$data['product_design'] = $setting_info['theme_ai_simple_product_design'] ?? 'classic';
 		$data['gallery_layout'] = $setting_info['theme_ai_simple_gallery_layout'] ?? 'standard';
+		$video_lines = [];
+		foreach ((array)($setting_info['theme_ai_simple_product_video'] ?? []) as $id => $media) {
+			$video_lines[] = $id . ' | ' . $media['video'] . (!empty($media['captions']) ? ' | ' . $media['captions'] : '');
+		}
+		$data['product_video'] = implode("\n", $video_lines);
 		$data['catalog_pagination'] = $setting_info['theme_ai_simple_catalog_pagination'] ?? 'pages';
 		$data['catalog_filter_mode'] = ($setting_info['theme_ai_simple_catalog_filter_mode'] ?? '') === 'standard' ? 'standard' : 'combined';
 		$this->load->model('localisation/language');
@@ -666,6 +671,12 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 			}
 		}
 
+		if (!$json && array_key_exists('theme_ai_simple_product_video', $this->request->post)) {
+			require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/product_media.php';
+			$text = $this->request->post['theme_ai_simple_product_video'];
+			$videos = is_string($text) ? \Opencart\System\Library\Extension\OcnThemeAiSimple\ProductMedia::parse($text) : null;
+			if ($videos === null) $json['error']['product_video'] = $this->language->get('error_product_video');
+		}
 		if (!$json && array_key_exists('theme_ai_simple_bundles', $this->request->post)) {
 			try {
 				$bundles = $this->readBundles($store_id, $this->request->post['theme_ai_simple_bundles']);
@@ -879,8 +890,9 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 				$design = $post['theme_ai_simple_product_design'];
 				$settings['theme_ai_simple_product_design'] = in_array($design, ['studio','technical','showroom'], true) ? $design : 'classic';
 			}
+			if (isset($videos)) $settings['theme_ai_simple_product_video'] = $videos;
 			if (isset($post['theme_ai_simple_gallery_layout'])) {
-				$settings['theme_ai_simple_gallery_layout'] = in_array($post['theme_ai_simple_gallery_layout'], ['wide','right'], true) ? $post['theme_ai_simple_gallery_layout'] : 'standard';
+				$settings['theme_ai_simple_gallery_layout'] = in_array($post['theme_ai_simple_gallery_layout'], ['wide','right','rail','grid'], true) ? $post['theme_ai_simple_gallery_layout'] : 'standard';
 			}
 			foreach (HomeLayout::PAGES as $type => $keys) {
 				if (isset($drafts[$type])) {

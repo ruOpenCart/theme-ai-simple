@@ -596,6 +596,12 @@ class Plain extends \Opencart\System\Engine\Controller {
 			$design = $this->config->get('theme_ai_simple_product_design');
 			$args['ocn_product_design'] = in_array($design, ['studio','technical','showroom'], true) ? $design : 'classic';
 			$args['ocn_gallery_layout'] = $this->config->get('theme_ai_simple_gallery_layout') ?: 'standard';
+			require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/product_media.php';
+			$video = $this->config->get('theme_ai_simple_product_video')[(int)($args['product_id'] ?? 0)] ?? [];
+			$args['ocn_product_video'] = \Opencart\System\Library\Extension\OcnThemeAiSimple\ProductMedia::available($video['video'] ?? null);
+			if ($args['ocn_product_video']) {
+				$args['ocn_product_captions'] = \Opencart\System\Library\Extension\OcnThemeAiSimple\ProductMedia::available($video['captions'] ?? null, true);
+			}
 		}
 		if ($view === 'product/thumb' || $view === 'product/product') {
 			require_once DIR_EXTENSION . 'ocn_theme_ai_simple/system/library/product_images.php';
@@ -651,7 +657,7 @@ class Plain extends \Opencart\System\Engine\Controller {
 			$args['ocn_badges'] = $badges;
 			if ($badges || str_ends_with($route, 'product/product')) {
 				$this->load->language('extension/ocn_theme_ai_simple/theme/phone');
-				foreach (['text_ocn_badge_new', 'text_ocn_badge_rated', 'text_ocn_choose', 'text_ocn_spec_find', 'text_ocn_no_match', 'text_ocn_guide_close', 'text_ocn_specs_all'] as $key) {
+				foreach (['text_ocn_badge_new', 'text_ocn_badge_rated', 'text_ocn_choose', 'text_ocn_spec_find', 'text_ocn_no_match', 'text_ocn_guide_close', 'text_ocn_specs_all', 'text_ocn_product_video', 'text_ocn_product_captions', 'text_ocn_review_photos', 'text_ocn_spec_group', 'text_ocn_spec_groups'] as $key) {
 					$args[$key] = $this->language->get($key);
 				}
 			}

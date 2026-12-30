@@ -14,8 +14,44 @@ export function openProductReview() {
   return status
 }
 
+let reviewObserver
+
+function initReviewPhotos() {
+  reviewObserver?.disconnect()
+  reviewObserver = null
+  const destination = document.querySelector('#product-info [data-review-photos]')
+  const reviews = document.getElementById('review')
+  if (!destination || !reviews) return
+
+  const render = () => {
+    const images = new Map()
+    for (const link of reviews.querySelectorAll('a[data-review-zoom][href]')) {
+      if (link.querySelector('img') && !images.has(link.href)) images.set(link.href, link)
+      if (images.size === 4) break
+    }
+    destination.hidden = images.size === 0
+    destination.replaceChildren()
+    if (!images.size) return
+    const title = document.createElement('strong')
+    title.textContent = destination.dataset.title
+    const strip = document.createElement('div')
+    strip.className = 'ocn-review-photo-strip'
+    for (const link of images.values()) {
+      const copy = link.cloneNode(false)
+      copy.append(link.querySelector('img').cloneNode(false))
+      strip.append(copy)
+    }
+    destination.append(title, strip)
+  }
+
+  reviewObserver = new MutationObserver(render)
+  reviewObserver.observe(reviews, { childList: true, subtree: true })
+  render()
+}
+
 // A wide product page shows the latest review under the photos.
 export function initProductReviews() {
+  initReviewPhotos()
   const excerpt = document.querySelector('#review :is(.ocn-review, .ocn-feedback-review) p')
   const photos = document.querySelector('#product-info .ocn-photo-panel')
   const label = document.querySelector('.ocn-item-reviews [data-ocn-review-tab]')

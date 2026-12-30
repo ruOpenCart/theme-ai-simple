@@ -732,3 +732,9 @@ $_['studio_section_pending'] = 'Нажмите «Сохранить», чтоб�
 
 $_['catalog_compact'] = 'Компактные';
 $_['catalog_showcase'] = 'Витрина с крупным фото';
+
+$_['home_gallery_rail'] = 'Миниатюры слева';
+$_['home_gallery_grid'] = 'Сетка фотографий';
+$_['entry_product_video'] = 'Видео товаров';
+$_['help_product_video'] = 'Укажите по одному товару в строке. Формат: ID | catalog/video.mp4 | catalog/captions.vtt. Субтитры необязательны. Используйте файлы из image/catalog.';
+$_['error_product_video'] = 'Проверьте ID, дубликаты и пути к файлам MP4, WebM и VTT.';

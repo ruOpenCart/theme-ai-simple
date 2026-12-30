@@ -65,8 +65,15 @@ export function initItemGallery(gallery, Lightbox, PhotoSwipe) {
     // Do not move the page or dismiss a sticky purchase bar to reveal a thumbnail.
     const bounds = strip.getBoundingClientRect()
     const thumb = slide.getBoundingClientRect()
-    if (thumb.left < bounds.left || thumb.right > bounds.right) {
-      strip.scrollBy({ left: thumb.left - bounds.left - (bounds.width - thumb.width) / 2, behavior: 'instant' })
+    const vertical = strip.scrollHeight > strip.clientHeight &&
+      gallery.closest('[data-ocn-gallery-layout="rail"]') && getComputedStyle(strip).flexDirection === 'column'
+    if (thumb.left < bounds.left || thumb.right > bounds.right ||
+      (vertical && (thumb.top < bounds.top || thumb.bottom > bounds.bottom))) {
+      strip.scrollBy({
+        left: thumb.left - bounds.left - (bounds.width - thumb.width) / 2,
+        top: vertical ? thumb.top - bounds.top - (bounds.height - thumb.height) / 2 : 0,
+        behavior: 'instant'
+      })
     }
   }
 
@@ -144,7 +151,7 @@ function initVideos(gallery, ru) {
   for (const link of root.querySelectorAll('[data-ocn-field-html="description"] a[href]')) {
     if (!/^https?:$/.test(link.protocol) || !/\.(mp4|webm)$/i.test(link.pathname)) continue
     if (location.protocol === 'https:' && link.protocol !== 'https:') continue
-    if (files.has(link.href) || link.username || link.password) continue
+    if (files.has(link.href) || link.username || link.password || root.querySelector('.ocn-catalog-video video')?.src === link.href) continue
     files.add(link.href)
     const label = link.textContent.trim() || (ru ? 'Видео ' : 'Video ') + files.size
     const button = document.createElement('button')

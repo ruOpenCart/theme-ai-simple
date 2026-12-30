@@ -154,3 +154,9 @@ $_['text_ocn_mobile_found'] = 'Найдено разделов';
 
 $_['text_ocn_photo_previous'] = 'Предыдущее фото';
 $_['text_ocn_photo_next'] = 'Следующее фото';
+
+$_['text_ocn_product_video'] = 'Видео о товаре';
+$_['text_ocn_product_captions'] = 'Субтитры';
+$_['text_ocn_review_photos'] = 'Фото покупателей';
+$_['text_ocn_spec_group'] = 'Группа характеристик';
+$_['text_ocn_spec_groups'] = 'Все группы';

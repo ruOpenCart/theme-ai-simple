@@ -87,3 +87,9 @@
   .ocn-bundle-product img { width: 3rem; height: 3rem; }
   .ocn-bundle-summary { padding: .875rem; gap: .5rem; font-size: .9rem; }
 }
+
+.ocn-bundle-item[data-bundle-excluded] {
+  background: color-mix(in srgb, var(--ocn-panel) 60%, var(--bs-tertiary-bg));
+  border-style: dashed;
+}
+.ocn-bundle-item[data-bundle-excluded] [data-bundle-price] { color: var(--ocn-muted); }

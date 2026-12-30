@@ -41,9 +41,9 @@
             </div>
           {% endif %}
         </div>
-        {% if thumb or images %}
+        {% if thumb or images or ocn_product_video %}
           <div class="ocn-photo-panel">
-            <div class="product-gallery">
+            {% if thumb or images %}<div class="product-gallery">
               <div class="ocn-photo-frame">
                 <a class="ocn-photo-main" href="{{ thumb ? popup : images[0].popup }}" title="{{ heading_title }}" data-ocn-alt="heading_title">
                   {% if thumb %}
@@ -63,6 +63,16 @@
                 </div>
               {% endif %}
             </div>
+            {% endif %}
+            {% if ocn_product_video %}
+              <details class="ocn-catalog-video">
+                <summary><i class="fa-solid fa-circle-play" aria-hidden="true"></i> {{ text_ocn_product_video }}</summary>
+                <video controls playsinline preload="none" src="{{ ocn_product_video|e('html_attr') }}" aria-label="{{ text_ocn_product_video|e('html_attr') }}">
+                  {% if ocn_product_captions %}<track kind="captions" src="{{ ocn_product_captions|e('html_attr') }}" srclang="{{ language|e('html_attr') }}" label="{{ text_ocn_product_captions|e('html_attr') }}">{% endif %}
+                </video>
+              </details>
+            {% endif %}
+            <div data-review-photos data-title="{{ text_ocn_review_photos|e('html_attr') }}" hidden></div>
           </div>
         {% endif %}
         <div class="ocn-item-panel"{% if ocn_sticky_purchase_desktop %} data-sticky-options{% endif %}>
@@ -170,6 +180,12 @@
                 {% elseif tab.id == 'specification' %}
                   <div class="ocn-specs">
                     <input type="search" class="form-control" aria-label="{{ text_ocn_spec_find }}" placeholder="{{ text_ocn_spec_find }}" hidden/>
+                    {% if attribute_groups|length > 1 %}
+                      <select class="form-select" data-spec-group aria-label="{{ text_ocn_spec_group }}" hidden>
+                        <option value="">{{ text_ocn_spec_groups }}</option>
+                        {% for group in attribute_groups %}<option value="{{ loop.index0 }}">{{ group.name }}</option>{% endfor %}
+                      </select>
+                    {% endif %}
                     {% for group in attribute_groups %}
                       <table>
                         <caption data-ocn-attr-group="{{ loop.index0 }}">{{ group.name }}</caption>

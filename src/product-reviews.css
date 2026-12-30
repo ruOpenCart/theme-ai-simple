@@ -46,3 +46,21 @@
   max-width: 46rem;
   margin-top: .875rem;
 }
+
+[data-review-photos] { margin-block-start: .85rem; }
+.ocn-review-photo-strip {
+  display: flex;
+  gap: .5rem;
+  margin-block-start: .4rem;
+  overflow-x: auto;
+  padding: .2rem;
+}
+.ocn-review-photo-strip a {
+  flex: 0 0 clamp(3.25rem, 14vw, 4.5rem);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--ocn-edge);
+  border-radius: .5rem;
+}
+.ocn-review-photo-strip img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ocn-specs [data-spec-group]:not([hidden]) { margin-block: .6rem 1rem; }

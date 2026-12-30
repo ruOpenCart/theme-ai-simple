@@ -37,14 +37,17 @@ export function initItemDetails() {
 
   const specs = page.querySelector('.ocn-specs')
   const jump = page.querySelector('.ocn-spec-jump')
-  if (!specs || !jump) return
+  if (!specs) return
   const input = specs.querySelector('input')
   const groups = [...specs.querySelectorAll('table')]
+  const selection = specs.querySelector('[data-spec-group]')
+  if (selection) selection.hidden = false
   if (specs.querySelectorAll('tr').length > 4) input.hidden = false
-  input.oninput = () => {
+  const filter = () => {
     const terms = input.value.trim().toLowerCase().split(/\s+/)
-    for (const group of groups) {
+    for (const [index, group] of groups.entries()) {
       group.hidden = true
+      if (selection?.value && selection.value !== String(index)) continue
       for (const row of group.rows) {
         const text = (group.caption.textContent + ' ' + row.textContent).toLowerCase()
         row.hidden = !terms.every(word => text.includes(word))
@@ -53,6 +56,9 @@ export function initItemDetails() {
     }
     specs.querySelector('[role=status]').hidden = groups.some(group => !group.hidden)
   }
+  input.oninput = filter
+  if (selection) selection.onchange = filter
+  if (!jump) return
   jump.hidden = false
   jump.onclick = () => {
     const link = page.querySelector('#tab-specification-link')

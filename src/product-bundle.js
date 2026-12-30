@@ -43,6 +43,7 @@ export function initProductBundle({ browserUrl, request, showAlert, refreshCart 
     for (const row of rows) {
       const choice = row.querySelector('input[name="items[]"]')
       const options = row.querySelector('fieldset')
+      row.toggleAttribute('data-bundle-excluded', !!choice && !choice.checked)
       if (choice && options) options.disabled = options.hidden = !choice.checked
     }
     return !!form.querySelector('input[name="items[]"]:checked')
@@ -60,7 +61,7 @@ export function initProductBundle({ browserUrl, request, showAlert, refreshCart 
     fixedTax.hidden = !json.fixed_tax
     hint.hidden = json.ready
     hint.textContent = selected ? form.dataset.options : form.dataset.extra
-    button.disabled = !selected
+    button.disabled = !selected || !json.ready
   }
 
   async function quote() {

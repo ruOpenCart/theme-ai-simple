@@ -732,3 +732,9 @@ $_['studio_section_pending'] = 'Select Save to apply the changes to this store.'
 
 $_['catalog_compact'] = 'Compact';
 $_['catalog_showcase'] = 'Large photo';
+
+$_['home_gallery_rail'] = 'Thumbnails on the left';
+$_['home_gallery_grid'] = 'Photo grid';
+$_['entry_product_video'] = 'Product videos';
+$_['help_product_video'] = 'Enter one product per line. Format: ID | catalog/video.mp4 | catalog/captions.vtt. Captions are optional. Use files under image/catalog.';
+$_['error_product_video'] = 'Check product IDs, duplicates and paths to MP4, WebM and VTT files.';

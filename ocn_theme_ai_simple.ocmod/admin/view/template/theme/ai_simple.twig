@@ -642,9 +642,15 @@
           </label>
           <label class="d-block mb-3">{{ home_gallery }}
             <select name="theme_ai_simple_gallery_layout" class="form-select">
-              {% for layout in ['standard','right','wide'] %}<option value="{{ layout }}"{% if gallery_layout == layout %} selected{% endif %}>{{ _context['home_gallery_' ~ layout] }}</option>{% endfor %}
+              {% for layout in ['standard','right','wide','rail','grid'] %}<option value="{{ layout }}"{% if gallery_layout == layout %} selected{% endif %}>{{ _context['home_gallery_' ~ layout] }}</option>{% endfor %}
             </select>
           </label>
+          <label class="d-block mb-3" for="input-product-video">{{ entry_product_video }}
+            <textarea id="input-product-video" name="theme_ai_simple_product_video" class="form-control font-monospace" rows="3" maxlength="65536" aria-describedby="help-product-video error-product-video">{{ product_video|e }}</textarea>
+            <span id="help-product-video" class="form-text">{{ help_product_video }}</span>
+            <span id="error-product-video" class="invalid-feedback"></span>
+          </label>
+
           <fieldset class="border rounded p-3 mb-3" data-buy-info>
             <legend>{{ buy_title }}</legend>
             <p class="form-text">{{ buy_help }}</p>

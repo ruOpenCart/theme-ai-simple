@@ -154,3 +154,9 @@ $_['text_ocn_mobile_found'] = 'Categories found';
 
 $_['text_ocn_photo_previous'] = 'Previous photo';
 $_['text_ocn_photo_next'] = 'Next photo';
+
+$_['text_ocn_product_video'] = 'Product video';
+$_['text_ocn_product_captions'] = 'Captions';
+$_['text_ocn_review_photos'] = 'Customer photos';
+$_['text_ocn_spec_group'] = 'Specification group';
+$_['text_ocn_spec_groups'] = 'All groups';

@@ -371,7 +371,18 @@
     input.addEventListener('input', () => fieldError(input, ''))
   }
   filterMode.addEventListener('change', () => fieldError(filterMode, ''))
+  const videoInput = document.getElementById('input-product-video')
+  videoInput?.addEventListener('input', () => fieldError(videoInput, ''))
+
   function showErrors(errors) {
+    if (errors.product_video) {
+      const input = document.getElementById('input-product-video')
+      activate(document.getElementById('ai-tab-product'))
+      fieldError(input, errors.product_video)
+      notify(errors.product_video, 'danger')
+      input.focus()
+      return
+    }
     if (errors.product_tabs || errors.variants || errors.bundles) {
       activate(document.getElementById('ai-tab-product'))
       const alert = document.getElementById(errors.product_tabs ? 'error-product-tabs' : errors.bundles ? 'error-bundles' : 'error-variants')
