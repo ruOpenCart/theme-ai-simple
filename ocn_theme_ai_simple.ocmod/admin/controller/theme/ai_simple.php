@@ -38,27 +38,6 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		'dark_text'     => '#eff5ff'
 	];
 
-	private function integrations(int $store): array {
-		$settings = [];
-		foreach ($this->db->query("SELECT s.key,s.value FROM " . DB_PREFIX . "setting s WHERE store_id IN (0," . $store . ") AND s.key LIKE '%_status' ORDER BY store_id")->rows as $row) {
-			$settings[$row['key']] = $row['value'];
-		}
-		$result = [];
-		$sql = "SELECT e.extension,e.type,e.code,i.version FROM " . DB_PREFIX . "extension e LEFT JOIN " . DB_PREFIX . "extension_install i ON i.code=e.extension WHERE e.type NOT IN ('theme','language') ORDER BY e.extension";
-		foreach ($this->db->query($sql)->rows as $row) {
-			if (!str_starts_with($row['extension'], 'ocn_')) continue;
-			$route = 'extension/' . $row['extension'] . '/' . $row['type'] . '/' . $row['code'];
-			$key = $row['type'] . '_' . $row['code'] . '_status';
-			$row['state'] = isset($settings[$key]) ? ($settings[$key] ? 'enabled' : 'disabled') : 'unknown';
-			$row['link'] = '';
-			if ($store === 0 && $this->user->hasPermission('access', $route)) {
-				$row['link'] = $this->url->link($row['type'] === 'module' && !isset($settings[$key]) ? 'marketplace/extension' : $route, 'user_token=' . $this->session->data['user_token'] . '&type=' . $row['type']);
-			}
-			$result[] = $row;
-		}
-		return $result;
-	}
-
 	public function index(): void {
 		$this->load->language('extension/ocn_theme_ai_simple/theme/ai_simple');
 
@@ -217,13 +196,20 @@ class AiSimple extends \Opencart\System\Engine\Controller {
 		foreach (HomeLayout::PAGES as $type => $keys) {
 			$data['page_layouts'][$type] = HomeLayout::page($type, $setting_info['theme_ai_simple_pages'][$type] ?? []);
 		}
-		$data['home_integrations'] = $this->integrations($store_id);
+		$this->load->model('extension/ocn_theme_ai_simple/theme/integrations');
+		$data['home_integrations'] = $this->model_extension_ocn_theme_ai_simple_theme_integrations->inventory($store_id, $this->session->data['user_token']);
 		$active = [];
 		foreach ($data['home_integrations'] as $component) {
 			if ($component['state'] === 'enabled') $active[$component['extension']] = true;
 		}
 		// Quick Order 1.11.0 declines third-party totals instead of ignoring their discounts.
 		$data['quick_order_totals'] = isset($active['ocn_quick_order']) && (isset($active['ocn_gifts']) || isset($active['ocn_bundles']));
+		$theme_seo = (string)($setting_info['theme_ai_simple_seo'] ?? '1') !== '0';
+		$data['integration_seo'] = isset($active['ocn_seo']) ? ($theme_seo ? 'combined' : 'module') : ($theme_seo ? 'theme' : 'off');
+		$data['integration_cookie'] = isset($active['ocn_privacy']) && is_file(DIR_EXTENSION . 'ocn_privacy/catalog/controller/other/cookie.php') ? 'module' : 'theme';
+		$data['integration_sales_count'] = count(array_filter($data['home_integrations'], static fn(array $row): bool => $row['sales']));
+		$data['integration_js'] = filemtime($view . 'javascript/integrations.js');
+
 		$data['home_enabled'] = $setting_info['theme_ai_simple_home']['enabled'] ?? 0;
 		$data['home_blocks'] = HomeLayout::blocks($this->db, $store_id, (int)$this->config->get('config_layout_id'), $setting_info['theme_ai_simple_home'] ?? []);
 		$data['buy_info'] = $setting_info['theme_ai_simple_buy_info'] ?? [];

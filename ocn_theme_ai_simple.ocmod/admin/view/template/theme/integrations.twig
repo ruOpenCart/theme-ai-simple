@@ -1,0 +1,66 @@
+<div data-integration-panel>
+  <h2 class="h4">{{ integration_title }}</h2>
+  <p class="form-text">{{ integration_scope }}</p>
+  <div class="ocn-integration-summary">
+    <div><span>{{ integration_installed }}</span><strong>{{ home_integrations|length }}</strong></div>
+    <div><span>{{ integration_sales }}</span><strong>{{ integration_sales_count }}</strong></div>
+    <div><span>{{ integration_seo_label }}</span><strong data-integration-source="seo">{{ _context['integration_source_' ~ integration_seo] }}</strong></div>
+    <div><span>{{ integration_cookies }}</span><strong data-integration-source="cookie">{{ _context['integration_source_' ~ integration_cookie] }}</strong></div>
+  </div>
+  {% if quick_order_totals %}
+    <p class="alert alert-warning my-3" data-integration-conflict>{{ integration_conflict }}</p>
+  {% endif %}
+  <div class="ocn-integration-controls">
+    <label>{{ integration_search }}<input class="form-control" data-integration-search type="search"></label>
+    <label>{{ integration_category }}
+      <select class="form-select" data-integration-category>
+        <option value="all">{{ integration_all }}</option>
+        <option value="sales">{{ integration_sales }}</option>
+        <option value="other">{{ integration_other }}</option>
+      </select>
+    </label>
+    <label>{{ home_state }}
+      <select class="form-select" data-integration-state>
+        <option value="all">{{ integration_all }}</option>
+        {% for state in ['enabled','disabled','assigned','unknown','missing'] %}
+          <option value="{{ state }}">{{ _context['integration_state_' ~ state] }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+  <p class="form-text" data-integration-result role="status" data-empty="{{ integration_empty|e('html_attr') }}"></p>
+  <div class="ocn-integration-grid">
+    {% for item in home_integrations %}
+      <article data-integration-row data-package="{{ item.extension|e('html_attr') }}" data-kind="{{ item.sales ? 'sales' : 'other' }}" data-state="{{ item.state }}">
+        <div class="ocn-integration-heading">
+          <h3 class="h6 mb-0" data-integration-name>{{ (_context['integration_name_' ~ item.extension] ?? item.name)|e }}</h3>
+          <span class="ocn-integration-badge">{{ _context['integration_state_' ~ item.state] }}</span>
+        </div>
+        <p class="form-text mb-1">{{ item.extension|e }}{% if item.version %} · {{ item.version|e }}{% endif %}</p>
+        {% if item.minimum %}
+          <p class="form-text mb-1">{{ integration_minimum }} {{ item.minimum|e }}{% if not item.compatible %} · {{ integration_incompatible }}{% endif %}</p>
+        {% endif %}
+        {% if item.surface %}<p class="form-text mb-1">{{ _context['integration_surface_' ~ item.surface] }}</p>{% endif %}
+        {% if item.placements %}
+          <details class="my-2">
+            <summary>{{ integration_layouts }} · {{ item.placements|length }}</summary>
+            <ul class="mb-0 ps-3">
+              {% for entry in item.placements %}
+                <li>{{ entry.layout|e }} · {{ _context['integration_position_' ~ entry.position] ?? entry.position|e }}
+                  {% if entry.instance %}
+                    {% if entry.link %}· <a href="{{ entry.link }}">{{ entry.instance|e }}</a>{% else %}· {{ entry.instance|e }}{% endif %}
+                  {% endif %}
+                  {% if entry.status is same as(false) %} ({{ integration_state_disabled }}){% endif %}
+                </li>
+              {% endfor %}
+            </ul>
+          </details>
+        {% endif %}
+        <div class="ocn-integration-links">
+          {% if item.link %}<a class="btn btn-outline-primary btn-sm" href="{{ item.link }}">{{ integration_settings }}</a>{% endif %}
+          {% if item.guide %}<a class="btn btn-light btn-sm" target="_blank" rel="noopener noreferrer" href="{{ item.guide }}">{{ integration_guide }}</a>{% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</div>
