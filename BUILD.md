@@ -1,8 +1,8 @@
 # Сборка [OCN] AI Simple
 
-## Стабильная сборка 1.7.0
+## Стабильный выпуск 1.7.0
 
-Локальный установочный ZIP `dist/1.7.0/ocn_theme_ai_simple.ocmod.zip` занимает 1 600 970 байт. SHA-256 `fb09317ed4c94d86eaf4f5b1e19e7515f1caa000326eae95b4bda92c41066a45`. Проверены CRC и 266 записей архива. [Протокол финальной приёмки](tests/stable-170.md).
+[Установочный ZIP](https://github.com/ruOpenCart/theme-ai-simple/releases/download/v1.7.0/ocn_theme_ai_simple.ocmod.zip) из [GitHub Release v1.7.0](https://github.com/ruOpenCart/theme-ai-simple/releases/tag/v1.7.0) занимает 1 600 970 байт. SHA-256 `fb09317ed4c94d86eaf4f5b1e19e7515f1caa000326eae95b4bda92c41066a45`. Проверены CRC и 266 записей архива. [Протокол финальной приёмки](tests/stable-170.md).
 
 ## Локальный кандидат 1.7.0-rc.1
 
