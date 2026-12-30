@@ -356,10 +356,10 @@
             <legend>{{ text_mobile_bar }}</legend>
             <p class="form-text">{{ help_mobile_bar }}</p>
             <div class="row g-3 mb-3">
-              {% for field in ['bar','menu'] %}
+              {% for field in ['bar','menu','search_view'] %}
                 <label class="col-md-6">{{ _context['mobile_' ~ field] }}
                   <select class="form-select mt-2" id="mobile-{{ field }}" name="theme_ai_simple_mobile[{{ field }}]">
-                    {% for value in (field == 'bar' ? ['classic','island','compact'] : ['list','tiles']) %}
+                    {% for value in {bar: ['classic','island','compact','dock'], menu: ['list','tiles'], search_view: ['full','sheet']}[field] %}
                       <option value="{{ value }}"{% if mobile_nav[field] == value %} selected{% endif %}>{{ _context['mobile_' ~ value] }}</option>
                     {% endfor %}
                   </select>
@@ -368,7 +368,7 @@
             </div>
             <p class="form-text">{{ mobile_help }}</p>
             <div class="ai-part-grid">
-              {% for key in ['gestures', 'find', 'dense', 'labels', 'home', 'wishlist', 'compare'] %}
+              {% for key in ['gestures', 'find', 'dense', 'labels', 'home', 'wishlist', 'compare', 'filters'] %}
                 <input type="hidden" name="theme_ai_simple_mobile[{{ key }}]" value="0"/>
                 {{ _self.toggle('mobile-' ~ key, 'theme_ai_simple_mobile[' ~ key ~ ']', '1', mobile_nav[key], _context['entry_bar_' ~ key]) }}
               {% endfor %}

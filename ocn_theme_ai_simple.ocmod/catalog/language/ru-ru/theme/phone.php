@@ -160,3 +160,5 @@ $_['text_ocn_product_captions'] = 'Субтитры';
 $_['text_ocn_review_photos'] = 'Фото покупателей';
 $_['text_ocn_spec_group'] = 'Группа характеристик';
 $_['text_ocn_spec_groups'] = 'Все группы';
+$_['text_ocn_mobile_filters'] = 'Фильтры';
+$_['text_ocn_mobile_search_clear'] = 'Очистить поиск';

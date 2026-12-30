@@ -3,7 +3,7 @@ namespace Opencart\System\Library\Extension\OcnThemeAiSimple;
 
 final class StyleSettings {
 	public const CARD_PARTS = ['badges', 'description', 'tax', 'rating', 'quick', 'wishlist', 'compare'];
-	public const MOBILE_ITEMS = ['home', 'catalog', 'search', 'wishlist', 'compare', 'cart', 'account'];
+	public const MOBILE_ITEMS = ['home', 'catalog', 'search', 'wishlist', 'compare', 'cart', 'account', 'filters'];
 
 	public static function cardParts(mixed $settings): array {
 		$result = [];
@@ -15,9 +15,10 @@ final class StyleSettings {
 
 	public static function mobileNav(mixed $settings): array {
 		$result = [];
-		$result['bar'] = in_array($settings['bar'] ?? '', ['island','compact'], true) ? $settings['bar'] : 'classic';
+		$result['bar'] = in_array($settings['bar'] ?? '', ['island','compact','dock'], true) ? $settings['bar'] : 'classic';
+		$result['search_view'] = ($settings['search_view'] ?? '') === 'sheet' ? 'sheet' : 'full';
 		$result['menu'] = ($settings['menu'] ?? '') === 'tiles' ? 'tiles' : 'list';
-		foreach (['labels', 'home', 'wishlist', 'compare', 'gestures', 'find', 'dense'] as $key) {
+		foreach (['labels', 'home', 'wishlist', 'compare', 'gestures', 'find', 'dense', 'filters'] as $key) {
 			$value = $settings[$key] ?? null;
 			$result[$key] = in_array($value, [0, 1, '0', '1', true, false], true) ? (bool)$value : $key === 'labels';
 		}

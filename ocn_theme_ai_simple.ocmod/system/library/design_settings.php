@@ -69,7 +69,10 @@ final class DesignSettings {
 		foreach (StyleSettings::CATALOG_COLUMNS as $key => $max) $rules["catalog_columns[$key]"] = ['min' => 0, 'max' => $max];
 		foreach (StyleSettings::CARD_PARTS as $key) $rules["card[$key]"] = ['0', '1'];
 		foreach (['labels', 'home', 'wishlist', 'compare'] as $key) $rules["mobile[$key]"] = ['0', '1'];
-		foreach (StyleSettings::MOBILE_ITEMS as $key) $rules["mobile[order][$key]"] = ['min' => 0, 'max' => 999];
+		foreach (StyleSettings::MOBILE_ITEMS as $key) {
+			if ($key === 'filters') continue;
+			$rules["mobile[order][$key]"] = ['min' => 0, 'max' => 999];
+		}
 		foreach (['sticky', 'sticky_desktop', 'nav_sticky', 'progress', 'sale', 'new', 'rated'] as $key) $rules["product[$key]"] = ['0', '1'];
 		$rules['product[progress_color]'] = 'color';
 		$rules['product[days]'] = ['min' => 1, 'max' => 365];

@@ -738,3 +738,10 @@ $_['home_gallery_grid'] = 'Photo grid';
 $_['entry_product_video'] = 'Product videos';
 $_['help_product_video'] = 'Enter one product per line. Format: ID | catalog/video.mp4 | catalog/captions.vtt. Captions are optional. Use files under image/catalog.';
 $_['error_product_video'] = 'Check product IDs, duplicates and paths to MP4, WebM and VTT files.';
+
+$_['mobile_dock'] = 'Action bar';
+$_['mobile_search_view'] = 'Mobile search';
+$_['mobile_full'] = 'Full screen';
+$_['mobile_sheet'] = 'Top sheet';
+$_['entry_bar_filters'] = 'Filters shortcut in the catalogue';
+$_['text_bar_item_filters'] = 'Filters';

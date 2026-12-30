@@ -1,5 +1,5 @@
 {% if submit %}
-  <form {% if scope %}id="{{ form_id }}" action="index.php" method="get"{% else %}action="{{ action }}" method="post"{% endif %} class="form-control form-adorn flex-grow-1" role="search" data-ocn-action="search">
+  <form {% if form_id %}id="{{ form_id }}"{% endif %} {% if scope %}action="index.php" method="get"{% else %}action="{{ action }}" method="post"{% endif %} class="form-control form-adorn flex-grow-1" role="search" data-ocn-action="search">
     {% if scope %}
       <input type="hidden" name="route" value="product/search"/>
       <input type="hidden" name="language" value="{{ scope.language|e }}"/>
@@ -22,6 +22,7 @@
 {% endif %}
   <input type="search" name="{{ name|default('search') }}"{% if id %} id="{{ id }}"{% endif %} value="{{ value }}" placeholder="{{ placeholder }}" class="form-ghost"{% if submit %} aria-label="{{ submit }}"{% endif %}{% if i18n %} data-ocn-i18n-aria="{{ i18n }}" data-ocn-i18n-placeholder="{{ i18n }}"{% endif %}/>
 {% if submit %}
+    {% if clear_text %}<button type="button" data-mobile-search-clear class="btn btn-subtle theme-secondary" aria-label="{{ clear_text|e }}" hidden><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>{% endif %}
     <button type="submit" class="btn btn-solid theme-primary btn-lg" title="{{ submit }}" aria-label="{{ submit }}"{% if i18n %} data-ocn-i18n-title="{{ i18n }}" data-ocn-i18n-aria="{{ i18n }}"{% endif %}><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></button>
   </form>
   {% if scope %}

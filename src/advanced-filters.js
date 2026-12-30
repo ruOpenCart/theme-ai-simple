@@ -103,6 +103,7 @@ export function initAdvancedFilters(visit) {
     if (event.target === dialog && event.clientX < dialog.getBoundingClientRect().left) dialog.close()
   })
 
+  root.dispatchEvent(new CustomEvent('ocn:filters-ready', { bubbles: true }))
   if (!root.dataset.ocfMounted) return
   const apply = url => {
     cancelPendingLoad()

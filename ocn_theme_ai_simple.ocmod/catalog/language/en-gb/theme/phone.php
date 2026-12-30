@@ -160,3 +160,5 @@ $_['text_ocn_product_captions'] = 'Captions';
 $_['text_ocn_review_photos'] = 'Customer photos';
 $_['text_ocn_spec_group'] = 'Specification group';
 $_['text_ocn_spec_groups'] = 'All groups';
+$_['text_ocn_mobile_filters'] = 'Filters';
+$_['text_ocn_mobile_search_clear'] = 'Clear search';

@@ -256,6 +256,12 @@
           <span data-ocn-i18n="common/header.text_bar_cart">{{ text_bar_cart }}</span>
           <span class="ocn-cart-count" aria-live="polite" hidden></span>
         </button>
+      {% elseif key == 'filters' and ocn_mobile.filters %}
+        <button type="button" class="ocn-tabbar__item" data-mobile-filters aria-haspopup="dialog" hidden>
+          <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+          <span>{{ ocn_phone_filters }}</span>
+          <span class="ocn-mobile-filter-count" hidden></span>
+        </button>
       {% elseif key == 'account' %}
         {% if not logged %}
           <a href="{{ login }}" data-ocn-href="login" class="ocn-tabbar__item">

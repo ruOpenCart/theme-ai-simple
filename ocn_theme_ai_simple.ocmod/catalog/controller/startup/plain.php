@@ -805,6 +805,12 @@ class Plain extends \Opencart\System\Engine\Controller {
 			}
 		}
 
+		if (in_array($route, ['common/search', 'extension/ocn_theme_ai_simple/common/search'], true)) {
+			$args['mobile_search_view'] = StyleSettings::mobileNav($this->config->get('theme_ai_simple_mobile'))['search_view'];
+			$this->load->language('extension/ocn_theme_ai_simple/theme/phone', 'mobile');
+			$args['mobile_search_clear'] = $this->language->get('mobile_text_ocn_mobile_search_clear');
+		}
+
 		if (in_array($route, ['common/header', 'common/currency', 'common/language', 'extension/ocn_theme_ai_simple/common/header', 'extension/ocn_theme_ai_simple/common/currency', 'extension/ocn_theme_ai_simple/common/language'], true)) {
 			$pin = $this->config->get('theme_ai_simple_header_pin');
 			$args['pin_desktop'] = in_array($pin, ['desktop','both'], true);
@@ -813,7 +819,7 @@ class Plain extends \Opencart\System\Engine\Controller {
 			$args['ocn_mobile'] = StyleSettings::mobileNav($this->config->get('theme_ai_simple_mobile'));
 			if (str_ends_with($route, '/header')) {
 				$this->load->language('extension/ocn_theme_ai_simple/theme/phone', 'mobile');
-				foreach (['find','empty','gestures','found'] as $key) {
+				foreach (['find','empty','gestures','found','filters'] as $key) {
 					$args['ocn_phone_' . $key] = $this->language->get('mobile_text_ocn_mobile_' . $key);
 				}
 			}
